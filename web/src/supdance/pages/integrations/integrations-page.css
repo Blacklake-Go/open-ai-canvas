@@ -72,11 +72,9 @@
     padding: var(--space-5);
 }
 
-.supdance-integrations-card[data-selected="true"] {
-    border-color: var(--ring);
-}
-
-.supdance-integrations-card h2 {
+.supdance-integrations-card h2,
+.supdance-integrations-card h3,
+.supdance-integration-guide section > h2 {
     font-size: var(--text-title);
     line-height: 1.3;
     margin: 0 0 var(--space-2);
@@ -87,4 +85,28 @@
     min-height: 44px;
     white-space: normal;
     max-width: 100%;
+}
+
+.supdance-integration-guide {
+    display: grid;
+    gap: var(--space-6);
+}
+
+.supdance-integration-guide :is(header p, .supdance-integration-steps) {
+    max-width: 66ch;
+}
+
+.supdance-integration-steps {
+    margin-block: var(--space-3) 0;
+    padding-inline-start: var(--space-6);
+    list-style: decimal;
+}
+
+.supdance-integration-steps li + li {
+    margin-block-start: var(--space-3);
+}
+
+.supdance-integration-entry-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+    margin-block-start: var(--space-4);
 }
