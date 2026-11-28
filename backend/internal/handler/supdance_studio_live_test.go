@@ -25,6 +25,7 @@ import (
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
+	"yingce/backend/internal/auth"
 	"yingce/backend/internal/database"
 	"yingce/backend/internal/model"
 	"yingce/backend/internal/repository"
@@ -231,7 +232,13 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	websiteAuth := gin.New()
+	RegisterAuthRoutes(websiteAuth.Group("/api"), svc)
 	bridge := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet && r.URL.Path == "/api/auth/session" {
+			websiteAuth.ServeHTTP(w, r)
+			return
+		}
 		if r.Method != http.MethodPost || r.URL.Path != "/api/supdance-openai/v2/studio/quote" {
 			router.ServeHTTP(w, r)
 			return
@@ -328,6 +335,60 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 	if len(history) != 6 || recovered["image"] != 3 || recovered["video"] != 1 || recovered["audio"] != 1 {
 		t.Fatalf("expected Studio history to restore completed assets and their billing, got %d tasks (%v)", len(history), recovered)
 	}
+	t.Run("WorkBuddyOAuth", func(t *testing.T) {
+		password := "Studio" + "-Local-QA-48"
+		hash, err := auth.HashPassword(password)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := db.Model(&model.User{}).Where("id = ?", "alice").Update("password_hash", hash).Error; err != nil {
+			t.Fatal(err)
+		}
+		session, err := svc.Login(service.LoginRequest{Context: t.Context(), Username: "alice", Password: password})
+		if err != nil {
+			t.Fatal(err)
+		}
+		reference, err := base64.StdEncoding.DecodeString(fixtureReference)
+		if err != nil {
+			t.Fatal(err)
+		}
+		asset, err := svc.StudioUpload("alice", "image/png", "workbuddy-reference.png", reference)
+		if err != nil {
+			t.Fatal(err)
+		}
+		input, err := json.Marshal(map[string]string{
+			"bridge": bridge.URL + "/api/supdance-openai", "studioSecret": secretHex, "session": session.Session, "referenceId": asset.ID,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		ctx, cancel := context.WithTimeout(t.Context(), 40*time.Second)
+		defer cancel()
+		cmd := exec.CommandContext(ctx, bun, "test", "test/issuer.test.ts", "--test-name-pattern", "workbuddy")
+		cmd.Env = append(os.Environ(), "SUPDANCE_CONNECT_LIVE_TEST=1")
+		cmd.Dir = root
+		cmd.Stdin = bytes.NewReader(input)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("WorkBuddy OAuth and Studio validation failed: %v\n%s", err, out)
+		}
+		if got := productCalls.Load(); got != 2 {
+			t.Fatalf("expected one additional WorkBuddy worker request, got %d total product requests", got)
+		}
+		var rows []model.Task
+		if err := db.Where("connect_platform = ?", "workbuddy").Find(&rows).Error; err != nil {
+			t.Fatal(err)
+		}
+		if len(rows) != 1 || rows[0].UserID != "alice" || rows[0].Status != model.TaskStatusSucceeded {
+			t.Fatal("WorkBuddy task was not recorded for the authorized website account")
+		}
+		var settled model.BillingOrder
+		if err := db.First(&settled, "id = ?", rows[0].BillingOrderID).Error; err != nil {
+			t.Fatal(err)
+		}
+		if settled.Status != model.BillingStatusSettled || settled.ActualAmountMicrocredits != 100 {
+			t.Fatal("WorkBuddy submission did not settle the approved charge in the website ledger")
+		}
+	})
 }
 
 func makeStudioFixtureVideo(t *testing.T) []byte {
