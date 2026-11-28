@@ -647,7 +647,9 @@ func (s *Service) studioTaskView(task model.Task) (StudioTask, error) {
 			if err != nil || resource.Kind != view.Kind {
 				continue
 			}
-			view.Assets = append(view.Assets, studioAssetView(resource, generationMediaAssetTitle(task, resource.Kind, index, len(ids))))
+			asset := studioAssetView(resource, generationMediaAssetTitle(task, resource.Kind, index, len(ids)))
+			asset.AIGenerated = true
+			view.Assets = append(view.Assets, asset)
 		}
 	}
 	if task.Status == model.TaskStatusFailed {

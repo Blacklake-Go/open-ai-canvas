@@ -23,3 +23,5 @@
 私有 Studio v2 桥在 `/api/supdance-openai/v2/studio/quote/validate` 接收已签名报价及原始生成参数。它沿用提交任务时的账号归属、模型能力、素材引用、价格和签名校验，返回解析后的 `referenceCount`。校验过程无任务创建、余额预留或计费写入。支持此接口的 Studio v2 桥会在 `/healthz` 响应中声明 `quoteValidation: true`。
 
 升级使用浏览器确认页的 AI Connect 候选环境时，先更新私有 Studio 桥，再更新网关。网关在创建确认链接、渲染待确认页面和接收确认时复验报价。正式提交仍由官网处理幂等、费用上限和结算。
+
+Studio v2 在任务返回的生成素材，以及素材库中按现有生成记录归档的成果上返回 `aiGenerated: true`。直接上传的参考素材省略该字段。插件可将它用于工作台列表和预览的 AI 生成标识。
