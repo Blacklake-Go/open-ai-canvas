@@ -72,6 +72,9 @@ func TestStudioProductQuoteReservationAndReferences(t *testing.T) {
 	if err != nil || quote.Microcredits != 100 || quote.ExpiresAt <= time.Now().UnixMilli() {
 		t.Fatalf("quote: %+v %v", quote, err)
 	}
+	if refs, err := svc.StudioValidateQuote("user", secret, StudioSubmit{request, quote}); err != nil || refs != 1 {
+		t.Fatalf("validate quote: references=%d %v", refs, err)
+	}
 	invalid := request
 	invalid.References = []string{"private"}
 	if _, err := svc.StudioEstimate("user", secret, invalid); err == nil {
@@ -83,8 +86,22 @@ func TestStudioProductQuoteReservationAndReferences(t *testing.T) {
 	}
 	forged := quote
 	forged.Microcredits--
+	if _, err := svc.StudioValidateQuote("user", secret, StudioSubmit{request, forged}); err == nil {
+		t.Fatal("tampered quote accepted for confirmation")
+	}
+	expired := quote
+	expired.ExpiresAt = time.Now().Add(-time.Second).UnixMilli()
+	if _, err := svc.StudioValidateQuote("user", secret, StudioSubmit{request, expired}); err == nil {
+		t.Fatal("expired quote accepted for confirmation")
+	}
 	if _, err := svc.StudioSubmit("user", secret, "tampered", StudioSubmit{request, forged}); err == nil {
 		t.Fatal("tampered quote accepted")
+	}
+	if err := db.Model(&model.Task{}).Count(&count).Error; err != nil || count != 0 {
+		t.Fatalf("quote validation wrote a task: %d %v", count, err)
+	}
+	if err := db.Model(&model.BillingOrder{}).Count(&count).Error; err != nil || count != 0 {
+		t.Fatalf("quote validation wrote a billing order: %d %v", count, err)
 	}
 
 	submit := StudioSubmit{request, quote}

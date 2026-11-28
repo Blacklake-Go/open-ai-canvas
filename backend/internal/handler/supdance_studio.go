@@ -80,7 +80,9 @@ func registerSupdanceStudioRoutes(r *gin.RouterGroup, svc *service.Service, secr
 			return
 		}
 	})
-	group.GET("/healthz", func(c *gin.Context) { c.JSON(http.StatusOK, gin.H{"status": "ok", "version": 2}) })
+	group.GET("/healthz", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"status": "ok", "version": 2, "quoteValidation": true})
+	})
 	business := group.Group("", func(c *gin.Context) {
 		encoded := c.GetHeader("X-Supdance-Subject")
 		if len(encoded) == 0 || len(encoded) > 172 {
@@ -146,6 +148,13 @@ func registerSupdanceStudioRoutes(r *gin.RouterGroup, svc *service.Service, secr
 		if supdanceOpenAIDecode(c, &req) {
 			value, err := svc.StudioEstimate(identity(c), secret, req)
 			supdanceOpenAIResult(c, value, err)
+		}
+	})
+	business.POST("/quote/validate", func(c *gin.Context) {
+		var req service.StudioSubmit
+		if supdanceOpenAIDecode(c, &req) {
+			count, err := svc.StudioValidateQuote(identity(c), secret, req)
+			supdanceOpenAIResult(c, gin.H{"referenceCount": count}, err)
 		}
 	})
 	business.POST("/operations/:id", func(c *gin.Context) {

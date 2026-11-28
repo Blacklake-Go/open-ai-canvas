@@ -453,6 +453,37 @@ func (s *Service) StudioSubmit(userID string, secret []byte, key string, req Stu
 	return s.StudioSubmitFromConnect(userID, secret, key, req, "")
 }
 
+func (s *Service) studioPrepareQuoted(userID string, secret []byte, taskID string, req StudioSubmit) (*model.Task, *model.BillingOrder, error) {
+	if req.Quote.ExpiresAt <= time.Now().UnixMilli() || req.Quote.Microcredits < 0 {
+		return nil, nil, studioError(http.StatusConflict, "studio_quote_changed")
+	}
+	task, order, err := s.studioPrepare(userID, taskID, req.Generation)
+	if err != nil {
+		return nil, nil, err
+	}
+	if order == nil || order.AmountMicrocredits != req.Quote.Microcredits ||
+		!hmac.Equal([]byte(req.Quote.ID), []byte(studioQuoteSignature(secret, userID, req.Generation, req.Quote, task))) {
+		return nil, nil, studioError(http.StatusConflict, "studio_quote_changed")
+	}
+	if !studioBillableMode(order.BillingMode) {
+		return nil, nil, studioError(http.StatusUnprocessableEntity, "studio_quote_required")
+	}
+	return task, order, nil
+}
+
+// StudioValidateQuote checks the signed quote without reserving credits or persisting a task.
+func (s *Service) StudioValidateQuote(userID string, secret []byte, req StudioSubmit) (int, error) {
+	task, _, err := s.studioPrepareQuoted(userID, secret, newID(), req)
+	if err != nil {
+		return 0, err
+	}
+	var input canvasGenerationInput
+	if err := json.Unmarshal([]byte(task.InputJSON), &input); err != nil {
+		return 0, err
+	}
+	return len(input.ReferenceImages), nil
+}
+
 func (s *Service) StudioSubmitFromConnect(userID string, secret []byte, key string, req StudioSubmit, platform string) (StudioTask, error) {
 	if platform != "" && !connectorigin.ValidPlatform(platform) {
 		return StudioTask{}, BadAuthRequest("Invalid AI Connect platform")
@@ -460,19 +491,9 @@ func (s *Service) StudioSubmitFromConnect(userID string, secret []byte, key stri
 	if previous, err := s.StudioOperation(userID, key, req); err == nil || !studioNotFound(err) {
 		return previous, err
 	}
-	if req.Quote.ExpiresAt <= time.Now().UnixMilli() || req.Quote.Microcredits < 0 {
-		return StudioTask{}, studioError(http.StatusConflict, "studio_quote_changed")
-	}
-	task, order, err := s.studioPrepare(userID, studioTaskID(userID, key), req.Generation)
+	task, order, err := s.studioPrepareQuoted(userID, secret, studioTaskID(userID, key), req)
 	if err != nil {
 		return StudioTask{}, err
-	}
-	if order == nil || order.AmountMicrocredits != req.Quote.Microcredits ||
-		!hmac.Equal([]byte(req.Quote.ID), []byte(studioQuoteSignature(secret, userID, req.Generation, req.Quote, task))) {
-		return StudioTask{}, studioError(http.StatusConflict, "studio_quote_changed")
-	}
-	if !studioBillableMode(order.BillingMode) {
-		return StudioTask{}, studioError(http.StatusUnprocessableEntity, "studio_quote_required")
 	}
 	var input map[string]any
 	if err := json.Unmarshal([]byte(task.InputJSON), &input); err != nil {
