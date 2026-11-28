@@ -19,10 +19,11 @@ import (
 )
 
 type StudioAsset struct {
-	ID        string `json:"id"`
-	Kind      string `json:"kind"`
-	Name      string `json:"name"`
-	CreatedAt int64  `json:"createdAt"`
+	ID          string `json:"id"`
+	Kind        string `json:"kind"`
+	Name        string `json:"name"`
+	CreatedAt   int64  `json:"createdAt"`
+	AIGenerated bool   `json:"aiGenerated,omitempty"`
 }
 
 const studioUploadLimit = 8 << 20
@@ -98,8 +99,11 @@ func (s *Service) StudioAssetLibrary(userID, kind, query string, page int) (Stud
 		return result, err
 	}
 	for _, item := range items {
-		var payload struct{ Data any }
-		if json.Unmarshal(clientAssetListPayload(item), &payload) != nil {
+		var payload struct {
+			Data     any
+			Metadata json.RawMessage
+		}
+		if json.Unmarshal(clientAssetPayload(item), &payload) != nil {
 			continue
 		}
 		ids := []string{}
@@ -107,7 +111,15 @@ func (s *Service) StudioAssetLibrary(userID, kind, query string, page int) (Stud
 		for _, id := range ids {
 			resource, err := s.StudioAssetRecord(userID, id)
 			if err == nil && resource.Kind == item.Kind {
-				result.Assets = append(result.Assets, studioAssetView(resource, item.Title))
+				asset := studioAssetView(resource, item.Title)
+				var meta struct {
+					Source      string `json:"source"`
+					TaskID      string `json:"taskId"`
+					OutputIndex *int   `json:"outputIndex"`
+				}
+				asset.AIGenerated = json.Unmarshal(payload.Metadata, &meta) == nil && meta.Source == "generation-task" && meta.TaskID != "" &&
+					meta.OutputIndex != nil && *meta.OutputIndex >= 0 && item.ID == generationMediaAssetID(meta.TaskID, *meta.OutputIndex)
+				result.Assets = append(result.Assets, asset)
 				break
 			}
 			if err != nil && !studioNotFound(err) {

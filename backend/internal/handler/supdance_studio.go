@@ -17,6 +17,7 @@ import (
 	"yingce/backend/internal/assets"
 	"yingce/backend/internal/logging"
 	"yingce/backend/internal/service"
+	"yingce/backend/internal/supdance/connectorigin"
 )
 
 const (
@@ -79,7 +80,9 @@ func registerSupdanceStudioRoutes(r *gin.RouterGroup, svc *service.Service, secr
 			return
 		}
 	})
-	group.GET("/healthz", func(c *gin.Context) { c.JSON(http.StatusOK, gin.H{"status": "ok", "version": 2}) })
+	group.GET("/healthz", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"status": "ok", "version": 2, "quoteValidation": true})
+	})
 	business := group.Group("", func(c *gin.Context) {
 		encoded := c.GetHeader("X-Supdance-Subject")
 		if len(encoded) == 0 || len(encoded) > 172 {
@@ -101,6 +104,13 @@ func registerSupdanceStudioRoutes(r *gin.RouterGroup, svc *service.Service, secr
 			c.Abort()
 			return
 		}
+		platform := c.GetHeader("X-Supdance-Connect-Platform")
+		if platform != "" && !connectorigin.ValidPlatform(platform) {
+			failService(c, service.BadAuthRequest("Invalid AI Connect platform"))
+			c.Abort()
+			return
+		}
+		c.Request = c.Request.WithContext(connectorigin.WithPlatform(c.Request.Context(), platform))
 		c.Set(supdanceOpenAISubject, id)
 	})
 	identity := func(c *gin.Context) string { return c.GetString(supdanceOpenAISubject) }
@@ -140,6 +150,13 @@ func registerSupdanceStudioRoutes(r *gin.RouterGroup, svc *service.Service, secr
 			supdanceOpenAIResult(c, value, err)
 		}
 	})
+	business.POST("/quote/validate", func(c *gin.Context) {
+		var req service.StudioSubmit
+		if supdanceOpenAIDecode(c, &req) {
+			count, err := svc.StudioValidateQuote(identity(c), secret, req)
+			supdanceOpenAIResult(c, gin.H{"referenceCount": count}, err)
+		}
+	})
 	business.POST("/operations/:id", func(c *gin.Context) {
 		var req service.StudioSubmit
 		if supdanceOpenAIDecode(c, &req) {
@@ -168,7 +185,7 @@ func registerSupdanceStudioRoutes(r *gin.RouterGroup, svc *service.Service, secr
 			c.Status(http.StatusBadRequest)
 			return
 		}
-		value, err := svc.StudioSubmit(identity(c), secret, c.GetHeader("Idempotency-Key"), req)
+		value, err := svc.StudioSubmitFromConnect(identity(c), secret, c.GetHeader("Idempotency-Key"), req, connectorigin.Platform(c.Request.Context()))
 		supdanceOpenAIResult(c, value, err)
 	})
 	business.GET("/assets", func(c *gin.Context) {

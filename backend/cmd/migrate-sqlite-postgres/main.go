@@ -370,6 +370,7 @@ func migrations() []tableMigration {
 		migrateTable[model.Tool]("tools"),
 		migrateTable[model.ToolFavorite]("tool_favorites"),
 		migrateTable[model.User]("users"),
+		migrateTable[model.SupDanceConnectAcquisition]("supdance_connect_acquisitions"),
 		migrateTable[model.Team]("teams"),
 		migrateTable[model.TeamMembership]("team_memberships"),
 		migrateTable[model.TeamInvitation]("team_invitations"),

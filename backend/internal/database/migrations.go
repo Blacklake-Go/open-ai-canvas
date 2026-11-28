@@ -14,7 +14,7 @@ import (
 )
 
 // Upstream v1.8.7.2's migration 110 follows the published SupDance ledger.
-const CurrentSchemaVersion int64 = 113
+const CurrentSchemaVersion int64 = 114
 
 const baselineSchemaChecksum = "sha256:open-ai-canvas-schema-v1-20260830"
 const schemaMigrationAppliedAtIndexChecksum = "sha256:schema-migrations-applied-at-index-v2-20260830"
@@ -401,6 +401,23 @@ var schemaMigrations = []migration{
 			return err
 		}
 		return reconcileAgentStorageUsage(tx)
+	}},
+	{version: 114, name: "supdance_connect_attribution", checksum: "sha256:supdance-connect-attribution-v114", apply: func(tx *gorm.DB) error {
+		if err := tx.AutoMigrate(&model.SupDanceConnectAcquisition{}); err != nil {
+			return err
+		}
+		if !tx.Migrator().HasTable(&model.Task{}) {
+			return nil
+		}
+		if !tx.Migrator().HasColumn(&model.Task{}, "ConnectPlatform") {
+			if err := tx.Migrator().AddColumn(&model.Task{}, "ConnectPlatform"); err != nil {
+				return err
+			}
+		}
+		if tx.Migrator().HasIndex(&model.Task{}, "idx_tasks_connect_created") {
+			return nil
+		}
+		return tx.Migrator().CreateIndex(&model.Task{}, "idx_tasks_connect_created")
 	}},
 }
 

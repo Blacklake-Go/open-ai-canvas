@@ -66,6 +66,26 @@ func TestSupdanceStudioPrivateIngress(t *testing.T) {
 			}
 		})
 	}
+	t.Run("quote validation requires the private Studio credential and account", func(t *testing.T) {
+		const path = "/api/supdance-openai/v2/studio/quote/validate"
+		for _, test := range []struct {
+			router http.Handler
+			key    string
+			status int
+		}{
+			{public, studioKey, http.StatusNotFound},
+			{bridge, partnerKey, http.StatusUnauthorized},
+			{bridge, studioKey, http.StatusForbidden},
+		} {
+			request := httptest.NewRequest(http.MethodPost, path, strings.NewReader("{}"))
+			request.Header.Set("Authorization", "Bearer "+test.key)
+			result := httptest.NewRecorder()
+			test.router.ServeHTTP(result, request)
+			if result.Code != test.status {
+				t.Errorf("got HTTP %d, want %d", result.Code, test.status)
+			}
+		}
+	})
 	t.Run("refuses a missing credential", func(t *testing.T) {
 		t.Setenv(studioPartnerSecretFileEnv, "")
 		if _, err := NewSupdanceStudioBridge(nil); err == nil {

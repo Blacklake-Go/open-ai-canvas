@@ -270,7 +270,7 @@ func (s *Service) CompleteSocialAuthOnboarding(r *http.Request, req socialauth.C
 	if len(contexts) > 0 {
 		context = contexts[0]
 	}
-	event := auth.NewLoginLog("social_onboarding", "login", context)
+	event := auth.NewLoginLog("social_onboarding", "registration", context)
 	auth.LoginLogUser(event, user)
 	now := time.Now()
 	user.LastLoginAt = &now

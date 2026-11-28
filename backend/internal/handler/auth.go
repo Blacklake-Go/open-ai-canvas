@@ -15,6 +15,7 @@ import (
 
 	"yingce/backend/internal/model"
 	"yingce/backend/internal/service"
+	"yingce/backend/internal/supdance/connectorigin"
 
 	"github.com/gin-gonic/gin"
 )
@@ -43,7 +44,7 @@ func RegisterAuthRoutes(r *gin.RouterGroup, svc *service.Service) {
 		if !available || !enforceRateLimit(c, "register:"+c.ClientIP(), policy.Request.RegisterPerHour, time.Hour) {
 			return
 		}
-		req.LoginContext = loginRequestContext(c)
+		req.LoginContext = loginRequestContext(c, svc)
 		req.Context = c.Request.Context()
 		result, err := svc.Register(req)
 		if err != nil {
@@ -138,7 +139,7 @@ func RegisterAuthRoutes(r *gin.RouterGroup, svc *service.Service) {
 		if !enforceRateLimit(c, "login:"+c.ClientIP()+":"+subject, policy.Request.LoginAccountPerTenMinutes, 10*time.Minute) {
 			return
 		}
-		req.LoginContext = loginRequestContext(c)
+		req.LoginContext = loginRequestContext(c, svc)
 		req.Context = c.Request.Context()
 		c.Set("login_audit_handled", true)
 		result, err := svc.Login(req)
@@ -164,7 +165,7 @@ func RegisterAuthRoutes(r *gin.RouterGroup, svc *service.Service) {
 	r.GET("/auth/linuxdo/callback", rejectedLoginAudit(svc, "linuxdo"), linuxDOCallbackHandler(svc))
 	registerOIDCRoutes(r, svc)
 	r.POST("/auth/logout", func(c *gin.Context) {
-		if err := svc.LogoutForExpectedUser(sessionCookie(c), c.GetHeader("X-Canvas-Expected-User"), loginRequestContext(c)); err != nil {
+		if err := svc.LogoutForExpectedUser(sessionCookie(c), c.GetHeader("X-Canvas-Expected-User"), loginRequestContext(c, svc)); err != nil {
 			failService(c, err)
 			return
 		}
@@ -235,14 +236,14 @@ func linuxDOCallbackHandler(svc *service.Service) gin.HandlerFunc {
 		}
 		reauthentication, stateErr := svc.LinuxDOReauthenticationState(c.Query("state"))
 		if stateErr != nil {
-			if err := svc.RecordRejectedLogin("linuxdo", loginRequestContext(c), 400); err != nil {
+			if err := svc.RecordRejectedLogin("linuxdo", loginRequestContext(c, svc), 400); err != nil {
 				log.Printf("OAuth rejected login audit write failed: error=%v", err)
 			}
 			c.Redirect(http.StatusFound, "/login?oauth_error="+url.QueryEscape("无法读取身份验证状态，请重试"))
 			return
 		}
 		c.Set("login_audit_handled", true)
-		result, err := svc.CompleteLinuxDOLogin(c.Query("state"), c.Query("code"), sessionCookie(c), loginRequestContext(c))
+		result, err := svc.CompleteLinuxDOLogin(c.Query("state"), c.Query("code"), sessionCookie(c), loginRequestContext(c, svc))
 		if err != nil {
 			if reauthentication {
 				c.Redirect(http.StatusFound, "/settings?section=profile&reauth=error")
@@ -693,6 +694,9 @@ func setSessionCookie(c *gin.Context, value string, maxAge int) {
 		SameSite: http.SameSiteLaxMode,
 		Secure:   secure,
 	})
+	if _, err := c.Cookie(connectorigin.CookieName); err == nil && maxAge > 0 {
+		writeSupDanceConnectCookie(c, "", -1)
+	}
 }
 
 func clearSessionCookie(c *gin.Context) {

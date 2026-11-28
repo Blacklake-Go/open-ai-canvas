@@ -145,6 +145,12 @@ Waffo Pancake 的充值入口默认并排显示微信支付和支付宝图标。
 - 时间线编辑器、字幕、短剧精剪和内置 editor 插件按要求保留，不接受上游删除；扩展节点 Markdown、HTML、SVG、图表、对比保持原注册。登记于 `supdance-canvas-timeline-editor`。
 - 这是源码集成候选，不代表数据库迁移、发布或生产验收完成。逐项处理和验证边界见[源码合并记录](./UPSTREAM_V1_8_4_1_SOURCE_MERGE.md)。
 
+## SupDance AI Connect 集成目录
+
+AI Connect 的公开目录通过 `/integrations` 读取候选网关的注册表。接缝登记于 `supdance-ai-connect`。来源链接由主站签发匿名首次访问凭据。WorkBuddy 的 Buddy 首页、侧栏、专家和技能各有入口。真实注册会话和 Studio 任务保留平台归因，结算数字来自原支付订单。`/admin/ai-connect` 显示官网近期数据和已导入的宿主累计快照。迁移与时间口径见 [数据库说明](../content/docs/backend/backend-database.mdx)。
+
+目录中的安装按钮打开 `?platform=<id>` 的八语站内指南。WorkBuddy 指南说明 OAuth 连接器、Buddy 应用、专家和技能的不同用法，并链接各自的平台文档。候选指南明确提示需要验收环境提供的地址或安装包。指南中的官网入口按 `integrations` 记来源。
+
 ## OpenAI Supdance 插件业务桥接
 
 独立 Supdance 插件通过 `/api/supdance-openai/v1` 访问主站。服务凭据由宿主注入，按账号校验项目与画布归属。画布追加分镜前绑定预览、版本和用户，提交沿用原生变更回执。后端无数据迁移。审核文本使用主站任务和积分预授权，仅在同时配置审核账号和模型时开放。部署及验收见 [OpenAI 插件业务桥接](./OPENAI_PLUGIN_BRIDGE.md)。

@@ -18,6 +18,7 @@ import (
 // task ID or bypass the quoted-charge ceiling through the public tasks API.
 type taskAdmission struct {
 	MusicCoverSelection *music.CoverSelection
+	ConnectPlatform     string
 	ID                  string
 	MaxCharge           int64
 	MusicOperation      string
@@ -216,6 +217,7 @@ func (s *Service) CreateTask(userID string, req CreateTaskRequest) (*model.Task,
 	}
 	if req.admission != nil {
 		task.ID = req.admission.ID
+		task.ConnectPlatform = req.admission.ConnectPlatform
 		task.AgentRunID = req.admission.AgentRunID
 		task.GenerationID = req.admission.GenerationID
 		task.ApprovalID = req.admission.ApprovalID

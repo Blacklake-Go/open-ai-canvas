@@ -22,6 +22,7 @@ import (
 	"yingce/backend/internal/kernel"
 	"yingce/backend/internal/model"
 	"yingce/backend/internal/repository"
+	"yingce/backend/internal/supdance/connectorigin"
 )
 
 const studioChannelModelPrefix = "channel-"
@@ -449,22 +450,50 @@ func (s *Service) StudioFindTask(userID, key string) (StudioTask, error) {
 }
 
 func (s *Service) StudioSubmit(userID string, secret []byte, key string, req StudioSubmit) (StudioTask, error) {
-	if previous, err := s.StudioOperation(userID, key, req); err == nil || !studioNotFound(err) {
-		return previous, err
-	}
+	return s.StudioSubmitFromConnect(userID, secret, key, req, "")
+}
+
+func (s *Service) studioPrepareQuoted(userID string, secret []byte, taskID string, req StudioSubmit) (*model.Task, *model.BillingOrder, error) {
 	if req.Quote.ExpiresAt <= time.Now().UnixMilli() || req.Quote.Microcredits < 0 {
-		return StudioTask{}, studioError(http.StatusConflict, "studio_quote_changed")
+		return nil, nil, studioError(http.StatusConflict, "studio_quote_changed")
 	}
-	task, order, err := s.studioPrepare(userID, studioTaskID(userID, key), req.Generation)
+	task, order, err := s.studioPrepare(userID, taskID, req.Generation)
 	if err != nil {
-		return StudioTask{}, err
+		return nil, nil, err
 	}
 	if order == nil || order.AmountMicrocredits != req.Quote.Microcredits ||
 		!hmac.Equal([]byte(req.Quote.ID), []byte(studioQuoteSignature(secret, userID, req.Generation, req.Quote, task))) {
-		return StudioTask{}, studioError(http.StatusConflict, "studio_quote_changed")
+		return nil, nil, studioError(http.StatusConflict, "studio_quote_changed")
 	}
 	if !studioBillableMode(order.BillingMode) {
-		return StudioTask{}, studioError(http.StatusUnprocessableEntity, "studio_quote_required")
+		return nil, nil, studioError(http.StatusUnprocessableEntity, "studio_quote_required")
+	}
+	return task, order, nil
+}
+
+// StudioValidateQuote checks the signed quote without reserving credits or persisting a task.
+func (s *Service) StudioValidateQuote(userID string, secret []byte, req StudioSubmit) (int, error) {
+	task, _, err := s.studioPrepareQuoted(userID, secret, newID(), req)
+	if err != nil {
+		return 0, err
+	}
+	var input canvasGenerationInput
+	if err := json.Unmarshal([]byte(task.InputJSON), &input); err != nil {
+		return 0, err
+	}
+	return len(input.ReferenceImages), nil
+}
+
+func (s *Service) StudioSubmitFromConnect(userID string, secret []byte, key string, req StudioSubmit, platform string) (StudioTask, error) {
+	if platform != "" && !connectorigin.ValidPlatform(platform) {
+		return StudioTask{}, BadAuthRequest("Invalid AI Connect platform")
+	}
+	if previous, err := s.StudioOperation(userID, key, req); err == nil || !studioNotFound(err) {
+		return previous, err
+	}
+	task, order, err := s.studioPrepareQuoted(userID, secret, studioTaskID(userID, key), req)
+	if err != nil {
+		return StudioTask{}, err
 	}
 	var input map[string]any
 	if err := json.Unmarshal([]byte(task.InputJSON), &input); err != nil {
@@ -484,6 +513,7 @@ func (s *Service) StudioSubmit(userID string, secret []byte, key string, req Stu
 		return StudioTask{}, err
 	}
 	task.InputJSON, task.SubmissionHash = string(encoded), studioRequestHash(req)
+	task.ConnectPlatform = platform
 	task.BillingOrderID, task.AuthorizedChargeMicrocredits = order.ID, order.AmountMicrocredits
 	order.ChargeLimitSet, order.ChargeLimitMicrocredits = true, order.AmountMicrocredits
 	policy, err := s.RuntimePolicy()
@@ -617,7 +647,9 @@ func (s *Service) studioTaskView(task model.Task) (StudioTask, error) {
 			if err != nil || resource.Kind != view.Kind {
 				continue
 			}
-			view.Assets = append(view.Assets, studioAssetView(resource, generationMediaAssetTitle(task, resource.Kind, index, len(ids))))
+			asset := studioAssetView(resource, generationMediaAssetTitle(task, resource.Kind, index, len(ids)))
+			asset.AIGenerated = true
+			view.Assets = append(view.Assets, asset)
 		}
 	}
 	if task.Status == model.TaskStatusFailed {

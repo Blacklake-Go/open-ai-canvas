@@ -11,6 +11,7 @@ import (
 	"image"
 	"image/png"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -25,6 +26,7 @@ import (
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
+	"yingce/backend/internal/auth"
 	"yingce/backend/internal/database"
 	"yingce/backend/internal/model"
 	"yingce/backend/internal/repository"
@@ -32,7 +34,7 @@ import (
 )
 
 // The HTTP bridge, worker, model protocol, media library and ledger are real.
-// The plugin harness supplies identities and the local upstream supplies PNG bytes.
+// The candidate matrix uses a website-issued session and an isolated media provider.
 func TestSupdanceStudioLiveBridge(t *testing.T) {
 	root := os.Getenv("SUPDANCE_STUDIO_PLUGIN_TEST_ROOT")
 	if root == "" {
@@ -58,8 +60,13 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	conn.SetMaxOpenConns(1)
 	t.Cleanup(func() { _ = conn.Close() })
 	if err := db.AutoMigrate(database.Models()...); err != nil {
+		t.Fatal(err)
+	}
+	// Keep this fixture's network I/O confined to the local model supplier.
+	if err := db.Create(&model.SystemSetting{Key: "inspiration_feed", ValueJSON: `{"enabled":false}`}).Error; err != nil {
 		t.Fatal(err)
 	}
 	var picture bytes.Buffer
@@ -67,7 +74,7 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 		t.Fatal(err)
 	}
 	const fixtureReference = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aJ1sAAAAASUVORK5CYII="
-	var productCalls, partialCalls, shotCalls, failedCalls atomic.Int32
+	var productCalls, partialCalls, shotCalls, workbuddyShotCalls, failedCalls atomic.Int32
 	var videoCreates, videoPolls, videoFiles atomic.Int32
 	var musicCreates, musicPolls, musicFiles atomic.Int32
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
@@ -172,6 +179,8 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 			partialCalls.Add(1)
 		case err == nil && prompt == "Courier portrait for the first shot." && bytes.Equal(data, picture.Bytes()):
 			shotCalls.Add(1)
+		case err == nil && prompt == "WorkBuddy courier storyboard frame." && bytes.Equal(data, picture.Bytes()):
+			workbuddyShotCalls.Add(1)
 		case err == nil && prompt == "Reject this test frame." && bytes.Equal(data, picture.Bytes()):
 			failedCalls.Add(1)
 			w.Header().Set("Content-Type", "application/json")
@@ -231,7 +240,15 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	websiteAuth := gin.New()
+	websiteAPI := websiteAuth.Group("/api")
+	RegisterAuthRoutes(websiteAPI, svc)
+	registerSupDanceConnectRoutes(websiteAPI, svc)
 	bridge := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet && (r.URL.Path == "/api/auth/session" || r.URL.Path == "/api/public/ai-connect/start") {
+			websiteAuth.ServeHTTP(w, r)
+			return
+		}
 		if r.Method != http.MethodPost || r.URL.Path != "/api/supdance-openai/v2/studio/quote" {
 			router.ServeHTTP(w, r)
 			return
@@ -328,6 +345,165 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 	if len(history) != 6 || recovered["image"] != 3 || recovered["video"] != 1 || recovered["audio"] != 1 {
 		t.Fatalf("expected Studio history to restore completed assets and their billing, got %d tasks (%v)", len(history), recovered)
 	}
+	t.Run("ConnectOAuth", func(t *testing.T) {
+		password := "Studio" + "-Local-QA-48"
+		hash, err := auth.HashPassword(password)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := db.Model(&model.User{}).Where("id = ?", "alice").Update("password_hash", hash).Error; err != nil {
+			t.Fatal(err)
+		}
+		session, err := svc.Login(service.LoginRequest{Context: t.Context(), Username: "alice", Password: password})
+		if err != nil {
+			t.Fatal(err)
+		}
+		reference, err := base64.StdEncoding.DecodeString(fixtureReference)
+		if err != nil {
+			t.Fatal(err)
+		}
+		asset, err := svc.StudioUpload("alice", "image/png", "workbuddy-reference.png", reference)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var balanceBefore model.CreditAccount
+		if err := db.First(&balanceBefore, "user_id = ?", "alice").Error; err != nil {
+			t.Fatal(err)
+		}
+		input := map[string]any{
+			"bridge": bridge.URL + "/api/supdance-openai", "studioSecret": secretHex, "partnerSecret": partnerSecretHex,
+			"session": session.Session, "referenceId": asset.ID, "projectId": project.ID, "shotId": websiteEpisode.Shots[0].ID,
+			"castAssetId": castAsset.ID, "videoSHA256": hex.EncodeToString(videoDigest[:]),
+		}
+		timeout := 145 * time.Second
+		if os.Getenv("SUPDANCE_CONNECT_APP_BROWSER_EVIDENCE") != "" {
+			timeout += 45 * time.Second
+		}
+		runBatch := func(pattern string) {
+			t.Helper()
+			// All candidates use the same account and share its request budget with the website checks.
+			wait := max(svc.RequestRetryAfter(t.Context(), "supdance-studio:alice", time.Minute),
+				svc.RequestRetryAfter(t.Context(), "supdance-openai:alice", time.Minute))
+			t.Logf("Waiting %s for a fresh request window before %s", wait.Round(time.Second), pattern)
+			timer := time.NewTimer(wait)
+			defer timer.Stop()
+			select {
+			case <-timer.C:
+			case <-t.Context().Done():
+				t.Fatal(t.Context().Err())
+			}
+			payload, err := json.Marshal(input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			ctx, cancel := context.WithTimeout(t.Context(), timeout)
+			defer cancel()
+			cmd := exec.CommandContext(ctx, bun, "test", "test/issuer.test.ts", "--test-name-pattern", pattern)
+			cmd.Env = append(os.Environ(), "SUPDANCE_CONNECT_LIVE_TEST=1")
+			cmd.Dir = root
+			cmd.Stdin = bytes.NewReader(payload)
+			if out, err := cmd.CombinedOutput(); err != nil {
+				t.Fatalf("Candidate OAuth and Studio validation failed: %v\n%s", err, out)
+			} else {
+				t.Log(strings.TrimSpace(string(out)))
+			}
+		}
+		runBatch("/ai-connect-(doubao|workbuddy|grok|deepseek) binds")
+		var first model.Task
+		if err := db.First(&first, "connect_platform = ?", "doubao").Error; err != nil {
+			t.Fatal(err)
+		}
+		image, err := svc.StudioTask("alice", first.ID)
+		if err != nil || len(image.Assets) != 1 {
+			t.Fatalf("expected a persisted first candidate image before the next batch, got %d assets (%v)", len(image.Assets), err)
+		}
+		input["firstCandidateImage"] = map[string]string{"taskId": image.ID, "assetId": image.Assets[0].ID}
+		runBatch("/ai-connect-(qoder|antigravity|trae|traework) binds")
+		if got := productCalls.Load(); got != 9 || workbuddyShotCalls.Load() != 1 {
+			t.Fatalf("expected one product request per candidate, one website request and one WorkBuddy shot, got %d product requests and %d WorkBuddy shots", got, workbuddyShotCalls.Load())
+		}
+		if creates, polls, files := videoCreates.Load(), videoPolls.Load(), videoFiles.Load(); creates != 2 || polls != 2 || files != 2 {
+			t.Fatalf("expected one additional WorkBuddy video create, poll and stored file, got %d/%d/%d total", creates, polls, files)
+		}
+		var created []model.Project
+		if err := db.Where("user_id = ? AND name = ?", "alice", "WorkBuddy night train").Find(&created).Error; err != nil {
+			t.Fatal(err)
+		}
+		if len(created) != 1 {
+			t.Fatalf("expected the WorkBuddy project to be created once, got %d", len(created))
+		}
+		if _, err := svc.DramaSummary("alice", created[0].ID); err != nil {
+			t.Fatalf("website did not recognize the WorkBuddy short drama: %v", err)
+		}
+		var rows []model.Task
+		if err := db.Where("connect_platform <> ''").Find(&rows).Error; err != nil {
+			t.Fatal(err)
+		}
+		if len(rows) != 10 {
+			t.Fatalf("expected ten attributed candidate tasks, got %d", len(rows))
+		}
+		expectedCharges := map[string]map[int64]int{
+			"antigravity": {100: 1},
+			"deepseek":    {100: 1},
+			"doubao":      {100: 1},
+			"grok":        {100: 1},
+			"qoder":       {100: 1},
+			"trae":        {100: 1},
+			"traework":    {100: 1},
+			"workbuddy":   {100: 2, 200: 1},
+		}
+		charges := make(map[string]map[int64]int, len(expectedCharges))
+		orderIDs := make(map[string]bool, len(rows))
+		var totalCharge int64
+		for _, row := range rows {
+			if row.UserID != "alice" || row.Status != model.TaskStatusSucceeded {
+				t.Fatalf("%s task did not succeed for the authorized website account", row.ConnectPlatform)
+			}
+			var settled model.BillingOrder
+			if err := db.First(&settled, "id = ?", row.BillingOrderID).Error; err != nil {
+				t.Fatal(err)
+			}
+			if settled.UserID != row.UserID || settled.Status != model.BillingStatusSettled ||
+				settled.ActualAmountMicrocredits != row.AuthorizedChargeMicrocredits || orderIDs[settled.ID] {
+				t.Fatalf("%s task did not settle its authorized charge in a distinct website order", row.ConnectPlatform)
+			}
+			orderIDs[settled.ID] = true
+			var consumption []model.CreditLedgerEntry
+			if err := db.Where("billing_order_id = ? AND type = ?", settled.ID, model.CreditLedgerConsume).Find(&consumption).Error; err != nil {
+				t.Fatal(err)
+			}
+			if len(consumption) != 1 || consumption[0].AccountID != balanceBefore.ID ||
+				consumption[0].AmountMicrocredits != -settled.ActualAmountMicrocredits {
+				t.Fatalf("%s task did not debit the authorized account exactly once", row.ConnectPlatform)
+			}
+			totalCharge += settled.ActualAmountMicrocredits
+			if charges[row.ConnectPlatform] == nil {
+				charges[row.ConnectPlatform] = make(map[int64]int)
+			}
+			charges[row.ConnectPlatform][settled.ActualAmountMicrocredits]++
+		}
+		for platform, expected := range expectedCharges {
+			if !maps.Equal(charges[platform], expected) {
+				t.Fatalf("expected charges %v for %s, got %v", expected, platform, charges[platform])
+			}
+		}
+		var orderCount int64
+		if err := db.Model(&model.BillingOrder{}).Where("user_id = ?", "alice").Count(&orderCount).Error; err != nil {
+			t.Fatal(err)
+		}
+		if orderCount != int64(len(orders)+len(rows)) {
+			t.Fatalf("candidate retries or project creation produced unexpected ledger entries, got %d total", orderCount)
+		}
+		var balanceAfter model.CreditAccount
+		if err := db.First(&balanceAfter, "id = ?", balanceBefore.ID).Error; err != nil {
+			t.Fatal(err)
+		}
+		if balanceAfter.AvailableMicrocredits != balanceBefore.AvailableMicrocredits-totalCharge ||
+			balanceAfter.ReservedMicrocredits != balanceBefore.ReservedMicrocredits {
+			t.Fatalf("candidate submissions changed the wallet by %d microcredits with %d remaining reserved", balanceBefore.AvailableMicrocredits-balanceAfter.AvailableMicrocredits, balanceAfter.ReservedMicrocredits)
+		}
+		t.Logf("Verified ten distinct, attributed website settlements across eight candidates and a wallet debit of %d microcredits", totalCharge)
+	})
 }
 
 func makeStudioFixtureVideo(t *testing.T) []byte {

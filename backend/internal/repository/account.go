@@ -77,6 +77,9 @@ func (r *Repository) createAuthSessionForUser(expected *model.User, identity *mo
 			if err := tx.Create(event).Error; err != nil {
 				return err
 			}
+			if err := recordConnectAcquisition(tx, current, event); err != nil {
+				return err
+			}
 		}
 		return nil
 	})

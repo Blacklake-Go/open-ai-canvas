@@ -109,7 +109,7 @@ func registerWechatRoutes(r *gin.RouterGroup, svc *service.Service) {
 		}
 		setWechatCookie(c, wechatStateCookie, "", -1)
 		c.Set("login_audit_handled", true)
-		result, err := svc.CompleteWechatLogin(c.Request.Context(), state, c.Query("code"), sessionCookie(c), loginRequestContext(c))
+		result, err := svc.CompleteWechatLogin(c.Request.Context(), state, c.Query("code"), sessionCookie(c), loginRequestContext(c, svc))
 		if err != nil {
 			if result != nil && result.ProfileOperation != "" {
 				c.Redirect(http.StatusFound, "/settings?section=profile&"+result.ProfileOperation+"=error")
@@ -169,7 +169,7 @@ func registerWechatRoutes(r *gin.RouterGroup, svc *service.Service) {
 			failService(c, err)
 			return
 		}
-		req.LoginContext = loginRequestContext(c)
+		req.LoginContext = loginRequestContext(c, svc)
 		req.Context = c.Request.Context()
 		result, err := svc.CompleteWechatRegistration(ticket, req)
 		if err != nil {

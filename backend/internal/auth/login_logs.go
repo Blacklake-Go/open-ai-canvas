@@ -7,11 +7,13 @@ import (
 	"unicode"
 	"yingce/backend/internal/kernel"
 	"yingce/backend/internal/model"
+	"yingce/backend/internal/supdance/connectorigin"
 )
 
 type LoginContext struct {
-	IP        string
-	UserAgent string
+	IP            string
+	UserAgent     string
+	ConnectOrigin connectorigin.Touch
 }
 
 func loginLogText(value string, max int) string {
@@ -47,7 +49,8 @@ func MaskLoginAccount(account string) string {
 }
 
 func NewLoginLog(method, source string, context LoginContext) *model.LoginLog {
-	return &model.LoginLog{ID: kernel.NewID(), Event: "login", Method: method, Source: source, Result: "success", IP: loginLogText(context.IP, 64), UserAgent: loginLogText(context.UserAgent, 512), CreatedAt: time.Now().UTC()}
+	return &model.LoginLog{ID: kernel.NewID(), Event: "login", Method: method, Source: source, Result: "success", IP: loginLogText(context.IP, 64), UserAgent: loginLogText(context.UserAgent, 512), CreatedAt: time.Now().UTC(),
+		ConnectPlatform: context.ConnectOrigin.Platform, ConnectSurface: context.ConnectOrigin.Surface, ConnectTouchAt: context.ConnectOrigin.At}
 }
 
 func LoginLogUser(event *model.LoginLog, user *model.User) {

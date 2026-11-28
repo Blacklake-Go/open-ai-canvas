@@ -81,6 +81,8 @@ const AupPage = lazy(() => import("@/supdance/pages/legal/aup-page"));
 const LegalHubPage = lazy(() => import("@/supdance/pages/legal/legal-hub-page"));
 const PublicHtmlViewerPage = lazy(() => import("@/supdance/pages/html-viewer/public-html-page"));
 const McpPage = lazy(() => import("@/supdance/pages/mcp/mcp-page"));
+const IntegrationsPage = lazy(() => import("@/supdance/pages/integrations/integrations-page"));
+const ConnectOverviewPage = lazyAdminPage(() => import("@/supdance/pages/integrations/connect-overview-page"));
 const AssetsPage = workspaceRoutePages.assets;
 const LoginPage = preloadableLazy(() => import("@/pages/auth/login"));
 const RegisterPage = preloadableLazy(() => import("@/pages/auth/register"));
@@ -222,6 +224,7 @@ const routes: RouteObject[] = [
     { path: "/acceptable-use", element: <Navigate to="/aup" replace /> },
     { path: "/legal", element: fullScreenDeferred(<LegalHubPage />), errorElement: <RouteErrorPage /> },
     { path: "/mcp", element: fullScreenDeferred(<McpPage />), errorElement: <RouteErrorPage /> },
+    { path: "/integrations", element: fullScreenDeferred(<IntegrationsPage />), errorElement: <RouteErrorPage /> },
     { path: "/inspirations", element: <Navigate to="/create" replace /> },
     { path: "/about", element: fullScreenDeferred(<PublicHtmlViewerPage fixedSlug="about" />), errorElement: <RouteErrorPage /> },
     { path: "/p/:slug", element: fullScreenDeferred(<PublicHtmlViewerPage />), errorElement: <RouteErrorPage /> },
@@ -372,6 +375,7 @@ const routes: RouteObject[] = [
                 children: [
                     { index: true, element: <AnalyticsPage /> },
                     { path: "traffic", element: <TrafficPage /> },
+                    { path: "ai-connect", element: <ConnectOverviewPage /> },
                     { path: "users", element: <UsersPage /> },
                     { path: "user-groups", element: <UserGroupsPage /> },
                     { path: "login-logs", element: <LoginLogsPage /> },

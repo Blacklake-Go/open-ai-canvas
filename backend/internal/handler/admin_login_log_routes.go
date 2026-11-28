@@ -3,12 +3,14 @@ package handler
 import (
 	"log"
 	"yingce/backend/internal/service"
+	"yingce/backend/internal/supdance/connectorigin"
 
 	"github.com/gin-gonic/gin"
 )
 
-func loginRequestContext(c *gin.Context) service.LoginContext {
-	return service.LoginContext{IP: c.ClientIP(), UserAgent: c.Request.UserAgent()}
+func loginRequestContext(c *gin.Context, svc *service.Service) service.LoginContext {
+	cookie, _ := c.Cookie(connectorigin.CookieName)
+	return service.LoginContext{IP: c.ClientIP(), UserAgent: c.Request.UserAgent(), ConnectOrigin: svc.SupDanceConnectOrigin(cookie)}
 }
 
 // 补充 JSON 校验和频控等在认证域调用之前被拒绝的请求；不读取或保存原始请求正文。
@@ -18,7 +20,7 @@ func rejectedLoginAudit(svc *service.Service, method string) gin.HandlerFunc {
 		if c.Writer.Status() < 400 || c.GetBool("login_audit_handled") {
 			return
 		}
-		if err := svc.RecordRejectedLogin(method, loginRequestContext(c), c.Writer.Status()); err != nil {
+		if err := svc.RecordRejectedLogin(method, loginRequestContext(c, svc), c.Writer.Status()); err != nil {
 			log.Printf("rejected login audit write failed: method=%s status=%d error=%v", method, c.Writer.Status(), err)
 		}
 	}
