@@ -14,6 +14,7 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 	"yingce/backend/internal/model"
+	"yingce/backend/internal/supdance/connectorigin"
 	"yingce/backend/internal/supdance/music"
 )
 
@@ -284,7 +285,7 @@ func (s *Service) submitSiteMusicTask(ctx context.Context, userID string, req mu
 	}
 	input["prompt"] = prompt
 	task, err := s.CreateTask(userID, CreateTaskRequest{Type: "canvas_audio", Operation: "audio", Model: selected.ModelKey, Prompt: prompt,
-		admission: &taskAdmission{ID: id, MaxCharge: *req.QuotedMicrocredits, MusicOperation: req.Operation},
+		admission: &taskAdmission{ID: id, MaxCharge: *req.QuotedMicrocredits, MusicOperation: req.Operation, ConnectPlatform: connectorigin.Platform(ctx)},
 		Input:     input,
 	})
 	if err != nil {

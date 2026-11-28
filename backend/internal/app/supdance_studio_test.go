@@ -91,7 +91,7 @@ func TestStudioProductQuoteReservationAndReferences(t *testing.T) {
 	var wait sync.WaitGroup
 	for range 2 {
 		wait.Go(func() {
-			view, err := svc.StudioSubmit("user", secret, "same-operation", submit)
+			view, err := svc.StudioSubmitFromConnect("user", secret, "same-operation", submit, "workbuddy")
 			if err != nil || view.ID != studioTaskID("user", "same-operation") || view.Billing != "reserved" {
 				t.Errorf("submit: %+v %v", view, err)
 			}
@@ -101,6 +101,9 @@ func TestStudioProductQuoteReservationAndReferences(t *testing.T) {
 	stored, err := svc.repo.TaskForUser("user", studioTaskID("user", "same-operation"))
 	if err != nil {
 		t.Fatal(err)
+	}
+	if stored.ConnectPlatform != "workbuddy" {
+		t.Fatalf("stored platform = %q", stored.ConnectPlatform)
 	}
 	if _, err := svc.StudioFindTask("other", "same-operation"); !studioNotFound(err) {
 		t.Fatalf("cross-account task recovery: %v", err)

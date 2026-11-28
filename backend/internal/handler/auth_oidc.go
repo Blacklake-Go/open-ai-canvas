@@ -48,7 +48,7 @@ func registerOIDCRoutes(r *gin.RouterGroup, svc *service.Service) {
 		}
 		setOIDCStateCookie(c, "", -1)
 		c.Set("login_audit_handled", true)
-		result, err := svc.CompleteOIDCLogin(c.Request.Context(), state, c.Query("code"), loginRequestContext(c))
+		result, err := svc.CompleteOIDCLogin(c.Request.Context(), state, c.Query("code"), loginRequestContext(c, svc))
 		if err != nil {
 			message := "OIDC 登录失败，请重试"
 			var appErr *kernel.AppError

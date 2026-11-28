@@ -17,6 +17,7 @@ import (
 	"yingce/backend/internal/assets"
 	"yingce/backend/internal/logging"
 	"yingce/backend/internal/service"
+	"yingce/backend/internal/supdance/connectorigin"
 )
 
 const (
@@ -101,6 +102,13 @@ func registerSupdanceStudioRoutes(r *gin.RouterGroup, svc *service.Service, secr
 			c.Abort()
 			return
 		}
+		platform := c.GetHeader("X-Supdance-Connect-Platform")
+		if platform != "" && !connectorigin.ValidPlatform(platform) {
+			failService(c, service.BadAuthRequest("Invalid AI Connect platform"))
+			c.Abort()
+			return
+		}
+		c.Request = c.Request.WithContext(connectorigin.WithPlatform(c.Request.Context(), platform))
 		c.Set(supdanceOpenAISubject, id)
 	})
 	identity := func(c *gin.Context) string { return c.GetString(supdanceOpenAISubject) }
@@ -168,7 +176,7 @@ func registerSupdanceStudioRoutes(r *gin.RouterGroup, svc *service.Service, secr
 			c.Status(http.StatusBadRequest)
 			return
 		}
-		value, err := svc.StudioSubmit(identity(c), secret, c.GetHeader("Idempotency-Key"), req)
+		value, err := svc.StudioSubmitFromConnect(identity(c), secret, c.GetHeader("Idempotency-Key"), req, connectorigin.Platform(c.Request.Context()))
 		supdanceOpenAIResult(c, value, err)
 	})
 	business.GET("/assets", func(c *gin.Context) {

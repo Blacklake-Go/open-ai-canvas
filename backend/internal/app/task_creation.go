@@ -16,14 +16,15 @@ import (
 // Internal admission constraints are not JSON fields. Callers cannot select a
 // task ID or bypass the quoted-charge ceiling through the public tasks API.
 type taskAdmission struct {
-	ID             string
-	MaxCharge      int64
-	MusicOperation string
-	AgentRunID     string
-	GenerationID   string
-	ApprovalID     string
-	NonBillable    bool
-	RequireBilling bool
+	ConnectPlatform string
+	ID              string
+	MaxCharge       int64
+	MusicOperation  string
+	AgentRunID      string
+	GenerationID    string
+	ApprovalID      string
+	NonBillable     bool
+	RequireBilling  bool
 }
 
 // CreateTask 收敛任务进入系统前的 admission 流程：输入标准化、逻辑模型路由、
@@ -207,6 +208,7 @@ func (s *Service) CreateTask(userID string, req CreateTaskRequest) (*model.Task,
 	}
 	if req.admission != nil {
 		task.ID = req.admission.ID
+		task.ConnectPlatform = req.admission.ConnectPlatform
 		task.AgentRunID = req.admission.AgentRunID
 		task.GenerationID = req.admission.GenerationID
 		task.ApprovalID = req.admission.ApprovalID

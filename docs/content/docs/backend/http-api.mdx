@@ -5,6 +5,13 @@ description: 信封、错误码与 OpenAPI
 
 # HTTP API 合同
 
+## SupDance AI Connect 入口和归因
+
+- `GET /api/public/ai-connect/start` 接受 `platform`、`surface` 与 `destination`。目标从 `create`、`login`、`workspace` 选择。返回 `303` 到固定站内路径，附标准来源参数。首次匿名导航保存有效期 30 天的签名 Cookie。
+- `GET /api/admin/ai-connect/overview` 要求管理员会话，接受 `from`、`to` 两个 UTC 自然日（`YYYY-MM-DD`），尾日包含在统计范围。默认最近 30 天，最长 93 天。响应 `to` 是区间的排他上界。`platforms` 是官网业务聚合。`host` 为只读配置 `SUPDANCE_CONNECT_HOST_METRICS_FILE` 提供的宿主快照，快照缺失时返回 `null`。快照时间为 Unix 秒。
+- 私有 Studio 桥根据服务端设置的 `X-Supdance-Connect-Platform` 记录平台。桥的服务凭据与账户校验仍按 Studio 规则执行。
+- 官网后台展示已入账订单金额及连接器直接提交的任务。宿主安装转化率只读取可核验的同安装队列数据。
+
 ## 团队空间
 
 以下接口均在 `/api` 下，使用登录 Cookie。`teamId`、`membershipId`、素材 ID 只用于定位；操作权限由服务端根据当前账号及其有效成员关系决定。成员不能访问其他团队或冒用所有者，待处理邀请不授予读取权限。

@@ -23,6 +23,16 @@
     "baseCommit": "259e7e3fba0b6f70ac3cfd65941c3ca345d60249"
   },
   "coupledUpstreamFiles": [
+    "backend/internal/app/supdance_music_site.go",
+    "backend/internal/app/supdance_social_auth_plugin.go",
+    "backend/internal/app/supdance_studio_media.go",
+    "backend/internal/auth/login_logs.go",
+    "backend/internal/handler/admin_login_log_routes.go",
+    "backend/internal/handler/auth_oidc.go",
+    "backend/internal/handler/auth_wechat.go",
+    "backend/internal/handler/supdance_studio.go",
+    "backend/internal/model/models_login_log.go",
+    "backend/internal/model/models_task.go",
     "web/build/startup-chunks.ts",
     "web/src/main.tsx",
     "web/src/lib/module-preload.ts",

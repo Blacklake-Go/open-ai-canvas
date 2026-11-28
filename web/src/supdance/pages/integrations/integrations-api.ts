@@ -13,6 +13,6 @@ export function loadIntegrations(signal: AbortSignal) {
 }
 
 export function integrationDestination(platform: Integration) {
-    const query = new URLSearchParams({ utm_source: platform.id, utm_medium: "ai_connector" });
-    return "/create?" + query.toString();
+    const query = new URLSearchParams({ platform: platform.id, surface: "integrations" });
+    return "/api/public/ai-connect/start?" + query.toString();
 }

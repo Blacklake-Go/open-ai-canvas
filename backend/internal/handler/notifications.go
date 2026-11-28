@@ -52,7 +52,7 @@ func registerNotificationRoutes(r *gin.RouterGroup, svc *service.Service) {
 		if !enforceRateLimit(c, "verification-login:"+c.ClientIP(), 30, time.Hour) {
 			return
 		}
-		req.LoginContext = loginRequestContext(c)
+		req.LoginContext = loginRequestContext(c, svc)
 		req.Context = c.Request.Context()
 		c.Set("login_audit_handled", true)
 		result, err := svc.LoginVerification(req)

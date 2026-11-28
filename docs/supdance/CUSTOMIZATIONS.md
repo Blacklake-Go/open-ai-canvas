@@ -147,7 +147,7 @@ Waffo Pancake 的充值入口默认并排显示微信支付和支付宝图标。
 
 ## SupDance AI Connect 集成目录
 
-AI Connect 的公开目录通过 `/integrations` 读取候选网关的注册表。主站路由接缝登记于 `supdance-ai-connect`。目录中的来源链接沿用官网创作页，候选集成按实际验收状态展示。
+AI Connect 的公开目录通过 `/integrations` 读取候选网关的注册表。接缝登记于 `supdance-ai-connect`。来源链接由主站签发匿名首次访问凭据。WorkBuddy 的 Buddy 首页、侧栏、专家和技能各有入口。真实注册会话和 Studio 任务保留平台归因，结算数字来自原支付订单。`/admin/ai-connect` 显示官网近期数据和已导入的宿主累计快照。迁移与时间口径见 [数据库说明](../content/docs/backend/backend-database.mdx)。
 
 ## OpenAI Supdance 插件业务桥接
 

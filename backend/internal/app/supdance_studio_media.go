@@ -22,6 +22,7 @@ import (
 	"yingce/backend/internal/kernel"
 	"yingce/backend/internal/model"
 	"yingce/backend/internal/repository"
+	"yingce/backend/internal/supdance/connectorigin"
 )
 
 const studioChannelModelPrefix = "channel-"
@@ -449,6 +450,13 @@ func (s *Service) StudioFindTask(userID, key string) (StudioTask, error) {
 }
 
 func (s *Service) StudioSubmit(userID string, secret []byte, key string, req StudioSubmit) (StudioTask, error) {
+	return s.StudioSubmitFromConnect(userID, secret, key, req, "")
+}
+
+func (s *Service) StudioSubmitFromConnect(userID string, secret []byte, key string, req StudioSubmit, platform string) (StudioTask, error) {
+	if platform != "" && !connectorigin.ValidPlatform(platform) {
+		return StudioTask{}, BadAuthRequest("Invalid AI Connect platform")
+	}
 	if previous, err := s.StudioOperation(userID, key, req); err == nil || !studioNotFound(err) {
 		return previous, err
 	}
@@ -484,6 +492,7 @@ func (s *Service) StudioSubmit(userID string, secret []byte, key string, req Stu
 		return StudioTask{}, err
 	}
 	task.InputJSON, task.SubmissionHash = string(encoded), studioRequestHash(req)
+	task.ConnectPlatform = platform
 	task.BillingOrderID, task.AuthorizedChargeMicrocredits = order.ID, order.AmountMicrocredits
 	order.ChargeLimitSet, order.ChargeLimitMicrocredits = true, order.AmountMicrocredits
 	policy, err := s.RuntimePolicy()

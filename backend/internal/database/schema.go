@@ -46,6 +46,7 @@ func Models() []any {
 		&model.UserAvatar{},
 		&model.AuthSession{},
 		&model.LoginLog{},
+		&model.SupDanceConnectAcquisition{},
 		&model.UserIdentity{},
 		&model.OAuthState{},
 		&model.EmailVerificationCode{},

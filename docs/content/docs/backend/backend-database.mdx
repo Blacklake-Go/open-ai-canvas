@@ -5,6 +5,14 @@ description: 影策后端核心持久化表与状态边界
 
 # 后端数据库
 
+## SupDance AI Connect 来源归因（本站 Schema 114）
+
+`supdance_connect_acquisitions` 以用户 ID 为主键，保存已成功建立注册会话的账号、首次入口平台与位置、访问时间和注册时间。只有经过官网签名且未过期的入口凭据可建立记录。账号首登后用成功会话消费入口凭据。`tasks.connect_platform` 由可信 Studio 桥在创建任务时写入，历史任务维持空值。索引 `idx_tasks_connect_created` 支持按平台与时间读取任务。任务终态、充值订单和账本沿用既有写入路径。
+
+官网报表使用 UTC 自然日。注册按账号创建时间统计，生成按任务创建时间统计，并在统计截止时间读取终态。首次生成按平台和账号的全历史首个任务确定。付费按已证实入账时间统计，订单须在归因注册之后创建。收入按各渠道实收币种累计，金额为订单记录的最小货币单位。退款与渠道手续费需从相应对账来源另行核对。
+
+上线前在同规格副本上验证迁移和任务索引的建表时间。先备份数据库及站点设置密钥，再执行 `migrate-schema up` 和 `migrate-schema verify`。撤回独立连接器可停用候选路由和候选服务。恢复只支持 Schema 113 的站点版本时应使用迁移前的一致性备份，并按生产恢复流程处理期间新增数据。
+
 ## 模型请求插件发行版（本站 Schema 112）
 
 `model_protocol_releases` 增加 `channel_models.protocol_release` 及索引，保存模型绑定的请求包 SHA-256。`tasks.protocol_binding_json` 和 `route_attempts.protocol_binding_json` 在新任务入队、路由尝试时记录版本、上游型号、能力与报价修订，以及渠道连接的 HMAC。快照仅在服务端使用。历史记录的新增列保持空值。

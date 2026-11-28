@@ -76,7 +76,7 @@ func RegisterSocialAuthRoutes(api *gin.RouterGroup, svc *service.Service) {
 		state := c.Query("state")
 		code := c.Query("code")
 
-		result, err := svc.CompleteSocialAuth(c.Request, provider, state, code, sessionCookie(c), loginRequestContext(c))
+		result, err := svc.CompleteSocialAuth(c.Request, provider, state, code, sessionCookie(c), loginRequestContext(c, svc))
 		if err != nil {
 			var accountErr *socialauth.AccountAuthorizationError
 			if errors.As(err, &accountErr) {
@@ -156,7 +156,7 @@ func RegisterSocialAuthRoutes(api *gin.RouterGroup, svc *service.Service) {
 			return
 		}
 		req.TicketID = ticket
-		result, err := svc.CompleteSocialAuthOnboarding(c.Request, req, loginRequestContext(c))
+		result, err := svc.CompleteSocialAuthOnboarding(c.Request, req, loginRequestContext(c, svc))
 		if err != nil {
 			failService(c, err)
 			return
