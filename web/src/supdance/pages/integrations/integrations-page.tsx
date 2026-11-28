@@ -34,7 +34,7 @@ export default function IntegrationsPage() {
             </header>
             <main className="supdance-integrations-main">
                 {selected && guide ? (
-                    <IntegrationGuide platform={selected} guide={guide} />
+                    <IntegrationGuide platform={selected} guide={guide} showWorkBuddyToken={guide === "workbuddy" && search.get("mode") === "token"} />
                 ) : (
                     <>
                         <h1>{label("title", copy.title)}</h1>

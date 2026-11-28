@@ -11,6 +11,7 @@ type GuideCopy = {
     agentAccount: string;
     confirm: string;
     workbuddyChoices: string;
+    workbuddyToken: { title: string; prepare: string; run: string; paste: string };
     install: Record<GuidePlatform, string>;
     workbuddy: Record<WorkBuddyRoute, [title: string, description: string]>;
 };
@@ -24,6 +25,12 @@ export const guideCopy = {
         agentAccount: "Give the agent an account-scoped SupDance credential through its secure configuration, then test a project-list call.",
         confirm: "Before submitting a generation, review the credit quote and confirm the request.",
         workbuddyChoices: "Choose your WorkBuddy entry point",
+        workbuddyToken: {
+            title: "Get a WorkBuddy access token",
+            prepare: "Get the SupDance token ZIP, HTTPS MCP address and public client ID from your administrator. Extract the ZIP and open its folder in a terminal with Bun installed.",
+            run: "Run this command with the supplied address and ID. Confirm the SupDance account in your browser to copy the token.",
+            paste: "Paste the token into the WorkBuddy password field. It expires in about 30 minutes. Run the command again to get a new token.",
+        },
         install: {
             doubao: "For preview, create or open a plugin project in the Doubao Open Platform and upload the SupDance candidate package. After publication, install it from the Doubao Plugin Store.",
             workbuddy: "For creation in a regular chat, open WorkBuddy’s Connectors area and add the SupDance OAuth connector when it is available to you.",
@@ -50,6 +57,12 @@ export const guideCopy = {
         agentAccount: "在 Agent 的安全配置中填入限定账号的 SupDance 凭据，再测试查询项目列表。",
         confirm: "提交生成前，请核对积分报价并确认请求。",
         workbuddyChoices: "选择你的 WorkBuddy 入口",
+        workbuddyToken: {
+            title: "获取 WorkBuddy 访问令牌",
+            prepare: "向管理员取得 SupDance 令牌版 ZIP、HTTPS MCP 地址和公开客户端 ID。解压 ZIP 后，在已安装 Bun 的终端中进入该目录。",
+            run: "将下列命令中的地址和客户端 ID 替换为管理员提供的值。运行后在浏览器确认 SupDance 账号，令牌会复制到剪贴板。",
+            paste: "将令牌粘贴到 WorkBuddy 的密码字段。令牌约 30 分钟后到期，届时重新运行命令即可获取新令牌。",
+        },
         install: {
             doubao: "预览时，在豆包开放平台创建或打开插件项目，上传 SupDance 候选包。发布后可从豆包插件市场安装。",
             workbuddy: "想在普通对话里直接创作，可在有权限时，从 WorkBuddy 的连接器区添加 SupDance OAuth 连接器。",
@@ -76,6 +89,12 @@ export const guideCopy = {
         agentAccount: "在 Agent 的安全設定中放入限定帳號的 SupDance 憑證，再測試查詢專案清單。",
         confirm: "送出生成前，請核對點數報價並確認請求。",
         workbuddyChoices: "選擇 WorkBuddy 入口",
+        workbuddyToken: {
+            title: "取得 WorkBuddy 存取權杖",
+            prepare: "向管理員取得 SupDance 權杖版 ZIP、HTTPS MCP 網址和公開用戶端 ID。解壓縮 ZIP 後，在已安裝 Bun 的終端機進入該目錄。",
+            run: "將命令中的網址和用戶端 ID 替換成管理員提供的值。執行後在瀏覽器確認 SupDance 帳號，權杖會複製到剪貼簿。",
+            paste: "將權杖貼到 WorkBuddy 的密碼欄位。權杖約 30 分鐘後到期，屆時重新執行命令即可取得新權杖。",
+        },
         install: {
             doubao: "預覽時，在豆包開放平台建立或開啟外掛專案，上傳 SupDance 候選套件。發布後可從豆包外掛市集安裝。",
             workbuddy: "想在一般對話直接創作，可在取得權限後，從 WorkBuddy 的連接器區加入 SupDance OAuth 連接器。",
@@ -102,6 +121,12 @@ export const guideCopy = {
         agentAccount: "アカウントに限定された SupDance 認証情報をエージェントの安全な設定に登録し、プロジェクト一覧の取得を試します。",
         confirm: "生成を送信する前に、必要なクレジットを確認してリクエストを承認してください。",
         workbuddyChoices: "WorkBuddy の利用方法を選ぶ",
+        workbuddyToken: {
+            title: "WorkBuddy 用のアクセストークンを取得",
+            prepare: "管理者から SupDance のトークン用 ZIP、HTTPS MCP URL、公開クライアント ID を取得します。ZIP を展開し、Bun をインストール済みのターミナルでフォルダを開きます。",
+            run: "指定された URL と ID を使ってコマンドを実行します。ブラウザで SupDance アカウントを確認すると、トークンがコピーされます。",
+            paste: "トークンを WorkBuddy のパスワード欄に貼り付けます。約 30 分で期限が切れたら、コマンドを再実行して新しいトークンを取得します。",
+        },
         install: {
             doubao: "プレビューするには、豆包オープンプラットフォームのプラグインプロジェクトに SupDance の候補パッケージをアップロードします。公開後はプラグインストアからインストールできます。",
             workbuddy: "通常のチャットで制作するには、利用権限を取得した後に WorkBuddy のコネクター画面で SupDance OAuth コネクターを追加します。",
@@ -128,6 +153,12 @@ export const guideCopy = {
         agentAccount: "에이전트의 보안 설정에 계정 범위의 SupDance 자격 증명을 등록한 뒤 프로젝트 목록을 조회해 보세요.",
         confirm: "생성을 제출하기 전에 필요한 크레딧을 검토하고 요청을 확인하세요.",
         workbuddyChoices: "WorkBuddy 연결 방식 선택",
+        workbuddyToken: {
+            title: "WorkBuddy 액세스 토큰 받기",
+            prepare: "관리자에게 SupDance 토큰용 ZIP, HTTPS MCP 주소, 공개 클라이언트 ID를 받으세요. ZIP을 풀고 Bun이 설치된 터미널에서 해당 폴더를 여세요.",
+            run: "제공받은 주소와 ID를 넣어 명령을 실행하세요. 브라우저에서 SupDance 계정을 확인하면 토큰이 복사됩니다.",
+            paste: "토큰을 WorkBuddy 비밀번호 입력란에 붙여넣으세요. 약 30분 후 만료되면 명령을 다시 실행해 새 토큰을 받으세요.",
+        },
         install: {
             doubao: "미리 보려면 Doubao 오픈 플랫폼에서 플러그인 프로젝트에 SupDance 후보 패키지를 업로드하세요. 출시 후 플러그인 스토어에서 설치할 수 있습니다.",
             workbuddy: "일반 채팅에서 작업하려면 액세스 권한을 받은 뒤 WorkBuddy의 커넥터 영역에서 SupDance OAuth 커넥터를 추가하세요.",
@@ -154,6 +185,12 @@ export const guideCopy = {
         agentAccount: "Configura de forma segura una credencial de SupDance limitada a tu cuenta y prueba la consulta de proyectos.",
         confirm: "Revisa el coste en créditos y confirma la solicitud antes de iniciar una generación.",
         workbuddyChoices: "Elige cómo entrar desde WorkBuddy",
+        workbuddyToken: {
+            title: "Obtener un token de acceso para WorkBuddy",
+            prepare: "Pide al administrador el ZIP de SupDance para tokens, la dirección HTTPS de MCP y el ID de cliente público. Extrae el ZIP y abre su carpeta en un terminal con Bun.",
+            run: "Ejecuta este comando con la dirección y el ID recibidos. Confirma tu cuenta de SupDance en el navegador para copiar el token.",
+            paste: "Pega el token en el campo de contraseña de WorkBuddy. Caduca en unos 30 minutos. Vuelve a ejecutar el comando para obtener otro.",
+        },
         install: {
             doubao: "Para probarlo, sube el paquete candidato de SupDance a un proyecto en la plataforma abierta de Doubao. Una vez publicado, podrás instalarlo desde la tienda de complementos.",
             workbuddy: "Para crear desde un chat normal, añade el conector OAuth de SupDance en la sección de conectores de WorkBuddy cuando tengas acceso.",
@@ -180,6 +217,12 @@ export const guideCopy = {
         agentAccount: "Ajoutez un identifiant SupDance limité à votre compte dans la configuration sécurisée de l’agent, puis testez la liste des projets.",
         confirm: "Vérifiez le prix en crédits et confirmez la demande avant de lancer une génération.",
         workbuddyChoices: "Choisir un accès depuis WorkBuddy",
+        workbuddyToken: {
+            title: "Obtenir un jeton d’accès pour WorkBuddy",
+            prepare: "Demandez à votre administrateur le ZIP SupDance pour les jetons, l’adresse MCP HTTPS et l’identifiant client public. Décompressez le ZIP et ouvrez son dossier dans un terminal équipé de Bun.",
+            run: "Exécutez cette commande avec l’adresse et l’identifiant fournis. Confirmez votre compte SupDance dans le navigateur pour copier le jeton.",
+            paste: "Collez le jeton dans le champ de mot de passe WorkBuddy. Il expire après environ 30 minutes. Relancez la commande pour en obtenir un autre.",
+        },
         install: {
             doubao: "Pour une prévisualisation, envoyez le paquet candidat SupDance dans un projet de la plateforme ouverte de Doubao. Une fois publié, installez-le depuis le catalogue des extensions.",
             workbuddy: "Pour créer dans une conversation classique, ajoutez le connecteur OAuth SupDance dans la section Connecteurs de WorkBuddy dès que vous y avez accès.",
@@ -206,6 +249,12 @@ export const guideCopy = {
         agentAccount: "Hinterlege die kontogebundenen SupDance-Zugangsdaten in der sicheren Agent-Konfiguration und teste die Projektliste.",
         confirm: "Prüfe die Kosten in Credits und bestätige die Anfrage vor dem Start der Generierung.",
         workbuddyChoices: "Zugang über WorkBuddy wählen",
+        workbuddyToken: {
+            title: "Zugriffstoken für WorkBuddy abrufen",
+            prepare: "Hole dir vom Administrator die SupDance-ZIP für Token, die HTTPS-MCP-Adresse und die öffentliche Client-ID. Entpacke die ZIP und öffne den Ordner in einem Terminal mit Bun.",
+            run: "Führe den Befehl mit der erhaltenen Adresse und ID aus. Bestätige dein SupDance-Konto im Browser, um den Token zu kopieren.",
+            paste: "Füge den Token in das Passwortfeld von WorkBuddy ein. Er läuft nach etwa 30 Minuten ab. Führe den Befehl erneut aus, um einen neuen Token abzurufen.",
+        },
         install: {
             doubao: "Lade das SupDance-Kandidatenpaket zur Vorschau in ein Plugin-Projekt der offenen Doubao-Plattform. Nach Veröffentlichung ist es im Plugin-Store verfügbar.",
             workbuddy: "Füge im Connector-Bereich von WorkBuddy den SupDance-OAuth-Connector hinzu, sobald du Zugriff darauf hast. Dann kannst du ihn im normalen Chat verwenden.",

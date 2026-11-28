@@ -12,7 +12,7 @@ const workbuddyDocs = {
     skill: "https://open.workbuddy.cn/docs/skill",
 } as const;
 
-export function IntegrationGuide({ platform, guide }: { platform: Integration; guide: GuidePlatform }) {
+export function IntegrationGuide({ platform, guide, showWorkBuddyToken }: { platform: Integration; guide: GuidePlatform; showWorkBuddyToken: boolean }) {
     const { locale, t } = useI18n();
     const copy = integrationsCopy(locale);
     const setup = guideCopy[locale];
@@ -31,6 +31,21 @@ export function IntegrationGuide({ platform, guide }: { platform: Integration; g
                 <p>{label("scenario." + platform.scenario, copy.scenarios[platform.scenario])}</p>
             </header>
             {platform.status === "candidate" && <p>{label("setup.availability", setup.availability)}</p>}
+            {showWorkBuddyToken && (
+                <section aria-labelledby="workbuddy-token-heading">
+                    <h2 id="workbuddy-token-heading">{label("setup.workbuddyToken.title", setup.workbuddyToken.title)}</h2>
+                    <ol className="supdance-integration-steps">
+                        <li>{label("setup.workbuddyToken.prepare", setup.workbuddyToken.prepare)}</li>
+                        <li>
+                            {label("setup.workbuddyToken.run", setup.workbuddyToken.run)}
+                            <div>
+                                <code>bun adapters/workbuddy-token.mjs WORKBUDDY_MCP_URL PUBLIC_CLIENT_ID</code>
+                            </div>
+                        </li>
+                        <li>{label("setup.workbuddyToken.paste", setup.workbuddyToken.paste)}</li>
+                    </ol>
+                </section>
+            )}
             {docs && (
                 <section aria-labelledby="workbuddy-entry-heading">
                     <h2 id="workbuddy-entry-heading">{label("setup.workbuddyChoices", setup.workbuddyChoices)}</h2>
