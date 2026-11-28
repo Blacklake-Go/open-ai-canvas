@@ -26,6 +26,15 @@ export type UpstreamPatchRecord = {
  */
 export const SUPDANCE_UPSTREAM_PATCH_REGISTRY: readonly UpstreamPatchRecord[] = [
     {
+        id: "supdance-ai-connect",
+        upstreamBaseline: "v1.8.7.2",
+        feature: "AI Connect 公开集成目录",
+        coupledUpstreamFiles: ["web/src/router.tsx"],
+        files: ["web/src/router.tsx", "web/src/supdance/pages/integrations/integrations-page.tsx"],
+        reason: "在官网公开路由挂载独立页面，目录来自统一连接器注册表。",
+        upgradeRisk: "LOW",
+    },
+    {
         id: "supdance-native-image-creation",
         upstreamBaseline: "v1.8.7.2",
         feature: "统一创作对话中的原生图片生成",
