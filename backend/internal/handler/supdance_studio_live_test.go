@@ -370,10 +370,15 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 		if err := db.First(&balanceBefore, "user_id = ?", "alice").Error; err != nil {
 			t.Fatal(err)
 		}
+		canvas := model.CanvasProject{ID: "studio-test-canvas", UserID: "alice", ProjectID: project.ID, Title: "Workbench canvas",
+			Revision: 1, PayloadJSON: `{"nodes":[]}`}
+		if err := db.Create(&canvas).Error; err != nil {
+			t.Fatal(err)
+		}
 		input := map[string]any{
 			"bridge": bridge.URL + "/api/supdance-openai", "studioSecret": secretHex, "partnerSecret": partnerSecretHex,
 			"session": session.Session, "referenceId": asset.ID, "projectId": project.ID, "shotId": websiteEpisode.Shots[0].ID,
-			"castAssetId": castAsset.ID, "videoSHA256": hex.EncodeToString(videoDigest[:]),
+			"castAssetId": castAsset.ID, "canvasId": canvas.ID, "videoSHA256": hex.EncodeToString(videoDigest[:]),
 		}
 		timeout := 145 * time.Second
 		if os.Getenv("SUPDANCE_CONNECT_APP_BROWSER_EVIDENCE") != "" {

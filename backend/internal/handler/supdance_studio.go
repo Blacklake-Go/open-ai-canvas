@@ -81,7 +81,7 @@ func registerSupdanceStudioRoutes(r *gin.RouterGroup, svc *service.Service, secr
 		}
 	})
 	group.GET("/healthz", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{"status": "ok", "version": 2, "quoteValidation": true})
+		c.JSON(http.StatusOK, gin.H{"status": "ok", "version": 2, "quoteValidation": true, "canvasHandoff": true})
 	})
 	business := group.Group("", func(c *gin.Context) {
 		encoded := c.GetHeader("X-Supdance-Subject")
@@ -175,6 +175,11 @@ func registerSupdanceStudioRoutes(r *gin.RouterGroup, svc *service.Service, secr
 	business.GET("/tasks/:id", func(c *gin.Context) {
 		value, err := svc.StudioTask(identity(c), c.Param("id"))
 		supdanceOpenAIResult(c, value, err)
+	})
+	business.GET("/tasks/:id/canvas-assets", func(c *gin.Context) {
+		id := c.Param("id")
+		value, err := svc.StudioCanvasAssets(identity(c), id)
+		supdanceOpenAIResult(c, gin.H{"taskId": id, "assetIds": value}, err)
 	})
 	business.POST("/tasks/:kind", func(c *gin.Context) {
 		var req service.StudioSubmit

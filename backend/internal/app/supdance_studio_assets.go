@@ -67,6 +67,54 @@ func (s *Service) StudioAsset(userID, id string) (StudioAsset, error) {
 	return studioAssetView(resource, name), nil
 }
 
+// StudioCanvasAssets resolves ready files to the corresponding personal library
+// records. Studio asset IDs identify files, while canvas handoff needs library IDs.
+func (s *Service) StudioCanvasAssets(userID, taskID string) ([]string, error) {
+	task, err := s.StudioTask(userID, taskID)
+	if err != nil {
+		return nil, err
+	}
+	if task.Kind != "image" && task.Kind != "video" {
+		return nil, studioError(http.StatusUnprocessableEntity, "studio_canvas_media_unsupported")
+	}
+	if (task.Status != string(model.TaskStatusSucceeded) && task.Status != "partial") || len(task.Assets) == 0 {
+		return nil, studioError(http.StatusConflict, "studio_canvas_assets_unavailable")
+	}
+	// Materialization uses the original output index, which may have gaps when
+	// a generated file is unavailable. Resolve by saved storage key, not position.
+	candidates := make([]string, 0, 24)
+	for index := 0; index < cap(candidates); index++ {
+		candidates = append(candidates, generationMediaAssetID(task.ID, index))
+	}
+	library, err := s.repo.AssetsForUserIDs(userID, candidates)
+	if err != nil {
+		return nil, err
+	}
+	byStorageKey := make(map[string]string, len(library))
+	for _, item := range library {
+		if item.Kind != task.Kind {
+			continue
+		}
+		var payload struct {
+			Data struct {
+				StorageKey string `json:"storageKey"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal([]byte(item.PayloadJSON), &payload); err == nil && payload.Data.StorageKey != "" {
+			byStorageKey[payload.Data.StorageKey] = item.ID
+		}
+	}
+	ids := make([]string, 0, len(task.Assets))
+	for _, asset := range task.Assets {
+		id := byStorageKey["resource:"+asset.ID]
+		if id == "" {
+			return nil, studioError(http.StatusConflict, "studio_canvas_assets_unavailable")
+		}
+		ids = append(ids, id)
+	}
+	return ids, nil
+}
+
 func (s *Service) StudioAssets(userID string) ([]StudioAsset, error) {
 	resources, err := s.repo.Resources(userID, 100)
 	result := make([]StudioAsset, 0)
