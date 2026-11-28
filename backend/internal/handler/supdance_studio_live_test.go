@@ -33,7 +33,7 @@ import (
 )
 
 // The HTTP bridge, worker, model protocol, media library and ledger are real.
-// The plugin harness supplies identities and the local upstream supplies PNG bytes.
+// The candidate matrix uses a website-issued session and an isolated media provider.
 func TestSupdanceStudioLiveBridge(t *testing.T) {
 	root := os.Getenv("SUPDANCE_STUDIO_PLUGIN_TEST_ROOT")
 	if root == "" {
@@ -68,7 +68,7 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 		t.Fatal(err)
 	}
 	const fixtureReference = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aJ1sAAAAASUVORK5CYII="
-	var productCalls, partialCalls, shotCalls, failedCalls atomic.Int32
+	var productCalls, partialCalls, shotCalls, workbuddyShotCalls, failedCalls atomic.Int32
 	var videoCreates, videoPolls, videoFiles atomic.Int32
 	var musicCreates, musicPolls, musicFiles atomic.Int32
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
@@ -173,6 +173,8 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 			partialCalls.Add(1)
 		case err == nil && prompt == "Courier portrait for the first shot." && bytes.Equal(data, picture.Bytes()):
 			shotCalls.Add(1)
+		case err == nil && prompt == "WorkBuddy courier storyboard frame." && bytes.Equal(data, picture.Bytes()):
+			workbuddyShotCalls.Add(1)
 		case err == nil && prompt == "Reject this test frame." && bytes.Equal(data, picture.Bytes()):
 			failedCalls.Add(1)
 			w.Header().Set("Content-Type", "application/json")
@@ -335,7 +337,7 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 	if len(history) != 6 || recovered["image"] != 3 || recovered["video"] != 1 || recovered["audio"] != 1 {
 		t.Fatalf("expected Studio history to restore completed assets and their billing, got %d tasks (%v)", len(history), recovered)
 	}
-	t.Run("WorkBuddyOAuth", func(t *testing.T) {
+	t.Run("ConnectOAuth", func(t *testing.T) {
 		password := "Studio" + "-Local-QA-48"
 		hash, err := auth.HashPassword(password)
 		if err != nil {
@@ -357,36 +359,70 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 			t.Fatal(err)
 		}
 		input, err := json.Marshal(map[string]string{
-			"bridge": bridge.URL + "/api/supdance-openai", "studioSecret": secretHex, "session": session.Session, "referenceId": asset.ID,
+			"bridge": bridge.URL + "/api/supdance-openai", "studioSecret": secretHex, "partnerSecret": partnerSecretHex,
+			"session": session.Session, "referenceId": asset.ID, "projectId": project.ID, "shotId": websiteEpisode.Shots[0].ID,
+			"castAssetId": castAsset.ID, "videoSHA256": hex.EncodeToString(videoDigest[:]),
 		})
 		if err != nil {
 			t.Fatal(err)
 		}
-		ctx, cancel := context.WithTimeout(t.Context(), 40*time.Second)
+		ctx, cancel := context.WithTimeout(t.Context(), 110*time.Second)
 		defer cancel()
-		cmd := exec.CommandContext(ctx, bun, "test", "test/issuer.test.ts", "--test-name-pattern", "workbuddy")
+		cmd := exec.CommandContext(ctx, bun, "test", "test/issuer.test.ts", "--test-name-pattern", "/ai-connect-")
 		cmd.Env = append(os.Environ(), "SUPDANCE_CONNECT_LIVE_TEST=1")
 		cmd.Dir = root
 		cmd.Stdin = bytes.NewReader(input)
 		if out, err := cmd.CombinedOutput(); err != nil {
-			t.Fatalf("WorkBuddy OAuth and Studio validation failed: %v\n%s", err, out)
+			t.Fatalf("Candidate OAuth and Studio validation failed: %v\n%s", err, out)
+		} else {
+			t.Log(strings.TrimSpace(string(out)))
 		}
-		if got := productCalls.Load(); got != 2 {
-			t.Fatalf("expected one additional WorkBuddy worker request, got %d total product requests", got)
+		if got := productCalls.Load(); got != 2 || workbuddyShotCalls.Load() != 1 {
+			t.Fatalf("expected one additional WorkBuddy image and storyboard request, got %d total product requests and %d WorkBuddy shots", got, workbuddyShotCalls.Load())
+		}
+		if creates, polls, files := videoCreates.Load(), videoPolls.Load(), videoFiles.Load(); creates != 2 || polls != 2 || files != 2 {
+			t.Fatalf("expected one additional WorkBuddy video create, poll and stored file, got %d/%d/%d total", creates, polls, files)
+		}
+		var created []model.Project
+		if err := db.Where("user_id = ? AND name = ?", "alice", "WorkBuddy night train").Find(&created).Error; err != nil {
+			t.Fatal(err)
+		}
+		if len(created) != 1 {
+			t.Fatalf("expected the WorkBuddy project to be created once, got %d", len(created))
+		}
+		if _, err := svc.DramaSummary("alice", created[0].ID); err != nil {
+			t.Fatalf("website did not recognize the WorkBuddy short drama: %v", err)
 		}
 		var rows []model.Task
 		if err := db.Where("connect_platform = ?", "workbuddy").Find(&rows).Error; err != nil {
 			t.Fatal(err)
 		}
-		if len(rows) != 1 || rows[0].UserID != "alice" || rows[0].Status != model.TaskStatusSucceeded {
-			t.Fatal("WorkBuddy task was not recorded for the authorized website account")
+		if len(rows) != 3 {
+			t.Fatalf("expected three attributed WorkBuddy tasks, got %d", len(rows))
 		}
-		var settled model.BillingOrder
-		if err := db.First(&settled, "id = ?", rows[0].BillingOrderID).Error; err != nil {
+		charges := map[int64]int{}
+		for _, row := range rows {
+			if row.UserID != "alice" || row.Status != model.TaskStatusSucceeded {
+				t.Fatal("WorkBuddy task was not recorded for the authorized website account")
+			}
+			var settled model.BillingOrder
+			if err := db.First(&settled, "id = ?", row.BillingOrderID).Error; err != nil {
+				t.Fatal(err)
+			}
+			if settled.UserID != row.UserID || settled.Status != model.BillingStatusSettled {
+				t.Fatal("WorkBuddy submission did not settle in the website account ledger")
+			}
+			charges[settled.ActualAmountMicrocredits]++
+		}
+		if len(charges) != 2 || charges[100] != 2 || charges[200] != 1 {
+			t.Fatalf("expected one charge per WorkBuddy media operation, got %v", charges)
+		}
+		var orderCount int64
+		if err := db.Model(&model.BillingOrder{}).Where("user_id = ?", "alice").Count(&orderCount).Error; err != nil {
 			t.Fatal(err)
 		}
-		if settled.Status != model.BillingStatusSettled || settled.ActualAmountMicrocredits != 100 {
-			t.Fatal("WorkBuddy submission did not settle the approved charge in the website ledger")
+		if orderCount != int64(len(orders)+len(rows)) {
+			t.Fatalf("WorkBuddy retries or project creation produced unexpected ledger entries, got %d total", orderCount)
 		}
 	})
 }
