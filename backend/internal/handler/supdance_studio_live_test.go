@@ -240,9 +240,11 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 		t.Fatal(err)
 	}
 	websiteAuth := gin.New()
-	RegisterAuthRoutes(websiteAuth.Group("/api"), svc)
+	websiteAPI := websiteAuth.Group("/api")
+	RegisterAuthRoutes(websiteAPI, svc)
+	registerSupDanceConnectRoutes(websiteAPI, svc)
 	bridge := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == http.MethodGet && r.URL.Path == "/api/auth/session" {
+		if r.Method == http.MethodGet && (r.URL.Path == "/api/auth/session" || r.URL.Path == "/api/public/ai-connect/start") {
 			websiteAuth.ServeHTTP(w, r)
 			return
 		}
@@ -371,7 +373,11 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		ctx, cancel := context.WithTimeout(t.Context(), 145*time.Second)
+		timeout := 145 * time.Second
+		if os.Getenv("SUPDANCE_CONNECT_APP_BROWSER_EVIDENCE") != "" {
+			timeout += 45 * time.Second
+		}
+		ctx, cancel := context.WithTimeout(t.Context(), timeout)
 		defer cancel()
 		cmd := exec.CommandContext(ctx, bun, "test", "test/issuer.test.ts", "--test-name-pattern", "/ai-connect-")
 		cmd.Env = append(os.Environ(), "SUPDANCE_CONNECT_LIVE_TEST=1")
