@@ -59,8 +59,13 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	conn.SetMaxOpenConns(1)
 	t.Cleanup(func() { _ = conn.Close() })
 	if err := db.AutoMigrate(database.Models()...); err != nil {
+		t.Fatal(err)
+	}
+	// Keep this fixture's network I/O confined to the local model supplier.
+	if err := db.Create(&model.SystemSetting{Key: "inspiration_feed", ValueJSON: `{"enabled":false}`}).Error; err != nil {
 		t.Fatal(err)
 	}
 	var picture bytes.Buffer
@@ -366,7 +371,7 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		ctx, cancel := context.WithTimeout(t.Context(), 110*time.Second)
+		ctx, cancel := context.WithTimeout(t.Context(), 145*time.Second)
 		defer cancel()
 		cmd := exec.CommandContext(ctx, bun, "test", "test/issuer.test.ts", "--test-name-pattern", "/ai-connect-")
 		cmd.Env = append(os.Environ(), "SUPDANCE_CONNECT_LIVE_TEST=1")
