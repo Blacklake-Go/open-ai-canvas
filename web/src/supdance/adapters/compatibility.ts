@@ -961,7 +961,7 @@ export const SUPDANCE_UPSTREAM_PATCH_REGISTRY: readonly UpstreamPatchRecord[] = 
             "web/src/supdance/plugins/music-generation/pages/music-track-page.tsx",
             "plugin-packages/runninghub-standard/manifest.json",
         ],
-        reason: "音乐业务保持 SupDance 模块隔离；宿主只扩展音频分离轮询、回执记录、稳定资产与既有模型测试入口。",
+        reason: "音乐业务保持 SupDance 模块隔离；宿主适配共享歌词助手、音频分离轮询、回执记录、稳定资产与既有模型测试入口。",
         upgradeRisk: "HIGH",
     },
     {

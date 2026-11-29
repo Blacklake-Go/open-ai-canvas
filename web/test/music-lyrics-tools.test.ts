@@ -1,10 +1,21 @@
 import { describe, expect, test } from "bun:test";
+import { resolve } from "node:path";
 import { applyLyricAIResult, buildLyricPrompt, buildTopicStarter, insertLyricSkeleton, lyricAIActions, lyricTopics, songSkeletons, validateLyricStructure } from "../src/supdance/plugins/music-generation/components/lyrics-tools";
 import { isLyricsAIRuntimeConfigured, resolveLyricsTextConfig } from "../src/supdance/plugins/music-generation/services/lyrics-ai";
 import { composerDefinitions } from "../src/supdance/plugins/i18n/locales/music-composer";
 import { MUSIC_SITE_I18N_ENTRIES } from "../src/supdance/plugins/i18n/locales/music-site";
 import { SUPPORTED_LOCALE_CODES, loadAllLocalePacks } from "../src/supdance/plugins/i18n/locales";
 import { defaultConfig, type AiConfig } from "../src/stores/use-config-store";
+
+test("lyrics editor preserves task results and distinguishes cancellation outcomes", () => {
+    const result = Bun.spawnSync([process.execPath, "test", "./test/fixtures/music-lyrics-editor.harness.tsx"], {
+        cwd: resolve(import.meta.dir, ".."),
+        stdout: "pipe",
+        stderr: "pipe",
+    });
+    if (result.exitCode) console.error(result.stdout.toString(), result.stderr.toString());
+    expect(result.exitCode).toBe(0);
+}, 30_000);
 
 describe("lyric tools data layer", () => {
     test("no duplicate i18n keys inside the aggregated music pack", () => {

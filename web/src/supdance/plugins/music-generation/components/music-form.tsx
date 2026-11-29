@@ -17,10 +17,10 @@ import { useUserStore } from "@/stores/use-user-store";
 import type { LogicalModelQuote } from "@/services/api/logical-models";
 import { useMusicStore } from "../stores/use-music-store";
 import { siteMusicQuote } from "../services/music-site-api";
-import { LyricsEditor, type LyricAIRequest } from "./lyrics-editor";
+import { LyricsEditor } from "./lyrics-editor";
 import { PromptBuilder, SavedPrompts, StyleTemplates } from "./style-templates";
 import { appendStyle, sharedMusicPromptLength } from "./composer-patterns";
-import { generateLyrics, isLyricsAIRuntimeConfigured } from "../services/lyrics-ai";
+import { generateLyrics, isLyricsAIRuntimeConfigured, type LyricAIRequest } from "../services/lyrics-ai";
 import { useMusicCoverOptions } from "./music-cover-controls";
 import "../styles/music-composer.css";
 
@@ -68,10 +68,7 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
     const formatCredits = (microcredits?: number, maximumFractionDigits = 6) => (microcredits === undefined ? "—" : new Intl.NumberFormat(locale, { maximumFractionDigits }).format(microcredits / 1_000_000));
     // AI 歌词助手只在文本模型协议真正配置时启用；否则话题 pill 降级为本地起手稿，不渲染必然报错的按钮。
     const lyricsAIEnabled = isLyricsAIRuntimeConfigured(config);
-    const runLyricsAI = async (request: LyricAIRequest) => {
-        if (!lyricsAIEnabled) throw new Error(t("music.lyric_ai_failed"));
-        return generateLyrics(request, { config });
-    };
+    const runLyricsAI = (request: LyricAIRequest) => generateLyrics(request, { config });
 
     useEffect(() => {
         const controller = new AbortController();

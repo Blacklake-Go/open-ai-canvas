@@ -63,8 +63,8 @@ import { useI18n } from "@/supdance/plugins/i18n";
 import { useUserStore } from "@/stores/use-user-store";
 import { selectPluginEffectivelyEnabled, usePluginStore } from "@/stores/use-plugin-store";
 import { SUPDANCE_MUSIC_PLUGIN_ID } from "@/supdance/plugins/music-generation/types";
-import { LyricsIsland, type LyricAIRequest } from "@/supdance/plugins/music-generation/components/lyrics-editor";
-import { generateLyrics, isLyricsAIRuntimeConfigured } from "@/supdance/plugins/music-generation/services/lyrics-ai";
+import { LyricsIsland } from "@/supdance/plugins/music-generation/components/lyrics-editor";
+import { generateLyrics, isLyricsAIRuntimeConfigured, type LyricAIRequest } from "@/supdance/plugins/music-generation/services/lyrics-ai";
 import { useGenerationBatchLimit, batchQuoteTotal } from "@/lib/generation-batch-limit";
 import type { PromptOptimizerProvider } from "@/lib/plugins/plugin-types";
 import { type CreationReference } from "./creation-references";
@@ -318,10 +318,7 @@ function LyricsEditorModal({ open, lyrics, onClose, onChange, config, instrument
 
     const signedIn = useUserStore((s) => Boolean(s.user));
     const lyricsAIEnabled = signedIn && isLyricsAIRuntimeConfigured(config);
-    const runLyricsAI = async (request: LyricAIRequest) => {
-        if (!lyricsAIEnabled) throw new Error(t("music.lyric_ai_failed"));
-        return generateLyrics(request, { config });
-    };
+    const runLyricsAI = (request: LyricAIRequest) => generateLyrics(request, { config });
 
     return (
         <AppModal
