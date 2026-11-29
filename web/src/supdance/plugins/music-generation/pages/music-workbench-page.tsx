@@ -21,6 +21,7 @@ import { SUPDANCE_MUSIC_PLUGIN_ID } from "../types";
 import { MusicForm } from "../components/music-form";
 import { MusicTrackPlayer } from "../components/music-track-player";
 import { MusicExpandedPlayer } from "../components/music-expanded-player";
+import { useMusicFavorites } from "../components/music-playback-queue";
 import { MusicTaskDetails } from "../components/music-task-details";
 import { WaveformPlayer } from "../components/waveform-player";
 import "../styles/music-workbench.css";
@@ -36,26 +37,7 @@ function MusicStudio({ userId }: { userId?: string }) {
     const { t, locale } = useI18n();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const favoriteKey = "supdance:music:favorites:" + userId;
-    const [favorites, setFavorites] = useState<Set<string>>(() => {
-        try {
-            const stored: unknown = JSON.parse(localStorage.getItem(favoriteKey) || "[]");
-            return new Set(Array.isArray(stored) ? stored.filter((id) => typeof id === "string") : []);
-        } catch {
-            return new Set();
-        }
-    });
-    const favorite = (output: MusicOutput) => {
-        const next = new Set(favorites);
-        if (next.has(output.id)) next.delete(output.id);
-        else next.add(output.id);
-        setFavorites(next);
-        try {
-            localStorage.setItem(favoriteKey, JSON.stringify([...next]));
-        } catch {
-            /* Keep session favorites in private browsing. */
-        }
-    };
+    const favorites = useMusicFavorites(userId);
     const [oldestFirst, setOldestFirst] = useState(false);
     const studio = useRef<HTMLDivElement>(null);
     const [detailOutput, setDetailOutput] = useState<string>();
@@ -99,7 +81,7 @@ function MusicStudio({ userId }: { userId?: string }) {
         }
         return () => useMusicStore.getState().resetUser();
     }, [userId]);
-    const days = useMemo(() => groupMusicHistory(tasks, search, filter, oldestFirst, favorites, locale), [tasks, search, filter, oldestFirst, favorites, locale]);
+    const days = useMemo(() => groupMusicHistory(tasks, search, filter, oldestFirst, favorites.ids, locale), [tasks, search, filter, oldestFirst, favorites.ids, locale]);
     const works = useMemo(() => tasks.filter((task) => task.status === "completed").flatMap((task) => (task.outputs || []).map((output) => ({ task, output }))), [tasks]);
     const playingOutput = selected?.outputs?.find((item) => item.id === playingId);
     const track = works.find(({ output }) => output.id === selectedOutputId) ?? (selected && playingOutput ? { task: selected, output: playingOutput } : undefined) ?? works.find(({ output }) => output.audioUrl) ?? works[0];
@@ -113,9 +95,11 @@ function MusicStudio({ userId }: { userId?: string }) {
     };
     const playTrack = (output: MusicOutput) => {
         setSelectedOutputId(output.id);
-        if (output.audioUrl) useMusicStore.getState().playAudio(output.id, output.audioUrl);
+        if (output.audioUrl) useMusicStore.getState().togglePlayback(output.id, output.audioUrl);
     };
-    const trackNavigation = {
+    const trackQueue = {
+        items: playable,
+        play: ({ output }: { output: MusicOutput }) => playTrack(output),
         previous: trackIndex > 0 ? () => playTrack(playable[trackIndex - 1].output) : undefined,
         next: trackIndex >= 0 && trackIndex + 1 < playable.length ? () => playTrack(playable[trackIndex + 1].output) : undefined,
     };
@@ -233,11 +217,11 @@ function MusicStudio({ userId }: { userId?: string }) {
                                             <TrackList
                                                 key={task.taskId}
                                                 task={task}
-                                                favorites={favorites}
+                                                favorites={favorites.ids}
                                                 onlyFavorites={filter === "favorites"}
                                                 selectedOutputId={track?.output.id}
                                                 onSelect={chooseTrack}
-                                                onFavorite={favorite}
+                                                onFavorite={(output) => favorites.toggle(output.id)}
                                                 onDetails={(output) => {
                                                     setDetailId(task.taskId);
                                                     setDetailOutput(output?.id);
@@ -271,17 +255,18 @@ function MusicStudio({ userId }: { userId?: string }) {
                 </div>
                 {track && (
                     <WaveformPlayer
-                        key={track.output.id}
                         taskId={track.output.id}
                         audioUrl={track.output.audioUrl}
                         title={track.task.title}
                         durationSeconds={(track.output.durationMs || 0) / 1000}
                         output={track.output}
-                        navigation={trackNavigation}
+                        coverKey={track.task.cover?.storageKey}
+                        queue={trackQueue}
+                        favorites={favorites}
                         onToggleLyrics={() => setLyricsExpanded(true)}
                     />
                 )}
-                {track && <MusicExpandedPlayer task={track.task} output={track.output} open={lyricsExpanded} onClose={() => setLyricsExpanded(false)} navigation={trackNavigation} />}
+                {track && <MusicExpandedPlayer task={track.task} output={track.output} open={lyricsExpanded} onClose={() => setLyricsExpanded(false)} queue={trackQueue} favorites={favorites} />}
                 <AppDrawer rootClassName="plugin-music-generation" open={Boolean(detail)} onClose={() => setDetailId(null)} title={detail?.title || t("music.default_track_title")}>
                     {detail && (
                         <MusicTaskDetails

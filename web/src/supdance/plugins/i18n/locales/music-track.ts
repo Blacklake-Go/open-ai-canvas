@@ -1,4 +1,5 @@
 export const musicTrackDefinitions = [
+    ["track_queue", "播放队列", "Play queue", "播放佇列", "再生キュー", "재생 대기열", "Cola de reproducción", "File de lecture", "Wiedergabewarteschlange"],
     ["admin_release_version", "音乐插件版本", "Music plugin version", "音樂外掛版本", "音楽プラグインのバージョン", "음악 플러그인 버전", "Versión del complemento de música", "Version du module de musique", "Version des Musik-Plugins"],
     ["track_back_to_create", "返回创作岛", "Back to Create", "返回創作島", "クリエイトに戻る", "창작으로 돌아가기", "Volver a Crear", "Retour à la création", "Zurück zur Erstellung"],
     ["track_back_to_studio", "返回音乐工作台", "Back to Music Studio", "返回音樂工作台", "音楽スタジオに戻る", "음악 스튜디오로 돌아가기", "Volver al estudio musical", "Retour au studio musical", "Zurück zum Musikstudio"],

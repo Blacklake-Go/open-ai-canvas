@@ -4,6 +4,12 @@ import type { MusicOutput, MusicTask } from "./music-api";
 export const musicOperations = ["persona", "reference", "remix", "stems", "region"] as const;
 export type MusicOperation = (typeof musicOperations)[number];
 export type MusicSource = { id: string; title: string; durationMs?: number; mimeType?: string; size?: number };
+
+export function musicTime(seconds: number) {
+    if (!Number.isFinite(seconds) || seconds < 0) return "—";
+    return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+}
+
 export function musicOutputLabel(output: MusicOutput, t: (key: string, params?: Record<string, string | number>) => string) {
     const stem = output.stemName?.trim();
     if (!stem) return t("music.track_number", { number: output.outputIndex + 1 });

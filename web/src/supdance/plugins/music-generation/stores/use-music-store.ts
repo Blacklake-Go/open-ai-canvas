@@ -77,6 +77,8 @@ type MusicState = {
     playbackError: string;
     currentTime: number;
     duration: number;
+    scrubPreview: { trackId: string; seconds: number } | null;
+    seekRevision: number;
     volume: number;
     isMuted: boolean;
     isLoop: boolean;
@@ -89,10 +91,11 @@ type MusicState = {
     loadCapabilities: () => Promise<void>;
     loadTasks: (page?: number) => Promise<void>;
     submitGeneration: (userId: string, quotedMicrocredits?: number, cover?: SubmitMusicTaskPayload["cover"]) => Promise<{ taskId: string } | null>;
-    playAudio: (taskId: string, audioUrl: string) => void;
+    playAudio: (taskId: string, audioUrl: string, pausedPosition?: number) => void;
     pauseAudio: () => void;
     togglePlayback: (taskId: string, audioUrl: string) => void;
     seekAudio: (seconds: number) => void;
+    seekTrack: (trackId: string, audioUrl: string, seconds: number) => void;
     setAudioVolume: (volume: number) => void;
     toggleAudioMute: () => void;
     toggleAudioLoop: () => void;
@@ -123,6 +126,7 @@ export const useMusicStore = create<MusicState>((set, get) => ({
         const audio = get().audioElement;
         if (audio) {
             audio.ontimeupdate = null;
+            audio.onseeked = null;
             audio.onloadedmetadata = null;
             audio.onended = null;
             audio.onerror = null;
@@ -145,6 +149,8 @@ export const useMusicStore = create<MusicState>((set, get) => ({
             audioElement: null,
             currentTime: 0,
             duration: 0,
+            scrubPreview: null,
+            seekRevision: 0,
             buffering: false,
             playbackError: "",
             submitting: false,
@@ -169,6 +175,8 @@ export const useMusicStore = create<MusicState>((set, get) => ({
     playbackError: "",
     currentTime: 0,
     duration: 0,
+    scrubPreview: null,
+    seekRevision: 0,
     volume: 0.8,
     isMuted: false,
     isLoop: false,
@@ -369,7 +377,7 @@ export const useMusicStore = create<MusicState>((set, get) => ({
     },
 
     // Single-Instance Playback Guard (Feature 27): Stops any playing audio before starting new track
-    playAudio: (taskId: string, audioUrl: string) => {
+    playAudio: (taskId: string, audioUrl: string, pausedPosition?: number) => {
         const { audioElement } = get();
 
         if (audioElement) {
@@ -377,6 +385,7 @@ export const useMusicStore = create<MusicState>((set, get) => ({
             audioElement.onended = null;
             audioElement.onerror = null;
             audioElement.ontimeupdate = null;
+            audioElement.onseeked = null;
             audioElement.onloadedmetadata = null;
             audioElement.onwaiting = null;
             audioElement.onplaying = null;
@@ -389,12 +398,19 @@ export const useMusicStore = create<MusicState>((set, get) => ({
         audio.muted = isMuted;
         audio.loop = isLoop;
 
-        audio.ontimeupdate = () => {
-            set({ currentTime: audio.currentTime });
+        let initialPosition = pausedPosition;
+        const readTime = () => {
+            if (get().audioElement === audio && !audio.seeking && initialPosition === undefined) set({ currentTime: audio.currentTime });
         };
+        audio.ontimeupdate = readTime;
+        audio.onseeked = readTime;
         audio.onloadedmetadata = () => {
-            if (audio.duration && !isNaN(audio.duration)) {
-                set({ duration: audio.duration });
+            if (get().audioElement !== audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+            set({ duration: audio.duration });
+            if (initialPosition !== undefined) {
+                const target = get().currentTime;
+                initialPosition = undefined;
+                get().seekAudio(target);
             }
         };
         audio.onended = () => {
@@ -418,12 +434,19 @@ export const useMusicStore = create<MusicState>((set, get) => ({
             playingWork: task ?? (get().playingTaskId === taskId ? get().playingWork : null),
             audioElement: audio,
             isPlaying: false,
-            buffering: true,
+            buffering: pausedPosition === undefined,
             playbackError: "",
-            currentTime: 0,
+            currentTime: pausedPosition ?? 0,
             duration: Number.isFinite(audio.duration) ? audio.duration : 0,
+            scrubPreview: null,
+            seekRevision: get().seekRevision + 1,
         });
         if (task) get().setActiveTrack(task);
+        if (pausedPosition !== undefined) {
+            audio.preload = "metadata";
+            if (Number.isFinite(audio.duration) && audio.duration > 0) audio.onloadedmetadata(new Event("loadedmetadata"));
+            return;
+        }
         void audio
             .play()
             .then(() => {
@@ -470,11 +493,20 @@ export const useMusicStore = create<MusicState>((set, get) => ({
     },
 
     seekAudio: (seconds: number) => {
-        const { audioElement } = get();
+        if (!Number.isFinite(seconds)) return;
+        const { audioElement, duration, seekRevision } = get();
+        const target = Math.max(0, duration > 0 ? Math.min(duration, seconds) : seconds);
         if (audioElement) {
-            audioElement.currentTime = seconds;
+            audioElement.currentTime = target;
         }
-        set({ currentTime: seconds });
+        set({ currentTime: target, scrubPreview: null, seekRevision: seekRevision + 1 });
+    },
+
+    seekTrack: (trackId, audioUrl, seconds) => {
+        if (!Number.isFinite(seconds)) return;
+        const { audioElement, playingTaskId, playbackError, seekAudio, playAudio } = get();
+        if (audioElement && playingTaskId === trackId && !playbackError) seekAudio(seconds);
+        else playAudio(trackId, audioUrl, Math.max(0, seconds));
     },
 
     setAudioVolume: (volume: number) => {

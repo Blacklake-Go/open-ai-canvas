@@ -7,10 +7,11 @@ import { useI18n } from "@/supdance/plugins/i18n";
 import type { MusicOutput, MusicTask } from "../services/music-api";
 import { useMusicCover } from "./music-cover-controls";
 import { MusicLyricsDisplay } from "./music-lyrics-display";
-import { WaveformPlayer } from "./waveform-player";
+import { WaveformPlayer, type MusicPlayerQueue } from "./waveform-player";
+import type { MusicFavorites } from "./music-playback-queue";
 import "../styles/music-workbench.css";
 
-export function MusicExpandedPlayer({ task, output, open, onClose, navigation }: { task: MusicTask; output: MusicOutput; open: boolean; onClose: () => void; navigation?: { previous?: () => void; next?: () => void } }) {
+export function MusicExpandedPlayer({ task, output, open, onClose, queue, favorites }: { task: MusicTask; output: MusicOutput; open: boolean; onClose: () => void; queue: MusicPlayerQueue; favorites: MusicFavorites }) {
     const { t } = useI18n();
     const titleId = useId();
     const title = task.title || t("music.default_track_title");
@@ -44,7 +45,18 @@ export function MusicExpandedPlayer({ task, output, open, onClose, navigation }:
                     </header>
                     <MusicLyricsDisplay key={output.id} expanded userId={task.userId} taskId={task.taskId} lyrics={instrumental ? "" : task.lyrics?.trim() || ""} instrumental={instrumental} output={output} />
                 </div>
-                <WaveformPlayer key={output.id} docked={false} taskId={output.id} audioUrl={output.audioUrl} title={title} durationSeconds={(output.durationMs || 0) / 1000} output={output} navigation={navigation} onToggleLyrics={onClose} />
+                <WaveformPlayer
+                    docked={false}
+                    taskId={output.id}
+                    audioUrl={output.audioUrl}
+                    title={title}
+                    coverKey={cover.data?.storageKey}
+                    durationSeconds={(output.durationMs || 0) / 1000}
+                    output={output}
+                    queue={queue}
+                    favorites={favorites}
+                    onToggleLyrics={onClose}
+                />
             </div>
         </AppModal>
     );

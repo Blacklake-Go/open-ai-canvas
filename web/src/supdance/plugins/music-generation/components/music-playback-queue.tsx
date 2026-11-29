@@ -1,0 +1,117 @@
+import { useState } from "react";
+import { Dropdown } from "antd";
+import { Disc3, Download, Heart, MoreHorizontal, Pause, Play } from "lucide-react";
+import { CachedResourceImage } from "@/components/cached-resource-image";
+import { IconButton } from "@/components/ui/base/buttons";
+import { AppDrawer } from "@/components/ui/product/app-drawer";
+import { useI18n } from "@/supdance/plugins/i18n";
+import type { MusicOutput, MusicTask } from "../services/music-api";
+import { downloadMusicOutput } from "../services/music-site-api";
+import { musicOutputLabel, musicTime } from "../services/music-tools";
+import { useMusicStore } from "../stores/use-music-store";
+
+export type MusicQueueItem = { task: MusicTask; output: MusicOutput };
+export type MusicFavorites = { ids: ReadonlySet<string>; toggle: (id: string) => void };
+
+export function useMusicFavorites(userId?: string): MusicFavorites {
+    const key = "supdance:music:favorites:" + userId;
+    const [ids, setIds] = useState<Set<string>>(() => {
+        try {
+            const stored: unknown = JSON.parse(localStorage.getItem(key) || "[]");
+            return new Set(Array.isArray(stored) ? stored.filter((id) => typeof id === "string") : []);
+        } catch {
+            return new Set();
+        }
+    });
+    const toggle = (id: string) => {
+        const next = new Set(ids);
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        setIds(next);
+        try {
+            localStorage.setItem(key, JSON.stringify([...next]));
+        } catch {
+            /* Keep session favorites in private browsing. */
+        }
+    };
+    return { ids, toggle };
+}
+
+export function MusicPlaybackQueue({ open, onClose, items, selectedId, onPlay, favorites }: { open: boolean; onClose: () => void; items: MusicQueueItem[]; selectedId: string; onPlay: (item: MusicQueueItem) => void; favorites: MusicFavorites }) {
+    const { t } = useI18n();
+    const playingId = useMusicStore((state) => (state.isPlaying ? state.playingTaskId : null));
+    const [downloadError, setDownloadError] = useState(false);
+    const [menuId, setMenuId] = useState<string | null>(null);
+    return (
+        <AppDrawer
+            rootClassName="plugin-music-generation music-queue-drawer"
+            title={t("music.track_queue")}
+            open={open}
+            keyboard={menuId === null}
+            onClose={() => {
+                setMenuId(null);
+                onClose();
+            }}
+            width="min(100vw, 26rem)"
+        >
+            {downloadError && <p role="alert">{t("music.download_failed")}</p>}
+            {items.length === 0 ? (
+                <p>{t("music.track_playing_empty")}</p>
+            ) : (
+                <ul className="music-queue-list">
+                    {items.map((item) => {
+                        const { task, output } = item;
+                        const title = task.title || t("music.default_track_title");
+                        const current = selectedId === output.id;
+                        const playing = playingId === output.id;
+                        const favorite = favorites.ids.has(output.id);
+                        const disc = <Disc3 size={20} className="music-disc" aria-hidden />;
+                        const play = () => {
+                            if (playing) useMusicStore.getState().pauseAudio();
+                            else onPlay(item);
+                        };
+                        return (
+                            <li key={output.id} className={`music-record${current ? " is-selected" : ""}`}>
+                                <button type="button" className="music-cover" aria-label={`${t(playing ? "music.player_pause" : "music.player_play")} · ${title}`} onClick={play} data-playing={playing || undefined}>
+                                    {task.cover?.storageKey ? <CachedResourceImage storageKey={task.cover.storageKey} variant="thumbnail" alt="" className="absolute inset-0 size-full object-cover" fallback={disc} /> : disc}
+                                    <span className="music-cover-control">{playing ? <Pause size={16} /> : <Play size={16} />}</span>
+                                </button>
+                                <button type="button" className="music-record-title" aria-current={current || undefined} onClick={play}>
+                                    <strong>{title}</strong>
+                                    <span>{[task.outputs && task.outputs.length > 1 ? musicOutputLabel(output, t) : task.model, output.durationMs ? musicTime(output.durationMs / 1000) : ""].filter(Boolean).join(" · ")}</span>
+                                </button>
+                                <Dropdown
+                                    trigger={["click"]}
+                                    open={menuId === output.id}
+                                    onOpenChange={(visible) => setMenuId((currentMenu) => (visible ? output.id : currentMenu === output.id ? null : currentMenu))}
+                                    menu={{
+                                        onClick: () => setMenuId(null),
+                                        onKeyDown: (event) => {
+                                            if (event.key !== "Escape") return;
+                                            event.stopPropagation();
+                                            setMenuId(null);
+                                        },
+                                        items: [
+                                            { key: "favorite", icon: <Heart size={16} />, label: t(favorite ? "music.track_unfavorite" : "music.favorite_local"), onClick: () => favorites.toggle(output.id) },
+                                            {
+                                                key: "download",
+                                                icon: <Download size={16} />,
+                                                label: t("music.original_download"),
+                                                onClick: () => {
+                                                    setDownloadError(false);
+                                                    void downloadMusicOutput(output, title).catch(() => setDownloadError(true));
+                                                },
+                                            },
+                                        ],
+                                    }}
+                                >
+                                    <IconButton icon={MoreHorizontal} className="size-11" aria-label={`${t("music.track_actions")} · ${title}`} />
+                                </Dropdown>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+        </AppDrawer>
+    );
+}

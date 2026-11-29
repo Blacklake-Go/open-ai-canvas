@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { LocateFixed, Maximize2 } from "lucide-react";
 import { Button } from "antd";
 import { IconButton } from "@/components/ui/base/buttons";
@@ -19,18 +19,23 @@ export function MusicLyricsDisplay({ lyrics, instrumental, userId, taskId, outpu
     const headingId = useId();
     const viewport = useRef<HTMLDivElement>(null);
     const currentRow = useRef<HTMLDivElement>(null);
+    const previewRow = useRef<HTMLDivElement>(null);
+    const beforePreview = useRef<{ scrollTop: number; seekRevision: number } | null>(null);
     const drag = useRef<{ pointer: number; y: number; scroll: number; touch: boolean } | null>(null);
     const didDrag = useRef(false);
-    const pendingSeek = useRef<number | null>(null);
     const [following, setFollowing] = useState(true);
     const [activeIndex, setActiveIndex] = useState(-1);
+    const [browseIndex, setBrowseIndex] = useState(-1);
     const active = useMusicStore((state) => state.playingTaskId === output.id && !state.playbackError);
     const measured = useMusicStore((state) => (state.playingTaskId === output.id ? state.duration : 0));
+    const seekRevision = useMusicStore((state) => (state.playingTaskId === output.id ? state.seekRevision : 0));
+    const preview = useMusicStore((state) => (state.scrubPreview?.trackId === output.id ? state.scrubPreview.seconds : undefined));
     const duration = measured || Math.max(0, output.durationMs || 0) / 1000;
     const alignment = useMusicLyricAlignment(userId, taskId, output, !instrumental);
     const cues = instrumental ? undefined : alignment.cues;
     const timeline = useMemo(() => musicLyricTimeline(lyrics, duration, cues), [lyrics, duration, cues]);
     const hasLyrics = timeline.some((row) => !row.section);
+    const previewIndex = preview === undefined ? -1 : activeMusicLyricIndex(timeline, preview);
 
     useEffect(() => {
         if (!hasLyrics) return;
@@ -78,32 +83,45 @@ export function MusicLyricsDisplay({ lyrics, instrumental, userId, taskId, outpu
         };
     }, [activeIndex, hasLyrics, output.id, timeline]);
 
-    useEffect(() => {
-        if (!measured || pendingSeek.current === null) return;
-        useMusicStore.getState().seekAudio(Math.min(measured, pendingSeek.current));
-        pendingSeek.current = null;
-    }, [measured]);
+    useEffect(() => setFollowing(true), [seekRevision]);
 
-    const seek = (seconds: number) => {
-        const playback = useMusicStore.getState();
-        if (measured && active) {
-            playback.seekAudio(Math.min(measured, seconds));
-        } else if (output.audioUrl) {
-            pendingSeek.current = seconds;
-            if (!active) playback.playAudio(output.id, output.audioUrl);
-        }
-    };
-
-    useEffect(() => {
+    useLayoutEffect(() => {
         const panel = viewport.current;
-        const row = currentRow.current;
-        if (!following || !panel || !row) return;
+        if (!panel) return;
+        if (preview !== undefined) beforePreview.current ??= { scrollTop: panel.scrollTop, seekRevision };
+        else if (beforePreview.current !== null) {
+            if (seekRevision === beforePreview.current.seekRevision) panel.scrollTop = beforePreview.current.scrollTop;
+            beforePreview.current = null;
+        }
+        const row = preview !== undefined ? previewRow.current : following ? currentRow.current : null;
+        if (!row) return;
         const offset = row.getBoundingClientRect().top - panel.getBoundingClientRect().top;
         panel.scrollTo({
             top: panel.scrollTop + offset - (panel.clientHeight - row.clientHeight) / 2,
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+            behavior: preview !== undefined || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
         });
-    }, [activeIndex, following, timeline]);
+    }, [activeIndex, following, previewIndex, preview !== undefined, seekRevision, timeline]);
+
+    const browse = () => {
+        const panel = viewport.current;
+        if (!panel) return;
+        const center = panel.getBoundingClientRect().top + panel.clientHeight / 2;
+        let nearest = -1;
+        let distance = Infinity;
+        for (const row of panel.querySelectorAll<HTMLElement>(".music-lyric-line")) {
+            const box = row.getBoundingClientRect();
+            const offset = Math.abs((box.top + box.bottom) / 2 - center);
+            if (offset >= distance) break;
+            nearest = Number(row.dataset.index);
+            distance = offset;
+        }
+        setBrowseIndex(nearest);
+    };
+    const beginBrowsing = () => {
+        if (following && viewport.current) viewport.current.scrollTo({ top: viewport.current.scrollTop, behavior: "instant" });
+        setFollowing(false);
+        browse();
+    };
 
     return (
         <section className={expanded ? "music-lyrics-display music-lyrics-expanded" : "creation-music-card plugin-music-track-lyrics music-lyrics-display"} aria-labelledby={headingId}>
@@ -138,9 +156,12 @@ export function MusicLyricsDisplay({ lyrics, instrumental, userId, taskId, outpu
                     className="music-lyrics-viewport creation-scrollbar"
                     tabIndex={0}
                     aria-labelledby={headingId}
-                    onWheel={() => setFollowing(false)}
+                    onWheel={beginBrowsing}
+                    onScroll={() => {
+                        if (!following && preview === undefined) browse();
+                    }}
                     onKeyDown={(event) => {
-                        if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(event.key)) setFollowing(false);
+                        if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(event.key)) beginBrowsing();
                     }}
                     onPointerDown={(event) => {
                         didDrag.current = false;
@@ -156,7 +177,7 @@ export function MusicLyricsDisplay({ lyrics, instrumental, userId, taskId, outpu
                         if (!didDrag.current) {
                             didDrag.current = true;
                             if (!start.touch) event.currentTarget.setPointerCapture(event.pointerId);
-                            setFollowing(false);
+                            beginBrowsing();
                         }
                         if (!start.touch) event.currentTarget.scrollTop = start.scroll + delta;
                     }}
@@ -164,11 +185,11 @@ export function MusicLyricsDisplay({ lyrics, instrumental, userId, taskId, outpu
                         drag.current = null;
                     }}
                     onPointerCancel={() => {
-                        if (drag.current?.touch) setFollowing(false);
+                        if (drag.current?.touch) beginBrowsing();
                         drag.current = null;
                     }}
                     onClickCapture={(event) => {
-                        if (!didDrag.current) return;
+                        if (!didDrag.current || event.detail === 0) return;
                         didDrag.current = false;
                         event.stopPropagation();
                         event.preventDefault();
@@ -179,8 +200,8 @@ export function MusicLyricsDisplay({ lyrics, instrumental, userId, taskId, outpu
                         const current = index === activeIndex;
                         const seconds = row.start;
                         const time = seconds === null ? "" : lyricTime(seconds);
-                        return (
-                            <div key={index} data-index={index} ref={current ? currentRow : null} className={row.section ? "music-lyric-section" : "music-lyric-line"} aria-current={current ? "true" : undefined}>
+                        const content = (
+                            <>
                                 <span className="music-lyric-text">
                                     {row.text}
                                     {current && row.timestamped && (
@@ -189,21 +210,42 @@ export function MusicLyricsDisplay({ lyrics, instrumental, userId, taskId, outpu
                                         </span>
                                     )}
                                 </span>
+                                {time && <span className="music-lyric-time">{time}</span>}
+                            </>
+                        );
+                        if (row.section)
+                            return (
+                                <div key={index} className="music-lyric-section">
+                                    {row.text}
+                                </div>
+                            );
+                        return (
+                            <div
+                                key={index}
+                                data-index={index}
+                                ref={(element) => {
+                                    if (current) currentRow.current = element;
+                                    if (index === previewIndex) previewRow.current = element;
+                                }}
+                                className="music-lyric-line"
+                                aria-current={current ? "true" : undefined}
+                                data-preview={index === previewIndex || undefined}
+                                data-browse={(preview === undefined && !following && index === browseIndex) || undefined}
+                            >
                                 {seconds !== null && output.audioUrl ? (
                                     <button
                                         type="button"
-                                        className="music-lyric-time"
-                                        aria-label={`${t("music.player_progress")} ${time}`}
+                                        className="music-lyric-row"
                                         onClick={() => {
                                             setFollowing(true);
-                                            seek(seconds);
+                                            useMusicStore.getState().seekTrack(output.id, output.audioUrl!, seconds);
                                         }}
                                     >
-                                        {time}
+                                        {content}
                                     </button>
-                                ) : time ? (
-                                    <span className="music-lyric-time">{time}</span>
-                                ) : null}
+                                ) : (
+                                    <div className="music-lyric-row">{content}</div>
+                                )}
                             </div>
                         );
                     })}

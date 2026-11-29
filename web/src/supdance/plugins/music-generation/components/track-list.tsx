@@ -7,18 +7,13 @@ import { IconButton } from "@/components/ui/base/buttons";
 import { CachedResourceImage } from "@/components/cached-resource-image";
 import { useI18n } from "@/supdance/plugins/i18n";
 import { useMusicStore } from "../stores/use-music-store";
-import { musicOutputLabel } from "../services/music-tools";
+import { musicOutputLabel, musicTime } from "../services/music-tools";
 import { canLocateMusicAsset } from "../services/music-assets";
 import { downloadMusicOutput } from "../services/music-site-api";
 import type { MusicTask, MusicOutput } from "../services/music-api";
 import { TaskCard } from "./task-card";
 import { musicTrackHref } from "../services/music-track-route";
 import { useMusicCover } from "./music-cover-controls";
-
-export function musicTime(seconds: number) {
-    if (!Number.isFinite(seconds) || seconds < 0) return "—";
-    return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
-}
 
 type Props = {
     task: MusicTask;

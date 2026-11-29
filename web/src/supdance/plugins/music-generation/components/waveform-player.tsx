@@ -1,9 +1,20 @@
-import { Play, Pause, Volume2, VolumeX, SkipBack, SkipForward, Download, Repeat1, Maximize2, Minimize2 } from "lucide-react";
+import { Play, Pause, Volume2, VolumeX, SkipBack, SkipForward, Download, Repeat1, Maximize2, Minimize2, ArrowRight, Disc3, Heart, ListMusic } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { CachedResourceImage } from "@/components/cached-resource-image";
 import { useI18n } from "@/supdance/plugins/i18n";
 import { useMusicStore } from "../stores/use-music-store";
 import type { MusicOutput } from "../services/music-api";
 import { downloadMusicOutput } from "../services/music-site-api";
+import { MusicSeekControl } from "./music-seek-control";
+import { MusicPlaybackQueue, type MusicFavorites, type MusicQueueItem } from "./music-playback-queue";
+import { musicTime } from "../services/music-tools";
+
+export type MusicPlayerQueue = {
+    items: MusicQueueItem[];
+    play: (item: MusicQueueItem) => void;
+    previous?: () => void;
+    next?: () => void;
+};
 
 export function WaveformPlayer({
     taskId,
@@ -11,7 +22,9 @@ export function WaveformPlayer({
     title,
     durationSeconds = 0,
     output,
-    navigation,
+    queue,
+    favorites,
+    coverKey,
     docked = true,
     onToggleLyrics,
 }: {
@@ -20,13 +33,16 @@ export function WaveformPlayer({
     title?: string;
     durationSeconds?: number;
     output?: MusicOutput;
-    navigation?: { previous?: () => void; next?: () => void };
+    queue?: MusicPlayerQueue;
+    favorites?: MusicFavorites;
+    coverKey?: string;
     docked?: boolean;
     onToggleLyrics?: () => void;
 }) {
     const { t } = useI18n();
     const lyricsLabel = docked ? t("music.track_expand_lyrics", undefined, "Expand lyrics") : t("common.close");
     const [downloadError, setDownloadError] = useState(false);
+    const [queueOpen, setQueueOpen] = useState(false);
     const playerRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
         if (!docked) return;
@@ -41,44 +57,54 @@ export function WaveformPlayer({
     }, [docked]);
     const playing = useMusicStore((s) => s.playingTaskId === taskId && s.isPlaying);
     const current = useMusicStore((s) => (s.playingTaskId === taskId ? s.currentTime : 0));
+    const preview = useMusicStore((s) => (s.scrubPreview?.trackId === taskId ? s.scrubPreview.seconds : undefined));
+    const audio = useMusicStore((s) => (s.playingTaskId === taskId ? s.audioElement : null));
     const measuredDuration = useMusicStore((s) => (s.playingTaskId === taskId ? s.duration : 0));
     const volume = useMusicStore((s) => s.volume);
     const loop = useMusicStore((s) => s.isLoop);
     const muted = useMusicStore((s) => s.isMuted);
     const error = useMusicStore((s) => (s.playingTaskId === taskId ? s.playbackError : ""));
     const buffering = useMusicStore((s) => s.playingTaskId === taskId && s.buffering);
-    const tasks = useMusicStore((s) => s.tasks);
     const toggle = useMusicStore((s) => s.togglePlayback);
-    const seek = useMusicStore((s) => s.seekAudio);
     const setVolume = useMusicStore((s) => s.setAudioVolume);
     const mute = useMusicStore((s) => s.toggleAudioMute);
     const loadTasks = useMusicStore((s) => s.loadTasks);
+    const legacyTasks = useMusicStore((s) => (queue ? null : s.tasks));
     const duration = measuredDuration || durationSeconds;
-    const queue = tasks.flatMap((task) => task.outputs || []).filter((item) => item.audioUrl);
-    const index = queue.findIndex((item) => item.id === taskId);
-    const time = (value: number) =>
-        Number.isFinite(value)
-            ? Math.floor(value / 60) +
-              ":" +
-              Math.floor(value % 60)
-                  .toString()
-                  .padStart(2, "0")
-            : "0:00";
-    const move = (offset: number) => {
-        const next = queue[index + offset];
-        if (next?.audioUrl) useMusicStore.getState().playAudio(next.id, next.audioUrl);
+    const legacyQueue = legacyTasks?.flatMap((task) => task.outputs ?? []).filter((item) => item.audioUrl) ?? [];
+    const legacyIndex = legacyQueue.findIndex((item) => item.id === taskId);
+    const moveLegacy = (index: number) => {
+        const item = legacyQueue[index];
+        if (item?.audioUrl) useMusicStore.getState().playAudio(item.id, item.audioUrl);
     };
-    const previous = navigation ? navigation.previous : index > 0 ? () => move(-1) : undefined;
-    const next = navigation ? navigation.next : index >= 0 && index + 1 < queue.length ? () => move(1) : undefined;
+    const previous = queue ? queue.previous : legacyIndex > 0 ? () => moveLegacy(legacyIndex - 1) : undefined;
+    const next = queue ? queue.next : legacyIndex >= 0 && legacyIndex + 1 < legacyQueue.length ? () => moveLegacy(legacyIndex + 1) : undefined;
+    const favorite = favorites?.ids.has(taskId) ?? false;
+    const placeholder = <Disc3 size={20} aria-hidden />;
+    useEffect(() => {
+        if (!queue || !docked || !audio || !next) return;
+        const advance = () => {
+            const state = useMusicStore.getState();
+            if (state.audioElement === audio && !state.isLoop) next();
+        };
+        audio.addEventListener("ended", advance);
+        return () => audio.removeEventListener("ended", advance);
+    }, [audio, docked, next, queue]);
     return (
         <div ref={playerRef} data-workspace-bottom-bar={docked ? "" : undefined} className="music-player" role="region" translate="no" data-i18n-ignore="true" aria-label={t("music.player_title", undefined, "Music player")}>
             <div className="music-player-title">
+                <div className="music-player-thumbnail">{coverKey ? <CachedResourceImage storageKey={coverKey} variant="thumbnail" alt="" className="size-full object-cover" fallback={placeholder} /> : placeholder}</div>
                 <strong>{title || t("music.default_track_title")}</strong>
                 <span>
-                    {time(current)} / {duration > 0 ? time(duration) : "—"}
+                    {musicTime(preview ?? current)} / {duration > 0 ? musicTime(duration) : "—"}
                 </span>
             </div>
             <div className="music-player-controls">
+                {favorites && (
+                    <button type="button" aria-label={t(favorite ? "music.track_unfavorite" : "music.favorite_local")} aria-pressed={favorite} onClick={() => favorites.toggle(taskId)}>
+                        <Heart size={18} fill={favorite ? "currentColor" : "none"} />
+                    </button>
+                )}
                 <button type="button" disabled={!previous} onClick={previous} aria-label={t("music.previous_track", undefined, "Previous track")}>
                     <SkipBack size={18} />
                 </button>
@@ -89,9 +115,8 @@ export function WaveformPlayer({
                     <SkipForward size={18} />
                 </button>
                 <button type="button" aria-pressed={loop} onClick={() => useMusicStore.getState().toggleAudioLoop()} title={t("music.loop_one")} aria-label={t("music.loop_one")}>
-                    <Repeat1 size={17} />
+                    {loop ? <Repeat1 size={17} /> : <ArrowRight size={18} />}
                 </button>
-                <input type="range" min={0} max={Math.max(duration, 0)} step={0.1} value={Math.min(current, duration || 0)} disabled={!measuredDuration} aria-label={t("music.player_progress")} onChange={(event) => seek(Number(event.target.value))} />
                 <button type="button" onClick={mute} aria-label={t(muted ? "music.player_unmute" : "music.player_mute")}>
                     {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
                 </button>
@@ -118,7 +143,13 @@ export function WaveformPlayer({
                         {docked ? <Maximize2 size={18} /> : <Minimize2 size={18} />}
                     </button>
                 )}
+                {queue && favorites && (
+                    <button type="button" aria-label={t("music.track_queue")} aria-haspopup="dialog" aria-expanded={queueOpen} onClick={() => setQueueOpen(!queueOpen)}>
+                        <ListMusic size={18} />
+                    </button>
+                )}
             </div>
+            <MusicSeekControl trackId={taskId} audioUrl={audioUrl} current={current} duration={duration} />
             {buffering && <p role="status">{t("music.buffering", undefined, "Buffering audio…")}</p>}
             {downloadError && <p role="alert">{t("music.download_failed")}</p>}
             {error && (
@@ -129,6 +160,7 @@ export function WaveformPlayer({
                     </button>
                 </div>
             )}
+            {queue && favorites && <MusicPlaybackQueue open={queueOpen} onClose={() => setQueueOpen(false)} items={queue.items} onPlay={queue.play} selectedId={taskId} favorites={favorites} />}
         </div>
     );
 }

@@ -128,6 +128,36 @@ describe("SupDance Music Plugin — Real Store & Controller Integration Suite", 
         expect(useMusicStore.getState().isPlaying).toBe(false);
     });
 
+    test("a click on a lyric of an unloaded song seeks after metadata without starting playback", () => {
+        const previousAudio = globalThis.Audio;
+        const play = () => {
+            throw new Error("a paused seek must not play audio");
+        };
+        class FakeAudio {
+            currentTime = 0;
+            duration = Number.NaN;
+            seeking = false;
+            onloadedmetadata?: () => void;
+            play = play;
+        }
+        Object.defineProperty(globalThis, "Audio", { configurable: true, writable: true, value: FakeAudio });
+        try {
+            const store = useMusicStore.getState();
+            store.seekTrack("track", "/track.mp3", 16.49);
+            const audio = useMusicStore.getState().audioElement as unknown as FakeAudio;
+            expect(useMusicStore.getState().isPlaying).toBe(false);
+            expect(useMusicStore.getState().currentTime).toBe(16.49);
+            store.seekTrack("track", "/track.mp3", 41.18);
+            audio.duration = 60;
+            audio.onloadedmetadata?.();
+            expect(audio.currentTime).toBe(41.18);
+            expect(useMusicStore.getState().isPlaying).toBe(false);
+            expect(useMusicStore.getState().duration).toBe(60);
+        } finally {
+            Object.defineProperty(globalThis, "Audio", { configurable: true, writable: true, value: previousAudio });
+        }
+    });
+
     test("All music.* i18n keys are translated across all 6 supported locales", () => {
         const musicEntries = BUILTIN_SUPDANCE_I18N_ENTRIES.filter((item) => item.namespace === "music");
         expect(musicEntries.length).toBeGreaterThanOrEqual(40);

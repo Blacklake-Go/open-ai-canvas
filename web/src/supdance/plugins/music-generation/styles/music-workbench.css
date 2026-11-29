@@ -632,12 +632,23 @@
 }
 
 .plugin-music-generation .music-player-title {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--space-3);
     min-width: 0;
     margin-bottom: var(--space-2);
+}
+
+.plugin-music-generation .music-player-thumbnail {
+    display: grid;
+    place-items: center;
+    inline-size: var(--space-10);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background: var(--music-bg-control, var(--muted));
+    color: var(--music-text-secondary);
 }
 
 .plugin-music-generation .music-player-title strong {
@@ -659,7 +670,23 @@
 .plugin-music-generation .music-player-controls {
     display: flex;
     align-items: center;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.plugin-music-generation .music-player-controls button {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+}
+
+.plugin-music-generation .music-player-controls button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.plugin-music-generation .music-player-controls button[aria-pressed="true"],
+.plugin-music-generation .music-player-controls button[aria-expanded="true"] {
+    background: var(--music-bg-control, var(--muted));
 }
 
 .plugin-music-generation .music-player-controls .music-main-play {
@@ -690,6 +717,36 @@
 
 .plugin-music-generation .music-player-controls input.music-volume {
     flex: 0 1 96px;
+}
+
+.plugin-music-generation .music-seek-range {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 44px;
+    margin-block-start: var(--space-1);
+    accent-color: var(--music-primary);
+    cursor: pointer;
+    direction: ltr;
+    touch-action: none;
+}
+
+.plugin-music-generation .music-seek-range:disabled {
+    cursor: default;
+}
+
+.music-queue-drawer .music-queue-list {
+    display: grid;
+    gap: var(--space-1);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+@media (max-width: 767px) {
+    .plugin-music-generation .music-player-controls {
+        justify-content: space-between;
+        gap: var(--space-1);
+    }
 }
 
 .music-studio-shell > .music-player {
