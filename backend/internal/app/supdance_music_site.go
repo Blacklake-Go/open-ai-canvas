@@ -18,11 +18,20 @@ import (
 	"yingce/backend/internal/supdance/music"
 )
 
+const volcengineMusicProtocol = "supdance-volcengine-music"
+const volcengineMusicOrigin = "https://open.volcengineapi.com"
+
 // Profiles describe the wired protocol, never a parallel model or price catalog.
 // The selected channel, upstream SKU, availability and quote remain host-owned.
 func musicProtocolProfile(protocol, upstream string) (music.ModelCapabilities, string, bool) {
 	profile := music.ModelCapabilities{Formats: []string{"mp3"}, MaxPromptChars: 1500, MaxLyricsChars: 3000, OutputCount: 1}
 	switch {
+	case protocol == volcengineMusicProtocol && upstream == "v5.0":
+		profile.Modes = []string{"simple", "custom"}
+		profile.LyricsSupported = true
+		profile.MaxPromptChars, profile.MaxLyricsChars = 700, 700
+		profile.MinInputChars = 5
+		return profile, volcengineMusicProtocol, true
 	case protocol == "mureka-music-tools":
 		return musicToolProfile(upstream)
 	case protocol == "runninghub-standard-audio-suno" || protocol == "runninghub-standard-audio" && strings.HasPrefix(upstream, "rhart-audio/suno-") && strings.HasSuffix(upstream, "/single"):
@@ -61,7 +70,7 @@ func (s *Service) siteMusicCapabilities(userID string) ([]music.ModelCapabilitie
 	}
 	result := []music.ModelCapabilities{}
 	for _, channel := range channels {
-		var toolChannel *model.ModelChannel
+		var storedChannel *model.ModelChannel
 		for _, item := range channel.Models {
 			if item.Capability != "audio" {
 				continue
@@ -70,23 +79,33 @@ func (s *Service) siteMusicCapabilities(userID string) ([]music.ModelCapabilitie
 			if err != nil {
 				return nil, err
 			}
-			caps, _, wired := musicProtocolProfile(string(item.Protocol), firstNonEmpty(stored.ProviderModelKey, stored.ModelKey))
+			caps, protocolID, wired := musicProtocolProfile(string(item.Protocol), firstNonEmpty(stored.ProviderModelKey, stored.ModelKey))
 			if !wired {
 				continue
 			}
 			caps.ID = channel.ID + "::" + item.ModelKey
 			caps.ChannelID, caps.ModelKey = channel.ID, item.ModelKey
 			caps.Name, caps.Available, caps.BillingMode = item.DisplayName, item.Available, item.PricingMode
-			if len(caps.Operations) != 0 {
-				if toolChannel == nil {
-					toolChannel, err = s.repo.SystemChannel(channel.ID)
+			if protocolID == volcengineMusicProtocol || len(caps.Operations) != 0 {
+				if storedChannel == nil {
+					storedChannel, err = s.repo.SystemChannel(channel.ID)
 					if err != nil {
 						return nil, err
 					}
 				}
+			}
+			baseURL := ""
+			if storedChannel != nil {
+				baseURL = strings.TrimRight(strings.TrimSpace(storedChannel.BaseURL), "/")
+			}
+			if protocolID == volcengineMusicProtocol {
+				_, registered := s.protocolRegistry().Resolve(protocolID)
+				caps.Available = caps.Available && registered && baseURL == volcengineMusicOrigin &&
+					strings.TrimSpace(storedChannel.APIKey) != "" && strings.TrimSpace(storedChannel.SecretKey) != ""
+			}
+			if len(caps.Operations) != 0 {
 				_, registered := s.protocolRegistry().Resolve("mureka-music-tools")
-				baseURL := strings.TrimRight(strings.TrimSpace(toolChannel.BaseURL), "/")
-				caps.Available = caps.Available && registered && strings.TrimSpace(toolChannel.APIKey) != "" &&
+				caps.Available = caps.Available && registered && strings.TrimSpace(storedChannel.APIKey) != "" &&
 					(baseURL == murekaAPIOrigin || baseURL == murekaAPIOrigin+"/v1") && mediaProbeAvailable() && hasDedicatedMusicToolPrice(stored, caps.Operations[0])
 				if caps.Available && caps.Operations[0] == "region" {
 					_, err := exec.LookPath("ffmpeg")
@@ -158,6 +177,14 @@ func validateSiteMusicRequest(req music.MusicGenerationRequest, cap music.ModelC
 	}
 	if req.Mode == "custom" && strings.TrimSpace(req.Lyrics) == "" {
 		return BadAuthRequest("Enter custom lyrics.")
+	}
+	if cap.MinInputChars > 0 {
+		if req.Mode == "simple" && (utf8.RuneCountInString(strings.TrimSpace(req.Prompt)) < cap.MinInputChars || req.Lyrics != "") {
+			return BadAuthRequest("Enter a music description of at least five characters.")
+		}
+		if req.Mode == "custom" && (utf8.RuneCountInString(strings.TrimSpace(req.Lyrics)) < cap.MinInputChars || strings.TrimSpace(req.Prompt) != "") {
+			return BadAuthRequest("Enter at least five characters of lyrics. Use the description mode for a prompt.")
+		}
 	}
 	if req.Lyrics != "" && !cap.LyricsSupported || req.Instrumental && !cap.InstrumentalSupported || req.DurationSeconds != 0 && !cap.DurationSupported || req.Title != "" && !cap.TitleSupported || req.Tags != "" && !cap.StyleSupported {
 		return BadAuthRequest("Unsupported music parameters. Review the selected model's capabilities.")

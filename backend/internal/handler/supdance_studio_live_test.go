@@ -379,6 +379,7 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 			"bridge": bridge.URL + "/api/supdance-openai", "studioSecret": secretHex, "partnerSecret": partnerSecretHex,
 			"session": session.Session, "referenceId": asset.ID, "projectId": project.ID, "shotId": websiteEpisode.Shots[0].ID,
 			"castAssetId": castAsset.ID, "canvasId": canvas.ID, "videoSHA256": hex.EncodeToString(videoDigest[:]),
+			"audioSHA256": hex.EncodeToString(audioDigest[:]),
 		}
 		timeout := 145 * time.Second
 		if os.Getenv("SUPDANCE_CONNECT_APP_BROWSER_EVIDENCE") != "" {
@@ -430,6 +431,9 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 		if creates, polls, files := videoCreates.Load(), videoPolls.Load(), videoFiles.Load(); creates != 2 || polls != 2 || files != 2 {
 			t.Fatalf("expected one additional WorkBuddy video create, poll and stored file, got %d/%d/%d total", creates, polls, files)
 		}
+		if creates, polls, files := musicCreates.Load(), musicPolls.Load(), musicFiles.Load(); creates != 2 || polls != 2 || files != 2 {
+			t.Fatalf("expected one additional WorkBuddy music create, poll and stored file, got %d/%d/%d total", creates, polls, files)
+		}
 		var created []model.Project
 		if err := db.Where("user_id = ? AND name = ?", "alice", "WorkBuddy night train").Find(&created).Error; err != nil {
 			t.Fatal(err)
@@ -444,8 +448,8 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 		if err := db.Where("connect_platform <> ''").Find(&rows).Error; err != nil {
 			t.Fatal(err)
 		}
-		if len(rows) != 10 {
-			t.Fatalf("expected ten attributed candidate tasks, got %d", len(rows))
+		if len(rows) != 11 {
+			t.Fatalf("expected eleven attributed candidate tasks, got %d", len(rows))
 		}
 		expectedCharges := map[string]map[int64]int{
 			"antigravity": {100: 1},
@@ -455,7 +459,7 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 			"qoder":       {100: 1},
 			"trae":        {100: 1},
 			"traework":    {100: 1},
-			"workbuddy":   {100: 2, 200: 1},
+			"workbuddy":   {100: 2, 200: 1, 300: 1},
 		}
 		charges := make(map[string]map[int64]int, len(expectedCharges))
 		orderIDs := make(map[string]bool, len(rows))
@@ -507,7 +511,7 @@ func TestSupdanceStudioLiveBridge(t *testing.T) {
 			balanceAfter.ReservedMicrocredits != balanceBefore.ReservedMicrocredits {
 			t.Fatalf("candidate submissions changed the wallet by %d microcredits with %d remaining reserved", balanceBefore.AvailableMicrocredits-balanceAfter.AvailableMicrocredits, balanceAfter.ReservedMicrocredits)
 		}
-		t.Logf("Verified ten distinct, attributed website settlements across eight candidates and a wallet debit of %d microcredits", totalCharge)
+		t.Logf("Verified eleven distinct, attributed website settlements across eight candidates and a wallet debit of %d microcredits", totalCharge)
 	})
 }
 

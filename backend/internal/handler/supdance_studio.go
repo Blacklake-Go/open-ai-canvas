@@ -125,6 +125,13 @@ func registerSupdanceStudioRoutes(r *gin.RouterGroup, svc *service.Service, secr
 			supdanceOpenAIResult(c, value, err)
 		}
 	})
+	business.POST("/music/quote/validate", func(c *gin.Context) {
+		var request service.StudioMusicSubmit
+		if supdanceOpenAIDecode(c, &request) {
+			err := svc.StudioMusicValidateQuote(c.Request.Context(), identity(c), secret, request)
+			supdanceOpenAIResult(c, gin.H{"referenceCount": 0}, err)
+		}
+	})
 	business.POST("/music/tasks", func(c *gin.Context) {
 		var request service.StudioMusicSubmit
 		if supdanceOpenAIDecode(c, &request) {

@@ -1,0 +1,87 @@
+{
+  "apiVersion": "yingce.plugin/v2",
+  "id": "supdance-volcengine-music",
+  "name": "火山引擎 · 豆包音乐",
+  "version": "1.0.0",
+  "author": "SupDance",
+  "description": "豆包音乐 v5.0 人声歌曲生成，系统渠道使用火山引擎 AK/SK 签名。",
+  "enabled": false,
+  "permissions": ["generation.run", "media.read"],
+  "configuration": {
+    "fields": [
+      { "name": "apiKey", "type": "secret", "label": "火山 Access Key ID", "required": true },
+      { "name": "secretKey", "type": "secret", "label": "火山 Secret Access Key", "required": true }
+    ]
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "supdance-volcengine-music",
+        "label": "豆包音乐 v5.0 · 人声歌曲",
+        "capabilities": ["audio"],
+        "scopes": ["admin.system-channel", "creation"],
+        "baseUrl": "https://open.volcengineapi.com",
+        "detachedPolling": true,
+        "auth": {
+          "type": "volcengine-v4",
+          "field": "apiKey",
+          "secretField": "secretKey",
+          "service": "imagination",
+          "region": "cn-beijing"
+        },
+        "parameters": [
+          { "name": "model", "type": "string", "required": true, "mapping": "ModelVersion" },
+          { "name": "prompt", "type": "string", "mapping": "Prompt / Lyrics" }
+        ],
+        "create": {
+          "method": "POST",
+          "path": "/",
+          "originPath": true,
+          "contentType": "application/json",
+          "query": { "Action": "GenSongV4", "Version": "2024-08-12" },
+          "body": {
+            "ModelVersion": "v5.0",
+            "VodFormat": "mp3",
+            "Prompt": {
+              "$omitEmpty": {
+                "$if": {
+                  "condition": { "$eq": [{ "$ref": "request.extra.mode" }, "custom"] },
+                  "then": "",
+                  "else": { "$trim": { "$ref": "request.prompt" } }
+                }
+              }
+            },
+            "Lyrics": { "$omitEmpty": { "$trim": { "$ref": "request.extra.lyrics" } } }
+          }
+        },
+        "poll": {
+          "method": "POST",
+          "path": "/",
+          "originPath": true,
+          "contentType": "application/json",
+          "query": { "Action": "QuerySong", "Version": "2024-08-12" },
+          "body": { "TaskID": { "$ref": "taskId" } }
+        },
+        "response": {
+          "taskIdPaths": ["Result.TaskID"],
+          "status": {
+            "$switch": {
+              "cases": [
+                { "when": { "$eq": [{ "$ref": "response.Result.Status" }, 0] }, "then": "queued" },
+                { "when": { "$eq": [{ "$ref": "response.Result.Status" }, 1] }, "then": "running" },
+                { "when": { "$eq": [{ "$ref": "response.Result.Status" }, 2] }, "then": "succeeded" },
+                { "when": { "$eq": [{ "$ref": "response.Result.Status" }, 3] }, "then": "failed" }
+              ],
+              "default": { "$if": { "condition": { "$ref": "taskId" }, "then": "failed", "else": "queued" } }
+            }
+          },
+          "errorPaths": ["Code", "ResponseMetadata.Error.Code", "Result.FailureReason.Code"],
+          "messagePaths": ["Result.FailureReason.Msg", "ResponseMetadata.Error.Message", "Message"],
+          "resultUrlPaths": ["Result.SongDetail.AudioUrl"],
+          "resultKind": "audio",
+          "resultEphemeral": true
+        }
+      }
+    ]
+  }
+}
