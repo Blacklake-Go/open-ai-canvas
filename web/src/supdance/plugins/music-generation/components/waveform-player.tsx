@@ -1,6 +1,5 @@
 import { Play, Pause, Volume2, VolumeX, SkipBack, SkipForward, Download, Repeat1, Maximize2, Minimize2, ArrowRight, Disc3, Heart, ListMusic } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Popover } from "antd";
 import { CachedResourceImage } from "@/components/cached-resource-image";
 import { useI18n } from "@/supdance/plugins/i18n";
 import { useMusicStore } from "../stores/use-music-store";
@@ -129,22 +128,26 @@ export function WaveformPlayer({
                         {volumeIcon}
                     </button>
                     {volumeSlider("music-volume")}
-                    <Popover
-                        trigger="click"
-                        placement="top"
-                        content={
-                            <div className="music-volume-options">
-                                <button type="button" className="size-11 rounded-md hover:bg-accent" onClick={mute} aria-label={t(muted ? "music.player_unmute" : "music.player_mute")}>
-                                    {volumeIcon}
-                                </button>
-                                {volumeSlider()}
-                            </div>
-                        }
+                    <details
+                        className="music-volume-compact"
+                        onBlur={(event) => {
+                            if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+                        }}
+                        onKeyDown={(event) => {
+                            if (event.key !== "Escape" || !event.currentTarget.open) return;
+                            event.stopPropagation();
+                            event.currentTarget.open = false;
+                            event.currentTarget.querySelector("summary")?.focus();
+                        }}
                     >
-                        <button type="button" className="music-volume-compact" aria-label={t("music.player_volume")}>
-                            {volumeIcon}
-                        </button>
-                    </Popover>
+                        <summary aria-label={t("music.player_volume")}>{volumeIcon}</summary>
+                        <div className="music-volume-options">
+                            <button type="button" onClick={mute} aria-label={t(muted ? "music.player_unmute" : "music.player_mute")}>
+                                {volumeIcon}
+                            </button>
+                            {volumeSlider()}
+                        </div>
+                    </details>
                     {output && (
                         <button
                             type="button"
@@ -174,7 +177,7 @@ export function WaveformPlayer({
                     )}
                 </div>
             </div>
-            <MusicSeekControl trackId={taskId} audioUrl={audioUrl} current={current} duration={duration} />
+            <MusicSeekControl trackId={taskId} audioUrl={audioUrl} current={current} duration={duration} label={t("music.player_progress")} />
             {buffering && <p role="status">{t("music.buffering", undefined, "Buffering audio…")}</p>}
             {downloadError && <p role="alert">{t("music.download_failed")}</p>}
             {error && (

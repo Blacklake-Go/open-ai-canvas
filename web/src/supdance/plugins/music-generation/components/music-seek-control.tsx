@@ -1,10 +1,8 @@
 import { useEffect, useRef, type PointerEvent } from "react";
-import { useI18n } from "@/supdance/plugins/i18n";
 import { useMusicStore } from "../stores/use-music-store";
 import { musicTime } from "../services/music-tools";
 
-export function MusicSeekControl({ trackId, audioUrl, current, duration }: { trackId: string; audioUrl?: string; current: number; duration: number }) {
-    const { t } = useI18n();
+export function MusicSeekControl({ trackId, audioUrl, current, duration, label }: { trackId: string; audioUrl?: string; current: number; duration: number; label: string }) {
     const pointer = useRef<number | null>(null);
     const preview = useMusicStore((state) => (state.scrubPreview?.trackId === trackId ? state.scrubPreview.seconds : undefined));
     const cancel = () => {
@@ -33,7 +31,7 @@ export function MusicSeekControl({ trackId, audioUrl, current, duration }: { tra
             step={0.1}
             value={value}
             disabled={!audioUrl || duration <= 0}
-            aria-label={t("music.player_progress")}
+            aria-label={label}
             aria-valuetext={musicTime(value)}
             onPointerDown={(event) => {
                 if (event.button !== 0 || !event.isPrimary || pointer.current !== null) return;

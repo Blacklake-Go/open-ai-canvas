@@ -584,7 +584,7 @@
 }
 
 .plugin-music-generation .music-output-row button,
-.plugin-music-generation .music-player-controls button {
+.plugin-music-generation .music-player-controls :is(button, summary) {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -599,7 +599,7 @@
 }
 
 .plugin-music-generation .music-output-row button:hover,
-.plugin-music-generation .music-player-controls button:hover {
+.plugin-music-generation .music-player-controls :is(button, summary):hover {
     background: var(--music-bg-hover);
 }
 
@@ -695,7 +695,7 @@
     gap: var(--space-2);
 }
 
-.plugin-music-generation .music-player-controls button {
+.plugin-music-generation .music-player-controls :is(button, summary) {
     min-block-size: 44px;
     min-inline-size: 44px;
 }
@@ -740,24 +740,41 @@
     flex: 0 1 96px;
 }
 
-.plugin-music-generation .music-player-controls button.music-volume-compact {
+.plugin-music-generation .music-volume-compact {
+    display: none;
+    position: relative;
+}
+
+.plugin-music-generation .music-volume-compact summary {
+    list-style: none;
+}
+
+.plugin-music-generation .music-volume-compact summary::-webkit-details-marker {
     display: none;
 }
 
-.music-volume-options {
+.plugin-music-generation .music-volume-compact[open] summary {
+    background: var(--music-bg-control, var(--muted));
+}
+
+.plugin-music-generation .music-volume-options {
+    position: absolute;
+    z-index: 1;
+    inset-inline-end: 0;
+    inset-block-end: calc(100% + var(--space-2));
     display: flex;
     align-items: center;
     gap: var(--space-2);
+    inline-size: 10rem;
+    border: 1px solid var(--music-border-subtle);
+    border-radius: var(--music-radius-md);
+    padding: var(--space-2);
+    background: var(--music-bg-surface-raised);
+    box-shadow: var(--music-elevation-overlay);
 }
 
-.music-volume-options button {
-    display: grid;
-    place-items: center;
-}
-
-.music-volume-options input {
+.plugin-music-generation .music-volume-options input {
     min-block-size: 44px;
-    accent-color: var(--primary);
 }
 
 .plugin-music-generation .music-seek-range {
@@ -810,8 +827,8 @@
         display: none;
     }
 
-    .plugin-music-generation .music-player-utility button.music-volume-compact {
-        display: inline-flex;
+    .plugin-music-generation .music-player-utility .music-volume-compact {
+        display: block;
     }
 }
 
