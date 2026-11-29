@@ -1,5 +1,11 @@
 # SupDance Canvas — 生产部署规范与在线更新防护 (DEPLOYMENT.md)
 
+## 官网关于页入口
+
+官网对 `/about` 提供同一份 SPA 的独立 HTML 入口，用于在首个响应声明关于页的规范地址。构建会生成 `_about-entry.html`。主站只覆盖部分静态文件时，使用与 `index.html` 同一构建的产物或调用 `web/build/about-entry.ts` 中的 `renderAboutEntry`，将两个入口文件随同一批次更新。网关只允许从 `/about` 访问该文件，并将 `/html/about`、`/p/about`、`/about.html` 和 `/about/` 永久重定向到 `/about`。
+
+主站独立发布的游客注册浮窗脚本通过 `isExcludedPath` 排除 `/about`。同步该脚本后，在未登录的桌面和移动视口检查语言按钮、菜单和页脚点击。此次前端、网关及浮窗脚本的发布前原件保存在 `www-about-20261129` 备份中。
+
 ## 1. 生产环境真实架构 (`43.133.253.76`)
 
 经只读审计确认，生产环境 (`https://y.supdance.com` -> `https://one.supdance.com`) 当前采用 **Docker Compose 受管镜像 + SupDance 前端静态构建挂载** 的混合部署模式：

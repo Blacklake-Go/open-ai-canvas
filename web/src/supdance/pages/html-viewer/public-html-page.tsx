@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
-import { ArrowLeft, ExternalLink, FileCode, RefreshCw } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useParams } from "react-router";
+import { ArrowLeft, FileCode, RefreshCw } from "lucide-react";
 
 import { fetchPublicHtmlPageBySlug } from "@/supdance/plugins/html-page-manager/api";
 import type { ManagedHtmlPage } from "@/supdance/plugins/html-page-manager/types";
+import { ABOUT_PATH } from "../public-copy/routes";
+import { bindAboutInteractions, prepareAboutDocument, scrollAboutSection, useAboutCanonical } from "./about-document";
 
 interface PublicHtmlViewerPageProps {
     defaultSlug?: string;
@@ -11,27 +13,67 @@ interface PublicHtmlViewerPageProps {
 
 export default function PublicHtmlViewerPage({ defaultSlug }: PublicHtmlViewerPageProps = {}) {
     const params = useParams<{ slug: string }>();
-    const slug = defaultSlug || params.slug;
+    const slug = defaultSlug ?? params.slug;
+    const isAbout = defaultSlug === "about";
+    const { pathname, search, hash } = useLocation();
     const [page, setPage] = useState<ManagedHtmlPage | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [aboutDocument, setAboutDocument] = useState<Document>();
+    const [aboutTitle, setAboutTitle] = useState<string>();
+    const frameRef = useRef<HTMLIFrameElement>(null);
+    useAboutCanonical(isAbout);
 
-    const loadPage = async () => {
-        if (!slug) return;
-        setLoading(true);
-        setError(null);
-        try {
-            const data = await fetchPublicHtmlPageBySlug(slug);
-            setPage(data);
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "页面不存在或未公开");
-        } finally {
-            setLoading(false);
-        }
-    };
+    const html = useMemo(() => (page && isAbout ? prepareAboutDocument(page.html, window.location.origin) : page?.html), [isAbout, page]);
 
     useEffect(() => {
-        void loadPage();
+        if (isAbout && pathname !== ABOUT_PATH) window.location.replace(ABOUT_PATH + search + hash);
+    }, [isAbout, pathname, search, hash]);
+
+    useEffect(() => {
+        if (!isAbout || !aboutDocument) return;
+        return bindAboutInteractions(aboutDocument);
+    }, [isAbout, aboutDocument]);
+
+    useEffect(() => {
+        if (isAbout && aboutDocument) scrollAboutSection(aboutDocument, hash);
+    }, [isAbout, aboutDocument, hash]);
+
+    useEffect(() => {
+        if (!isAbout) return;
+        const updateTitle = () => setAboutTitle(frameRef.current?.contentDocument?.title || undefined);
+        window.addEventListener("supdance:managed-title", updateTitle);
+        return () => window.removeEventListener("supdance:managed-title", updateTitle);
+    }, [isAbout]);
+
+    useEffect(() => {
+        if (!isAbout || !aboutTitle) return;
+        const previous = document.title;
+        document.title = aboutTitle;
+        return () => {
+            if (document.title === aboutTitle) document.title = previous;
+        };
+    }, [isAbout, aboutTitle]);
+
+    useEffect(() => {
+        if (!slug) return;
+        const controller = new AbortController();
+        setAboutDocument(undefined);
+        setAboutTitle(undefined);
+        setPage(null);
+        setLoading(true);
+        setError(null);
+        void fetchPublicHtmlPageBySlug(slug, controller.signal)
+            .then((data) => {
+                if (!controller.signal.aborted) setPage(data);
+            })
+            .catch((err: unknown) => {
+                if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "页面不存在或未公开");
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setLoading(false);
+            });
+        return () => controller.abort();
     }, [slug]);
 
     if (loading) {
@@ -81,7 +123,21 @@ export default function PublicHtmlViewerPage({ defaultSlug }: PublicHtmlViewerPa
                 overflow: "hidden",
             }}
         >
-            <iframe title={page.title} srcDoc={page.html} sandbox="allow-scripts allow-same-origin allow-popups allow-forms" className="h-full w-full border-0 bg-transparent block" style={{ width: "100%", height: "100%", border: "none" }} />
+            <iframe
+                ref={frameRef}
+                title={(isAbout && aboutTitle) || page.title}
+                srcDoc={html}
+                onLoad={({ currentTarget }) => {
+                    const frameDocument = currentTarget.contentDocument;
+                    if (isAbout && frameDocument?.URL === "about:srcdoc") {
+                        setAboutTitle(frameDocument.title || undefined);
+                        setAboutDocument(frameDocument);
+                    }
+                }}
+                sandbox={isAbout ? "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" : "allow-scripts allow-same-origin allow-popups allow-forms"}
+                className="h-full w-full border-0 bg-transparent block"
+                style={{ width: "100%", height: "100%", border: "none" }}
+            />
         </div>
     );
 }
