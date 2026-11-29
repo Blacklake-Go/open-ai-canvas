@@ -119,7 +119,7 @@ func entry(key, ns, zhCN, enUS, zhTW, jaJP, koKR, esES, frFR, deDE, desc string)
 // BuiltinEntries returns the canonical built-in dictionary covering all 6 languages.
 // BuiltinEntries 由 web/scripts/i18n-sync-backend.mjs 从前端词典生成，不要手工编辑词条体。
 func BuiltinEntries() []Entry {
-	entries := make([]Entry, 0, 23430)
+	entries := make([]Entry, 0, 23448)
 	entries = append(entries, builtinEntryBatch0()...)
 	entries = append(entries, builtinEntryBatch1()...)
 	entries = append(entries, builtinEntryBatch2()...)
@@ -217,7 +217,7 @@ func BuiltinEntries() []Entry {
 
 func builtinEntryBatch0() []Entry {
 	return []Entry{
-		// ==================== admin: 管理后台与运维 (443) ====================
+		// ==================== admin: 管理后台与运维 (461) ====================
 		entry("email.center.language", "admin", "用户语言", "User language", "使用者語言", "ユーザーの言語", "사용자 언어", "Idioma del usuario", "Langue de l’utilisateur", "Nutzersprache", "Mail language preference"),
 		entry("email.center.emailLanguage", "admin", "邮件模板语言", "Email template language", "郵件範本語言", "メールテンプレートの言語", "이메일 템플릿 언어", "Idioma de la plantilla", "Langue du modèle d’e-mail", "Sprache der E-Mail-Vorlage", "Mail language preference"),
 		entry("email.center.languageHelp", "admin", "账户邮件和已订阅的营销邮件按此语言发送；更改站点语言时会同步保存。", "Account emails and subscribed marketing use this language. Changing the site language also saves it.", "帳號郵件與已訂閱的行銷郵件依此語言寄送；切換網站語言時也會儲存。", "アカウントメールと購読中のニュースをこの言語で送信します。サイトの言語変更も保存されます。", "계정 이메일과 구독한 마케팅 이메일은 이 언어로 발송됩니다. 사이트 언어를 바꾸면 함께 저장됩니다.", "Los correos de la cuenta y de marketing suscrito usan este idioma. Cambiar el idioma del sitio también lo guarda.", "Les e-mails du compte et les actualités auxquelles vous êtes abonné utilisent cette langue. Le choix de langue du site est aussi enregistré.", "Konto-E-Mails und abonnierte Marketing-E-Mails verwenden diese Sprache. Ein Sprachwechsel auf der Website wird ebenfalls gespeichert.", "Mail language preference"),
@@ -572,6 +572,24 @@ func builtinEntryBatch1() []Entry {
 		entry("admin.html.url_slug", "admin", "访问路径 (URL Slug)", "Path (URL Slug)", "存取路徑 (URL Slug)", "パス (URL Slug)", "경로 (URL Slug)", "Ruta (URL Slug)", "Chemin (URL Slug)", "Pfad (URL Slug)", "HTML 页面管理后台"),
 		entry("admin.html.slug_placeholder", "admin", "如：third-party-license", "For example: third-party-license", "例如：third-party-license", "例: third-party-license", "예: third-party-license", "Ejemplo: third-party-license", "Exemple : third-party-license", "Beispiel: third-party-license", "HTML 页面管理后台"),
 		entry("admin.html.initial_template", "admin", "初始基础模版", "Initial template", "初始範本", "初期テンプレート", "초기 템플릿", "Plantilla inicial", "Modèle initial", "Ausgangsvorlage", "HTML 页面管理后台"),
+		entry("admin.signupPromo.title", "admin", "注册激励浮窗", "Signup prompt", "註冊激勵浮窗", "登録プロンプト", "가입 안내 팝업", "Aviso de registro", "Invite d’inscription", "Registrierungshinweis", "page management signup prompt"),
+		entry("admin.signupPromo.enabled", "admin", "启用注册激励浮窗", "Enable signup prompt", "啟用註冊激勵浮窗", "登録プロンプトを有効にする", "가입 안내 팝업 사용", "Activar el aviso de registro", "Activer l’invite d’inscription", "Registrierungshinweis aktivieren", "page management signup prompt"),
+		entry("admin.signupPromo.expanded", "admin", "首次访问时展开", "Expand on first visit", "首次造訪時展開", "初回訪問時に展開", "첫 방문 시 펼치기", "Expandir en la primera visita", "Déployer à la première visite", "Beim ersten Besuch ausklappen", "page management signup prompt"),
+		entry("admin.signupPromo.link", "admin", "注册跳转地址", "Signup destination", "註冊跳轉網址", "登録先", "가입 이동 주소", "Destino del registro", "Destination de l’inscription", "Ziel der Registrierung", "page management signup prompt"),
+		entry("admin.signupPromo.bonus", "admin", "当前注册赠送积分", "Current signup bonus", "目前註冊贈送點數", "現在の登録ボーナス", "현재 가입 보너스", "Bonificación de registro actual", "Bonus d’inscription actuel", "Aktueller Registrierungsbonus", "page management signup prompt"),
+		entry("admin.signupPromo.copyLanguage", "admin", "文案语言", "Copy language", "文案語言", "文案の言語", "문구 언어", "Idioma del texto", "Langue du texte", "Textsprache", "page management signup prompt"),
+		entry("admin.signupPromo.pillText", "admin", "胶囊文案", "Compact label", "膠囊文案", "簡易ラベル", "간편 레이블", "Etiqueta compacta", "Libellé compact", "Kompakte Beschriftung", "page management signup prompt"),
+		entry("admin.signupPromo.heading", "admin", "主标题", "Headline", "主標題", "見出し", "제목", "Título", "Titre", "Überschrift", "page management signup prompt"),
+		entry("admin.signupPromo.unit", "admin", "积分单位", "Credit unit", "點數單位", "クレジット単位", "크레딧 단위", "Unidad de créditos", "Unité des crédits", "Einheit für Guthaben", "page management signup prompt"),
+		entry("admin.signupPromo.badge", "admin", "徽标", "Badge", "徽章", "バッジ", "배지", "Insignia", "Badge", "Abzeichen", "page management signup prompt"),
+		entry("admin.signupPromo.items", "admin", "权益说明（每行一项）", "Benefits (one per line)", "權益說明（每行一項）", "特典（1 行に 1 項目）", "혜택 (줄마다 하나)", "Ventajas (una por línea)", "Avantages (un par ligne)", "Vorteile (einer pro Zeile)", "page management signup prompt"),
+		entry("admin.signupPromo.ctaText", "admin", "按钮文案", "Button text", "按鈕文字", "ボタンの文言", "버튼 문구", "Texto del botón", "Texte du bouton", "Schaltflächentext", "page management signup prompt"),
+		entry("admin.signupPromo.preview", "admin", "预览", "Preview", "預覽", "プレビュー", "미리 보기", "Vista previa", "Aperçu", "Vorschau", "page management signup prompt"),
+		entry("admin.signupPromo.save", "admin", "保存更改", "Save changes", "儲存變更", "変更を保存", "변경사항 저장", "Guardar cambios", "Enregistrer les modifications", "Änderungen speichern", "page management signup prompt"),
+		entry("admin.signupPromo.reset", "admin", "恢复默认", "Restore defaults", "恢復預設", "初期設定に戻す", "기본 설정 복원", "Restablecer valores", "Rétablir les valeurs par défaut", "Standardeinstellungen", "page management signup prompt"),
+		entry("admin.signupPromo.resetConfirm", "admin", "恢复八种语言的注册浮窗默认设置？", "Restore signup prompt defaults for all eight languages?", "恢復八種語言的註冊浮窗預設設定？", "8 言語すべての登録プロンプトを初期設定に戻しますか？", "8개 언어의 가입 안내를 기본 설정으로 복원할까요?", "¿Restablecer el aviso de registro en los ocho idiomas?", "Rétablir l’invite d’inscription dans les huit langues ?", "Hinweis in allen acht Sprachen zurücksetzen?", "page management signup prompt"),
+		entry("admin.signupPromo.saved", "admin", "注册浮窗已保存", "Signup prompt saved", "註冊浮窗已儲存", "登録プロンプトを保存しました", "가입 안내를 저장했습니다", "Aviso de registro guardado", "Invite d’inscription enregistrée", "Registrierungshinweis gespeichert", "page management signup prompt"),
+		entry("admin.signupPromo.invalid", "admin", "请输入站内绝对路径或 HTTPS 网址。", "Enter a site-relative path or an HTTPS URL.", "請輸入站內絕對路徑或 HTTPS 網址。", "サイト内の絶対パスまたは HTTPS URL を入力してください。", "사이트 내부 경로 또는 HTTPS URL을 입력하세요。", "Introduce una ruta del sitio o una URL HTTPS.", "Saisissez un chemin du site ou une URL HTTPS.", "Gib einen Websitepfad oder eine HTTPS-URL ein.", "page management signup prompt"),
 		entry("admin.visual_motion.enable", "admin", "启用全站过渡动效", "Enable site transitions", "啟用全站過渡動效", "サイト全体のトランジションを有効にする", "사이트 전체 전환 효과 사용", "Activar transiciones del sitio", "Activer les transitions de site", "Site-Übergänge aktivieren", ""),
 		entry("admin.visual_motion.description", "admin", "默认关闭。关闭后仅保留上游的 Logo、三点与页面加载提示，跳过额外恢复动画；页面规则不能覆盖总开关。开启后恢复现有动效，不新增上游没有的路由动画。", "Off by default. Keep the upstream logo, dots and page loading message, and skip extra recovery animations. Page rules cannot override this switch. Turning it on restores existing motion without adding route animations absent upstream.", "預設關閉。關閉後僅保留上游的 Logo、三點與頁面載入提示，略過額外恢復動畫；頁面規則不能覆寫總開關。開啟後恢復既有動效，不新增上游沒有的路由動畫。", "初期設定はオフです。上流のロゴ、3つの点、読み込み表示を残し、追加の復元アニメーションを省略します。ページルールでこの設定は上書きできません。オンにすると既存の動きを復元し、上流にない画面遷移は追加しません。", "기본값은 꺼짐입니다. 업스트림 로고, 점 3개와 페이지 로딩 안내를 유지하고 추가 복구 애니메이션은 건너뜁니다. 페이지 규칙은 이 설정을 재정의할 수 없습니다. 켜면 기존 효과만 복원하며 업스트림에 없는 화면 전환은 추가하지 않습니다.", "Desactivadas por defecto. Conserva el logotipo, los tres puntos y el aviso de carga originales y omite las animaciones de recuperación adicionales. Las reglas de página no pueden anular este control. Al activarlo se restaura el movimiento existente sin añadir transiciones ausentes en el código original.", "Désactivé par défaut. Conservez le logo en amont, les points et le message de chargement de page, et ignorez les animations de récupération supplémentaires. Les règles de page ne peuvent pas remplacer ce commutateur. L'activer restaure le mouvement existant sans ajouter d'animations d'itinéraire absentes en amont.", "Standardmäßig deaktiviert. Behalten Sie das Upstream-Logo, die Punkte und die Seitenlademeldung bei und überspringen Sie zusätzliche Wiederherstellungsanimationen. Seitenregeln können diesen Schalter nicht außer Kraft setzen. Wenn Sie es einschalten, wird die vorhandene Bewegung wiederhergestellt, ohne dass zuvor fehlende Routenanimationen hinzugefügt werden.", ""),
 		entry("admin.i18n_workflow.stale", "admin", "源文已变化，请复核人工覆盖译文", "Source changed: review manual overrides", "原文已變更，請複核人工覆寫譯文", "原文が変更されました。手動翻訳を再確認してください", "원문이 변경되었습니다. 수동 번역을 검토하세요", "El origen cambió: revisa las traducciones manuales", "Source modifiée : révision des remplacements manuels", "Quelle geändert: Manuelle Überschreibungen überprüfen", "源文变化提醒"),
@@ -716,6 +734,11 @@ func builtinEntryBatch1() []Entry {
 		entry("auth.three_to_32_chars", "auth", "3-32 位字符", "3-32 characters", "3-32 位字元", "3〜32文字", "3~32자", "3-32 caracteres", "3-32 caractères", "3-32 Zeichen", "用户名或昵称输入长度提示"),
 		entry("auth.default_to_username", "auth", "不填则使用用户名", "Defaults to username if left blank", "不填則使用使用者名稱", "空欄の場合はユーザー名を使用", "비워둘 경우 사용자 이름을 사용합니다", "Si se deja en blanco se usará el nombre de usuario", "Par défaut, le nom d'utilisateur s'il est laissé vide", "Standardmäßig wird der Benutzername verwendet, wenn das Feld leer bleibt", "昵称默认规则"),
 		entry("auth.email_optional", "auth", "邮箱（可选）", "Email (Optional)", "電子郵件（選填）", "メールアドレス（任意）", "이메일 (선택 사항)", "Correo electrónico (Opcional)", "E-mail (facultatif)", "E-Mail (optional)", "注册表单可选邮箱字段"),
+	}
+}
+
+func builtinEntryBatch2() []Entry {
+	return []Entry{
 		entry("auth.for_login_and_security", "auth", "用于登录与安全验证", "Used for sign-in and security verification", "用於登入與安全驗證", "ログインおよびセキュリティ確認に使用されます", "로그인 및 보안 인증에 사용됩니다", "Utilizado para inicio de sesión y verificación de seguridad", "Utilisé pour la connexion et la vérification de sécurité", "Wird zur Anmeldung und Sicherheitsüberprüfung verwendet", "邮箱字段说明"),
 		entry("auth.registration_verification_method", "auth", "注册验证方式", "Registration Verification Method", "註冊驗證方式", "登録確認方法", "회원가입 인증 방식", "Método de verificación de registro", "Méthode de vérification", "Bestätigungsmethode", "注册验证模式选择"),
 		entry("auth.at_least_eight_chars", "auth", "至少 8 位", "At least 8 characters", "至少 8 位", "8文字以上", "최소 8자 이상", "Al menos 8 caracteres", "Au moins 8 caractères", "Mindestens 8 Zeichen", "密码最小长度提示"),
@@ -734,11 +757,6 @@ func builtinEntryBatch1() []Entry {
 		entry("auth.first_account_admin", "auth", "首个账号自动成为管理员，邮箱验证码暂不要求。", "The first registered account becomes Admin automatically; verification code is not required.", "首個帳號自動成為管理員，信箱驗證碼暫不要求。", "最初の登録アカウントは自動的に管理者になります（認証コード不要）。", "첫 번째 등록 계정은 자동으로 관리자가 됩니다(인증 코드 불필요).", "La primera cuenta registrada se convierte automáticamente en administrador.", "Le premier compte devient administrateur ; aucun code e-mail n'est requis.", "Das erste Konto wird Administrator; ein E-Mail-Code ist nicht nötig.", "首位注册成为管理员说明"),
 		entry("auth.registration_disabled", "auth", "当前已关闭普通注册，请联系管理员创建账号。", "Public registration is currently disabled. Please contact the administrator.", "目前已關閉普通註冊，請聯絡管理員建立帳號。", "現在、一般登録は無効化されています。管理者にお問い合わせください。", "현재 일반 가입이 비활성화되어 있습니다. 관리자에게 문의하세요.", "El registro público está deshabilitado. Contacte al administrador.", "L'inscription publique est fermée. Demandez à un administrateur de créer un compte.", "Die öffentliche Registrierung ist geschlossen. Bitte einen Administrator, ein Konto anzulegen.", "禁止注册提示"),
 		entry("auth.no_verification_method", "auth", "当前没有可用的注册验证方式，请联系管理员检查短信及邮件配置。", "No verification method available. Please ask admin to check SMS or Email settings.", "目前沒有可用的註冊驗證方式，請聯絡管理員檢查簡訊及郵件設定。", "利用可能な認証方法がありません。管理者にSMS/メール設定の確認を依頼してください。", "사용 가능한 인증 방법이 없습니다. 관리자에게 문의하세요.", "No hay métodos de verificación disponibles. Contacte al administrador.", "Aucune méthode de vérification n'est disponible. Demandez à un administrateur de vérifier la configuration SMS et e-mail.", "Es ist keine Bestätigungsmethode verfügbar. Bitte einen Administrator, die SMS- und E-Mail-Einstellungen zu prüfen.", "无可用注册验证方式"),
-	}
-}
-
-func builtinEntryBatch2() []Entry {
-	return []Entry{
 		entry("auth.load_registration_failed", "auth", "读取注册设置失败，暂时无法确认服务协议名称与条款。", "Failed to load registration settings. Terms and policies cannot be confirmed.", "讀取註冊設定失敗，暫時無法確認服務協議名稱與條款。", "登録設定の読み込みに失敗しました。利用規約を確認できません。", "등록 설정을 불러오지 못했습니다. 서비스 약관을 확인할 수 없습니다.", "Error al cargar la configuración de registro. No se pueden confirmar los términos.", "Impossible de charger les paramètres d'inscription ; les conditions d'utilisation ne peuvent pas encore s'afficher.", "Die Registrierungseinstellungen konnten nicht geladen werden; die Nutzungsbedingungen sind noch nicht verfügbar.", "读取协议失败"),
 		entry("auth.login_with_linuxdo_action", "auth", "使用 Linux.do 注册 / 登录", "Register / Log in with Linux.do", "使用 Linux.do 註冊 / 登入", "Linux.doで登録 / ログイン", "Linux.do로 가입 / 로그인", "Registrarse / Iniciar sesión con Linux.do", "S'inscrire / se connecter avec Linux.do", "Mit Linux.do registrieren / anmelden", "Linux.do 登录按钮文本"),
 		entry("auth.terms_content_pending", "auth", "服务协议内容待补充，请联系管理员在后台「登录与注册」中完善。", "Terms content pending. Please ask the administrator to configure it in settings.", "服務協議內容待補充，請聯絡管理員在後台「登入與註冊」中完善。", "利用規約の内容が未設定です。管理者に設定を依頼してください。", "이용 약관 내용이 미비합니다. 관리자에게 설정을 요청하세요.", "Contenido de términos pendiente. Contacte al administrador.", "Les conditions d'utilisation n'ont pas encore été rédigées. Demandez à un administrateur de les ajouter.", "Die Nutzungsbedingungen fehlen noch. Bitte einen Administrator, sie zu ergänzen.", "条款未配置"),
@@ -977,6 +995,11 @@ func builtinEntryBatch2() []Entry {
 		entry("music.track_unavailable", "music", "这首歌曲暂时不可用", "This track is unavailable", "這首歌曲暫時無法播放", "この曲は利用できません", "이 곡을 이용할 수 없습니다", "Esta pista no está disponible", "Ce titre est indisponible", "Dieser Titel ist nicht verfügbar", ""),
 		entry("music.track_load_failed", "music", "暂时无法加载歌曲", "Could not load this track", "暫時無法載入歌曲", "曲を読み込めませんでした", "곡을 불러올 수 없습니다", "No se pudo cargar la pista", "Impossible de charger ce titre", "Der Titel konnte nicht geladen werden", ""),
 		entry("music.track_versions", "music", "此任务的音轨", "Tracks from this generation", "此任務的音軌", "この生成のトラック", "이 작업의 트랙", "Pistas de esta generación", "Pistes de cette génération", "Titel aus dieser Generierung", ""),
+	}
+}
+
+func builtinEntryBatch3() []Entry {
+	return []Entry{
 		entry("music.track_lyrics", "music", "歌词", "Lyrics", "歌詞", "歌詞", "가사", "Letra", "Paroles", "Liedtext", ""),
 		entry("music.track_lyrics_follow", "music", "跟随播放进度", "Follow playback", "跟隨播放進度", "再生位置に追従", "재생 위치 따라가기", "Seguir la reproducción", "Suivre la lecture", "Wiedergabe folgen", ""),
 		entry("music.track_lyrics_align", "music", "对齐歌词", "Align lyrics", "對齊歌詞", "歌詞を同期", "가사 동기화", "Sincronizar la letra", "Synchroniser les paroles", "Liedtext synchronisieren", ""),
@@ -995,11 +1018,6 @@ func builtinEntryBatch2() []Entry {
 		entry("music.track_forward", "music", "前进 15 秒", "Forward 15 seconds", "快進 15 秒", "15 秒進む", "15초 앞으로", "Avanzar 15 segundos", "Avancer de 15 secondes", "15 Sekunden vor", ""),
 		entry("music.track_rate", "music", "播放速度", "Playback speed", "播放速度", "再生速度", "재생 속도", "Velocidad de reproducción", "Vitesse de lecture", "Wiedergabegeschwindigkeit", ""),
 		entry("music.track_details", "music", "歌曲详情", "Track details", "歌曲詳情", "曲の詳細", "곡 상세 정보", "Detalles de la pista", "Détails du titre", "Titeldetails", ""),
-	}
-}
-
-func builtinEntryBatch3() []Entry {
-	return []Entry{
 		entry("music.track_copy", "music", "复制歌曲页地址", "Copy track page address", "複製歌曲頁面網址", "曲ページのアドレスをコピー", "곡 페이지 주소 복사", "Copiar la dirección de la pista", "Copier l’adresse du titre", "Titeladresse kopieren", ""),
 		entry("music.track_copied", "music", "已复制歌曲页地址", "Track page address copied", "已複製歌曲頁面網址", "曲ページのアドレスをコピーしました", "곡 페이지 주소를 복사했습니다", "Dirección de la pista copiada", "Adresse du titre copiée", "Titeladresse kopiert", ""),
 		entry("music.track_copy_failed", "music", "无法复制歌曲页地址", "Could not copy the track page address", "無法複製歌曲頁面網址", "曲ページのアドレスをコピーできませんでした", "곡 페이지 주소를 복사할 수 없습니다", "No se pudo copiar la dirección de la pista", "Impossible de copier l’adresse du titre", "Die Titeladresse konnte nicht kopiert werden", ""),
@@ -1238,6 +1256,11 @@ func builtinEntryBatch3() []Entry {
 		entry("common.copy", "common", "复制", "Copy", "複製", "コピー", "복사", "Copiar", "Copier", "Kopieren", "复制操作"),
 		entry("common.download", "common", "下载", "Download", "下載", "ダウンロード", "다운로드", "Descargar", "Télécharger", "Herunterladen", "下载操作"),
 		entry("common.upload", "common", "上传", "Upload", "上傳", "アップロード", "업로드", "Subir", "Importer", "Hochladen", "上传操作"),
+	}
+}
+
+func builtinEntryBatch4() []Entry {
+	return []Entry{
 		entry("common.export", "common", "导出", "Export", "匯出", "エクスポート", "내보내기", "Exportar", "Exporter", "Exportieren", "导出操作"),
 		entry("common.import", "common", "导入", "Import", "匯入", "インポート", "가져오기", "Importar", "Import", "Import", "导入操作"),
 		entry("common.actions", "common", "操作", "Actions", "操作", "操作", "작업", "Acciones", "Actions", "Aktionen", "表格操作列标题"),
@@ -1256,11 +1279,6 @@ func builtinEntryBatch3() []Entry {
 		entry("common.deny", "common", "禁止", "Deny", "禁止", "禁止", "금지", "Denegar", "Interdire", "Verbieten", "通用禁止状态"),
 		entry("common.custom", "common", "自定义", "Custom", "自訂", "カスタム", "사용자 지정", "Personalizado", "Personnalisé", "Benutzerdefiniert", "通用自定义"),
 		entry("common.filter_active_aria", "common", "有已应用筛选", "Active filters applied", "有已套用篩選", "適用中のフィルターあり", "적용된 필터 있음", "Filtros aplicados activos", "Filtres appliqués", "Filter aktiv", "筛选激活小圆点无障碍标签"),
-	}
-}
-
-func builtinEntryBatch4() []Entry {
-	return []Entry{
 		entry("common.pagination_aria", "common", "分页", "Pagination", "分頁", "ページネーション", "페이지네이션", "Paginación", "Pagination", "Seitennavigation", "分页条无障碍标签"),
 		entry("common.prev_page", "common", "上一页", "Previous page", "上一頁", "前のページ", "이전 페이지", "Página anterior", "Page précédente", "Vorherige Seite", "上一页按钮无障碍标签"),
 		entry("common.next_page", "common", "下一页", "Next page", "下一頁", "次のページ", "다음 페이지", "Página siguiente", "Page suivante", "Nächste Seite", "下一页按钮无障碍标签"),
@@ -1499,6 +1517,11 @@ func builtinEntryBatch4() []Entry {
 		entry("nav.guest_mode", "nav", "游客模式", "Guest Mode", "訪客模式", "ゲストモード", "게스트 모드", "Modo invitado", "Mode invité", "Gastmodus", "侧栏：游客模式"),
 		entry("nav.guest", "nav", "游客", "Guest", "訪客", "ゲスト", "게스트", "Invitado", "Invité", "Gast", "顶栏：游客"),
 		entry("nav.role_admin", "nav", "管理员", "Admin", "管理員", "管理者", "관리자", "Administrador", "Administrateur", "Administrator", "角色标签：管理员"),
+	}
+}
+
+func builtinEntryBatch5() []Entry {
+	return []Entry{
 		entry("nav.role_creator", "nav", "创作者", "Creator", "創作者", "クリエイター", "크리에이터", "Creador", "Créateur", "Creator", "角色标签：创作者"),
 		entry("nav.my_account", "nav", "我的账户", "My Account", "我的帳戶", "マイアカウント", "내 계정", "Mi cuenta", "Mon compte", "Mein Konto", "账户卡片无障碍标签"),
 		entry("nav.account_actions", "nav", "账户操作", "Account Actions", "帳戶操作", "アカウント操作", "계정 작업", "Acciones de la cuenta", "Actions du compte", "Kontoaktionen", "账户操作列表无障碍标签"),
@@ -1517,11 +1540,6 @@ func builtinEntryBatch4() []Entry {
 		entry("nav.current_version", "nav", "当前版本 {version}", "Current Version: {version}", "目前版本 {version}", "現在のバージョン {version}", "현재 버전 {version}", "Versión actual: {version}", "Version actuelle : {version}", "Aktuelle Version: {version}", "当前版本标签"),
 		entry("nav.in_development", "nav", "开发中", "In Development", "開發中", "開発中", "개발 중", "En desarrollo", "En développement", "In Entwicklung", "开发中版本标签"),
 		entry("nav.latest", "nav", "最新", "Latest", "最新", "最新", "최신", "Reciente", "Dernière", "Neueste", "最新版本角标"),
-	}
-}
-
-func builtinEntryBatch5() []Entry {
-	return []Entry{
 		entry("nav.storage_used", "nav", "已用 {used}", "Used: {used}", "已用 {used}", "使用済み: {used}", "사용됨: {used}", "Usado: {used}", "Utilisé : {used}", "Gebraucht: {used}", "侧栏容量已用文字"),
 		entry("nav.storage_total", "nav", "共 {total}", "Total {total}", "共 {total}", "合計 {total}", "총 {total}", "Total {total}", "Total {total}", "Gesamt {total}", "侧栏容量总量文字"),
 		entry("nav.storage_unavailable", "nav", "容量暂不可用", "Storage unavailable", "容量暫不可用", "ストレージ利用不可", "스토리지 사용 불가", "Almacenamiento no disponible", "Capacité indisponible", "Speicherinfo nicht verfügbar", "侧栏容量暂不可用"),
@@ -1760,6 +1778,11 @@ func builtinEntryBatch5() []Entry {
 		entry("projects.default_preset", "projects", "默认", "Default", "預設", "デフォルト", "기본값", "Por defecto", "Par défaut", "Standard", "默认参数预设"),
 		entry("projects.panoramic", "projects", "全景", "Wide Shot", "全景", "全景・ロングショット", "풀샷", "Plano general", "Plan d'ensemble", "Totale", "全景景别"),
 		entry("projects.narration", "projects", "旁白", "Voiceover", "旁白", "ナレーション", "내레이션", "Narración", "Narration", "Erzähler", "旁白音频"),
+	}
+}
+
+func builtinEntryBatch6() []Entry {
+	return []Entry{
 		entry("projects.props", "projects", "道具", "Props", "道具", "小道具・プロップ", "소품", "Accesorios", "Accessoire", "Requisite", "道具设定"),
 		entry("projects.standard_rule", "projects", "标准", "Standard", "標準", "標準", "표준", "Estándar", "Standard", "Standard", "标准规则"),
 		entry("projects.compose_final_video", "projects", "合成成片", "Render Final Film", "合成成片", "本編をレンダリング合成", "최종 영상 합성", "Componer película final", "Assembler le film final", "Finales Video zusammenfügen", "最终成片渲染"),
@@ -1778,11 +1801,6 @@ func builtinEntryBatch5() []Entry {
 		entry("assets.upload", "assets", "上传素材", "Upload Asset", "上傳素材", "素材をアップロード", "소재 업로드", "Subir activo", "Télécharger l'élément", "Asset hochladen", "上传素材按钮"),
 		entry("assets.image", "assets", "图片", "Images", "圖片", "画像", "이미지", "Imágenes", "Image", "Bild", "资产类型：图片"),
 		entry("assets.video", "assets", "视频", "Videos", "影片", "動画", "비디오", "Videos", "Vidéo", "Video", "资产类型：视频"),
-	}
-}
-
-func builtinEntryBatch6() []Entry {
-	return []Entry{
 		entry("assets.audio", "assets", "音频", "Audio", "音訊", "音声", "오디오", "Audio", "Audio", "Audio", "资产类型：音频"),
 		entry("assets.recycle_bin", "assets", "回收站", "Recycle Bin", "資源回收筒", "ゴミ箱", "휴지통", "Papelera de reciclaje", "Corbeille", "Papierkorb", "素材回收站"),
 		entry("assets.move_to_recycle_bin", "assets", "移入回收站", "Move to Recycle Bin", "移至資源回收筒", "ゴミ箱に移動", "휴지통으로 이동", "Mover a la papelera", "Placer dans la corbeille", "In den Papierkorb verschieben", "移入回收站操作"),
@@ -2021,6 +2039,11 @@ func builtinEntryBatch6() []Entry {
 		entry("settings.crop_avatar_failed", "settings", "裁剪头像失败，请重试", "Failed to crop avatar, please retry", "裁剪頭像失敗，請重試", "アバターの切り抜きに失敗しました。再試行してください", "아바타 자르기 실패, 다시 시도해 주세요", "Error al recortar avatar, inténtalo de nuevo", "Échec du recadrage de l'avatar. Réessayez.", "Avatar konnte nicht zugeschnitten werden. Bitte erneut versuchen.", "头像裁剪失败提示"),
 		entry("settings.save_avatar_failed", "settings", "保存头像失败，请重试", "Failed to save avatar, please retry", "儲存頭像失敗，請重試", "アバターの保存に失敗しました。再試行してください", "아바타 저장 실패, 다시 시도해 주세요", "Error al guardar el avatar, inténtalo de nuevo", "Échec de l'enregistrement de l'avatar. Réessayez.", "Avatar konnte nicht gespeichert werden. Bitte erneut versuchen.", "头像保存失败提示"),
 		entry("settings.clean_local_session_failed", "settings", "清理本地会话失败：", "Failed to clean local session: ", "清除本機工作階段失敗：", "ローカルセッションのクリアに失敗しました: ", "로컬 세션 정리 실패: ", "Error al limpiar la sesión local: ", "Échec du nettoyage de la session locale :", "Bereinigen der lokalen Sitzung fehlgeschlagen:", "清理本地会话失败前缀"),
+	}
+}
+
+func builtinEntryBatch7() []Entry {
+	return []Entry{
 		entry("settings.change_password_failed", "settings", "修改密码失败，请重试", "Failed to change password, please retry", "修改密碼失敗，請重試", "パスワードの変更に失敗しました。再試行してください", "비밀번호 변경 실패, 다시 시도해 주세요", "Error al cambiar la contraseña, inténtalo de nuevo", "Échec de la modification du mot de passe. Réessayez.", "Passwort konnte nicht geändert werden. Bitte erneut versuchen.", "修改密码失败提示"),
 		entry("settings.send_code_failed", "settings", "发送验证码失败，请重试", "Failed to send verification code, please retry", "發送驗證碼失敗，請重試", "確認コードの送信に失敗しました。再試行してください", "인증 코드 전송 실패, 다시 시도해 주세요", "Error al enviar el código de verificación, inténtalo de nuevo", "Échec de l'envoi du code. Réessayez.", "Bestätigungscode konnte nicht gesendet werden. Bitte erneut versuchen.", "发送邮箱验证码失败提示"),
 		entry("settings.email_updated_notify_failed", "settings", "邮箱已更新，但旧邮箱通知发送失败。所有登录会话已退出，请重新登录。", "Email updated, but notification to previous email failed. All sessions logged out, please log in again.", "信箱已更新，但舊信箱通知發送失敗。所有登入工作階段已登出，請重新登入。", "メールアドレスを更新しましたが旧アドレスへの通知に失敗しました。再ログインしてください。", "이메일이 업데이트되었으나 기존 이메일 알림 전송에 실패했습니다. 다시 로그인해 주세요.", "Correo actualizado, pero falló la notificación al correo anterior. Vuelve a iniciar sesión.", "E-mail mis à jour, mais la notification à l'e-mail précédent a échoué. Toutes les sessions sont déconnectées, veuillez vous reconnecter.", "E-Mail aktualisiert, aber die Benachrichtigung an die vorherige E-Mail ist fehlgeschlagen. Alle Sitzungen wurden abgemeldet. Bitte melden Sie sich erneut an.", "更换邮箱部分成功通知"),
@@ -2039,11 +2062,6 @@ func builtinEntryBatch6() []Entry {
 		entry("settings.runninghub_cap_audio", "settings", "音频", "Audio", "音訊", "音声", "오디오", "Audio", "Audio", "Audio", "RunningHub 音频能力"),
 		entry("settings.runninghub_site_cn", "settings", "中国站 · https://www.runninghub.cn", "China Region · https://www.runninghub.cn", "中國站 · https://www.runninghub.cn", "中国リージョン · https://www.runninghub.cn", "중국 리전 · https://www.runninghub.cn", "Región China · https://www.runninghub.cn", "Région Chine · https://www.runninghub.cn", "Region China · https://www.runninghub.cn", "RunningHub 中国站选项"),
 		entry("settings.runninghub_site_intl", "settings", "国际站 · https://www.runninghub.ai", "International · https://www.runninghub.ai", "國際站 · https://www.runninghub.ai", "グローバル · https://www.runninghub.ai", "글로벌 · https://www.runninghub.ai", "Internacional · https://www.runninghub.ai", "International · https://www.runninghub.ai", "International · https://www.runninghub.ai", "RunningHub 国际站选项"),
-	}
-}
-
-func builtinEntryBatch7() []Entry {
-	return []Entry{
 		entry("settings.runninghub_base_url_placeholder", "settings", "选择官方站点或填写兼容网关地址", "Select an official site or enter gateway address", "選擇官方站點或填寫相容閘道位址", "公式拠点を選択するか互換ゲートウェイアドレスを入力", "공식 사이트를 선택하거나 호환 게이트웨이 주소를 입력하세요", "Elige un sitio oficial o escribe la dirección de la pasarela", "Choisissez un site officiel ou saisissez l'adresse d'une passerelle compatible", "Offizielle Seite wählen oder kompatible Gateway-Adresse eingeben", "RunningHub Base URL 占位提示"),
 		entry("settings.runninghub_base_url_label", "settings", "站点网关 Base URL", "Gateway Base URL", "站點閘道 Base URL", "ゲートウェイ Base URL", "게이트웨이 Base URL", "Base URL de la pasarela", "Base de passerelle URL", "Gateway-Basis URL", "RunningHub Base URL 表单标签"),
 		entry("settings.runninghub_apikey_label", "settings", "积分 API Key（工作流提交）", "Credits API Key (Workflow execution)", "積分 API Key（工作流提交）", "クレジット API Key（ワークフロー実行）", "크레딧 API Key (워크플로 제출)", "API Key de créditos (Ejecución de flujos)", "Clé API de crédits (soumission des workflows)", "Credit-API Key (Workflow-Übermittlung)", "RunningHub 积分 API Key 表单标签"),
@@ -2282,6 +2300,11 @@ func builtinEntryBatch7() []Entry {
 		entry("settings.memory_proposals_empty", "settings", "生成压缩提案后，可在这里检查并批准。", "Once generated, compaction proposals can be reviewed and approved here.", "生成壓縮提案後，可在此處檢查並批准。", "圧縮案が作成されると、ここで確認・承認できます。", "압축 제안이 생성되면 여기에서 검토 및 승인할 수 있습니다.", "Las propuestas de compresión se pueden revisar y aprobar aquí.", "Une fois générées, les propositions de compactage peuvent être examinées et approuvées ici.", "Nach der Erstellung können Verdichtungsvorschläge hier überprüft und genehmigt werden.", "压缩提案空状态提示"),
 		entry("settings.memory_revisions_heading", "settings", "可恢复版本", "Restorable Versions", "可恢復版本", "復元可能なバージョン", "복원 가능한 버전", "Versiones restaurables", "Versions restaurables", "Wiederherstellbare Versionen", "可恢复版本分组标题"),
 		entry("settings.memory_revisions_empty", "settings", "批准应用压缩后，会自动保留修改前的版本。", "Previous versions are automatically preserved after compaction is applied.", "批准套用壓縮後，會自動保留修改前的版本。", "圧縮を承認・適用すると、変更前のバージョンが自動保存されます。", "압축 승인 및 적용 후 변경 전 버전이 자동으로 보존됩니다.", "Las versiones anteriores se guardan automáticamente tras aplicar la compresión.", "Les versions précédentes sont automatiquement conservées après l'application du compactage.", "Frühere Versionen bleiben nach Anwendung der Komprimierung automatisch erhalten.", "可恢复版本空提示"),
+	}
+}
+
+func builtinEntryBatch8() []Entry {
+	return []Entry{
 		entry("settings.memory_revisions_restored", "settings", "已恢复", "Restored", "已恢復", "復元済み", "복원됨", "Restaurado", "Restauré", "Wiederhergestellt", "已恢复标签"),
 		entry("settings.memory_revisions_view_and_restore", "settings", "查看与恢复", "View & Restore", "檢視與恢復", "確認と復元", "확인 및 복원", "Ver y restaurar", "Afficher et restaurer", "Anzeigen und Wiederherstellen", "查看与恢复操作链接"),
 		entry("settings.cap_text", "settings", "文本", "Text", "文字", "テキスト", "텍스트", "Texto", "Texte", "Text", "能力类型：文本"),
@@ -2300,11 +2323,6 @@ func builtinEntryBatch7() []Entry {
 		entry("settings.channel_secret_key_extra", "settings", "即梦等 AK/SK 协议需要；其他协议留空。", "Required for AK/SK protocols like Jimeng; leave blank for others.", "即夢等 AK/SK 協定需要；其他協定留空。", "Jimeng 等の AK/SK プロトコルで必須。他は空欄可。", "Jimeng 등 AK/SK 프로토콜에 필요하며 그 외에는 비워 둡니다.", "Requerido para protocolos AK/SK como Jimeng; dejar en blanco para otros.", "Requise par les protocoles AK/SK comme Jimeng ; laissez vide pour les autres.", "Für AK/SK-Protokolle wie Jimeng erforderlich; bei anderen Protokollen leer lassen.", "Secret Key 表单辅助说明"),
 		entry("settings.channel_secret_key_placeholder", "settings", "填写 Secret Key", "Enter Secret Key", "填寫 Secret Key", "Secret Key を入力", "Secret Key 입력", "Introduce la clave secreta", "Saisissez la clé secrète", "Secret Key eingeben", "Secret Key 输入占位提示"),
 		entry("settings.channel_models_placeholder", "settings", "输入模型名，或点击拉取模型", "Type model name, or click Fetch Models", "輸入模型名，或點擊拉取模型", "モデル名を入力、またはモデル取得をクリック", "모델 이름 입력 또는 모델 가져오기 클릭", "Escribe el nombre del modelo o pulsa Obtener modelos", "Saisissez des noms de modèles ou cliquez sur Récupérer les modèles", "Modellnamen eingeben oder auf „Modelle abrufen“ klicken", "模型列表选择占位提示"),
-	}
-}
-
-func builtinEntryBatch8() []Entry {
-	return []Entry{
 		entry("settings.feedback_inbox_aria", "settings", "我的反馈收件箱", "My Feedback Inbox", "我的回饋收件匣", "フィードバック受信箱", "내 피드백 수신함", "Buzón de comentarios", "Mes avis", "Mein Feedback-Posteingang", "反馈收件箱无障碍标签"),
 		entry("settings.feedback_heading", "settings", "我的反馈与建议", "My Feedback & Bug Reports", "我的回饋與建議", "フィードバック・機能提案", "내 피드백 및 제안", "Mis comentarios y sugerencias", "Mes avis et suggestions", "Mein Feedback und Vorschläge", "我的反馈标题"),
 		entry("settings.feedback_heading_desc", "settings", "查看您提交的问题缺陷、功能提议、官方回复进展与历史归档。", "Review submitted issues, feature requests, official responses and archived records.", "檢視您提交的問題缺陷、功能提議、官方回覆進展與歷史封存。", "送信済みのバグ報告、機能要望、公式回答およびアーカイブを確認できます。", "제출한 버그, 기능 제안, 공식 답변 및 기록을 확인하세요.", "Consulta problemas enviados, solicitudes, respuestas oficiales e historial.", "Consultez vos signalements, propositions, l'avancement des réponses officielles et les archives.", "Sehen Sie Ihre gemeldeten Fehler, Funktionsvorschläge, offiziellen Antworten und archivierten Einträge.", "我的反馈副标题"),
@@ -2543,6 +2561,11 @@ func builtinEntryBatch8() []Entry {
 		entry("referral.load_info_failed", "referral", "读取推广信息失败", "Failed to load referral information", "讀取推廣資訊失敗", "紹介情報の読み込みに失敗しました", "추천인 정보를 불러오지 못했습니다", "Error al cargar la información de referencia", "Échec du chargement des informations de référence", "Die Empfehlungsinformationen konnten nicht geladen werden", "推广数据读取失败"),
 		entry("referral.link_label", "referral", "推广链接", "Referral Link", "推廣連結", "紹介リンク", "추천 링크", "Enlace de referencia", "Lien de parrainage", "Empfehlungslink", "推广链接输入框标签"),
 		entry("referral.code_label", "referral", "推广码", "Referral Code", "推廣碼", "紹介コード", "추천 코드", "Código de referencia", "Code de parrainage", "Empfehlungscode", "推广邀请码"),
+	}
+}
+
+func builtinEntryBatch9() []Entry {
+	return []Entry{
 		entry("referral.earnings_overview", "referral", "推广收益", "Referral Earnings", "推廣收益", "紹介報酬", "추천 수익", "Ganancias por referencias", "Gains de parrainage", "Empfehlungseinnahmen", "推广返佣总收益卡片"),
 		entry("referral.invited_count", "referral", "邀请注册", "Invited Users", "邀請註冊", "招待登録数", "초대 가입 수", "Usuarios invitados", "Utilisateurs invités", "Eingeladene Benutzer", "成功邀请注册人数"),
 		entry("referral.recharged_users", "referral", "已充值用户", "Paying Users", "已儲值使用者", "チャージ完了ユーザー", "충전 완료 사용자", "Usuarios con recarga", "Utilisateurs payants", "Zahlende Benutzer", "完成充值的受邀人数"),
@@ -2561,11 +2584,6 @@ func builtinEntryBatch8() []Entry {
 		entry("tasks.retry_save", "tasks", "重试保存", "Retry Save", "重試儲存", "保存を再試行", "저장 다시 시도", "Reintentar guardar", "Relancer l'enregistrement", "Speichern wiederholen", "保存失败重试按钮"),
 		entry("tasks.manual_query_task", "tasks", "手动查询任务", "Manual Query Task", "手動查詢任務", "タスクを手動照会", "작업 수동 조회", "Consultar tarea manualmente", "Interroger la tâche manuellement", "Aufgabe manuell abfragen", "手动拉取上游状态"),
 		entry("tasks.logs", "tasks", "日志", "Logs", "日誌", "ログ", "로그", "Registros", "Journaux", "Protokolle", "任务执行日志"),
-	}
-}
-
-func builtinEntryBatch9() []Entry {
-	return []Entry{
 		entry("tasks.read_prefs_failed", "tasks", "读取任务中心偏好失败", "Failed to load Task Center preferences", "讀取任務中心偏好失敗", "タスクセンターの設定読み込みに失敗しました", "작업 센터 환경설정을 불러오지 못했습니다", "Error al cargar las preferencias del centro de tareas", "Échec du chargement des préférences du Centre de tâches", "Die Task-Center-Einstellungen konnten nicht geladen werden", "任务中心视图设置读取错误"),
 		entry("tasks.save_prefs_failed", "tasks", "保存任务中心偏好失败", "Failed to save Task Center preferences", "儲存任務中心偏好失敗", "タスクセンターの設定保存に失敗しました", "작업 센터 환경설정 저장 실패", "Error al guardar las preferencias del centro de tareas", "Échec de l'enregistrement des préférences du Centre de tâches", "Task-Center-Einstellungen konnten nicht gespeichert werden", "任务中心视图设置保存错误"),
 		entry("tasks.load_projects_failed", "tasks", "加载任务关联项目失败，已禁用本次项目筛选", "Failed to load associated projects; project filter has been disabled", "載入任務關聯專案失敗，已停用本次專案篩選", "タスク関連プロジェクトの読み込みに失敗しました。プロジェクトフィルターを無効化しました", "작업 연계 프로젝트를 불러오지 못하여 프로젝트 필터를 비활성화했습니다", "Error al cargar los proyectos vinculados; se deshabilitó el filtro de proyectos", "Échec du chargement des projets associés ; le filtre de projet a été désactivé", "Zugehörige Projekte konnten nicht geladen werden; Der Projektfilter wurde deaktiviert", "项目关联加载异常降级"),
@@ -2804,6 +2822,11 @@ func builtinEntryBatch9() []Entry {
 		entry("workbench.estimated_available_credits", "workbench", "预估可用积分", "Estimated Available Credits", "預估可用積分", "利用可能クレジット見積もり", "예상 사용 가능 크레딧", "Créditos disponibles estimados", "Crédits disponibles estimés", "Geschätzte verfügbare Credits", "用户可用积分提示"),
 		entry("workbench.generate_image_action", "workbench", "生成图片", "Generate Image", "生成圖片", "画像を生成", "이미지 생성", "Generar imagen", "Générer l'image", "Bild generieren", "提交生成图片主命令"),
 		entry("workbench.generate_video_action", "workbench", "生成视频", "Generate Video", "生成影片", "動画を生成", "비디오 생성", "Generar video", "Générer la vidéo", "Video generieren", "提交生成视频主命令"),
+	}
+}
+
+func builtinEntryBatch10() []Entry {
+	return []Entry{
 		entry("workbench.results_and_tool_info", "workbench", "生成结果和工具说明", "Results & Tool Information", "生成結果與工具說明", "生成結果とツール説明", "생성 결과 및 도구 안내", "Resultados e información de la herramienta", "Résultats et informations sur les outils", "Ergebnisse und Werkzeuginformationen", "右侧面板标题"),
 		entry("workbench.works_appear_here", "workbench", "作品会在这里呈现", "Works will appear here", "作品會在這裡呈現", "作品はここに表示されます", "작품이 여기에 표시됩니다", "Las creaciones aparecerán aquí", "Les œuvres apparaîtront ici", "Hier werden Werke angezeigt", "未生成前画布占位"),
 		entry("workbench.images_shown_here", "workbench", "图片会显示在这里", "Images will appear here", "圖片會顯示在這裡", "画像はここに表示されます", "이미지가 여기에 표시됩니다", "Las imágenes se mostrarán aquí", "Les images apparaîtront ici", "Bilder werden hier angezeigt", "图片占位"),
@@ -2822,11 +2845,6 @@ func builtinEntryBatch9() []Entry {
 		entry("workbench.video_task_details", "workbench", "视频任务详情", "Video Task Details", "影片任務詳情", "動画タスクの詳細", "비디오 작업 상세 정보", "Detalles de la tarea de video", "Détails de la tâche vidéo", "Details zur Videoaufgabe", "视频任务抽屉标题"),
 		entry("workbench.image_task_details", "workbench", "图片任务详情", "Image Task Details", "圖片任務詳情", "画像タスクの詳細", "이미지 작업 상세 정보", "Detalles de la tarea de imagen", "Détails de la tâche d'image", "Details zur Bildaufgabe", "图片任务抽屉标题"),
 		entry("workbench.task_details", "workbench", "任务详情", "Task Details", "任務詳情", "タスク詳細", "작업 상세", "Detalles de la tarea", "Détails de la tâche", "Aufgabendetails", "通用任务详情"),
-	}
-}
-
-func builtinEntryBatch10() []Entry {
-	return []Entry{
 		entry("workbench.loading_task_params", "workbench", "正在加载任务参数…", "Loading task parameters...", "正在載入任務參數…", "タスクパラメータを読み込み中…", "작업 매개변수 불러오는 중…", "Cargando parámetros de la tarea...", "Chargement des paramètres de la tâche...", "Aufgabenparameter werden geladen...", "参数加载中"),
 		entry("workbench.prompt_already_has_content", "workbench", "提示词已有内容", "Prompt already contains text", "提示詞已有內容", "プロンプトにテキストが既に入力されています", "프롬프트에 이미 내용이 있습니다", "El prompt ya contiene texto", "L'invite contient déjà du texte", "Eingabeaufforderung enthält bereits Text", "覆盖确认警告"),
 		entry("workbench.custom_generate_count", "workbench", "自定义生成张数", "Custom Image Count", "自訂生成張數", "生成枚数をカスタム", "생성 수량 사용자 지정", "Cantidad de imágenes personalizada", "Nombre d'images personnalisées", "Benutzerdefinierte Bildanzahl", "数量调节器"),
@@ -3065,6 +3083,11 @@ func builtinEntryBatch10() []Entry {
 		entry("upstream.common.or", "upstreamUI", "或", "or", "或", "または", "또는", "o", "ou", "oder", "translation: common.or"),
 		entry("upstream.common.retry", "upstreamUI", "重试", "Retry", "重試", "再試行", "다시 시도", "Reintentar", "Réessayer", "Erneut versuchen", "translation: common.retry"),
 		entry("upstream.language.label", "upstreamUI", "界面语言", "Language", "介面語言", "表示言語", "표시 언어", "Idioma", "Langue", "Sprache", "translation: language.label"),
+	}
+}
+
+func builtinEntryBatch11() []Entry {
+	return []Entry{
 		entry("upstream.language.description", "upstreamUI", "切换后立即生效，并记住在本设备上。", "Takes effect immediately and is remembered on this device.", "切換後立即生效，並記住在本裝置上。", "すぐに反映され、この端末に保存されます。", "즉시 적용되며 이 기기에 저장됩니다.", "Entra en vigor inmediatamente y se recuerda en este dispositivo.", "S'applique immédiatement et est mémorisée sur cet appareil.", "Wird sofort übernommen und auf diesem Gerät gespeichert.", "translation: language.description"),
 		entry("upstream.language.pending", "upstreamUI", "部分页面仍在翻译中，未翻译的内容暂时显示为中文。", "Some pages are still being translated and show Chinese text for now.", "部分頁面仍在翻譯中，未翻譯的內容暫時顯示為中文。", "一部のページは翻訳中のため、中国語で表示されます。", "일부 페이지는 번역 중이라 당분간 중국어로 표시됩니다.", "Algunas páginas aún se están traduciendo y por ahora muestran texto en chino.", "Certaines pages sont en cours de traduction et s'affichent encore en chinois.", "Einige Seiten werden noch übersetzt und erscheinen vorerst auf Chinesisch.", "translation: language.pending"),
 		entry("upstream.language.selectLabel", "upstreamUI", "选择界面语言", "Choose interface language", "選擇介面語言", "表示言語を選択", "표시 언어 선택", "Elige el idioma de la interfaz", "Choisir la langue de l'interface", "Oberflächensprache wählen", "translation: language.selectLabel"),
@@ -3083,11 +3106,6 @@ func builtinEntryBatch10() []Entry {
 		entry("upstream.nav.sidebar.canvases", "upstreamUI", "画布", "Canvases", "畫布", "キャンバス", "캔버스", "Lienzo", "Canevas", "Canvases", "translation: nav.sidebar.canvases"),
 		entry("upstream.nav.sidebar.newConversation", "upstreamUI", "新建对话", "New conversation", "新建對話", "新しい会話", "새 대화", "Nueva conversación", "Nouvelle conversation", "Neue Unterhaltung", "translation: nav.sidebar.newConversation"),
 		entry("upstream.nav.sidebar.loadMore", "upstreamUI", "加载更多", "Load more", "載入更多", "さらに読み込む", "더 불러오기", "Cargar más", "Afficher plus", "Mehr laden", "translation: nav.sidebar.loadMore"),
-	}
-}
-
-func builtinEntryBatch11() []Entry {
-	return []Entry{
 		entry("upstream.nav.sidebar.showLess", "upstreamUI", "收起", "Show less", "收起", "折りたたむ", "접기", "Plegar", "Réduire", "Weniger", "translation: nav.sidebar.showLess"),
 		entry("upstream.nav.sidebar.loading", "upstreamUI", "加载中…", "Loading…", "載入中…", "読み込み中…", "불러오는 중…", "Cargando…", "Chargement…", "Wird geladen…", "translation: nav.sidebar.loading"),
 		entry("upstream.nav.sidebar.viewAll", "upstreamUI", "全部", "All", "全部", "すべて", "전체", "Todas", "Tout", "Alle", "translation: nav.sidebar.viewAll"),
@@ -3326,6 +3344,11 @@ func builtinEntryBatch11() []Entry {
 		entry("upstream.settings.sections.ark-assets.label", "upstreamUI", "方舟素材库", "Ark asset library", "方舟素材庫", "Ark 素材ライブラリ", "Ark 소재 라이브러리", "Biblioteca de recursos Ark", "Bibliothèque Ark", "Ark-Assetbibliothek", "translation: settings.sections.ark-assets.label"),
 		entry("upstream.settings.sections.ark-assets.description", "upstreamUI", "真人认证、虚拟与授权素材组", "Real-person verification and asset groups", "真人認證、虛擬與授權素材組", "本人認証と素材グループの管理", "실제 인물 인증과 소재 그룹 관리", "Verificación de personas reales y grupos de activos", "Vérification de personnes et groupes de ressources", "Personenverifizierung und Asset-Gruppen", "translation: settings.sections.ark-assets.description"),
 		entry("upstream.settings.sections.storage.label", "upstreamUI", "我的对象存储", "My object storage", "我的物件儲存", "マイオブジェクトストレージ", "내 오브젝트 스토리지", "Mi almacenamiento de objetos", "Mon stockage objet", "Mein Objektspeicher", "translation: settings.sections.storage.label"),
+	}
+}
+
+func builtinEntryBatch12() []Entry {
+	return []Entry{
 		entry("upstream.settings.sections.storage.description", "upstreamUI", "管理个人媒体存储", "Manage personal media storage", "管理個人媒體儲存", "個人のメディアストレージを管理", "개인 미디어 스토리지 관리", "Gestionar almacenamiento multimedia", "Gérer le stockage multimédia personnel", "Persönlichen Medienspeicher verwalten", "translation: settings.sections.storage.description"),
 		entry("upstream.settings.sections.diagnostics.label", "upstreamUI", "问题诊断", "Diagnostics", "問題診斷", "問題診断", "문제 진단", "Diagnóstico", "Diagnostic", "Diagnose", "translation: settings.sections.diagnostics.label"),
 		entry("upstream.settings.sections.diagnostics.description", "upstreamUI", "导出日志协助排查", "Export logs for troubleshooting", "匯出日誌協助排查", "ログをエクスポートして調査に協力", "로그를 내보내 문제 해결 지원", "Exportar registros para diagnóstico", "Exporter les journaux pour le dépannage", "Protokolle zur Fehlersuche exportieren", "translation: settings.sections.diagnostics.description"),
@@ -3344,11 +3367,6 @@ func builtinEntryBatch11() []Entry {
 		entry("upstream.settings.preferences.generationNoticeDescription", "upstreamUI", "图片、视频、音频和分镜生成成功时在右上角弹出通知；页面在后台时，浏览器标签显示完成数量。", "Show a notification in the top-right corner when an image, video, audio or storyboard finishes. While the page is in the background, the browser tab shows how many finished.", "圖片、影片、音訊和分鏡產生成功時在右上角彈出通知；頁面在背景時，瀏覽器標籤顯示完成數量。", "画像・動画・音声・絵コンテの生成が完了すると右上に通知を表示します。ページがバックグラウンドのときはブラウザのタブに完了数を表示します。", "이미지, 동영상, 오디오, 스토리보드 생성이 완료되면 오른쪽 위에 알림을 표시합니다. 페이지가 백그라운드에 있으면 브라우저 탭에 완료 개수를 표시합니다.", "Muestra una notificación en la esquina superior derecha cuando finaliza una imagen, video, audio o guión gráfico. Mientras la página está en segundo plano, la pestaña del navegador muestra cuántos terminaron.", "Affiche une notification en haut à droite quand une image, une vidéo, un audio ou un storyboard est prêt. En arrière-plan, l'onglet du navigateur indique le nombre terminé.", "Zeigt oben rechts einen Hinweis, sobald ein Bild, Video, Audio oder Storyboard fertig ist. Im Hintergrund zeigt der Browser-Tab die Anzahl.", "translation: settings.preferences.generationNoticeDescription"),
 		entry("upstream.settings.preferences.generationSound", "upstreamUI", "提示音", "Sound", "提示音", "通知音", "알림음", "Sonido", "Son", "Ton", "translation: settings.preferences.generationSound"),
 		entry("upstream.settings.preferences.generationSoundDescription", "upstreamUI", "完成时播放一声短提示音，页面在后台也能听到。", "Play a short chime on completion, audible even when the page is in the background.", "完成時播放一聲短提示音，頁面在後台也能聽到。", "完了時に短い通知音を鳴らします。バックグラウンドでも聞こえます。", "완료 시 짧은 알림음을 재생합니다. 백그라운드에서도 들립니다.", "Al finalizar, reproduzca un breve timbre, audible incluso cuando la página está en segundo plano.", "Joue un court signal sonore à la fin, audible même en arrière-plan.", "Spielt beim Abschluss einen kurzen Ton, auch im Hintergrund hörbar.", "translation: settings.preferences.generationSoundDescription"),
-	}
-}
-
-func builtinEntryBatch12() []Entry {
-	return []Entry{
 		entry("upstream.settings.preferences.previewSound", "upstreamUI", "试听", "Preview", "試聽", "試聴", "미리 듣기", "Avance", "Écouter", "Anhören", "translation: settings.preferences.previewSound"),
 		entry("upstream.settings.preferences.canvas", "upstreamUI", "画布生成", "Canvas generation", "畫布生成", "キャンバス生成", "캔버스 생성", "Generación en lienzo", "Génération sur le canevas", "Canvas-Generierung", "translation: settings.preferences.canvas"),
 		entry("upstream.settings.preferences.canvasDescription", "upstreamUI", "用于新建图片生成任务，节点内仍可单独覆盖。", "Used for new image generation tasks. Nodes can still override it.", "用於新建圖片生成任務，節點內仍可單獨覆蓋。", "新しい画像生成タスクに使用します。ノードごとに上書きできます。", "새 이미지 생성 작업에 사용됩니다. 노드에서 개별적으로 변경할 수 있습니다.", "Usado para nuevas tareas de imagen, anulable por nodo.", "Utilisé pour les nouvelles générations d'images. Chaque nœud peut le remplacer.", "Gilt für neue Bildgenerierungen. Knoten können es überschreiben.", "translation: settings.preferences.canvasDescription"),
@@ -3587,6 +3605,11 @@ func builtinEntryBatch12() []Entry {
 		entry("upstream.create.page.workspaceNav.deleteOk", "upstreamUI", "删除", "Delete", "刪除", "削除", "삭제", "Eliminar", "Supprimer", "Löschen", "translation: create.page.workspaceNav.deleteOk"),
 		entry("upstream.create.page.workspaceNav.deleteCancel", "upstreamUI", "取消", "Cancel", "取消", "キャンセル", "취소", "Cancelar", "Annuler", "Abbrechen", "translation: create.page.workspaceNav.deleteCancel"),
 		entry("upstream.create.page.workspaceNav.expandNav", "upstreamUI", "展开导航栏", "Expand navigation", "展開導覽列", "ナビゲーションを展開", "내비게이션 펼치기", "Expandir navegación", "Déplier la navigation", "Navigation ausklappen", "translation: create.page.workspaceNav.expandNav"),
+	}
+}
+
+func builtinEntryBatch13() []Entry {
+	return []Entry{
 		entry("upstream.create.page.workspaceNav.collapseNav", "upstreamUI", "收起导航栏", "Collapse navigation", "收起導覽列", "ナビゲーションを折りたたむ", "내비게이션 접기", "Contraer navegación", "Replier la navigation", "Navigation einklappen", "translation: create.page.workspaceNav.collapseNav"),
 		entry("upstream.create.page.workspaceNav.expand", "upstreamUI", "展开", "Expand", "展開", "展開", "펼치기", "Expandir", "Déplier", "Ausklappen", "translation: create.page.workspaceNav.expand"),
 		entry("upstream.create.page.workspaceNav.collapse", "upstreamUI", "收起侧栏", "Collapse sidebar", "收起側欄", "サイドバーを折りたたむ", "사이드바 접기", "Contraer barra lateral", "Replier le panneau", "Seitenleiste einklappen", "translation: create.page.workspaceNav.collapse"),
@@ -3605,11 +3628,6 @@ func builtinEntryBatch12() []Entry {
 		entry("upstream.create.page.workspaceAssets.added", "upstreamUI", "已添加为参考图", "Added as reference image", "已新增為參考圖", "参照画像に追加しました", "참조 이미지로 추가했습니다", "Añadida como imagen de referencia", "Ajoutée comme image de référence", "Als Referenzbild hinzugefügt", "translation: create.page.workspaceAssets.added"),
 		entry("upstream.create.page.heading", "upstreamUI", "和{brand}聊聊创作想法", "Talk through your ideas with {brand}", "和{brand}聊聊創作想法", "{brand}とアイデアについて話そう", "{brand}와 창작 아이디어를 이야기해 보세요", "Habla sobre tus ideas con {brand}", "Parlez de vos idées avec {brand}", "Sprich mit {brand} über deine Ideen", "translation: create.page.heading"),
 		entry("upstream.create.page.subheading", "upstreamUI", "从一个画面、一个角色或一句话开始。", "Start from a scene, a character or a single line.", "從一個畫面、一個角色或一句話開始。", "ひとつの場面、キャラクター、または一言から始めましょう。", "하나의 장면, 하나의 캐릭터, 혹은 한 문장에서 시작하세요.", "Comienza con un fotograma, un personaje o una frase.", "Partez d'une scène, d'un personnage ou d'une simple phrase.", "Beginne mit einer Szene, einer Figur oder einem einzigen Satz.", "translation: create.page.subheading"),
-	}
-}
-
-func builtinEntryBatch13() []Entry {
-	return []Entry{
 		entry("upstream.create.page.viewHistory", "upstreamUI", "查看历史对话", "View history", "查看歷史對話", "履歴を表示", "대화 기록 보기", "Ver historial de conversaciones", "Voir l'historique", "Verlauf anzeigen", "translation: create.page.viewHistory"),
 		entry("upstream.create.page.hallLoading", "upstreamUI", "正在准备灵感大厅…", "Preparing the inspiration hall…", "正在準備靈感大廳…", "インスピレーションホールを準備中…", "영감 홀을 준비하는 중…", "Preparando el Centro de Inspiración...", "Préparation de la galerie d'inspiration…", "Inspirationsgalerie wird vorbereitet…", "translation: create.page.hallLoading"),
 		entry("upstream.create.page.sourcesSummary", "upstreamUI", "素材来源", "Asset credits", "素材來源", "素材の出典", "소재 출처", "Fuente del material", "Sources des ressources", "Asset-Quellen", "translation: create.page.sourcesSummary"),
@@ -3848,6 +3866,11 @@ func builtinEntryBatch13() []Entry {
 		entry("upstream.library.tasks.params.imageItem", "upstreamUI", "图片", "Image", "圖片", "画像", "이미지", "Imágenes", "Image", "Bild", "translation: library.tasks.params.imageItem"),
 		entry("upstream.library.tasks.params.videoItem", "upstreamUI", "视频", "Video", "影片", "動画", "동영상", "Videos", "Vidéo", "Video", "translation: library.tasks.params.videoItem"),
 		entry("upstream.library.tasks.params.audioItem", "upstreamUI", "音频", "Audio", "音訊", "音声", "오디오", "Audio", "Audio", "Audio", "translation: library.tasks.params.audioItem"),
+	}
+}
+
+func builtinEntryBatch14() []Entry {
+	return []Entry{
 		entry("upstream.library.tasks.params.maskItem", "upstreamUI", "遮罩", "Mask", "遮罩", "マスク", "마스크", "Máscara", "Masque", "Maske", "translation: library.tasks.params.maskItem"),
 		entry("upstream.library.tasks.params.numberedItem", "upstreamUI", "{kind}{index}", "{kind} {index}", "{kind}{index}", "{kind}{index}", "{kind} {index}", "{kind} {index}", "{kind} {index}", "{kind} {index}", "translation: library.tasks.params.numberedItem"),
 		entry("upstream.library.tasks.params.yes", "upstreamUI", "是", "Yes", "是", "はい", "예", "Sí", "Oui", "Ja", "translation: library.tasks.params.yes"),
@@ -3866,11 +3889,6 @@ func builtinEntryBatch13() []Entry {
 		entry("upstream.library.assets.kind.video", "upstreamUI", "视频", "Video", "影片", "動画", "동영상", "Videos", "Vidéo", "Video", "translation: library.assets.kind.video"),
 		entry("upstream.library.assets.kind.audio", "upstreamUI", "音频", "Audio", "音訊", "音声", "오디오", "Audio", "Audio", "Audio", "translation: library.assets.kind.audio"),
 		entry("upstream.library.assets.kind.model", "upstreamUI", "3D 模型", "3D model", "3D 模型", "3D モデル", "3D 모델", "modelo 3d", "Modèle 3D", "3D-Modell", "translation: library.assets.kind.model"),
-	}
-}
-
-func builtinEntryBatch14() []Entry {
-	return []Entry{
 		entry("upstream.library.assets.kind.entity", "upstreamUI", "资产设定", "Asset profile", "資產設定", "アセット設定", "에셋 설정", "Perfil de activo", "Fiche d'élément", "Asset-Profil", "translation: library.assets.kind.entity"),
 		entry("upstream.library.assets.folder.created", "upstreamUI", "素材分类已创建", "Category created", "素材分類已建立", "素材カテゴリを作成しました", "소재 분류를 만들었습니다", "Categoría creada", "Catégorie créée", "Kategorie erstellt", "translation: library.assets.folder.created"),
 		entry("upstream.library.assets.folder.renamed", "upstreamUI", "素材分类已重命名", "Category renamed", "素材分類已重新命名", "素材カテゴリの名前を変更しました", "소재 분류 이름을 변경했습니다", "Categoría renombrada", "Catégorie renommée", "Kategorie umbenannt", "translation: library.assets.folder.renamed"),
@@ -4109,6 +4127,11 @@ func builtinEntryBatch14() []Entry {
 		entry("upstream.library.ark.scope.owned", "upstreamUI", "我创建的", "Created by me", "我創建的", "自分が作成", "내가 만든 그룹", "Creado por mi", "Créés par moi", "Von mir erstellt", "translation: library.ark.scope.owned"),
 		entry("upstream.library.ark.scope.granted", "upstreamUI", "授权给我的", "Shared with me", "授權給我的", "共有されたもの", "공유받은 그룹", "Compartido conmigo", "Partagés avec moi", "Für mich freigegeben", "translation: library.ark.scope.granted"),
 		entry("upstream.library.ark.searchPlaceholder", "upstreamUI", "搜索素材组名称或 ID", "Search group name or ID", "搜尋素材組名稱或 ID", "グループ名または ID で検索", "그룹 이름 또는 ID 검색", "Buscar nombre o ID del grupo", "Rechercher un nom ou un ID de groupe", "Gruppenname oder ID suchen", "translation: library.ark.searchPlaceholder"),
+	}
+}
+
+func builtinEntryBatch15() []Entry {
+	return []Entry{
 		entry("upstream.library.ark.expiry.all", "upstreamUI", "全部状态", "All statuses", "全部狀態", "すべての状態", "모든 상태", "Todos los estados", "Tous les statuts", "Alle Status", "translation: library.ark.expiry.all"),
 		entry("upstream.library.ark.expiry.valid", "upstreamUI", "有效", "Valid", "有效", "有効", "유효", "Válido", "Valide", "Gültig", "translation: library.ark.expiry.valid"),
 		entry("upstream.library.ark.expiry.expiring", "upstreamUI", "30 天内到期", "Expires within 30 days", "30 天內到期", "30 日以内に期限切れ", "30일 내 만료", "Vence dentro de los 30 días", "Expire sous 30 jours", "Läuft in 30 Tagen ab", "translation: library.ark.expiry.expiring"),
@@ -4127,11 +4150,6 @@ func builtinEntryBatch14() []Entry {
 		entry("upstream.library.ark.empty.select", "upstreamUI", "从左侧选择素材组，或新建一个。", "Select a group on the left, or create one.", "从左侧选择素材组，或新建一个。", "左側でグループを選ぶか、新しく作成してください。", "왼쪽에서 그룹을 선택하거나 새로 만드세요.", "Selecciona un grupo a la izquierda o crea uno.", "Sélectionnez un groupe à gauche ou créez-en un.", "Wähle links eine Gruppe aus oder lege eine neue an.", "translation: library.ark.empty.select"),
 		entry("upstream.library.ark.realFlow.stepName", "upstreamUI", "填写真人姓名", "Enter the name", "填寫真人姓名", "氏名を入力", "이름 입력", "Ingrese el nombre", "Saisir le nom", "Namen eingeben", "translation: library.ark.realFlow.stepName"),
 		entry("upstream.library.ark.realFlow.stepVerify", "upstreamUI", "本人扫码认证", "Person scans to verify", "本人掃碼認證", "本人がスキャンして認証", "본인이 스캔해 인증", "Persona escanea para verificar", "La personne scanne pour se vérifier", "Person scannt zur Verifizierung", "translation: library.ark.realFlow.stepVerify"),
-	}
-}
-
-func builtinEntryBatch15() []Entry {
-	return []Entry{
 		entry("upstream.library.ark.realFlow.stepUpload", "upstreamUI", "上传照片", "Upload photos", "上傳照片", "写真をアップロード", "사진 업로드", "Subir fotos", "Importer des photos", "Fotos hochladen", "translation: library.ark.realFlow.stepUpload"),
 		entry("upstream.library.ark.realFlow.nameLabel", "upstreamUI", "真人姓名", "Real person's name", "真人姓名", "本人の氏名", "실제 인물 이름", "Nombre de la persona real", "Nom de la personne", "Name der realen Person", "translation: library.ark.realFlow.nameLabel"),
 		entry("upstream.library.ark.realFlow.namePlaceholder", "upstreamUI", "例如：主演 张三", "e.g. Lead actor Zhang San", "例如：主演 張三", "例：主演 張三", "예: 주연 장싼", "p.ej. Actor principal Zhang San", "ex. Acteur principal Zhang San", "z. B. Hauptdarsteller Zhang San", "translation: library.ark.realFlow.namePlaceholder"),
@@ -4370,6 +4388,11 @@ func builtinEntryBatch15() []Entry {
 		entry("upstream.account.layout.updates.imageAlt", "upstreamUI", "更新公告配图", "Update announcement image", "更新公告圖", "アップデートのお知らせ画像", "업데이트 공지 이미지", "Actualizar imagen del anuncio", "Image de l'annonce de mise à jour", "Bild zur Update-Ankündigung", "translation: account.layout.updates.imageAlt"),
 		entry("upstream.account.layout.updates.videoLabel", "upstreamUI", "更新公告视频", "Update announcement video", "更新公告視頻", "アップデートのお知らせ動画", "업데이트 공지 동영상", "Vídeo del anuncio de actualización", "Vidéo de l'annonce de mise à jour", "Video zur Update-Ankündigung", "translation: account.layout.updates.videoLabel"),
 		entry("upstream.account.layout.updates.imagePending", "upstreamUI", "待上传图片", "Image not uploaded", "待上傳圖片", "画像未アップロード", "이미지 미업로드", "Imagen no cargada", "Image à téléverser", "Bild noch nicht hochgeladen", "translation: account.layout.updates.imagePending"),
+	}
+}
+
+func builtinEntryBatch16() []Entry {
+	return []Entry{
 		entry("upstream.account.layout.updates.videoPending", "upstreamUI", "待上传视频", "Video not uploaded", "待上傳視頻", "動画未アップロード", "동영상 미업로드", "Vídeo no subido", "Vidéo à téléverser", "Video noch nicht hochgeladen", "translation: account.layout.updates.videoPending"),
 		entry("upstream.account.layout.updates.empty", "upstreamUI", "添加版本与内容后，可在此预览公告。", "Add a version and content to preview the announcement here.", "新增版本與內容後，可在此預覽公告。", "バージョンと内容を追加すると、ここでお知らせをプレビューできます。", "버전과 내용을 추가하면 여기에서 공지를 미리 볼 수 있습니다.", "Agregue una versión y contenido para obtener una vista previa del anuncio aquí.", "Ajoutez une version et du contenu pour prévisualiser l'annonce ici.", "Fügen Sie Version und Inhalt hinzu, um die Ankündigung hier in der Vorschau zu sehen.", "translation: account.layout.updates.empty"),
 		entry("upstream.account.layout.list.filter", "upstreamUI", "筛选", "Filter", "篩選", "絞り込み", "필터", "Filtrar", "Filtrer", "Filter", "translation: account.layout.list.filter"),
@@ -4388,11 +4411,6 @@ func builtinEntryBatch15() []Entry {
 		entry("upstream.account.layout.pagination.jumpAfter", "upstreamUI", "页", "Page", "頁", "ページ", "페이지", "Página", "Page", "Seite", "translation: account.layout.pagination.jumpAfter"),
 		entry("upstream.account.layout.pagination.jumpLabel", "upstreamUI", "跳转页码", "Jump to page", "跳轉頁碼", "ページ番号へ移動", "페이지 번호로 이동", "Ir a la página", "Aller à la page", "Zu Seite springen", "translation: account.layout.pagination.jumpLabel"),
 		entry("upstream.account.layout.pagination.pageSize", "upstreamUI", "每页数量", "Items per page", "每頁數量", "1 ページあたりの件数", "페이지당 개수", "Artículos por página", "Éléments par page", "Einträge pro Seite", "translation: account.layout.pagination.pageSize"),
-	}
-}
-
-func builtinEntryBatch16() []Entry {
-	return []Entry{
 		entry("upstream.account.layout.pagination.perPage", "upstreamUI", "{size} {item}/页", "{size} {item} / page", "{size} {item}/頁", "{size} {item}/ページ", "{size}{item}/페이지", "{size} {item} / página", "{size} {item} / page", "{size} {item} / Seite", "translation: account.layout.pagination.perPage"),
 		entry("upstream.account.layout.modelGuide.title", "upstreamUI", "先选择创作模型", "Choose your creation models first", "先選擇創作模型", "まず制作モデルを選択", "먼저 창작 모델을 선택하세요", "Elige primero los modelos de creación", "Choisissez d'abord vos modèles de création", "Wählen Sie zuerst Ihre Modelle", "translation: account.layout.modelGuide.title"),
 		entry("upstream.account.layout.modelGuide.description", "upstreamUI", "配置生图、视频和文本的默认模型，价格会在选择时显示。", "Set default models for images, video and text. Prices are shown when you choose.", "設定生圖、影片和文本的預設模型，價格會在選擇時顯示。", "画像生成、動画、テキストのデフォルトモデルを設定します。選択時に料金が表示されます。", "이미지, 동영상, 텍스트의 기본 모델을 설정합니다. 선택할 때 가격이 표시됩니다.", "Configura modelos predeterminados para imagen, vídeo y texto. Los precios se mostrarán al seleccionarlos.", "Définissez les modèles par défaut pour l'image, la vidéo et le texte. Les prix s'affichent lors du choix.", "Legen Sie Standardmodelle für Bilder, Videos und Text fest. Die Preise werden bei der Auswahl angezeigt.", "translation: account.layout.modelGuide.description"),
@@ -4631,6 +4649,11 @@ func builtinEntryBatch16() []Entry {
 		entry("upstream.account.feedback.contentRequired", "upstreamUI", "请填写详细反馈说明", "Enter a detailed description", "請填寫詳細回饋說明", "詳しい説明を入力してください", "자세한 설명을 입력하세요", "Ingrese una descripción detallada", "Saisissez une description détaillée", "Bitte geben Sie eine ausführliche Beschreibung ein", "translation: account.feedback.contentRequired"),
 		entry("upstream.account.feedback.submitted", "upstreamUI", "反馈已提交，我们会尽快评估处理", "Feedback submitted. We will review it soon.", "回饋已提交，我們會盡快評估處理", "フィードバックを送信しました。できるだけ早く確認します", "피드백이 제출되었습니다. 최대한 빨리 검토하겠습니다", "Comentarios enviados. Lo revisaremos pronto.", "Avis envoyé, nous l'examinerons rapidement", "Feedback gesendet. Wir prüfen es so bald wie möglich.", "translation: account.feedback.submitted"),
 		entry("upstream.account.feedback.submitFailed", "upstreamUI", "提交反馈失败，请重试", "Failed to submit feedback. Try again.", "提交回饋失敗，請重試", "フィードバックの送信に失敗しました。再試行してください", "피드백을 제출하지 못했습니다. 다시 시도하세요", "No se pudieron enviar comentarios. Intentar otra vez.", "Échec de l'envoi. Réessayez.", "Feedback konnte nicht gesendet werden. Bitte erneut versuchen.", "translation: account.feedback.submitFailed"),
+	}
+}
+
+func builtinEntryBatch17() []Entry {
+	return []Entry{
 		entry("upstream.account.feedback.tabSubmit", "upstreamUI", "新建反馈", "New feedback", "新增回饋", "新規フィードバック", "새 피드백", "Nuevo comentario", "Nouvel avis", "Neues Feedback", "translation: account.feedback.tabSubmit"),
 		entry("upstream.account.feedback.tabInbox", "upstreamUI", "我的反馈收件箱", "My feedback inbox", "我的回饋收件匣", "マイフィードバック受信箱", "내 피드백 받은함", "Buzón de comentarios", "Mes avis", "Mein Feedback-Posteingang", "translation: account.feedback.tabInbox"),
 		entry("upstream.account.feedback.tabInboxShort", "upstreamUI", "我的反馈", "My feedback", "我的回饋", "マイフィードバック", "내 피드백", "Mis comentarios", "Mes retours", "Mein Feedback", "translation: account.feedback.tabInboxShort"),
@@ -4649,11 +4672,6 @@ func builtinEntryBatch16() []Entry {
 		entry("upstream.account.feedback.titlePlaceholderFeature", "upstreamUI", "例如：希望在工作台增加批量导出全部镜头功能", "e.g. Add bulk export of all shots to the workbench", "例如：希望在工作台增加批次匯出全部鏡頭功能", "例：ワークベンチに全カットの一括エクスポート機能がほしい", "예: 워크벤치에 모든 컷 일괄 내보내기 기능 추가", "p.ej. Agregue exportación masiva de todas las tomas al banco de trabajo", "Ex. : ajouter l'export groupé de tous les plans dans l'atelier", "z. B. Sammelexport aller Einstellungen in der Werkbank", "translation: account.feedback.titlePlaceholderFeature"),
 		entry("upstream.account.feedback.titlePlaceholder", "upstreamUI", "简明扼要概括您的反馈内容", "Summarize your feedback briefly", "簡潔扼要概括您的回饋內容", "フィードバックの内容を簡潔にまとめてください", "피드백 내용을 간단히 요약하세요", "Resume tus comentarios brevemente", "Résumez votre avis en quelques mots", "Fassen Sie Ihr Feedback kurz zusammen", "translation: account.feedback.titlePlaceholder"),
 		entry("upstream.account.feedback.contentLabel", "upstreamUI", "详细说明", "Details", "詳細說明", "詳細", "자세한 설명", "Detalles", "Description détaillée", "Details", "translation: account.feedback.contentLabel"),
-	}
-}
-
-func builtinEntryBatch17() []Entry {
-	return []Entry{
 		entry("upstream.account.feedback.pasteHint", "upstreamUI", "可直接截图并在窗口内按 Ctrl+V 粘贴", "Take a screenshot and press Ctrl+V in this window to paste", "可直接截圖並在視窗內按 Ctrl+V 貼上", "スクリーンショットを撮り、このウィンドウで Ctrl+V を押して貼り付けできます", "스크린샷을 찍은 뒤 이 창에서 Ctrl+V로 붙여 넣을 수 있습니다", "Tome una captura de pantalla y presione Ctrl+V en esta ventana para pegar", "Faites une capture puis Ctrl+V dans cette fenêtre pour la coller", "Erstellen Sie einen Screenshot und fügen Sie ihn mit Strg+V in diesem Fenster ein", "translation: account.feedback.pasteHint"),
 		entry("upstream.account.feedback.contentPlaceholderBug", "upstreamUI", "例如：在画布里把连线拖到图片节点上，连线闪一下就消失了，刷新后又出现。每次都会这样。", "e.g. On the canvas, dragging a connection onto an image node makes it flash and disappear; it comes back after a refresh. Happens every time.", "例如：在畫布里把連線拖曳到圖片節點上，連線閃一下就消失了，刷新後又出現。每次都會這樣。", "例：キャンバスで接続線を画像ノードにドラッグすると一瞬点滅して消え、再読み込みすると表示される。毎回発生する。", "예: 캔버스에서 연결선을 이미지 노드로 끌면 잠깐 깜박이고 사라지며, 새로고침하면 다시 보입니다. 매번 발생합니다.", "p.ej. En el lienzo, arrastrar una conexión a un nodo de imagen hace que parpadee y desaparezca; vuelve después de una actualización. Sucede cada vez.", "Ex. : sur le canevas, quand je fais glisser une connexion vers un nœud image, elle clignote puis disparaît ; elle réapparaît après actualisation. Cela arrive à chaque fois.", "z. B. Wenn ich auf der Leinwand eine Verbindung auf einen Bildknoten ziehe, blinkt sie kurz und verschwindet; nach dem Neuladen ist sie wieder da. Passiert jedes Mal.", "translation: account.feedback.contentPlaceholderBug"),
 		entry("upstream.account.feedback.contentPlaceholder", "upstreamUI", "按上面几点写清楚，也可以点「套用模板」按格式填写", "Cover the points above, or click “Use template” to fill in an outline", "按上面幾點寫清楚，也可以點「套用模板」按格式填寫", "上のポイントに沿って書くか、「テンプレートを使う」で書式を入れてください", "위 항목에 맞춰 적거나 '템플릿 사용'을 눌러 형식대로 작성하세요", "Cubra los puntos anteriores o haga clic en \"Usar plantilla\" para completar un esquema", "Reprenez les points ci-dessus ou cliquez sur « Utiliser le modèle »", "Gehen Sie auf die Punkte oben ein oder klicken Sie auf „Vorlage verwenden“", "translation: account.feedback.contentPlaceholder"),
@@ -4892,6 +4910,11 @@ func builtinEntryBatch17() []Entry {
 		entry("upstream.account.settings.profile.description", "upstreamUI", "管理你的头像、登录密码与邮箱。", "Manage your avatar, sign-in password and email.", "管理你的頭像、登入密碼與信箱。", "アバター、ログインパスワード、メールアドレスを管理します。", "아바타, 로그인 비밀번호, 이메일을 관리합니다.", "Gestiona tu avatar, contraseña y correo.", "Gérez votre avatar, votre mot de passe et votre e-mail.", "Verwalten Sie Avatar, Anmeldepasswort und E-Mail-Adresse.", "translation: account.settings.profile.description"),
 		entry("upstream.account.settings.profile.refresh", "upstreamUI", "刷新资料", "Refresh profile", "重新整理資料", "プロフィールを更新", "프로필 새로고침", "Actualizar perfil", "Actualiser le profil", "Profil aktualisieren", "translation: account.settings.profile.refresh"),
 		entry("upstream.account.settings.profile.loadFailed", "upstreamUI", "个人信息加载失败", "Failed to load profile", "個人資訊載入失敗", "個人情報の読み込みに失敗しました", "개인 정보를 불러오지 못했습니다", "Error al cargar el perfil", "Échec du chargement du profil", "Profil konnte nicht geladen werden", "translation: account.settings.profile.loadFailed"),
+	}
+}
+
+func builtinEntryBatch18() []Entry {
+	return []Entry{
 		entry("upstream.account.settings.profile.tryLater", "upstreamUI", "请稍后重试", "Try again later", "請稍後重試", "しばらくしてから再試行してください", "잠시 후 다시 시도하세요", "Por favor, inténtalo de nuevo más tarde", "Réessayez plus tard", "Bitte später erneut versuchen", "translation: account.settings.profile.tryLater"),
 		entry("upstream.account.settings.profile.avatarTitle", "upstreamUI", "头像与账号", "Avatar and account", "頭像與帳號", "アバターとアカウント", "아바타 및 계정", "Avatar y cuenta", "Avatar et compte", "Avatar und Konto", "translation: account.settings.profile.avatarTitle"),
 		entry("upstream.account.settings.profile.avatarDescription", "upstreamUI", "头像会同步显示在工作区和创作消息中。", "Your avatar appears across the workspace and in creation messages.", "頭像會同步顯示在工作區和創作訊息中。", "アバターはワークスペースと制作メッセージに表示されます。", "아바타는 작업 공간과 창작 메시지에 함께 표시됩니다.", "El avatar se sincroniza en el espacio de trabajo y mensajes.", "L'avatar s'affiche dans l'espace de travail et les messages de création.", "Der Avatar wird im Arbeitsbereich und in Nachrichten angezeigt.", "translation: account.settings.profile.avatarDescription"),
@@ -4910,11 +4933,6 @@ func builtinEntryBatch17() []Entry {
 		entry("upstream.account.settings.profile.setPassword", "upstreamUI", "设置登录密码", "Set a sign-in password", "設定登入密碼", "ログインパスワードを設定", "로그인 비밀번호 설정", "Establecer contraseña", "Définir un mot de passe", "Anmeldepasswort festlegen", "translation: account.settings.profile.setPassword"),
 		entry("upstream.account.settings.profile.passwordHint", "upstreamUI", "更新后，所有设备上的登录会话都会退出。", "After updating, sessions on all devices will be signed out.", "更新後，所有裝置上的登入工作階段都會登出。", "更新すると、すべてのデバイスのログインセッションからログアウトします。", "변경하면 모든 기기의 로그인 세션이 종료됩니다.", "Se cerrarán todas las sesiones activas tras actualizar.", "Après la mise à jour, les sessions de tous les appareils seront fermées.", "Nach der Änderung werden alle Sitzungen auf allen Geräten abgemeldet.", "translation: account.settings.profile.passwordHint"),
 		entry("upstream.account.settings.profile.currentPassword", "upstreamUI", "当前密码", "Current password", "目前密碼", "現在のパスワード", "현재 비밀번호", "Contraseña actual", "Mot de passe actuel", "Aktuelles Passwort", "translation: account.settings.profile.currentPassword"),
-	}
-}
-
-func builtinEntryBatch18() []Entry {
-	return []Entry{
 		entry("upstream.account.settings.profile.currentPasswordRequired", "upstreamUI", "请输入当前密码", "Enter your current password", "請輸入目前密碼", "現在のパスワードを入力してください", "현재 비밀번호를 입력하세요", "Introduce la contraseña actual", "Saisissez votre mot de passe actuel", "Bitte geben Sie das aktuelle Passwort ein", "translation: account.settings.profile.currentPasswordRequired"),
 		entry("upstream.account.settings.profile.newPassword", "upstreamUI", "新密码", "New password", "新密碼", "新しいパスワード", "새 비밀번호", "Nueva contraseña", "Nouveau mot de passe", "Neues Passwort", "translation: account.settings.profile.newPassword"),
 		entry("upstream.account.settings.profile.passwordPlaceholder", "upstreamUI", "至少 8 个字符", "At least 8 characters", "至少 8 個字元", "8 文字以上", "8자 이상", "Al menos 8 caracteres", "Au moins 8 caractères", "Mindestens 8 Zeichen", "translation: account.settings.profile.passwordPlaceholder"),
@@ -5153,6 +5171,11 @@ func builtinEntryBatch18() []Entry {
 		entry("upstream.account.settings.prompts.resetOk", "upstreamUI", "恢复平台模板", "Restore platform template", "恢復平台範本", "プラットフォームのテンプレートに戻す", "플랫폼 템플릿으로 되돌리기", "Restaurar plataforma", "Restaurer le modèle de la plateforme", "Plattformvorlage wiederherstellen", "translation: account.settings.prompts.resetOk"),
 		entry("upstream.account.settings.prompts.resetDone", "upstreamUI", "已恢复平台模板", "Platform template restored", "已恢復平台範本", "プラットフォームのテンプレートに戻しました", "플랫폼 템플릿으로 되돌렸습니다", "Plantilla de la plataforma restaurada", "Modèle de la plateforme restauré", "Plattformvorlage wiederhergestellt", "translation: account.settings.prompts.resetDone"),
 		entry("upstream.account.settings.prompts.resetFailed", "upstreamUI", "恢复平台模板失败", "Failed to restore platform template", "恢復平台範本失敗", "プラットフォームのテンプレートに戻せませんでした", "플랫폼 템플릿으로 되돌리지 못했습니다", "Error al restaurar plantilla de la plataforma", "Échec de la restauration du modèle de la plateforme", "Plattformvorlage konnte nicht wiederhergestellt werden", "translation: account.settings.prompts.resetFailed"),
+	}
+}
+
+func builtinEntryBatch19() []Entry {
+	return []Entry{
 		entry("upstream.account.settings.prompts.loadFailedTitle", "upstreamUI", "加载提示词偏好失败", "Failed to load prompt preferences", "載入提示詞偏好失敗", "プロンプト設定の読み込みに失敗しました", "프롬프트 설정을 불러오지 못했습니다", "Error al cargar preferencias de prompts", "Échec du chargement des préférences de prompt", "Prompt-Einstellungen konnten nicht geladen werden", "translation: account.settings.prompts.loadFailedTitle"),
 		entry("upstream.account.settings.prompts.empty", "upstreamUI", "暂无可配置的提示词模板", "No configurable prompt templates", "暫無可配置的提示詞範本", "設定可能なプロンプトテンプレートはありません", "설정할 수 있는 프롬프트 템플릿이 없습니다", "No hay plantillas de prompts disponibles", "Aucun modèle de prompt configurable", "Keine konfigurierbaren Prompt-Vorlagen", "translation: account.settings.prompts.empty"),
 		entry("upstream.account.settings.prompts.noTemplate", "upstreamUI", "当前没有启用的平台模板", "No platform template is enabled", "目前沒有啟用的平台範本", "現在有効なプラットフォームのテンプレートはありません", "현재 사용 중인 플랫폼 템플릿이 없습니다", "No hay plantilla de plataforma habilitada", "Aucun modèle de plateforme activé", "Derzeit ist keine Plattformvorlage aktiviert", "translation: account.settings.prompts.noTemplate"),
@@ -5171,11 +5194,6 @@ func builtinEntryBatch18() []Entry {
 		entry("upstream.account.settings.prompts.inheritHint", "upstreamUI", "平台升级后自动使用新版本。", "New versions apply automatically when the platform is upgraded.", "平台升級後自動使用新版本。", "プラットフォームの更新後は自動で新しいバージョンを使用します。", "플랫폼이 업데이트되면 자동으로 새 버전을 사용합니다.", "Se actualiza automáticamente con las nuevas versiones.", "Les nouvelles versions s'appliquent automatiquement après une mise à niveau de la plateforme.", "Nach einem Plattform-Update wird automatisch die neue Version verwendet.", "translation: account.settings.prompts.inheritHint"),
 		entry("upstream.account.settings.prompts.appendHint", "upstreamUI", "内容追加在平台策略之后，仍会自动继承平台升级。", "Your content is appended after the platform strategy and still inherits platform upgrades.", "內容追加在平台策略之後，仍會自動繼承平台升級。", "内容はプラットフォームの方針の後に追加され、プラットフォームの更新も引き続き自動で反映されます。", "내용은 플랫폼 전략 뒤에 추가되며, 플랫폼 업데이트도 계속 자동으로 반영됩니다.", "Se añade tras las políticas de la plataforma manteniendo sus actualizaciones.", "Le contenu est ajouté après la stratégie de la plateforme et hérite toujours de ses mises à niveau.", "Der Inhalt wird hinter der Plattformstrategie angefügt; Plattform-Updates werden weiterhin automatisch übernommen.", "translation: account.settings.prompts.appendHint"),
 		entry("upstream.account.settings.prompts.rewriteHint", "upstreamUI", "只替换创作策略；动态项目数据和输出契约仍由服务端强制注入。", "Only the creative strategy is replaced; dynamic project data and the output contract are still injected by the server.", "只替換創作策略；動態專案資料與輸出契約仍由伺服端強制注入。", "創作方針のみを置き換えます。動的なプロジェクトデータと出力契約は引き続きサーバー側で強制的に挿入されます。", "창작 전략만 대체합니다. 동적 프로젝트 데이터와 출력 계약은 여전히 서버에서 강제로 삽입됩니다.", "Solo reemplaza la estrategia creativa; los datos dinámicos y contratos de salida siguen aplicándose por el servidor.", "Seule la stratégie créative est remplacée ; les données dynamiques du projet et le contrat de sortie restent injectés par le serveur.", "Ersetzt nur die Kreativstrategie; dynamische Projektdaten und der Ausgabevertrag werden weiterhin vom Server erzwungen eingefügt.", "translation: account.settings.prompts.rewriteHint"),
-	}
-}
-
-func builtinEntryBatch19() []Entry {
-	return []Entry{
 		entry("upstream.account.settings.prompts.appendPlaceholder", "upstreamUI", "例如：仙侠项目采用明亮、宏大、高清的休闲剧质感；避免阴森恐怖色调，人物表演自然、轻松。", "e.g. For xianxia projects, use a bright, grand, high-definition casual drama look; avoid gloomy horror tones and keep acting natural and relaxed.", "例如：仙俠專案採用明亮、宏大、高畫質的休閒劇質感；避免陰森恐怖色調，人物表演自然、輕鬆。", "例：仙侠プロジェクトは明るく壮大で高精細なライトドラマの質感にする。陰鬱でホラー調の色味は避け、人物の演技は自然で軽やかに。", "예: 선협 프로젝트는 밝고 웅장한 고화질의 가벼운 드라마 질감으로. 음산하고 공포스러운 색조는 피하고, 인물 연기는 자연스럽고 편안하게.", "Ej.: Estilo fantástico luminoso y épico en alta definición; actuaciones naturales.", "Ex. : pour les projets xianxia, une esthétique de série légère lumineuse, grandiose et en haute définition ; éviter les tons sombres et horrifiques, jeu d'acteur naturel et détendu.", "z. B. Xianxia-Projekte mit heller, epischer, hochauflösender Optik einer leichten Serie; keine düsteren Horrortöne, natürliches und entspanntes Schauspiel.", "translation: account.settings.prompts.appendPlaceholder"),
 		entry("upstream.account.settings.prompts.platformEditor", "upstreamUI", "平台提示词模板", "Platform prompt template", "平台提示詞範本", "プラットフォームのプロンプトテンプレート", "플랫폼 프롬프트 템플릿", "Plantilla de prompt de la plataforma", "Modèle de prompt de la plateforme", "Prompt-Vorlage der Plattform", "translation: account.settings.prompts.platformEditor"),
 		entry("upstream.account.settings.prompts.personalEditor", "upstreamUI", "个人提示词改写", "Personal prompt rewrite", "個人提示詞改寫", "個人のプロンプト書き換え", "개인 프롬프트 재작성", "Reescritura de prompt personalizada", "Réécriture personnelle du prompt", "Persönliche Prompt-Umschreibung", "translation: account.settings.prompts.personalEditor"),
@@ -5414,6 +5432,11 @@ func builtinEntryBatch19() []Entry {
 		entry("upstream.canvasPage.feedback.mergeEncoding", "upstreamUI", "正在编码合并成片", "Encoding the merged cut", "正在編碼合併成片", "結合動画をエンコード中", "병합 완성본 인코딩 중", "Codificación del corte fusionado", "Encodage du montage fusionné", "Zusammengeführter Schnitt wird kodiert", "translation: canvasPage.feedback.mergeEncoding"),
 		entry("upstream.canvasPage.feedback.agentWroteBack", "upstreamUI", "Agent 已写回画布", "Agent updated the canvas", "Agent 已寫回畫布", "Agent がキャンバスに書き戻しました", "Agent가 캔버스에 반영했습니다", "El agente actualizó el lienzo.", "L’agent a mis à jour le canevas", "Agent hat die Arbeitsfläche aktualisiert", "translation: canvasPage.feedback.agentWroteBack"),
 		entry("upstream.canvasPage.feedback.undoSummary", "upstreamUI", "{summary} · 可撤销最近 {count} 批", "{summary} · Last {count} batches can be undone", "{summary} · 可撤銷最近 {count} 批", "{summary} · 直近 {count} 件を元に戻せます", "{summary} · 최근 {count}개 묶음을 실행 취소할 수 있습니다", "{summary} · Los últimos {count} lotes se pueden deshacer", "{summary} · Les {count} derniers lots peuvent être annulés", "{summary} · Die letzten {count} Stapel können rückgängig gemacht werden", "translation: canvasPage.feedback.undoSummary"),
+	}
+}
+
+func builtinEntryBatch20() []Entry {
+	return []Entry{
 		entry("upstream.canvasPage.feedback.viewChanges", "upstreamUI", "查看本次改动", "View changes", "查看本次更動", "今回の変更を表示", "이번 변경 보기", "Ver cambios recientes", "Voir les modifications", "Änderungen ansehen", "translation: canvasPage.feedback.viewChanges"),
 		entry("upstream.canvasPage.feedback.undoChanges", "upstreamUI", "撤销本次操作", "Undo this change", "復原本次操作", "この操作を元に戻す", "이번 작업 실행 취소", "Deshacer operación", "Annuler cette modification", "Diese Änderung rückgängig machen", "translation: canvasPage.feedback.undoChanges"),
 		entry("upstream.canvasPage.taskStatus.queued", "upstreamUI", "排队中", "Queued", "排隊中", "待機中", "대기 중", "En cola", "En file d’attente", "In der Warteschlange", "translation: canvasPage.taskStatus.queued"),
@@ -5432,11 +5455,6 @@ func builtinEntryBatch19() []Entry {
 		entry("upstream.canvasPage.shortcuts.emptyTitle", "upstreamUI", "没有找到相关操作", "No matching actions", "沒有找到相關操作", "該当する操作がありません", "일치하는 작업이 없습니다", "No se encontraron operaciones", "Aucune action correspondante", "Keine passenden Aktionen", "translation: canvasPage.shortcuts.emptyTitle"),
 		entry("upstream.canvasPage.shortcuts.emptyHint", "upstreamUI", "试试搜索“粘贴”“缩放”或按键名称", "Try “paste”, “zoom” or a key name", "試試搜尋「貼上」「縮放」或按鍵名稱", "「貼り付け」「ズーム」やキー名で検索してみてください", "“붙여넣기”, “확대/축소” 또는 키 이름으로 검색해 보세요", "Pruebe “pegar”, “zoom” o un nombre clave", "Essayez « coller », « zoom » ou un nom de touche", "Versuchen Sie „Einfügen“, „Zoom“ oder einen Tastennamen", "translation: canvasPage.shortcuts.emptyHint"),
 		entry("upstream.canvasPage.shortcuts.total", "upstreamUI", "共 {count} 个快捷键", "{count} shortcuts", "共 {count} 個快速鍵", "全 {count} 件のショートカット", "단축키 {count}개", "{count} atajos", "{count} raccourcis", "{count} Tastenkürzel", "translation: canvasPage.shortcuts.total"),
-	}
-}
-
-func builtinEntryBatch20() []Entry {
-	return []Entry{
 		entry("upstream.canvasPage.shortcuts.keyPlus", "upstreamUI", " 加 ", " plus ", "加", " と ", " 더하기 ", "más", " plus ", " plus ", "translation: canvasPage.shortcuts.keyPlus"),
 		entry("upstream.canvasPage.shortcuts.keyOr", "upstreamUI", " 或 ", " or ", "或", " または ", " 또는 ", "o", " ou ", " oder ", "translation: canvasPage.shortcuts.keyOr"),
 		entry("upstream.canvasPage.batchTable.maxReferenceColumns", "upstreamUI", "最多支持 {count} 组参考图", "Up to {count} reference image columns", "最多支援 {count} 組參考圖", "参照画像は最大 {count} 列までです", "참조 이미지는 최대 {count}열까지 지원합니다", "Hasta {count} columnas de imágenes de referencia", "{count} colonnes d’images de référence au maximum", "Höchstens {count} Referenzbild-Spalten", "translation: canvasPage.batchTable.maxReferenceColumns"),
@@ -5675,6 +5693,11 @@ func builtinEntryBatch20() []Entry {
 		entry("upstream.canvasPage.nodeOps.myFiles", "upstreamUI", "我的文件", "My files", "我的文件", "マイファイル", "내 파일", "Mis archivos", "Mes fichiers", "Meine Dateien", "translation: canvasPage.nodeOps.myFiles"),
 		entry("upstream.canvasPage.nodeOps.assetFolderPlaced", "upstreamUI", "素材文件夹已放到画布，打开可浏览其中内容", "Asset folder placed on the canvas. Open it to browse its contents", "素材資料夾已放到畫布，開啟可瀏覽其中內容", "素材フォルダーをキャンバスに配置しました。開くと中身を閲覧できます", "에셋 폴더를 캔버스에 놓았습니다. 열어서 내용을 볼 수 있습니다", "Carpeta de activos colocada en el lienzo. Ábrelo para explorar su contenido.", "Dossier d’éléments placé sur le canevas, ouvrez-le pour parcourir son contenu", "Asset-Ordner auf der Arbeitsfläche platziert. Öffnen Sie ihn, um den Inhalt zu durchsuchen", "translation: canvasPage.nodeOps.assetFolderPlaced"),
 		entry("upstream.canvasPage.nodeOps.folderCreated", "upstreamUI", "文件夹已创建，可拖入任意非容器节点", "Folder created. Drag any non-container node into it", "資料夾已創建，可拖入任一非容器節點", "フォルダーを作成しました。コンテナ以外のノードをドラッグして入れられます", "폴더를 만들었습니다. 컨테이너가 아닌 노드를 끌어 넣을 수 있습니다", "Carpeta creada. Arrastre cualquier nodo que no sea contenedor hacia él", "Dossier créé, vous pouvez y glisser tout nœud qui n’est pas un conteneur", "Ordner erstellt. Ziehen Sie beliebige Nicht-Container-Knoten hinein", "translation: canvasPage.nodeOps.folderCreated"),
+	}
+}
+
+func builtinEntryBatch21() []Entry {
+	return []Entry{
 		entry("upstream.canvasPage.nodeOps.arrangedByFlow", "upstreamUI", "已按连线整理", "Arranged by connections", "已按連線整理", "接続に沿って整理しました", "연결선 기준으로 정리했습니다", "Organizado por conexiones", "Disposé selon les connexions", "Nach Verbindungen angeordnet", "translation: canvasPage.nodeOps.arrangedByFlow"),
 		entry("upstream.canvasPage.nodeOps.arrangedSelection", "upstreamUI", "已整理选中节点", "Arranged selected nodes", "已整理選取節點", "選択したノードを整理しました", "선택한 노드를 정리했습니다", "Nodos seleccionados organizados", "Nœuds sélectionnés disposés", "Ausgewählte Knoten angeordnet", "translation: canvasPage.nodeOps.arrangedSelection"),
 		entry("upstream.canvasPage.nodeOps.selectTwoArrangeable", "upstreamUI", "请至少选择两个可整理节点", "Select at least two nodes that can be arranged", "請至少選擇兩個可整理節點", "整理できるノードを 2 つ以上選択してください", "정리할 수 있는 노드를 두 개 이상 선택하세요", "Seleccione al menos dos nodos que se puedan organizar", "Sélectionnez au moins deux nœuds pouvant être disposés", "Wählen Sie mindestens zwei anordbare Knoten aus", "translation: canvasPage.nodeOps.selectTwoArrangeable"),
@@ -5693,11 +5716,6 @@ func builtinEntryBatch20() []Entry {
 		entry("upstream.canvasPage.nodeOps.referenceGroupCreated", "upstreamUI", "已创建 {count} 项引用组，折叠后可作为路由节点", "Created a reference group with {count} items. Collapse it to use it as a routing node", "已建立 {count} 項引用組，折疊後可作為路由節點", "{count} 件の参照グループを作成しました。折りたたむとルーティングノードとして使えます", "{count}개 항목의 참조 그룹을 만들었습니다. 접으면 라우팅 노드로 쓸 수 있습니다", "Creó un grupo de referencia con {count} artículos. Contraerlo para usarlo como nodo de enrutamiento", "Groupe de références de {count} éléments créé, réduisez-le pour l’utiliser comme nœud de routage", "Referenzgruppe mit {count} Elementen erstellt. Eingeklappt dient sie als Routing-Knoten", "translation: canvasPage.nodeOps.referenceGroupCreated"),
 		entry("upstream.canvasPage.nodeOps.locked", "upstreamUI", "节点已锁定位置和尺寸", "Node position and size locked", "節點已鎖定位置和尺寸", "ノードの位置とサイズをロックしました", "노드 위치와 크기를 잠갔습니다", "Posición y tamaño del nodo bloqueados", "Position et taille du nœud verrouillées", "Position und Größe des Knotens gesperrt", "translation: canvasPage.nodeOps.locked"),
 		entry("upstream.canvasPage.nodeOps.unlocked", "upstreamUI", "节点已解锁", "Node unlocked", "節點已解鎖", "ノードのロックを解除しました", "노드 잠금을 해제했습니다", "Nodo desbloqueado", "Nœud déverrouillé", "Knoten entsperrt", "translation: canvasPage.nodeOps.unlocked"),
-	}
-}
-
-func builtinEntryBatch21() []Entry {
-	return []Entry{
 		entry("upstream.canvasPage.nodeOps.copy", "upstreamUI", "副本", "Copy", "副本", "コピー", "사본", "Copiar", "Copie", "Kopie", "translation: canvasPage.nodeOps.copy"),
 		entry("upstream.canvasPage.nodeOps.copyTitle", "upstreamUI", "{title} · {label}", "{title} · {label}", "{title} · {label}", "{title} · {label}", "{title} · {label}", "{title} · {label}", "{title} · {label}", "{title} · {label}", "translation: canvasPage.nodeOps.copyTitle"),
 		entry("upstream.canvasPage.nodeOps.drawingCopyFailed", "upstreamUI", "绘图副本保存失败，请重新复制", "Failed to save the drawing copy. Copy it again", "繪圖副本儲存失敗，請重新複製", "描画のコピーを保存できませんでした。もう一度コピーしてください", "그림 사본을 저장하지 못했습니다. 다시 복사하세요", "No se pudo guardar la copia del dibujo. Copialo de nuevo", "Échec de l’enregistrement de la copie du dessin, copiez à nouveau", "Kopie der Zeichnung konnte nicht gespeichert werden. Bitte erneut kopieren", "translation: canvasPage.nodeOps.drawingCopyFailed"),
@@ -5936,6 +5954,11 @@ func builtinEntryBatch21() []Entry {
 		entry("upstream.canvasA.characterLibrary.packImage", "upstreamUI", "将使用当前图片{image}打包。", "The current image{image} will be packed into the card.", "將使用目前圖片{image}打包。", "現在の画像{image}をまとめます。", "현재 이미지{image}를 카드로 묶습니다.", "La imagen actual{image} se empaquetará en la tarjeta.", "L'image actuelle{image} sera intégrée à la fiche.", "Das aktuelle Bild{image} wird in die Karte übernommen.", "translation: canvasA.characterLibrary.packImage"),
 		entry("upstream.canvasA.characterLibrary.packImageAudio", "upstreamUI", "将使用当前图片{image}和音频{audio}打包。", "The current image{image} and audio{audio} will be packed into the card.", "將使用目前圖片{image}和音訊{audio}打包。", "現在の画像{image}と音声{audio}をまとめます。", "현재 이미지{image}와 오디오{audio}를 카드로 묶습니다.", "La imagen actual{image} y el audio{audio} se empaquetarán en la tarjeta.", "L'image actuelle{image} et l'audio{audio} seront intégrés à la fiche.", "Das aktuelle Bild{image} und das Audio{audio} werden in die Karte übernommen.", "translation: canvasA.characterLibrary.packImageAudio"),
 		entry("upstream.canvasA.characterLibrary.emptyHint", "upstreamUI", "也可以先建一张空角色卡，之后再绑定形象和声音。选中一张图片，可同时选一段音频后再打开这里打包。", "You can also create an empty character card now and bind a look and voice later. Select an image, and optionally an audio clip, then open this to pack them.", "也可以先建造一張空角色卡，之後再綁定形象和聲音。選取一張圖片，可同時選一段音訊後再開啟這裡打包。", "先に空のキャラクターカードを作成し、後から外見と声を紐付けることもできます。画像を 1 枚選択し、必要に応じて音声も選んでからここを開くとまとめられます。", "빈 캐릭터 카드를 먼저 만들고 나중에 외형과 목소리를 연결할 수도 있습니다. 이미지를 하나 선택하고 필요하면 오디오도 선택한 후 여기를 열어 묶으세요.", "También puedes crear una tarjeta de personaje vacía ahora y vincular una mirada y una voz más tarde. Seleccione una imagen y, opcionalmente, un clip de audio, luego ábralo para empaquetarlos.", "Vous pouvez aussi créer une fiche vide et lui associer une apparence et une voix plus tard. Sélectionnez une image, et éventuellement un audio, puis ouvrez cette fenêtre pour les regrouper.", "Du kannst auch zuerst eine leere Charakterkarte anlegen und Aussehen und Stimme später zuordnen. Wähle ein Bild und optional einen Audioclip aus und öffne dann diesen Dialog, um sie zusammenzufassen.", "translation: canvasA.characterLibrary.emptyHint"),
+	}
+}
+
+func builtinEntryBatch22() []Entry {
+	return []Entry{
 		entry("upstream.canvasA.characterLibrary.namePlaceholder", "upstreamUI", "角色名称", "Character name", "角色名稱", "キャラクター名", "캐릭터 이름", "Nombre del perfil", "Nom du personnage", "Name der Figur", "translation: canvasA.characterLibrary.namePlaceholder"),
 		entry("upstream.canvasA.characterLibrary.packCreate", "upstreamUI", "打包创建", "Pack and create", "打包創建", "まとめて作成", "묶어서 만들기", "Empacar y crear", "Regrouper et créer", "Zusammenfassen und erstellen", "translation: canvasA.characterLibrary.packCreate"),
 		entry("upstream.canvasA.characterLibrary.create", "upstreamUI", "创建", "Create", "建立", "作成", "만들기", "Crear", "Créer", "Erstellen", "translation: canvasA.characterLibrary.create"),
@@ -5954,11 +5977,6 @@ func builtinEntryBatch21() []Entry {
 		entry("upstream.canvasA.appearance.customColors", "upstreamUI", "自定义配色", "Custom colors", "自訂配色", "カスタム配色", "사용자 지정 색상", "Colores personalizados", "Couleurs personnalisées", "Eigene Farben", "translation: canvasA.appearance.customColors"),
 		entry("upstream.canvasA.appearance.custom", "upstreamUI", "自定义", "Custom", "自訂", "カスタム", "사용자 지정", "Personalizado", "Personnaliser", "Anpassen", "translation: canvasA.appearance.custom"),
 		entry("upstream.canvasA.appearance.lightPresets", "upstreamUI", "浅色配色预设", "Light color presets", "淺色配色預設", "ライト配色プリセット", "라이트 색상 프리셋", "Ajustes preestablecidos de color de luz", "Préréglages de couleurs claires", "Helle Farbvorlagen", "translation: canvasA.appearance.lightPresets"),
-	}
-}
-
-func builtinEntryBatch22() []Entry {
-	return []Entry{
 		entry("upstream.canvasA.appearance.darkPresets", "upstreamUI", "深色配色预设", "Dark color presets", "深色配色預設", "ダーク配色プリセット", "다크 색상 프리셋", "Ajustes preestablecidos de color oscuro", "Préréglages de couleurs sombres", "Dunkle Farbvorlagen", "translation: canvasA.appearance.darkPresets"),
 		entry("upstream.canvasA.appearance.usePreset", "upstreamUI", "使用{label}预设", "Use the {label} preset", "使用{label}預設", "{label}プリセットを使用", "{label} 프리셋 사용", "Utilice el preajuste {label}", "Utiliser le préréglage {label}", "Vorlage „{label}“ verwenden", "translation: canvasA.appearance.usePreset"),
 		entry("upstream.canvasA.appearance.customAdjusted", "upstreamUI", "自定义 · 已调整", "Custom · Adjusted", "自訂 · 已調整", "カスタム · 調整済み", "사용자 지정 · 조정됨", "Personalizado · Ajustado", "Personnalisé · Modifié", "Benutzerdefiniert · Angepasst", "translation: canvasA.appearance.customAdjusted"),
@@ -6197,6 +6215,11 @@ func builtinEntryBatch22() []Entry {
 		entry("upstream.canvasA.artCritique.progressVerifying", "upstreamUI", "正在并行复核问题并生成 AI 修改提示词", "Reviewing issues in parallel and generating AI edit prompts", "正在並行複核問題並產生 AI 修改提示詞", "問題を並行して再確認し、AI 修正プロンプトを生成しています", "문제를 병렬로 재확인하고 AI 수정 프롬프트를 생성하는 중입니다", "Revisar problemas en paralelo y generar mensajes de edición de IA", "Vérification parallèle des problèmes et génération des prompts de retouche IA", "Probleme werden parallel geprüft und KI-Bearbeitungsprompts erstellt", "translation: canvasA.artCritique.progressVerifying"),
 		entry("upstream.canvasA.artCritique.progressDefault", "upstreamUI", "正在按阶段生成批改报告", "Generating the critique report stage by stage", "正在按階段產生批改報告", "段階的に講評レポートを生成しています", "단계별로 평가 보고서를 생성하는 중입니다", "Generando el informe de crítica etapa por etapa", "Génération du rapport de critique étape par étape", "Kritikbericht wird phasenweise erstellt", "translation: canvasA.artCritique.progressDefault"),
 		entry("upstream.canvasA.artCritique.progressLabel", "upstreamUI", "AI 审美批改进度", "AI art critique progress", "AI 美感批改進度", "AI 美的講評の進捗", "AI 미적 평가 진행 상황", "Progreso de la crítica de arte de IA", "Progression de la critique artistique IA", "Fortschritt der KI-Bildkritik", "translation: canvasA.artCritique.progressLabel"),
+	}
+}
+
+func builtinEntryBatch23() []Entry {
+	return []Entry{
 		entry("upstream.canvasA.artCritique.progressBarLabel", "upstreamUI", "AI 审美批改阶段进度", "AI art critique stage progress", "AI 美感批改階段進度", "AI 美的講評のステージ進捗", "AI 미적 평가 단계 진행률", "Progreso de la etapa de crítica de arte de IA", "Progression des étapes de la critique artistique IA", "Phasenfortschritt der KI-Bildkritik", "translation: canvasA.artCritique.progressBarLabel"),
 		entry("upstream.canvasA.artCritique.progressValue", "upstreamUI", "{stage}，约 {percent}%", "{stage}, about {percent}%", "{stage}，約 {percent}%", "{stage}、約 {percent}%", "{stage}, 약 {percent}%", "{stage}, aproximadamente {percent}%", "{stage}, environ {percent} %", "{stage}, etwa {percent} %", "translation: canvasA.artCritique.progressValue"),
 		entry("upstream.canvasA.artCritique.noSummary", "upstreamUI", "这张图暂时没有整体总结。", "No overall summary for this image yet.", "這張圖暫時沒有整體總結。", "この画像の全体講評はまだありません。", "이 이미지에 대한 전체 요약이 아직 없습니다.", "Aún no hay un resumen general de esta imagen.", "Pas encore de synthèse globale pour cette image.", "Für dieses Bild gibt es noch keine Gesamtbewertung.", "translation: canvasA.artCritique.noSummary"),
@@ -6215,11 +6238,6 @@ func builtinEntryBatch22() []Entry {
 		entry("upstream.canvasA.artCritique.targetGlobal", "upstreamUI", "全局范围", "Whole image", "全域範圍", "画面全体", "전체 범위", "Imagen completa", "Image entière", "Gesamtes Bild", "translation: canvasA.artCritique.targetGlobal"),
 		entry("upstream.canvasA.artCritique.targetLocal", "upstreamUI", "局部区域", "Local area", "局部區域", "局所領域", "국소 영역", "Área local", "Zone locale", "Lokaler Bereich", "translation: canvasA.artCritique.targetLocal"),
 		entry("upstream.canvasA.artCritique.issueList", "upstreamUI", "问题列表", "Issue list", "問題列表", "問題一覧", "문제 목록", "Lista de problemas", "Liste des problèmes", "Problemliste", "translation: canvasA.artCritique.issueList"),
-	}
-}
-
-func builtinEntryBatch23() []Entry {
-	return []Entry{
 		entry("upstream.canvasA.artCritique.issueDetail", "upstreamUI", "具体问题", "Issue", "具體問題", "問題の詳細", "구체적인 문제", "Problema", "Problème", "Problem", "translation: canvasA.artCritique.issueDetail"),
 		entry("upstream.canvasA.artCritique.confidence", "upstreamUI", "{percent}% 把握", "{percent}% confidence", "{percent}% 把握", "確度 {percent}%", "확신도 {percent}%", "{percent}% confianza", "Confiance {percent} %", "{percent} % Sicherheit", "translation: canvasA.artCritique.confidence"),
 		entry("upstream.canvasA.artCritique.aiJudgement", "upstreamUI", "AI 判断", "AI assessment", "AI 判斷", "AI の判断", "AI 판단", "Evaluación de IA", "Évaluation de l'IA", "KI-Einschätzung", "translation: canvasA.artCritique.aiJudgement"),
@@ -6458,6 +6476,11 @@ func builtinEntryBatch23() []Entry {
 		entry("upstream.canvasB.imageTools.layerDecompositionDesc", "upstreamUI", "识别并拆分为多个可独立编辑的图片图层", "Detect and split into multiple independently editable image layers", "辨識並拆分為多個可獨立編輯的圖片圖層", "認識して個別に編集できる複数の画像レイヤーに分解します", "인식해서 개별 편집 가능한 여러 이미지 레이어로 분리합니다", "Detectar y dividir en múltiples capas de imágenes editables de forma independiente", "Détecter et séparer en plusieurs calques d'image modifiables séparément", "Erkennen und in mehrere einzeln bearbeitbare Bildebenen aufteilen", "translation: canvasB.imageTools.layerDecompositionDesc"),
 		entry("upstream.canvasB.imageTools.angleLabel", "upstreamUI", "多角度", "Multi-angle", "多角度", "マルチアングル", "다각도", "Multiángulo", "Multi-angle", "Mehrere Blickwinkel", "translation: canvasB.imageTools.angleLabel"),
 		entry("upstream.canvasB.imageTools.angleDesc", "upstreamUI", "调整摄影机角度，生成新视角", "Adjust the camera angle to generate a new viewpoint", "調整攝影機角度，產生新視角", "カメラアングルを調整して新しい視点を生成します", "카메라 각도를 조정해 새로운 시점을 생성합니다", "Ajusta el ángulo de la cámara para generar un nuevo punto de vista", "Ajuster l'angle de caméra pour générer un nouveau point de vue", "Kamerawinkel anpassen und eine neue Perspektive erzeugen", "translation: canvasB.imageTools.angleDesc"),
+	}
+}
+
+func builtinEntryBatch24() []Entry {
+	return []Entry{
 		entry("upstream.canvasB.imageTools.panoramaLabel", "upstreamUI", "全景图", "Panorama", "全景圖", "パノラマ", "파노라마", "Panorámica", "Panorama", "Panorama", "translation: canvasB.imageTools.panoramaLabel"),
 		entry("upstream.canvasB.imageTools.panoramaDesc", "upstreamUI", "基于该图片创建 360° 全景查看节点", "Create a 360° panorama viewer node from this image", "基於此圖片建立 360° 全景檢視節點", "この画像から 360° パノラマ表示ノードを作成します", "이 이미지로 360° 파노라마 보기 노드를 만듭니다", "Cree un nodo de visor panorámico de 360° a partir de esta imagen", "Créer un nœud de visionneuse panoramique 360° à partir de cette image", "Aus diesem Bild einen 360°-Panorama-Knoten erstellen", "translation: canvasB.imageTools.panoramaDesc"),
 		entry("upstream.canvasB.imageTools.projectionBeforeLabel", "upstreamUI", "画面推演 · 5 秒前", "Frame projection · 5 seconds earlier", "畫面推演 · 5 秒前", "映像の推定 · 5 秒前", "장면 추론 · 5초 전", "Proyección del fotograma · 5 segundos antes", "Projection du plan · 5 secondes avant", "Bildprojektion · 5 Sekunden vorher", "translation: canvasB.imageTools.projectionBeforeLabel"),
@@ -6476,11 +6499,6 @@ func builtinEntryBatch23() []Entry {
 		entry("upstream.canvasB.imageTools.multiCameraDesc", "upstreamUI", "定格同一瞬间，用九个机位比较景别、方位与高度", "Compare framing, angle and height across nine views of one instant", "定格同一瞬間，從九個機位比較景別、方位與高度。", "同じ瞬間を九つのカメラで捉え、画角・方位・高さを比較", "같은 순간을 아홉 시점에서 촬영해 거리, 각도, 높이를 비교합니다", "Congela el mismo instante y compara el encuadre, la orientación y la altura desde nueve posiciones de cámara.", "Comparer cadrage, angle et hauteur sur neuf vues du même instant", "Neun Ansichten desselben Moments mit verschiedenen Abständen, Winkeln und Höhen", "translation: canvasB.imageTools.multiCameraDesc"),
 		entry("upstream.canvasB.imageTools.storyPitchLabel", "upstreamUI", "剧情推演四宫格", "Story beats 2×2 grid", "劇情推演四宮格", "ストーリー展開 4 分割", "스토리 전개 4분할", "La historia supera la cuadrícula 2×2", "Grille 2×2 de progression", "Story-Verlauf 2×2-Raster", "translation: canvasB.imageTools.storyPitchLabel"),
 		entry("upstream.canvasB.imageTools.storyPitchDesc", "upstreamUI", "起势、触发、行动、结果，四格讲清一件事", "One event in four beats: setup, trigger, action and consequence", "鋪陳、觸發、行動、結果，用四格說清一件事。", "状況・きっかけ・行動・結果を四コマで描く", "상황, 계기, 행동, 결과의 네 컷으로 한 사건을 보여줍니다", "Cuenta una historia en cuatro viñetas: planteamiento, detonante, acción y resultado.", "Un événement en quatre temps : situation, déclencheur, action et conséquence", "Ein Ereignis in vier Bildern: Ausgangslage, Auslöser, Handlung und Folge", "translation: canvasB.imageTools.storyPitchDesc"),
-	}
-}
-
-func builtinEntryBatch24() []Entry {
-	return []Entry{
 		entry("upstream.canvasB.imageTools.storyboard25Label", "upstreamUI", "25 宫格连贯分镜", "Continuous 25-frame storyboard", "25 格連貫分鏡", "25 コマの連続絵コンテ", "25컷 연속 스토리보드", "Guion gráfico continuo de 25 viñetas", "Storyboard continu sur 25 vignettes", "Fortlaufendes Storyboard mit 25 Bildern", "translation: canvasB.imageTools.storyboard25Label"),
 		entry("upstream.canvasB.imageTools.storyboard25Desc", "upstreamUI", "生成 5x5 连贯分镜联系表", "Generate a 5x5 continuous storyboard contact sheet", "產生 5x5 連貫分鏡聯絡表", "5x5 の連続絵コンテ・コンタクトシートを生成します", "5x5 연속 스토리보드 콘택트 시트를 생성합니다", "Genere una hoja de contactos de guión gráfico continuo de 5x5", "Générer une planche contact 5x5 de storyboard continu", "Einen 5x5-Kontaktbogen als fortlaufendes Storyboard erzeugen", "translation: canvasB.imageTools.storyboard25Desc"),
 		entry("upstream.canvasB.imageTools.characterThreeViewLabel", "upstreamUI", "角色三视图", "Character turnaround", "角色三視圖", "キャラクター三面図", "캐릭터 3면도", "Cambio de personaje", "Fiche personnage 3 vues", "Charakter-Dreiansicht", "translation: canvasB.imageTools.characterThreeViewLabel"),
@@ -6719,6 +6737,11 @@ func builtinEntryBatch24() []Entry {
 		entry("upstream.upstream.tokenRules.empty", "upstreamUI", "还没有规则。添加后可按星期、时段和输入上下文长度设置不同单价，例如夜间优惠价或长上下文加价。", "No rules yet. Add rules for different prices by weekday, time window and input context length, such as night discounts or long-context surcharges.", "還沒有規則。新增後可依星期、時段和輸入上下文長度設定不同單價，例如夜間優惠價或長上下文加價。", "ルールがありません。曜日・時間帯・入力コンテキスト長ごとに、夜間割引や長文追加料金などを設定できます。", "아직 규칙이 없습니다. 요일, 시간대, 입력 컨텍스트 길이에 따라 야간 할인이나 긴 컨텍스트 추가 요금 등을 설정할 수 있습니다.", "Aún no hay reglas. Agregue reglas para diferentes precios por día de la semana, ventana de tiempo y duración del contexto de entrada, como descuentos nocturnos o recargos de contexto largo.", "Aucune règle. Ajoutez des tarifs selon le jour, l’horaire et la longueur du contexte d’entrée, par exemple une remise nocturne ou une majoration pour contexte long.", "Noch keine Regeln. Preise nach Wochentag, Zeitfenster und Eingabekontextlänge festlegen, etwa Nachtrabatte oder Aufschläge für lange Kontexte.", "translation: upstream.tokenRules.empty"),
 		entry("upstream.upstream.tokenRules.add", "upstreamUI", "添加时段档位", "Add time-window tier", "新增時段檔位", "時間帯の料金区分を追加", "시간대 구간 추가", "Agregar nivel de ventana de tiempo", "Ajouter un palier horaire", "Zeitfenster-Stufe hinzufügen", "translation: upstream.tokenRules.add"),
 		entry("upstream.upstream.tokenRules.defaultTier", "upstreamUI", "默认 Token 价格档", "Default token price tier", "預設 Token 價格檔", "デフォルトのトークン料金区分", "기본 토큰 요금 구간", "Nivel de precio de token predeterminado", "Palier de tokens par défaut", "Standard-Tokenpreisstufe", "translation: upstream.tokenRules.defaultTier"),
+	}
+}
+
+func builtinEntryBatch25() []Entry {
+	return []Entry{
 		entry("upstream.upstream.tokenRules.specTier", "upstreamUI", "规格 Token 价格档", "Specification token price tier", "規格 Token 價格檔", "仕様別トークン料金区分", "사양별 토큰 요금 구간", "Nivel de precio del token de especificación", "Palier de tokens par spécification", "Tokenpreisstufe nach Spezifikation", "translation: upstream.tokenRules.specTier"),
 		entry("upstream.upstream.tokenRules.billingOn", "upstreamUI", "参与计费", "Used for billing", "參與計費", "課金に適用", "과금에 적용", "Se utiliza para facturación", "Utilisé pour la facturation", "Wird abgerechnet", "translation: upstream.tokenRules.billingOn"),
 		entry("upstream.upstream.tokenRules.billingOff", "upstreamUI", "不参与计费", "Excluded from billing", "不參與計費", "課金対象外", "과금에서 제외", "Excluido de facturación", "Exclu de la facturation", "Von der Abrechnung ausgeschlossen", "translation: upstream.tokenRules.billingOff"),
@@ -6737,11 +6760,6 @@ func builtinEntryBatch24() []Entry {
 		entry("upstream.upstream.tokenRules.output", "upstreamUI", "输出", "Output", "輸出", "出力", "출력", "Salida", "Sortie", "Ausgabe", "translation: upstream.tokenRules.output"),
 		entry("upstream.upstream.tokenRules.cacheRead", "upstreamUI", "缓存读取", "Cache read", "快取讀取", "キャッシュ読み取り", "캐시 읽기", "Lectura de caché", "Lecture du cache", "Cache-Lesen", "translation: upstream.tokenRules.cacheRead"),
 		entry("upstream.upstream.tokenRules.cacheWrite", "upstreamUI", "缓存写入", "Cache write", "快取寫入", "キャッシュ書き込み", "캐시 쓰기", "Escritura en caché", "Écriture du cache", "Cache-Schreiben", "translation: upstream.tokenRules.cacheWrite"),
-	}
-}
-
-func builtinEntryBatch25() []Entry {
-	return []Entry{
 		entry("upstream.upstream.tokenRules.priceLabel", "upstreamUI", "{label} {unit} / 百万 Token", "{label} {unit} / million tokens", "{label} {unit} / 百萬 Token", "{label} {unit} / 100万トークン", "{label} {unit} / 백만 토큰", "{label} {unit} / millón de tokens", "{label} {unit} / million de tokens", "{label} {unit} / Million Tokens", "translation: upstream.tokenRules.priceLabel"),
 		entry("upstream.upstream.tokenRules.requiredPrice", "upstreamUI", "请输入{label}价格", "Enter the {label} price", "請輸入{label}價格", "{label}料金を入力してください", "{label} 요금을 입력하세요", "Ingrese el precio {label}", "Saisissez le tarif {label}", "Preis für {label} eingeben", "translation: upstream.tokenRules.requiredPrice"),
 		entry("upstream.upstream.tokenRules.minimumSummary", "upstreamUI", "输入 {min} Token 以上", "Input: {min} tokens or more", "輸入 {min} Token 以上", "入力 {min} トークン以上", "입력 {min} 토큰 이상", "Entrada: {min} tokens o más", "Entrée : au moins {min} tokens", "Eingabe: mindestens {min} Tokens", "translation: upstream.tokenRules.minimumSummary"),
@@ -6980,6 +6998,11 @@ func builtinEntryBatch25() []Entry {
 		entry("upstream.managedUi.9c40e024", "upstreamUI", "插入三级条款标题", "Insert third-level clause title", "插入三級條款標題", "第3レベルの条項タイトルを挿入", "3단계 조항 제목 삽입", "Insertar título de cláusula de tercer nivel", "Insérer le titre de la clause de troisième niveau", "Fügen Sie den Klauseltitel der dritten Ebene ein", "translation: managedUi.9c40e024"),
 		entry("upstream.managedUi.91e79958", "upstreamUI", "插入段落 <p>", "Insert paragraph <p>", "插入段落 <p>", "段落 <p> を挿入", "단락 <p> 삽입", "Insertar párrafo <p>", "Insérer le paragraphe <p>", "Absatz <p> einfügen", "translation: managedUi.91e79958"),
 		entry("upstream.managedUi.c0cd578e", "upstreamUI", "粗体 <strong>", "bold <strong>", "粗體 <strong>", "太字 <strong>", "굵게 <strong>", "negrita <strong>", "gras <strong>", "fett <strong>", "translation: managedUi.c0cd578e"),
+	}
+}
+
+func builtinEntryBatch26() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.a51c569c", "upstreamUI", "斜体 <em>", "italics <em>", "斜體 <em>", "斜体 <em>", "이탤릭 <em>", "cursiva <em>", "italique <em>", "kursiv <em>", "translation: managedUi.a51c569c"),
 		entry("upstream.managedUi.bfa9b973", "upstreamUI", "插入无序列表 <ul>", "Insert into unordered list <ul>", "插入無序列表 <ul>", "箇条書きリスト <ul> を挿入", "순서 없는 목록 <ul> 삽입", "Insertar en lista desordenada <ul>", "Insérer dans une liste non ordonnée <ul>", "In ungeordnete Liste einfügen <ul>", "translation: managedUi.bfa9b973"),
 		entry("upstream.managedUi.8c143bbe", "upstreamUI", "插入有序列表 <ol>", "Insert into ordered list <ol>", "插入有序列表 <ol>", "番号付きリスト <ol> を挿入", "순서 있는 목록 <ol> 삽입", "Insertar en lista ordenada <ol>", "Insérer dans la liste ordonnée <ol>", "In geordnete Liste einfügen <ol>", "translation: managedUi.8c143bbe"),
@@ -6998,11 +7021,6 @@ func builtinEntryBatch25() []Entry {
 		entry("upstream.managedUi.a6532e96", "upstreamUI", "全站法务与公开页面管理", "Site-wide legal affairs and public page management", "全站法務與公開頁面管理", "サイト全体の法務・公開ページ管理", "사이트 전체 법무 및 공개 페이지 관리", "Asuntos legales en todo el sitio y administración de páginas públicas", "Affaires juridiques à l’échelle du site et gestion des pages publiques", "Websiteweite Rechtsangelegenheiten und Verwaltung öffentlicher Seiten", "translation: managedUi.a6532e96"),
 		entry("upstream.managedUi.a19c779d", "upstreamUI", "统一管理", "Unified management", "統一管理", "統合管理", "통합 관리", "Gestión unificada", "Gestion unifiée", "Einheitliche Verwaltung", "translation: managedUi.a19c779d"),
 		entry("upstream.managedUi.61c5829", "upstreamUI", "与", "and", "與", "および", "및", "y la", "et", "und", "translation: managedUi.61c5829"),
-	}
-}
-
-func builtinEntryBatch26() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.c46feaf9", "upstreamUI", "底部是否展示黑夜极光页脚。修改后点击右上角「保存页脚与页面设置」立即生效。", "Whether to display the Aurora Night footer at the bottom. After modification, click \"Save Footer and Page Settings\" in the upper right corner to take effect immediately.", "底部是否展示黑夜极光页脚。修改后点击右上角「保存页脚与页面设置」立即生效。", "下部にナイトオーロラフッターを表示するかどうか。変更後、右上の「フッターとページ設定を保存」をクリックすると即時反映されます。", "하단에 나이트 오로라 푸터를 표시할지 여부. 변경 후 오른쪽 상단의 「푸터 및 페이지 설정 저장」을 클릭하면 즉시 적용됩니다.", "Si se muestra el pie de página de Aurora Night en la parte inferior. Después de la modificación, haga clic en \"Guardar configuración de página y pie de página\" en la esquina superior derecha para que surta efecto de inmediato.", "S'il faut afficher le pied de page Aurora Dark en bas. Après modification, cliquez sur « Enregistrer les paramètres du pied de page et de la page » dans le coin supérieur droit pour prendre effet immédiatement.", "Ob die Aurora Night-Fußzeile unten angezeigt werden soll. Klicken Sie nach der Änderung oben rechts auf „Fußzeile und Seiteneinstellungen speichern“, damit sie sofort wirksam wird.", "translation: managedUi.c46feaf9"),
 		entry("upstream.managedUi.33a6c965", "upstreamUI", "全局启用页脚", "Enable footer globally", "全域啟用頁腳", "フッターを全体で有効化", "전체 푸터 활성화", "Habilitar pie de página globalmente", "Activer le pied de page globalement", "Fußzeile global aktivieren", "translation: managedUi.33a6c965"),
 		entry("upstream.managedUi.18942520", "upstreamUI", "静态 HTML", "Static HTML", "靜態 HTML", "静的 HTML", "정적 HTML", "HTML estático", "HTML statique", "Statisches HTML", "translation: managedUi.18942520"),
@@ -7241,6 +7259,11 @@ func builtinEntryBatch26() []Entry {
 		entry("upstream.managedUi.6e82258e", "upstreamUI", "发现路由：", "Route discovered:", "發現路由：", "ルートが発見されました:", "발견된 경로:", "Descubre rutas:", "Itinéraire découvert :", "Route entdeckt:", "translation: managedUi.6e82258e"),
 		entry("upstream.managedUi.11501327", "upstreamUI", "出现", "appears", "出現", "が表示されます", "가 나타납니다", "Aparecer", "apparaît", "erscheint", "translation: managedUi.11501327"),
 		entry("upstream.managedUi.2498a8ec", "upstreamUI", "次", "call", "次", "回", "회", "llamada", "appel", "Aufruf", "translation: managedUi.2498a8ec"),
+	}
+}
+
+func builtinEntryBatch27() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.42a49b88", "upstreamUI", "一键收录并翻译", "One-click collection and translation", "一鍵收錄翻譯", "ワンクリックで収集と翻訳", "원클릭 수집 및 번역", "Recopile y traduzca con un clic", "Collecte et traduction en un clic", "Sammlung und Übersetzung mit einem Klick", "translation: managedUi.42a49b88"),
 		entry("upstream.managedUi.a2df0a37", "upstreamUI", "忽略", "Ignore", "忽略", "無視する", "무시", "descuido", "Ignorer", "Ignorieren", "translation: managedUi.a2df0a37"),
 		entry("upstream.managedUi.fddd8334", "upstreamUI", "新增多语言字段词条", "Added multi-language field entries", "新增多語言欄位詞條", "多言語フィールドエントリを追加しました", "다중 언어 필드 항목 추가됨", "Agregar entradas de campo en varios idiomas", "Ajout d'entrées de champs multilingues", "Mehrsprachige Feldeinträge hinzugefügt", "translation: managedUi.fddd8334"),
@@ -7259,11 +7282,6 @@ func builtinEntryBatch26() []Entry {
 		entry("upstream.managedUi.2544fd76", "upstreamUI", "确认导入并热生效", "Confirm import and hot take effect", "確認導入並熱生效", "インポートとホットテイクの確認を確認します", "가져오기 및 핫 테이크 효과 확인", "Confirmar la importación y aplicar en caliente", "Confirmer l'importation et la prise d'effet à chaud", "Bestätigen Sie den Import und die Hot-Take-Aktion", "translation: managedUi.2544fd76"),
 		entry("upstream.managedUi.766274b4", "upstreamUI", "支持粘贴由「导出词库」生成的 JSON 内容，或包含", "supports pasting of JSON content generated by \"Export Lexicon\", or contains", "支援貼上由「匯出詞庫」產生的 JSON 內容，或包含", "は、「Export Lexicon」によって生成された JSON コンテンツの貼り付けをサポートするか、", "는 \"어휘 내보내기\"로 생성된 JSON 콘텐츠 붙여넣기를 지원하거나 다음을 포함합니다.", "Admite el pegado generado por \"Export Lexicon\" JSON contenido, o contiene", "prend en charge le collage du contenu JSON généré par \"Export Lexicon\", ou contient", "unterstützt das Einfügen von JSON Inhalten, die durch „Export Lexicon“ generiert wurden oder enthalten", "translation: managedUi.766274b4"),
 		entry("upstream.managedUi.97e65431", "upstreamUI", "数组的词条文件，同 Key 词条将自动覆盖更新。", "Array entry files, entries with the same Key will be automatically overwritten and updated.", "數組的詞條文件，同 Key 詞條將自動覆蓋更新。", "配列エントリ ファイル、同じキーを持つエントリは自動的に上書きされ、更新されます。", "배열 항목 파일, 동일한 키를 가진 항목은 자동으로 덮어쓰이고 업데이트됩니다.", "Los archivos de entrada de matriz, las entradas con la misma clave se sobrescribirán y actualizarán automáticamente.", "Fichiers d'entrée du tableau, les entrées avec la même clé seront automatiquement écrasées et mises à jour.", "Array-Eintragsdateien, Einträge mit demselben Schlüssel werden automatisch überschrieben und aktualisiert.", "translation: managedUi.97e65431"),
-	}
-}
-
-func builtinEntryBatch27() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.d37c5ddc", "upstreamUI", "请先勾选并同意《服务协议》和《隐私政策》", "Please check and agree to the \"Service Agreement\" and \"Privacy Policy\"", "請先勾選並同意《服務協議》和《隱私權政策》", "「利用規約」と「プライバシーポリシー」を確認の上、同意してください", "서비스 약관 및 개인정보 처리방침을 확인하고 동의해 주세요", "Verifique y acepte el \"Acuerdo de servicio\" y la \"Política de privacidad\"", "Veuillez vérifier et accepter le « Contrat de service » et la « Politique de confidentialité »", "Bitte überprüfen Sie die „Servicevereinbarung“ und die „Datenschutzerklärung“ und stimmen Sie ihnen zu.", "translation: managedUi.d37c5ddc"),
 		entry("upstream.managedUi.885c96be", "upstreamUI", "SupDance 影策", "SupDance Shadow Strategy", "SupDance 影策", "SupDance 影策", "SupDance 영책", "SupDance Estrategia en la sombra", "SupDance Stratégie de l'Ombre", "SupDance Schattenstrategie", "translation: managedUi.885c96be"),
 		entry("upstream.managedUi.ba226a8e", "upstreamUI", "AI 影视引擎", "AI film and television engine", "AI 影視引擎", "AI 映像エンジン", "AI 영상 엔진", "Motor de cine y televisión con IA", "Moteur IA pour le cinéma et la télévision", "KI-Engine für Film und Fernsehen", "translation: managedUi.ba226a8e"),
@@ -7502,6 +7520,11 @@ func builtinEntryBatch27() []Entry {
 		entry("upstream.managedUi.f70fa428", "upstreamUI", "生成声音", "Generate sound", "生成聲音", "音声を生成", "소리 생성", "Generar sonido", "Générer le son", "Ton generieren", "translation: managedUi.f70fa428"),
 		entry("upstream.managedUi.7b1e11f1", "upstreamUI", "添加水印", "Add Watermark", "新增浮水印", "透かしを追加", "워터마크 추가", "Añadir marca de agua", "Ajouter un filigrane", "Wasserzeichen hinzufügen", "translation: managedUi.7b1e11f1"),
 		entry("upstream.managedUi.81ddb8f", "upstreamUI", "比例", "Proportion", "比例", "比率", "비율", "Relación", "Ratio", "Verhältnis", "translation: managedUi.81ddb8f"),
+	}
+}
+
+func builtinEntryBatch28() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.fcc328e2", "upstreamUI", "fast 模型自动使用 720P", "fast model automatically uses 720P", "fast 模型自動使用 720P", "fast モデルは自動的に 720P を使用します", "fast 모델은 자동으로 720P를 사용합니다", "el modelo rápido usa automáticamente 720P", "Le modèle rapide utilise automatiquement 720P", "schnelle Modell verwendet automatisch 720P", "translation: managedUi.fcc328e2"),
 		entry("upstream.managedUi.d766fea5", "upstreamUI", "时长", "Duration", "時長", "長さ", "길이", "Duración", "Durée", "Dauer", "translation: managedUi.d766fea5"),
 		entry("upstream.managedUi.9246ec31", "upstreamUI", "参考图", "Reference picture", "參考圖", "参照画像", "참조 이미지", "Imagen ref.", "Image de référence", "Referenzbild", "translation: managedUi.9246ec31"),
@@ -7520,11 +7543,6 @@ func builtinEntryBatch27() []Entry {
 		entry("upstream.managedUi.f94a4c3c", "upstreamUI", "启用{value1}", "Enable {value1}", "啟用{value1}", "{value1}を有効化", "{value1} 활성화", "Habilitar {value1}", "Activer {value1}", "{value1} aktivieren", "translation: managedUi.f94a4c3c"),
 		entry("upstream.managedUi.74342789", "upstreamUI", "支持值", "Support value", "支持值", "サポート値", "지원 값", "Valor de soporte", "Valeur de support", "Unterstützungswert", "translation: managedUi.74342789"),
 		entry("upstream.managedUi.237f08e1", "upstreamUI", "（留空允许自由输入）", "(leave blank to allow free entry)", "（留空允許自由輸入）", "（空欄のままにすると自由入力を許可）", "(비워두면 자유 입력 허용)", "(dejar en blanco para permitir la entrada gratuita)", "(laisser vide pour permettre une entrée gratuite)", "(leer lassen, um freien Eintritt zu ermöglichen)", "translation: managedUi.237f08e1"),
-	}
-}
-
-func builtinEntryBatch28() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.cce9c1a0", "upstreamUI", "输入后按回车，或点击下方档位", "Press Enter after inputting, or click the gear below", "輸入後按回車，或點選下方檔位", "入力後に Enter キーを押すか、下のギアをクリックします", "입력 후 Enter 키를 누르거나 아래 기어를 클릭하세요", "Presione Entrar después de ingresar, o haga clic en el engranaje a continuación", "Appuyez sur Entrée après la saisie ou cliquez sur l'engrenage ci-dessous", "Drücken Sie nach der Eingabe die Eingabetaste oder klicken Sie auf das Zahnrad unten", "translation: managedUi.cce9c1a0"),
 		entry("upstream.managedUi.bc03f5a6", "upstreamUI", "分辨率快捷选择", "Resolution quick selection", "解析度快速選擇", "解像度のクイック選択", "해상도 빠른 선택", "Selección rápida de resolución", "Sélection rapide de la résolution", "Auflösungsschnellauswahl", "translation: managedUi.bc03f5a6"),
 		entry("upstream.managedUi.1f519d2b", "upstreamUI", "点选模型支持的档位，再次点击可移除。", "Click the gear supported by the model and click again to remove it.", "點選模型支援的檔位，再次點選可移除。", "モデルがサポートするギアをクリックし、もう一度クリックすると削除できます。", "모델이 지원하는 기어를 클릭하고, 다시 클릭하면 제거됩니다.", "Haga clic en el engranaje admitido por el modelo y haga clic nuevamente para eliminarlo.", "Cliquez sur l'engrenage pris en charge par le modèle et cliquez à nouveau pour le supprimer.", "Klicken Sie auf das vom Modell unterstützte Zahnrad und klicken Sie erneut, um es zu entfernen.", "translation: managedUi.1f519d2b"),
@@ -7763,6 +7781,11 @@ func builtinEntryBatch28() []Entry {
 		entry("upstream.managedUi.fbd1378", "upstreamUI", "默认", "Default", "預設", "デフォルト", "기본값", "Por defecto", "Par défaut", "Standard", "translation: managedUi.fbd1378"),
 		entry("upstream.managedUi.716140bd", "upstreamUI", "画面规格", "Screen specifications", "畫面規格", "画面仕様", "화면 규격", "Especificaciones de pantalla", "Spécifications de l'écran", "Bildschirmspezifikationen", "translation: managedUi.716140bd"),
 		entry("upstream.managedUi.650fe4bd", "upstreamUI", "支持比例", "Support ratio", "支持比例", "サポート比率", "지원 비율", "Relación de soporte", "Taux de soutien", "Unterstützungsverhältnis", "translation: managedUi.650fe4bd"),
+	}
+}
+
+func builtinEntryBatch29() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.c42fb75d", "upstreamUI", "默认比例", "Default scale", "預設比例", "デフォルト比率", "기본 비율", "Escala predeterminada", "Échelle par défaut", "Standardskala", "translation: managedUi.c42fb75d"),
 		entry("upstream.managedUi.65ab65ac", "upstreamUI", "输出分辨率", "Output resolution", "輸出分辨率", "出力解像度", "출력 해상도", "Resolución de salida", "Résolution de sortie", "Ausgabeauflösung", "translation: managedUi.65ab65ac"),
 		entry("upstream.managedUi.3ea67f2c", "upstreamUI", "选择或输入模型档位", "Select or enter model level", "選擇或輸入模型檔位", "モデルギアを選択または入力します", "모델 등급을 선택하거나 입력하십시오.", "Seleccionar o ingresar nivel de modelo", "Sélectionnez ou entrez le niveau du modèle", "Modellebene auswählen oder eingeben", "translation: managedUi.3ea67f2c"),
@@ -7781,11 +7804,6 @@ func builtinEntryBatch28() []Entry {
 		entry("upstream.managedUi.15ad2680", "upstreamUI", "最多识别视频数", "Maximum number of identified videos", "最多辨識影片數", "認識可能な動画の最大数", "최대 인식 비디오 수", "Número máximo de vídeos identificados", "Nombre maximum de vidéos identifiées", "Maximale Anzahl identifizierter Videos", "translation: managedUi.15ad2680"),
 		entry("upstream.managedUi.ec5cb501", "upstreamUI", "输出方式", "Output method", "輸出方式", "出力方式", "출력 방식", "Método de salida", "Méthode de sortie", "Ausgabemethode", "translation: managedUi.ec5cb501"),
 		entry("upstream.managedUi.c7f9dab2", "upstreamUI", "SSE 流式输出", "SSE streaming output", "SSE 串流輸出", "SSE ストリーミング出力", "SSE 스트리밍 출력", "Salida de transmisión SSE", "Sortie de streaming SSE", "SSE-Streaming-Ausgabe", "translation: managedUi.c7f9dab2"),
-	}
-}
-
-func builtinEntryBatch29() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.ef0e9540", "upstreamUI", "上下文能力", "Contextual Capabilities", "上下文能力", "コンテキスト能力", "컨텍스트 기능", "Capacidades contextuales", "Capacités contextuelles", "Kontextbezogene Fähigkeiten", "translation: managedUi.ef0e9540"),
 		entry("upstream.managedUi.5eaf6eef", "upstreamUI", "上下文窗口 Token", "Context Window Token", "上下文視窗 Token", "コンテキストウィンドウ Token", "컨텍스트 윈도우 Token", "Token de ventana de contexto", "Jeton de fenêtre contextuelle", "Kontextfenster-Token", "translation: managedUi.5eaf6eef"),
 		entry("upstream.managedUi.8d053fb1", "upstreamUI", "最大输出 Token", "Maximum output Token", "最大輸出 Token", "最大出力 Token", "최대 출력 Token", "Token de salida máxima", "Jeton de sortie maximale", "Maximaler Ausgabetoken", "translation: managedUi.8d053fb1"),
@@ -8024,6 +8042,11 @@ func builtinEntryBatch29() []Entry {
 		entry("upstream.managedUi.7fcf8887", "upstreamUI", "自动纠正详情", "Autocorrect details", "自動糾正詳情", "自動修正の詳細", "자동 수정 세부 정보", "Detalles de autocorrección", "Détails de correction automatique", "Autokorrekturdetails", "translation: managedUi.7fcf8887"),
 		entry("upstream.managedUi.505cc441", "upstreamUI", "在画布中定位{value1}", "Position {value1} in the canvas", "在畫布中定位{value1}", "キャンバス内で{value1}を配置", "캔버스에서 {value1} 위치 지정", "Posición {value1} en el lienzo", "Position {value1} dans le canevas", "Positionieren Sie {value1} im Canvas", "translation: managedUi.505cc441"),
 		entry("upstream.managedUi.47f04872", "upstreamUI", "收起其余 {value1} 个节点", "Collapse the remaining {value1} nodes", "收起其餘 {value1} 個節點", "残りの {value1} 個のノードを折りたたむ", "나머지 {value1}개 노드 접기", "Contraer los {value1} nodos restantes", "Réduire les nœuds {value1} restants", "Reduziert die verbleibenden {value1} Knoten", "translation: managedUi.47f04872"),
+	}
+}
+
+func builtinEntryBatch30() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.b0b239f5", "upstreamUI", "另有 {value1} 个节点只是清单（未查看画面），展开查看", "There are {value1} nodes. This is just a list (not viewed on the screen). Expand to view", "另有 {value1} 个节点只是清单（未查看画面），展开查看", "他に {value1} 個のノードはリストのみ（画面未表示）です。展開して表示", "노드 {value1}개는 목록일 뿐(화면 미확인)입니다. 펼쳐서 확인", "Hay otros {value1} nodos. Esto es sólo una lista (no se ve en la pantalla). Ampliar para ver", "Il existe d'autres nœuds {value1}. Ceci est juste une liste (non affichée à l'écran). Agrandir pour voir", "Es gibt weitere {value1} Knoten. Dies ist nur eine Liste (die nicht auf dem Bildschirm angezeigt wird). Zur Ansicht erweitern", "translation: managedUi.b0b239f5"),
 		entry("upstream.managedUi.57da2850", "upstreamUI", "查看完整错误详情", "View full error details", "查看完整錯誤詳情", "完全なエラー詳細を表示", "전체 오류 세부 정보 보기", "Ver todos los detalles del error", "Afficher les détails complets de l'erreur", "Vollständige Fehlerdetails anzeigen", "translation: managedUi.57da2850"),
 		entry("upstream.managedUi.47958b68", "upstreamUI", "任务 ID：", "Task ID:", "任務 ID：", "タスク ID：", "작업 ID:", "ID de tarea:", "ID de tâche :", "Aufgaben-ID:", "translation: managedUi.47958b68"),
@@ -8042,11 +8065,6 @@ func builtinEntryBatch29() []Entry {
 		entry("upstream.managedUi.dfa1d792", "upstreamUI", "本轮已结束，未完成项已停止", "This round has ended and unfinished items have been stopped.", "本轮已结束，未完成项已停止", "今ラウンドは終了し、未完了の項目は停止しました", "이번 라운드가 종료되어 미완료 항목이 중지되었습니다", "Esta ronda ha finalizado y se han detenido los elementos sin terminar.", "Ce tour est terminé et les éléments inachevés ont été arrêtés.", "Diese Runde ist beendet und unvollendete Artikel wurden gestoppt.", "translation: managedUi.dfa1d792"),
 		entry("upstream.managedUi.34f5c79c", "upstreamUI", "展开", "Expand", "展開", "展開", "펼치기", "Ampliar", "Agrandir", "Erweitern", "translation: managedUi.34f5c79c"),
 		entry("upstream.managedUi.728efa8e", "upstreamUI", "收起", "Close", "收起", "折りたたむ", "접기", "Plegar", "Réduire", "Schließen", "translation: managedUi.728efa8e"),
-	}
-}
-
-func builtinEntryBatch30() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.ffd8e1a5", "upstreamUI", "确认 {value1}/{value2}", "Confirm {value1}/{value2}", "確認 {value1}/{value2}", "{value1}/{value2} を確認", "{value1}/{value2} 확인", "Confirmar {value1}/{value2}", "Confirmer {value1}/{value2}", "Bestätigen {value1}/{value2}", "translation: managedUi.ffd8e1a5"),
 		entry("upstream.managedUi.9fa80fe1", "upstreamUI", "需求确认", "Demand confirmation", "需求確認", "要件確認", "요구 사항 확인", "Solicitud de confirmación", "Demande de confirmation", "Anforderungsbestätigung", "translation: managedUi.9fa80fe1"),
 		entry("upstream.managedUi.6989d25b", "upstreamUI", "已填入推荐值，可按需修改；不重要的字段可以留空。", "Recommended values have been filled in and can be modified as needed; unimportant fields can be left blank.", "已填入推荐值，可按需修改；不重要的字段可以留空。", "推奨値が入力されています。必要に応じて変更できます。重要でないフィールドは空欄のままで構いません。", "추천 값이 입력되어 필요에 따라 수정할 수 있으며, 중요하지 않은 필드는 비워둘 수 있습니다.", "Los valores recomendados se han completado y se pueden modificar según sea necesario; Los campos sin importancia se pueden dejar en blanco.", "Les valeurs recommandées ont été renseignées et peuvent être modifiées selon les besoins ; les champs sans importance peuvent être laissés vides.", "Empfohlene Werte wurden ausgefüllt und können nach Bedarf geändert werden; unwichtige Felder können leer gelassen werden.", "translation: managedUi.6989d25b"),
@@ -8285,6 +8303,11 @@ func builtinEntryBatch30() []Entry {
 		entry("upstream.managedUi.a745c8a1", "upstreamUI", "在本对话固定 {value1}", "Pinned in this conversation {value1}", "在本對話固定 {value1}", "この会話で {value1} を固定する", "이 대화에 {value1} 고정", "Fijado en esta conversación {value1}", "Épinglé dans cette conversation {value1}", "In dieser Unterhaltung angepinnt {value1}", "translation: managedUi.a745c8a1"),
 		entry("upstream.managedUi.a219b3d4", "upstreamUI", "最多固定 {value1} 个技能", "Maximum fixed {value1} skills", "最多固定 {value1} 個技能", "固定できるスキルは最大 {value1} 個", "최대 {value1}개 스킬 고정", "Máximo fijo de {value1} habilidades", "Compétences {value1} maximales fixes", "Maximale feste {value1} Fähigkeiten", "translation: managedUi.a219b3d4"),
 		entry("upstream.managedUi.14c9c7fd", "upstreamUI", "固定", "Fixed", "固定", "固定", "고정", "Fijo", "Corrigé", "Behoben", "translation: managedUi.14c9c7fd"),
+	}
+}
+
+func builtinEntryBatch31() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.47806aeb", "upstreamUI", "已安装", "Installed", "已安裝", "インストール済み", "설치됨", "Instalado", "Installée", "Installiert", "translation: managedUi.47806aeb"),
 		entry("upstream.managedUi.3eb635a6", "upstreamUI", "添加", "Add", "新增", "追加", "추가", "Añadir", "Ajouter", "Hinzufügen", "translation: managedUi.3eb635a6"),
 		entry("upstream.managedUi.3746fd23", "upstreamUI", "正在加载 MCP 设置…", "Loading MCP Settings…", "正在載入 MCP 設定…", "MCP 設定を読み込んでいます…", "MCP 설정 불러오는 중…", "Cargando MCP Configuración…", "Chargement des paramètres MCP…", "MCP Einstellungen werden geladen…", "translation: managedUi.3746fd23"),
@@ -8303,11 +8326,6 @@ func builtinEntryBatch30() []Entry {
 		entry("upstream.managedUi.1473f8ac", "upstreamUI", "放大编辑", "Zoom in and edit", "放大編輯", "拡大して編集", "확대하여 편집", "Acercar y editar", "Zoomer et modifier", "Vergrößern und bearbeiten", "translation: managedUi.1473f8ac"),
 		entry("upstream.managedUi.9373db45", "upstreamUI", "放大编辑提示词", "Enlarge editing prompt word", "放大編輯提示詞", "プロンプトを拡大して編集", "프롬프트 확대하여 편집", "Ampliar palabra de aviso de edición", "Agrandir le mot d'invite d'édition", "Bearbeitungsaufforderungswort vergrößern", "translation: managedUi.9373db45"),
 		entry("upstream.managedUi.f6d2c882", "upstreamUI", "关闭", "Close", "關閉", "閉じる", "닫기", "Cerrar", "Fermer", "Schließen", "translation: managedUi.f6d2c882"),
-	}
-}
-
-func builtinEntryBatch31() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.dddd3b2e", "upstreamUI", "关闭创作面板", "Close the creative panel", "關閉創作面板", "クリエイティブパネルを閉じる", "창작 패널 닫기", "Cerrar el panel creativo", "Fermez le panneau de création", "Schließen Sie das Kreativfenster", "translation: managedUi.dddd3b2e"),
 		entry("upstream.managedUi.71eba6d4", "upstreamUI", "预估:{value1}", "Estimate:{value1}", "預估:{value1}", "見積もり:{value1}", "예상:{value1}", "Estimación:{value1}", "Estimation :{value1}", "Schätzung:{value1}", "translation: managedUi.71eba6d4"),
 		entry("upstream.managedUi.a57b58f1", "upstreamUI", "已连接 {value1} 个素材", "{value1} materials connected", "已連接 {value1} 個素材", "{value1} 個の素材が接続されています", "연결된 자산 {value1}개", "{value1} materiales conectados", "{value1} matériaux connectés", "{value1} Materialien verbunden", "translation: managedUi.a57b58f1"),
@@ -8546,6 +8564,11 @@ func builtinEntryBatch31() []Entry {
 		entry("upstream.managedUi.68c8a56b", "upstreamUI", "重新加载", "Reload", "重新載入", "再読み込み", "다시 로드", "Recargar", "Recharger", "Neu laden", "translation: managedUi.68c8a56b"),
 		entry("upstream.managedUi.b2690b87", "upstreamUI", "子图预览：{value1}", "Sub-picture preview: {value1}", "子圖預覽：{value1}", "サブ画像プレビュー：{value1}", "하위 이미지 미리보기: {value1}", "Vista previa de subimagen: {value1}", "Aperçu de la sous-image : {value1}", "Unterbildvorschau: {value1}", "translation: managedUi.b2690b87"),
 		entry("upstream.managedUi.2cef3240", "upstreamUI", "智能引用", "Smart Quote", "智能引用", "スマート参照", "스마트 참조", "Cotización Inteligente", "Citation intelligente", "Intelligentes Zitat", "translation: managedUi.2cef3240"),
+	}
+}
+
+func builtinEntryBatch32() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.f3415a01", "upstreamUI", "输入素材序号或名称后按 Tab，可快速引用", "Enter the material serial number or name and press Tab to quickly quote", "輸入素材序號或名稱後按 Tab，可快速引用", "素材の番号または名前を入力して Tab キーを押すと、すばやく参照できます", "자료 번호 또는 이름을 입력하고 Tab 키를 누르면 빠르게 참조할 수 있습니다", "Ingrese el número de serie o nombre del material y presione Tab para cotizar rápidamente", "Entrez le numéro de série ou le nom du matériau et appuyez sur Tab pour citer rapidement", "Geben Sie die Seriennummer oder den Namen des Materials ein und drücken Sie die Tabulatortaste, um schnell ein Angebot zu machen", "translation: managedUi.f3415a01"),
 		entry("upstream.managedUi.61a7827b", "upstreamUI", "关闭 AutoLink", "Close AutoLink", "關閉 AutoLink", "AutoLink をオフにする", "AutoLink 끄기", "Cerrar AutoLink", "Fermer la liaison automatique", "AutoLink schließen", "translation: managedUi.61a7827b"),
 		entry("upstream.managedUi.7d47c968", "upstreamUI", "开启 AutoLink", "Turn on AutoLink", "開啟 AutoLink", "AutoLink をオンにする", "AutoLink 켜기", "Activa AutoLink", "Activer AutoLink", "Schalten Sie AutoLink ein", "translation: managedUi.7d47c968"),
@@ -8564,11 +8587,6 @@ func builtinEntryBatch31() []Entry {
 		entry("upstream.managedUi.d8e940f", "upstreamUI", "插件节点", "Plug-in node", "插件節點", "プラグインノード", "플러그인 노드", "Nodo de complemento", "Nœud de plug-in", "Plug-in-Knoten", "translation: managedUi.d8e940f"),
 		entry("upstream.managedUi.f77ce788", "upstreamUI", "绘图预览", "Drawing preview", "绘图预览", "描画プレビュー", "드로잉 미리보기", "Vista previa del dibujo", "Aperçu du dessin", "Zeichnungsvorschau", "translation: managedUi.f77ce788"),
 		entry("upstream.managedUi.7f213cdb", "upstreamUI", "打开绘图", "Open drawing", "打开绘图", "描画を開く", "드로잉 열기", "Abrir dibujo", "Ouvrir le dessin", "Zeichnung öffnen", "translation: managedUi.7f213cdb"),
-	}
-}
-
-func builtinEntryBatch32() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.cbf6e1b4", "upstreamUI", "绘图", "Drawing", "繪圖", "描画", "드로잉", "Dibujo", "Dessin", "Zeichnung", "translation: managedUi.cbf6e1b4"),
 		entry("upstream.managedUi.51c700d9", "upstreamUI", "个图形 ·", "graphics ·", "个图形 ·", "個の図形 ·", "개의 도형 ·", "gráficos ·", "graphiques ·", "Grafiken ·", "translation: managedUi.51c700d9"),
 		entry("upstream.managedUi.785b08db", "upstreamUI", "个页面", "pages", "个页面", "ページ", "페이지", "páginas", "pages", "Seiten", "translation: managedUi.785b08db"),
@@ -8807,6 +8825,11 @@ func builtinEntryBatch32() []Entry {
 		entry("upstream.managedUi.ba5c3d74", "upstreamUI", "上传", "Upload", "上傳", "アップロード", "업로드", "Subir", "Télécharger", "Hochladen", "translation: managedUi.ba5c3d74"),
 		entry("upstream.managedUi.e25f43d8", "upstreamUI", "已将 {value1}{value2} 放回地面", "has returned {value1}{value2} to the ground", "已將 {value1}{value2} 放回地面", "{value1}{value2} を地面に戻しました", "{value1}{value2}을(를) 바닥에 다시 배치했습니다", "ha regresado {value1}{value2} al suelo", "a ramené {value1}{value2} au sol", "hat {value1}{value2} auf den Boden zurückgebracht", "translation: managedUi.e25f43d8"),
 		entry("upstream.managedUi.b7767315", "upstreamUI", "Agent 已更新预演场景", "Agent has updated preview scenes", "Agent 已更新預演場景", "Agent がプリビズシーンを更新しました", "Agent가 프리비즈 장면을 업데이트했습니다", "El agente ha actualizado la escena de vista previa.", "L'agent a mis à jour la scène d'aperçu", "Agent hat die Vorschauszene aktualisiert", "translation: managedUi.b7767315"),
+	}
+}
+
+func builtinEntryBatch33() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.e224f26f", "upstreamUI", "关闭前的保存检查失败，已留在预演台", "The save check before closing failed and has been left on the preview stage", "關閉前的保存檢查失敗，已留在預演台", "閉じる前の保存チェックに失敗したため、プリビズ台に残されました", "닫기 전 저장 확인에 실패하여 프리비즈 작업대에 남겨졌습니다", "La verificación de guardado antes del cierre falló y quedó en la etapa de vista previa.", "La vérification de la sauvegarde avant la fermeture a échoué et a été laissée en phase d'aperçu.", "Die Speicherüberprüfung vor dem Schließen ist fehlgeschlagen und wurde in der Vorschauphase belassen.", "translation: managedUi.e224f26f"),
 		entry("upstream.managedUi.e39f3668", "upstreamUI", "保存未完成", "Save not completed", "保存未完成", "保存が完了していません", "저장이 완료되지 않았습니다", "Guardar no completado", "Sauvegarde non terminée", "Speichern nicht abgeschlossen", "translation: managedUi.e39f3668"),
 		entry("upstream.managedUi.d0a462b1", "upstreamUI", "放弃修改并关闭", "Abandon modification and close", "放棄修改並關閉", "変更を破棄して閉じる", "변경 사항을 버리고 닫기", "Abandonar modificación y cerrar", "Abandonner la modification et fermer", "Änderung abbrechen und schließen", "translation: managedUi.d0a462b1"),
@@ -8825,11 +8848,6 @@ func builtinEntryBatch32() []Entry {
 		entry("upstream.managedUi.666af447", "upstreamUI", "加入画布失败，请重试", "Failed to add to canvas, please try again", "加入畫布失敗，請重試", "キャンバスへの追加に失敗しました。再試行してください", "캔버스 추가에 실패했습니다. 다시 시도해 주세요", "No se pudo agregar al lienzo, inténtelo nuevamente", "Échec de l'ajout au canevas, veuillez réessayer", "Das Hinzufügen zur Leinwand ist fehlgeschlagen. Bitte versuchen Sie es erneut", "translation: managedUi.666af447"),
 		entry("upstream.managedUi.7e49d650", "upstreamUI", "已加入 {value1} 个对象", "{value1} objects have been added", "已加入 {value1} 個對象", "{value1}個のオブジェクトを追加しました", "객체 {value1}개가 추가되었습니다", "{value1} se han agregado objetos", "{value1} des objets ont été ajoutés", "{value1} Objekte wurden hinzugefügt", "translation: managedUi.7e49d650"),
 		entry("upstream.managedUi.70ba61af", "upstreamUI", "已加入「{value1}」", "has joined \"{value1}\"", "已加入「{value1}」", "「{value1}」を追加しました", "「{value1}」이(가) 추가되었습니다", "se ha unido a \"{value1}\"", "a rejoint \"{value1}\"", "ist „{value1}“ beigetreten", "translation: managedUi.70ba61af"),
-	}
-}
-
-func builtinEntryBatch33() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.6e972133", "upstreamUI", "已加入「{value1}」，可直接拖动机位；点底部 CAM 查看取景", "has been added to \"{value1}\", you can directly drag the camera position; click CAM at the bottom to view the viewfinder", "已加入「{value1}」，可直接拖曳機位；點底部 CAM 查看取景", "「{value1}」を追加しました。カメラ位置を直接ドラッグできます。下部のCAMをクリックするとファインダーを確認できます", "「{value1}」이(가) 추가되었습니다. 카메라 위치를 직접 드래그할 수 있습니다. 하단의 CAM을 클릭하면 뷰파인더를 확인할 수 있습니다", "se ha agregado a \"{value1}\", puede arrastrar directamente la posición de la cámara; haga clic en CAM en la parte inferior para ver el visor", "a été ajouté à « {value1} », vous pouvez directement faire glisser la position de la caméra ; cliquez sur CAM en bas pour voir le viseur", "wurde zu „{value1}“ hinzugefügt, Sie können die Kameraposition direkt ziehen; Klicken Sie unten auf CAM, um den Sucher anzuzeigen", "translation: managedUi.6e972133"),
 		entry("upstream.managedUi.ea8e89b2", "upstreamUI", "已更新运镜首尾关键帧，可在动画模式继续编辑", "The first and last keyframes of the camera movement have been updated and can be edited in animation mode.", "已更新運鏡首尾關鍵幀，可在動畫模式繼續編輯", "カメラワークの先頭と末尾のキーフレームを更新しました。アニメーションモードで引き続き編集できます", "카메라 움직임의 시작과 끝 키프레임이 업데이트되었습니다. 애니메이션 모드에서 계속 편집할 수 있습니다", "El primer y último fotograma clave del movimiento de la cámara se han actualizado y se pueden editar en modo animación.", "Les première et dernière images clés du mouvement de la caméra ont été mises à jour et peuvent être modifiées en mode animation.", "Der erste und letzte Keyframe der Kamerabewegung wurden aktualisiert und können im Animationsmodus bearbeitet werden.", "translation: managedUi.ea8e89b2"),
 		entry("upstream.managedUi.40ee9661", "upstreamUI", "摄影机已对齐当前视图", "The camera is aligned to the current view", "攝影機已對齊目前視圖", "カメラが現在のビューに合わせられました", "카메라가 현재 보기에 맞춰졌습니다", "La cámara está alineada con la vista actual.", "La caméra est alignée sur la vue actuelle", "Die Kamera ist auf die aktuelle Ansicht ausgerichtet", "translation: managedUi.40ee9661"),
@@ -9068,6 +9086,11 @@ func builtinEntryBatch33() []Entry {
 		entry("upstream.managedUi.f7636572", "upstreamUI", "当前镜头", "Current shot", "當前鏡頭", "現在のショット", "현재 샷", "Disparo actual", "Plan actuel", "Aktuelle Aufnahme", "translation: managedUi.f7636572"),
 		entry("upstream.managedUi.f42df386", "upstreamUI", "自动关键帧", "Auto keyframe", "自動關鍵幀", "自動キーフレーム", "자동 키프레임", "Fotograma clave automático", "Image clé automatique", "Automatischer Keyframe", "translation: managedUi.f42df386"),
 		entry("upstream.managedUi.86284cc7", "upstreamUI", "吸附到帧", "Snap to frame", "吸附到幀", "フレームにスナップ", "프레임에 스냅", "Ajustar al marco", "Accrocher au cadre", "Am Rahmen einrasten", "translation: managedUi.86284cc7"),
+	}
+}
+
+func builtinEntryBatch34() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.d0a0924e", "upstreamUI", "吸附", "Adsorption", "吸附", "スナップ", "스냅", "Adsorción", "Adsorption", "Adsorption", "translation: managedUi.d0a0924e"),
 		entry("upstream.managedUi.4cd64255", "upstreamUI", "记录当前关键帧", "Record the current key frame", "記錄目前關鍵幀", "現在のキーフレームを記録", "현재 키프레임 기록", "Graba el fotograma clave actual", "Enregistrez l'image clé actuelle", "Zeichnen Sie den aktuellen Keyframe auf", "translation: managedUi.4cd64255"),
 		entry("upstream.managedUi.ede6849", "upstreamUI", "记录", "Record", "記錄", "記録", "기록", "Registro", "Enregistrer", "Aufnahme", "translation: managedUi.ede6849"),
@@ -9086,11 +9109,6 @@ func builtinEntryBatch33() []Entry {
 		entry("upstream.managedUi.c6386461", "upstreamUI", "镜头总轨", "Lens Rail", "鏡頭總軌", "カメラマスタートラック", "카메라 마스터 트랙", "Riel de lente", "Rail d'objectif", "Linsenschiene", "translation: managedUi.c6386461"),
 		entry("upstream.managedUi.860dfacb", "upstreamUI", "Transform · 焦距 · 景深", "Transform · Focal length · Depth of field", "Transform · 焦距 · 景深", "トランスフォーム · 焦点距離 · 被写界深度", "트랜스폼 · 초점 거리 · 심도", "Transformar · Distancia focal · Profundidad de campo", "Transformation · Focale · Profondeur de champ", "Transformation · Brennweite · Schärfentiefe", "translation: managedUi.860dfacb"),
 		entry("upstream.managedUi.684e9c22", "upstreamUI", "动作片段", "action sequence", "動作片段", "アクションクリップ", "액션 클립", "secuencia de acción", "séquence d'actions", "Aktionssequenz", "translation: managedUi.684e9c22"),
-	}
-}
-
-func builtinEntryBatch34() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.ea28da0b", "upstreamUI", "姿势 / 动作", "Posture/Movement", "姿勢 / 動作", "ポーズ / 動作", "포즈 / 동작", "Postura/Movimiento", "Posture/Mouvement", "Haltung/Bewegung", "translation: managedUi.ea28da0b"),
 		entry("upstream.managedUi.b5a8289a", "upstreamUI", "选择 {value1} {value2}s 的关键帧", "Select keyframes of {value1} {value2}s", "選擇 {value1} {value2}s 的關鍵幀", "{value1} {value2} 秒のキーフレームを選択", "{value1} {value2}초 키프레임 선택", "Seleccione fotogramas clave de {value1} {value2}s", "Sélectionnez les images clés de {value1} {value2}s", "Wählen Sie Keyframes von {value1} {value2}s aus", "translation: managedUi.b5a8289a"),
 		entry("upstream.managedUi.f93a700d", "upstreamUI", "{value1}s · 点击定位，按 Delete 删除", "{value1}s · Click to locate and press Delete to delete", "{value1}s · 點選定位，按 Delete 刪除", "{value1} 秒 · クリックで位置決め、Delete キーで削除", "{value1}초 · 클릭하여 위치 지정, Delete 키로 삭제", "{value1}s · Haga clic para ubicar y presione Eliminar para eliminar", "{value1}s · Cliquez pour localiser et appuyez sur Supprimer pour supprimer", "{value1}s · Klicken Sie zum Suchen und drücken Sie zum Löschen die Entf-Taste", "translation: managedUi.f93a700d"),
@@ -9329,6 +9347,11 @@ func builtinEntryBatch34() []Entry {
 		entry("upstream.managedUi.b49dd264", "upstreamUI", "视频", "Video", "影片", "動画", "비디오", "Vídeo", "Vidéo", "Video", "translation: managedUi.b49dd264"),
 		entry("upstream.managedUi.29f62e8d", "upstreamUI", "音频", "Audio", "音訊", "音声", "오디오", "Audio", "Audio", "Audio", "translation: managedUi.29f62e8d"),
 		entry("upstream.managedUi.aea36292", "upstreamUI", "文本", "Text", "文字", "テキスト", "텍스트", "texto", "Texte", "Text", "translation: managedUi.aea36292"),
+	}
+}
+
+func builtinEntryBatch35() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.a8c388eb", "upstreamUI", "刷新资产", "Refresh assets", "刷新資產", "アセットを更新", "에셋 새로고침", "Actualizar activos", "Actualiser les éléments", "Assets aktualisieren", "translation: managedUi.a8c388eb"),
 		entry("upstream.managedUi.ebde84be", "upstreamUI", "搜索资产名称或标签", "Search asset name or tag", "搜尋資產名稱或標籤", "アセット名またはタグを検索", "에셋 이름 또는 태그 검색", "Buscar nombre o etiqueta del activo", "Rechercher le nom ou la balise de l'actif", "Suchen Sie nach dem Namen oder Tag des Assets", "translation: managedUi.ebde84be"),
 		entry("upstream.managedUi.6ef60512", "upstreamUI", "搜索名称/标签", "Search name/tag", "搜尋名稱/標籤", "名前/タグを検索", "이름/태그 검색", "Buscar por nombre / etiqueta", "Rechercher un nom ou un tag", "Name oder Tag suchen", "translation: managedUi.6ef60512"),
@@ -9347,11 +9370,6 @@ func builtinEntryBatch34() []Entry {
 		entry("upstream.managedUi.29002193", "upstreamUI", "提示词助手", "Prompt word assistant", "提示詞助手", "プロンプトアシスタント", "프롬프트 도우미", "Asistente de palabras rápidas", "Assistant de mots rapides", "Prompt-Wort-Assistent", "translation: managedUi.29002193"),
 		entry("upstream.managedUi.23c1a0c4", "upstreamUI", "当前模式：", "Current mode:", "目前模式：", "現在のモード：", "현재 모드:", "Modo actual:", "Mode actuel :", "Aktueller Modus:", "translation: managedUi.23c1a0c4"),
 		entry("upstream.managedUi.88149398", "upstreamUI", "将结合参考", "will be combined with reference", "將結合參考", "参考画像と組み合わせます", "참고 이미지와 함께 적용됩니다", "se combinará con la referencia", "sera combiné avec référence", "wird mit der Referenz kombiniert", "translation: managedUi.88149398"),
-	}
-}
-
-func builtinEntryBatch35() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.7d48241a", "upstreamUI", "你", "You", "你", "あなた", "나", "usted", "Vous", "Du", "translation: managedUi.7d48241a"),
 		entry("upstream.managedUi.48674cab", "upstreamUI", "字", "words", "字", "ワード", "단어", "palabras", "caractères", "Zeichen", "translation: managedUi.48674cab"),
 		entry("upstream.managedUi.829b949b", "upstreamUI", "正在接收优化结果…", "Receiving optimization results…", "正在接收最佳化結果…", "最適化結果を受信中…", "최적화 결과를 불러오는 중…", "Recibiendo resultados de optimización...", "Réception des résultats d'optimisation…", "Optimierungsergebnisse werden empfangen…", "translation: managedUi.829b949b"),
@@ -9590,6 +9608,11 @@ func builtinEntryBatch35() []Entry {
 		entry("upstream.managedUi.60cf1e1d", "upstreamUI", "连接已断开，服务端任务可能仍在执行；运行记录已保留", "The connection has been disconnected, the server task may still be executed; the running record has been retained", "連線已斷開，服務端任務可能仍在執行；運行記錄已保留", "接続が切断されました。サーバー側のタスクは実行中の可能性があり、実行記録は保持されています", "연결이 끊겼습니다. 서버 측 작업은 계속 실행 중일 수 있으며 실행 기록은 보존되었습니다", "La conexión se ha desconectado, la tarea del servidor aún puede ejecutarse; el registro actual se ha conservado", "La connexion a été déconnectée, la tâche serveur peut encore être exécutée ; le record de course a été conservé", "Die Verbindung wurde getrennt, der Server-Task wird möglicherweise noch ausgeführt; Der Laufrekord wurde beibehalten", "translation: managedUi.60cf1e1d"),
 		entry("upstream.managedUi.866c706a", "upstreamUI", "正在连接并校准运行状态…", "Connecting and calibrating operating status...", "正在連接並校準運行狀態…", "接続して実行状態を校正中…", "연결하여 실행 상태를 보정하는 중…", "Conectando y calibrando estado de funcionamiento...", "Connexion et calibrage de l'état de fonctionnement...", "Anschließen und Betriebsstatus kalibrieren...", "translation: managedUi.866c706a"),
 		entry("upstream.managedUi.34590ede", "upstreamUI", "重新连接", "Reconnect", "重新連接", "再接続", "다시 연결", "Reconectar", "Reconnecter", "Erneut verbinden", "translation: managedUi.34590ede"),
+	}
+}
+
+func builtinEntryBatch36() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.30c920b6", "upstreamUI", "此画布有可接续的云端对话。", "This canvas has a cloud conversation that can be continued.", "此畫布有可接續的雲端對話。", "このキャンバスには続きから再開できるクラウド会話があります。", "이 캔버스에는 이어서 진행할 수 있는 클라우드 대화가 있습니다.", "Este lienzo tiene una conversación en la nube que se puede continuar.", "Cette toile a une conversation cloud qui peut être poursuivie.", "Auf dieser Leinwand befindet sich eine Cloud-Konversation, die fortgesetzt werden kann.", "translation: managedUi.30c920b6"),
 		entry("upstream.managedUi.7b15f467", "upstreamUI", "未发送内容会保留在原对话。", "Unsent content will remain in the original conversation.", "未傳送內容會保留在原對話。", "未送信の内容は元の会話に残ります。", "전송하지 않은 내용은 원래 대화에 남습니다.", "El contenido no enviado permanecerá en la conversación original.", "Le contenu non envoyé restera dans la conversation d'origine.", "Nicht gesendete Inhalte bleiben in der ursprünglichen Konversation.", "translation: managedUi.7b15f467"),
 		entry("upstream.managedUi.d8ae51ce", "upstreamUI", "手机、电脑可查看同一进度。", "The same progress can be viewed on mobile phones and computers.", "手機、電腦可查看相同進度。", "スマホとパソコンで同じ進捗を確認できます。", "휴대폰과 컴퓨터에서 동일한 진행 상황을 확인할 수 있습니다.", "El mismo progreso se puede ver en teléfonos móviles y computadoras.", "Les mêmes progrès peuvent être visualisés sur les téléphones mobiles et les ordinateurs.", "Der gleiche Fortschritt kann auf Mobiltelefonen und Computern angezeigt werden.", "translation: managedUi.d8ae51ce"),
@@ -9608,11 +9631,6 @@ func builtinEntryBatch35() []Entry {
 		entry("upstream.managedUi.6cc3b792", "upstreamUI", "编辑区会换成只含当前视频的新时间线，当前草稿的修改不会保留；点「保存」后才会覆盖项目里已保存的时间线。", "The editing area will be replaced with a new timeline containing only the current video, and the modifications to the current draft will not be retained; clicking \"Save\" will overwrite the saved timeline in the project.", "編輯區會換成只含目前影片的新時間線，目前草稿的修改不會保留；點「儲存」後才會覆蓋專案裡已儲存的時間軸。", "編集領域は現在の動画のみを含む新しいタイムラインに置き換えられ、現在の下書きの変更は保持されません。「保存」をクリックすると、プロジェクト内の保存済みタイムラインが上書きされます。", "편집 영역은 현재 영상만 포함된 새 타임라인으로 교체되며, 현재 초안의 수정 내용은 유지되지 않습니다. '저장'을 클릭해야 프로젝트에 저장된 타임라인이 덮어씌워집니다.", "El área de edición se reemplazará con una nueva línea de tiempo que contiene solo el video actual y las modificaciones al borrador actual no se conservarán; Al hacer clic en \"Guardar\", se sobrescribirá la línea de tiempo guardada en el proyecto.", "La zone d'édition sera remplacée par une nouvelle timeline contenant uniquement la vidéo actuelle, et les modifications apportées au brouillon actuel ne seront pas conservées ; cliquer sur \"Enregistrer\" écrasera la chronologie enregistrée dans le projet.", "Der Bearbeitungsbereich wird durch eine neue Zeitleiste ersetzt, die nur das aktuelle Video enthält, und die Änderungen am aktuellen Entwurf bleiben nicht erhalten; Durch Klicken auf „Speichern“ wird die gespeicherte Zeitleiste im Projekt überschrieben.", "translation: managedUi.6cc3b792"),
 		entry("upstream.managedUi.d189c488", "upstreamUI", "新建", "Create", "新建", "新規作成", "생성", "Crear", "Créer", "Erstellen", "translation: managedUi.d189c488"),
 		entry("upstream.managedUi.606b86aa", "upstreamUI", "保留现有时间线", "Keep existing timeline", "保留現有時間線", "既存のタイムラインを保持", "기존 타임라인 유지", "Mantener el cronograma existente", "Conserver la chronologie existante", "Bestehende Zeitleiste beibehalten", "translation: managedUi.606b86aa"),
-	}
-}
-
-func builtinEntryBatch36() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.e639fda1", "upstreamUI", "请先点击选中一个片段", "Please click to select a clip first", "請先點選選取一個片段", "クリップを1つ選択してください", "먼저 클립을 하나 선택하세요.", "Haga clic para seleccionar un clip primero", "Veuillez d'abord cliquer pour sélectionner un clip", "Bitte klicken Sie zuerst, um einen Clip auszuwählen", "translation: managedUi.e639fda1"),
 		entry("upstream.managedUi.ac0db98f", "upstreamUI", "视频轨已锁定或不存在", "Video track is locked or does not exist", "視訊軌已鎖定或不存在", "ビデオトラックはロックされているか存在しません", "비디오 트랙이 잠겨 있거나 존재하지 않습니다.", "La pista de vídeo está bloqueada o no existe", "La piste vidéo est verrouillée ou n'existe pas", "Die Videospur ist gesperrt oder existiert nicht", "translation: managedUi.ac0db98f"),
 		entry("upstream.managedUi.4644790a", "upstreamUI", "音频轨已锁定或不存在", "Audio track is locked or does not exist", "音頻軌已鎖定或不存在", "オーディオトラックはロックされているか存在しません", "오디오 트랙이 잠겨 있거나 존재하지 않습니다.", "La pista de audio está bloqueada o no existe", "La piste audio est verrouillée ou n'existe pas", "Die Audiospur ist gesperrt oder existiert nicht", "translation: managedUi.4644790a"),
@@ -9851,6 +9869,11 @@ func builtinEntryBatch36() []Entry {
 		entry("upstream.managedUi.9b698f0c", "upstreamUI", "文件上传失败，请稍后重试", "File upload failed, please try again later.", "檔案上傳失敗，請稍後再試", "ファイルのアップロードに失敗しました。後でもう一度お試しください。", "파일 업로드에 실패했습니다. 나중에 다시 시도해 주세요.", "Error al cargar el archivo. Vuelva a intentarlo más tarde.", "Échec du téléchargement du fichier, veuillez réessayer plus tard.", "Datei-Upload fehlgeschlagen, bitte versuchen Sie es später noch einmal.", "translation: managedUi.9b698f0c"),
 		entry("upstream.managedUi.ef76ba2e", "upstreamUI", "上传文件", "Upload file", "上傳檔案", "ファイルをアップロード", "파일 업로드", "Subir archivo", "Télécharger un fichier", "Datei hochladen", "translation: managedUi.ef76ba2e"),
 		entry("upstream.managedUi.1e55a3ab", "upstreamUI", "批量导入图片、视频、音频和文本到当前画布", "Batch import images, videos, audios and texts to the current canvas", "批次匯入圖片、影片、音訊和文字到目前畫布", "画像、動画、音声、テキストを現在のキャンバスに一括インポート", "이미지, 동영상, 오디오, 텍스트를 현재 캔버스에 일괄 가져오기", "Importación por lotes de imágenes, vídeos, audios y textos al lienzo actual", "Importer par lots des images, vidéos, audios et textes dans le canevas actuel", "Batch-Import von Bildern, Videos, Audios und Texten auf die aktuelle Leinwand", "translation: managedUi.1e55a3ab"),
+	}
+}
+
+func builtinEntryBatch37() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.ec88fe40", "upstreamUI", "已选", "Selected", "已選", "選択済み", "선택됨", "Seleccionado", "Sélectionné", "Ausgewählt", "translation: managedUi.ec88fe40"),
 		entry("upstream.managedUi.4d438028", "upstreamUI", "项", "items", "項", "件", "개", "artículos", "éléments", "Einträge", "translation: managedUi.4d438028"),
 		entry("upstream.managedUi.66a2e8dd", "upstreamUI", "“{value1}”不是支持的图片、视频、音频或 TXT / Markdown 文件", "“{value1}” is not a supported image, video, audio, or TXT/Markdown file", "“{value1}”不是支援的圖片、視訊、音訊或 TXT / Markdown 文件", "「{value1}」は対応している画像、動画、音声、または TXT / Markdown ファイルではありません", "“{value1}”은(는) 지원되는 이미지, 동영상, 오디오 또는 TXT/Markdown 파일이 아닙니다", "\"{value1}\" no es un archivo de imagen, vídeo, audio o TXT/Markdown compatible", "« {value1} » n'est pas un fichier image, vidéo, audio ou TXT/Markdown pris en charge", "„{value1}“ ist keine unterstützte Bild-, Video-, Audio- oder TXT-/Markdown-Datei", "translation: managedUi.66a2e8dd"),
@@ -9869,11 +9892,6 @@ func builtinEntryBatch36() []Entry {
 		entry("upstream.managedUi.a1488e60", "upstreamUI", "搜索画布节点", "Search canvas nodes", "搜尋畫布節點", "キャンバスノードを検索", "캔버스 노드 검색", "Buscar nodos del lienzo", "Rechercher des nœuds du canevas", "Canvas-Knoten suchen", "translation: managedUi.a1488e60"),
 		entry("upstream.managedUi.5d7b4c32", "upstreamUI", "搜索节点、章节、镜头、模型或标签…", "Search nodes, chapters, shots, models, or tags…", "搜尋節點、章節、鏡頭、模型或標籤…", "ノード・章・ショット・モデル・タグを検索…", "노드, 챕터, 샷, 모델 또는 태그 검색…", "Buscar nodos, capítulos, tomas, modelos o etiquetas…", "Rechercher des nœuds, chapitres, plans, modèles ou tags…", "Knoten, Kapitel, Einstellungen, Modelle oder Tags suchen …", "translation: managedUi.5d7b4c32"),
 		entry("upstream.managedUi.6a19706a", "upstreamUI", "找到 {value1} 个节点", "turn up {value1} nodes", "找出 {value1} 個節點", "{value1} 件のノードが見つかりました", "노드 {value1}개를 찾았습니다", "Se encontraron {value1} nodos", "venez {value1} nœuds", "{value1} Knoten gefunden", "translation: managedUi.6a19706a"),
-	}
-}
-
-func builtinEntryBatch37() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.5f174911", "upstreamUI", "最近编辑 · {value1} 个节点", "Recently edited · {value1} nodes", "最近編輯 · {value1} 個節點", "最近編集 · {value1} 個のノード", "최근 편집 · 노드 {value1}개", "Editado recientemente · {value1} nodos", "Récemment édité · {value1} nœuds", "Kürzlich bearbeitet · {value1} Knoten", "translation: managedUi.5f174911"),
 		entry("upstream.managedUi.a4dfdc8d", "upstreamUI", "↑↓ 选择 · Enter 定位 · Esc 关闭", "↑↓ Select · Enter to locate · Esc to close", "↑↓ 選擇 · Enter 定位 · Esc 關閉", "↑↓ 選択 · Enter で位置決め · Esc で閉じる", "↑↓ 선택 · Enter로 위치 지정 · Esc로 닫기", "↑↓ Seleccionar · Enter para ubicar · Esc para cerrar", "↑↓ Sélectionnez · Enter pour localiser · Esc pour fermer", "↑↓ Auswählen · Enter zum Positionieren · Esc zum Schließen", "translation: managedUi.a4dfdc8d"),
 		entry("upstream.managedUi.50169833", "upstreamUI", "画布节点搜索结果", "Canvas node search results", "畫布節點搜尋結果", "キャンバスノードの検索結果", "캔버스 노드 검색 결과", "Resultados de búsqueda de nodos del lienzo", "Résultats de la recherche de nœuds de canevas", "Suchergebnisse für Canvas-Knoten", "translation: managedUi.50169833"),
@@ -10112,6 +10130,11 @@ func builtinEntryBatch37() []Entry {
 		entry("upstream.managedUi.6db6bd9d", "upstreamUI", "素材库加入音频或视频后可转写自动字幕", "After adding audio or video to the material library, automatic subtitles can be transcribed", "素材庫加入音訊或影片後可轉寫自動字幕", "素材ライブラリに音声または動画を追加すると、自動字幕を書き起こせます", "자료 라이브러리에 오디오 또는 비디오를 추가하면 자동 자막을 변환할 수 있습니다", "Después de agregar audio o video a la biblioteca de materiales, se pueden transcribir subtítulos automáticos", "Après avoir ajouté de l'audio ou de la vidéo à la bibliothèque de matériaux, les sous-titres automatiques peuvent être transcrits", "Nach dem Hinzufügen von Audio oder Video zur Materialbibliothek können automatische Untertitel transkribiert werden", "translation: managedUi.6db6bd9d"),
 		entry("upstream.managedUi.949c44e6", "upstreamUI", "音视频素材", "Audio and video material", "影音素材", "音声・動画素材", "오디오 및 비디오 자료", "Material de audio y vídeo", "Matériel audio et vidéo", "Audio- und Videomaterial", "translation: managedUi.949c44e6"),
 		entry("upstream.managedUi.e9cf3f12", "upstreamUI", "转写中…", "Transcribing…", "轉寫中…", "書き起こし中…", "변환 중…", "Transcribiendo…", "Transcription…", "Transkribieren…", "translation: managedUi.e9cf3f12"),
+	}
+}
+
+func builtinEntryBatch38() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.a845a54f", "upstreamUI", "转写自动字幕", "Transcribe automatic subtitles", "轉寫自動字幕", "自動字幕を書き起こす", "자동 자막 변환", "Transcribir subtítulos automáticos", "Transcrire les sous-titres automatiques", "Automatische Untertitel transkribieren", "translation: managedUi.a845a54f"),
 		entry("upstream.managedUi.55f85051", "upstreamUI", "由本地 whisper.cpp 识别，音视频不出本机；识别结果写入字幕轨道，可再编辑。", "is recognized by the local whisper.cpp, and the audio and video are not output from the machine; the recognition result is written to the subtitle track and can be edited again.", "由本地 whisper.cpp 識別，音視頻不出本機；識別結果寫入字幕軌道，可再編輯。", "ローカルの whisper.cpp で認識され、音声・動画は端末外に出力されません。認識結果は字幕トラックに書き込まれ、再編集できます。", "로컬 whisper.cpp로 인식하며, 오디오와 비디오가 기기 외부로 전송되지 않습니다. 인식 결과는 자막 트랙에 기록되며, 이후 편집할 수 있습니다.", "Es reconocido por el susurro.cpp local y el audio y el video no salen de la máquina; el resultado del reconocimiento se escribe en la pista de subtítulos y se puede editar nuevamente.", "Reconnu par le murmure.cpp local, l'audio et la vidéo ne peuvent pas être émis depuis la machine ; le résultat de la reconnaissance est écrit sur la piste de sous-titres et peut être à nouveau modifié.", "Es wird vom lokalen whisper.cpp erkannt und Audio und Video können nicht vom Gerät ausgegeben werden. Das Erkennungsergebnis wird in die Untertitelspur geschrieben und kann erneut bearbeitet werden.", "translation: managedUi.55f85051"),
 		entry("upstream.managedUi.927b58f", "upstreamUI", "未选中片段", "No clip selected", "未選取片段", "クリップが選択されていません", "선택된 조각 없음", "Ningún clip seleccionado", "Aucun clip sélectionné", "Kein Clip ausgewählt", "translation: managedUi.927b58f"),
@@ -10130,11 +10153,6 @@ func builtinEntryBatch37() []Entry {
 		entry("upstream.managedUi.8ce8447", "upstreamUI", "源起点", "Source starting point", "源起點", "ソース開始点", "소스 시작점", "Punto de partida de la fuente", "Point de départ de la source", "Quellstartpunkt", "translation: managedUi.8ce8447"),
 		entry("upstream.managedUi.6f2fe863", "upstreamUI", "结束", "End", "結束", "終了", "종료", "Fin", "Fin", "Ende", "translation: managedUi.6f2fe863"),
 		entry("upstream.managedUi.9f10e507", "upstreamUI", "音频素材 · 点击下方按钮加入时间线", "Audio material · Click the button below to join the timeline", "音訊素材 · 點選下方按鈕加入時間軸", "オーディオ素材 · 下のボタンをクリックしてタイムラインに追加", "오디오 소재 · 아래 버튼을 클릭하여 타임라인에 추가", "Material de audio · Haz clic en el botón de abajo para unirte a la línea de tiempo", "Matériel audio · Cliquez sur le bouton ci-dessous pour rejoindre la chronologie", "Audiomaterial · Klicken Sie auf die Schaltfläche unten, um der Timeline beizutreten", "translation: managedUi.9f10e507"),
-	}
-}
-
-func builtinEntryBatch38() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.7035295a", "upstreamUI", "{value1} 详情", "{value1} Details", "{value1} 詳情", "{value1} 詳細", "{value1} 상세", "{value1} Detalles", "{value1} Détails", "{value1} Details", "translation: managedUi.7035295a"),
 		entry("upstream.managedUi.2f888a40", "upstreamUI", "关闭详情", "Close details", "關閉詳情", "詳細を閉じる", "상세 닫기", "Cerrar detalles", "Fermer les détails", "Details schließen", "translation: managedUi.2f888a40"),
 		entry("upstream.managedUi.a65ed48c", "upstreamUI", "媒体类型", "Media type", "媒體類型", "メディアタイプ", "미디어 유형", "Tipo de medio", "Type de média", "Medientyp", "translation: managedUi.a65ed48c"),
@@ -10373,6 +10391,11 @@ func builtinEntryBatch38() []Entry {
 		entry("upstream.managedUi.8259fed4", "upstreamUI", "已关联 {value1} 项素材{value2}", "has been associated with {value1} items{value2}", "已關聯 {value1} 項素材{value2}", "{value1} 件の素材に関連付けられました{value2}", "{value1}개 자산에 연결됨{value2}", "se ha asociado con {value1} elementos{value2}", "a été associé à {value1} articles{value2}", "wurde mit {value1} Artikeln{value2} verknüpft", "translation: managedUi.8259fed4"),
 		entry("upstream.managedUi.58b75f80", "upstreamUI", "所选素材已关联或已有参考图，本次没有替换；需要替换时请勾选下方选项", "The selected material has been associated or already has a reference image, so there is no replacement this time; please check the option below if you need to replace it.", "所選素材已關聯或已有參考圖，本次沒有替換；需要替換時請勾選下方選項", "選択した素材は既に関連付けられているか参考画像があるため、今回は置換されません。置換するには下のオプションをチェックしてください", "선택한 자산은 이미 연결되어 있거나 참고 이미지가 있어 이번에는 교체되지 않았습니다. 교체하려면 아래 옵션을 선택하세요", "El material seleccionado ha sido asociado o ya tiene una imagen de referencia, por lo que esta vez no hay reemplazo; Por favor marque la opción a continuación si necesita reemplazarla.", "Le matériel sélectionné a été associé ou possède déjà une image de référence, il n'y a donc pas de remplacement cette fois-ci ; veuillez cocher l'option ci-dessous si vous devez le remplacer.", "Das ausgewählte Material wurde verknüpft oder verfügt bereits über ein Referenzbild, daher gibt es dieses Mal keinen Ersatz; Bitte aktivieren Sie die Option unten, wenn Sie es ersetzen müssen.", "translation: managedUi.58b75f80"),
 		entry("upstream.managedUi.7e0bbbba", "upstreamUI", "关联素材失败", "Failed to associate material", "關聯素材失敗", "素材の関連付けに失敗しました", "자산 연결 실패", "No se pudo asociar el material", "Échec de l'association du matériel", "Material konnte nicht zugeordnet werden", "translation: managedUi.7e0bbbba"),
+	}
+}
+
+func builtinEntryBatch39() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.4fc9287e", "upstreamUI", "关联已有作品素材", "Link existing project assets", "關聯已有作品素材", "既存作品の素材を関連付ける", "기존 작품 에셋 연결", "Vincular activos de proyecto existentes", "Associer des ressources de projet existantes", "Vorhandene Projektressourcen verknüpfen", "translation: managedUi.4fc9287e"),
 		entry("upstream.managedUi.3641a6", "upstreamUI", "关联 {value1} 个设定", "associated with {value1} settings", "關聯 {value1} 設定", "{value1} 個の設定を関連付け", "설정 {value1}개 연결", "asociado con la configuración {value1}", "associé aux paramètres {value1}", "ist mit den {value1}-Einstellungen verknüpft", "translation: managedUi.3641a6"),
 		entry("upstream.managedUi.be4b6931", "upstreamUI", "取消", "Cancel", "取消", "キャンセル", "취소", "Cancelar", "Annuler", "Abbrechen", "translation: managedUi.be4b6931"),
@@ -10391,11 +10414,6 @@ func builtinEntryBatch38() []Entry {
 		entry("upstream.managedUi.eb693cf8", "upstreamUI", "关联{value1}", "associated with {value1}", "關聯{value1}", "{value1} を関連付け", "{value1} 연결", "asociado con {value1}", "associé à {value1}", "verbunden mit {value1}", "translation: managedUi.eb693cf8"),
 		entry("upstream.managedUi.36921236", "upstreamUI", " · {value1} 套造型", "· {value1} Set of styles", "· {value1} 套造型", " · {value1} 種類の造型", " · {value1}개의 스타일", "· {value1} Conjunto de estilos", "· {value1} Ensemble de styles", "· {value1} Satz Stile", "translation: managedUi.36921236"),
 		entry("upstream.managedUi.37db6a8c", "upstreamUI", "此作品还没有可关联的设定。", "There are no associated settings for this title yet.", "此作品還沒有可關聯的設定。", "この作品には関連付け可能な設定がまだありません。", "이 작품에는 연결할 설정이 아직 없습니다.", "Aún no hay configuraciones asociadas para este trabajo.", "Il n'y a pas encore de paramètres associés à ce titre.", "Für diesen Titel gibt es noch keine zugehörigen Einstellungen.", "translation: managedUi.37db6a8c"),
-	}
-}
-
-func builtinEntryBatch39() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.8b519630", "upstreamUI", "匹配本作品中同类型、同名称的设定，缺少的设定新增", "Match settings of the same type and name in this work, and add missing settings", "符合本作品中同類型、同名稱的設定，缺少的設定新增", "この作品内で同じ種類・同じ名前の設定にマッチし、不足している設定は新規作成します", "이 작품에서 동일한 유형·동일한 이름의 설정과 매칭하고, 누락된 설정은 새로 추가합니다", "Haga coincidir configuraciones del mismo tipo y nombre en este trabajo y agregue configuraciones faltantes", "Faites correspondre les paramètres du même type et du même nom dans ce travail et ajoutez les paramètres manquants", "Ordnen Sie Einstellungen desselben Typs und Namens in dieser Arbeit zu und fügen Sie fehlende Einstellungen hinzu", "translation: managedUi.8b519630"),
 		entry("upstream.managedUi.b0050dfc", "upstreamUI", "替换同名设定已有的参考图，旧图保留在版本记录中", "Replace the existing reference picture with the same name, and keep the old picture in the version record", "取代同名設定已有的參考圖，舊圖保留在版本記錄中", "同名設定の既存の参考画像を置き換え、旧画像はバージョン履歴に保持されます", "동일한 이름의 설정에 있는 기존 참고 이미지를 교체하며, 이전 이미지는 버전 기록에 보존됩니다", "Reemplaza la imagen de referencia existente con la configuración del mismo nombre y la imagen anterior se conserva en el registro de versión.", "Remplacez l'image de référence existante par le même nom et conservez l'ancienne image dans l'enregistrement de version", "Ersetzen Sie das vorhandene Referenzbild mit demselben Namen und behalten Sie das alte Bild im Versionsdatensatz", "translation: managedUi.b0050dfc"),
 		entry("upstream.managedUi.6baf0999", "upstreamUI", "造型的适用章节会重置，请按本季剧情重新设置。导入不会自动启动生成；重复关联同一来源素材不会创建副本。", "The applicable chapters of the costume will be reset, please reset according to the plot of this season. Importing does not automatically start a build; repeatedly linking the same source material does not create a copy.", "造型的適用章節會重置，請依本季劇情重新設定。導入不會自動啟動產生；重複關聯相同來源素材不會建立副本。", "造型の適用章節はリセットされるため、今シーズンのストーリーに合わせて再設定してください。インポートしても自動的に生成は開始されません。同じソース素材を繰り返し関連付けても複製は作成されません。", "스타일이 적용되는 챕터가 초기화되므로, 이번 시즌 스토리에 맞게 다시 설정해 주세요. 가져오기 시 자동으로 생성이 시작되지 않으며, 동일한 소스 에셋을 반복해서 연결해도 복사본이 생성되지 않습니다.", "Los capítulos aplicables del disfraz se restablecerán, reinícielos de acuerdo con la trama de esta temporada. La importación no inicia automáticamente una compilación; vincular repetidamente el mismo material fuente no crea una copia.", "Les chapitres applicables du costume seront réinitialisés, veuillez les réinitialiser en fonction de l'intrigue de cette saison. L'importation ne démarre pas automatiquement une build ; relier à plusieurs reprises le même matériel source ne crée pas de copie.", "Die entsprechenden Kapitel des Kostüms werden zurückgesetzt, bitte entsprechend der Handlung dieser Saison zurücksetzen. Durch den Import wird nicht automatisch ein Build gestartet; Durch wiederholtes Verknüpfen desselben Quellmaterials wird keine Kopie erstellt.", "translation: managedUi.6baf0999"),
@@ -10634,6 +10652,11 @@ func builtinEntryBatch39() []Entry {
 		entry("upstream.managedUi.7f37b058", "upstreamUI", "当前灵感嵌于创作页，没有独立灵感 PV 起点；使用内嵌灵感仅填入创作内容，不新增页面浏览或导航意图，也不补造完整链路。画布独立 Agent 提交当前无采集。", "The current inspiration is embedded in the creation page, and there is no independent inspiration PV starting point; using embedded inspiration only fills in the creative content, does not add page browsing or navigation intentions, and does not create a complete link. Canvas independent Agent submission currently has no collection.", "目前靈感嵌於創作頁，沒有獨立靈感 PV 起點；使用內嵌靈感僅填入創作內容，不新增頁面瀏覽或導航意圖，也不補造完整鏈路。畫布獨立 Agent 提交目前無採集。", "現在のインスピレーションは作成ページに埋め込まれており、独立したインスピレーションPVの起点はありません。埋め込みインスピレーションを使用すると、作成コンテンツが入力されるだけで、ページ閲覧やナビゲーションの意図は追加されず、完全なリンクも作成されません。キャンバス独立エージェントの送信は現在収集されていません。", "현재 영감은 생성 페이지에 내장되어 있으며 독립적인 영감 PV 시작점이 없습니다. 내장 영감을 사용하면 생성 콘텐츠만 입력되고 페이지 탐색 또는 탐색 의도가 추가되지 않으며 전체 링크가 생성되지 않습니다. 캔버스 독립 에이전트 제출은 현재 수집되지 않습니다.", "La inspiración actual está integrada en la página de creación, sin un punto de partida de PV de inspiración independiente; usar la inspiración integrada solo rellena el contenido creativo, no añade navegación de página ni intención de navegación, ni crea un flujo completo. El envío independiente del agente del lienzo actualmente no tiene recopilación.", "L'inspiration actuelle est intégrée dans la page de création, et il n'y a pas de point de départ PV d'inspiration indépendant ; l'utilisation de l'inspiration intégrée ne fait que remplir le contenu créatif, n'ajoute pas de navigation sur les pages ou d'intentions de navigation et ne crée pas de lien complet. La soumission d’agent indépendant de Canvas n’a actuellement aucune collection.", "Die aktuelle Inspiration ist in die Erstellungsseite eingebettet und es gibt keinen unabhängigen Inspirations-PV-Startpunkt. Die Verwendung eingebetteter Inspiration füllt nur den kreativen Inhalt aus, fügt keine Seitensuch- oder Navigationsabsichten hinzu und erstellt keinen vollständigen Link. Die Übermittlung von Canvas-unabhängigen Agenten verfügt derzeit über keine Sammlung.", "translation: managedUi.7f37b058"),
 		entry("upstream.managedUi.30d4d551", "upstreamUI", "严格确认要求每一步接收秒严格递增；允许同秒的可能到达会话减去严格确认会话，就是同秒顺序待定。接收顺序不保证等于实际操作顺序，可能到达也不能当作已确认转化。", "Strict acknowledgment requires that the reception seconds of each step are strictly incremented; allowing possible arrival sessions of the same second minus the strict acknowledgment session is the order of the same second to be determined. The receiving order is not guaranteed to be equal to the actual operation order, and the conversion may not be regarded as confirmed when it arrives.", "嚴格確認要求每一步接收秒嚴格遞增；允許同秒的可能到達會話減去嚴格確認會話，就是同秒順序待定。接收順序不保證等於實際操作順序，可能到達也不能當作已確認轉換。", "厳密な確認では、各ステップの受信秒数が厳密に増加する必要があります。同じ秒の可能な到着セッションから厳密な確認セッションを差し引くことを許可することは、同じ秒の順序が未定であることを意味します。受信順序が実際の操作順序と等しいことは保証されず、到着した可能性がある場合でも確認されたコンバージョンと見なすことはできません。", "엄격한 확인은 각 단계의 수신 초가 엄격하게 증가해야 합니다. 동일한 초의 가능한 도착 세션에서 엄격한 확인 세션을 빼는 것을 허용하면 동일한 초의 순서가 미정이 됩니다. 수신 순서가 실제 작업 순서와 같다고 보장되지 않으며 도착 가능성이 있더라도 확인된 전환으로 간주할 수 없습니다.", "La confirmación estricta requiere que los segundos de recepción de cada paso aumenten estrictamente; permitir que la posible llegada de la misma sesión de segundos menos la sesión de confirmación estricta es el orden de la misma por determinar. El orden de recepción no garantiza que sea igual al orden de operación real, y la posible llegada no puede considerarse como una conversión confirmada.", "Un acquittement strict exige que les secondes de réception de chaque étape augmentent strictement ; autoriser d'éventuelles sessions d'arrivée de la même seconde moins la session d'acquittement strict signifie que l'ordre de la même seconde est en attente. Il n'est pas garanti que l'ordre de réception soit égal à l'ordre d'opération réel, et la conversion ne peut pas être considérée comme confirmée à son arrivée.", "Eine strikte Bestätigung erfordert, dass die Empfangssekunden jedes Schritts strikt erhöht werden; Das Zulassen möglicher Ankunftssitzungen derselben Sekunde abzüglich der strengen Bestätigungssitzung ist die zu bestimmende Reihenfolge derselben Sekunde. Es kann nicht garantiert werden, dass der Empfangsauftrag mit dem tatsächlichen Betriebsauftrag übereinstimmt, und die Konvertierung gilt möglicherweise nicht als bestätigt, wenn sie eintrifft.", "translation: managedUi.30d4d551"),
 		entry("upstream.managedUi.453eaa0", "upstreamUI", "起点到达率为本步严格确认会话／起点会话；相对上步比例为本步严格确认会话／上步严格确认会话。零分母不计算，起点没有上步比例。", "The starting point arrival rate is the strict confirmation session of this step/starting point session; relative to the previous step, the ratio is the strict confirmation session of this step/the strict confirmation session of the previous step. Zero denominator is not calculated, and the starting point has no step-up ratio.", "起點到達率為本步嚴格確認會話／起點會話；相對上步比例為本步嚴格確認會話／上步嚴格確認會話。零分母不計算，起點沒有上步比例。", "起点到達率は、このステップの厳密な確認セッション／起点セッションです。前のステップに対する比率は、このステップの厳密な確認セッション／前のステップの厳密な確認セッションです。ゼロ分母は計算されず、起点には前ステップの比率がありません。", "시작점 도달률은 이 단계의 엄격한 확인 세션/시작점 세션입니다. 이전 단계 대비 비율은 이 단계의 엄격한 확인 세션/이전 단계의 엄격한 확인 세션입니다. 0 분모는 계산되지 않으며 시작점에는 이전 단계 비율이 없습니다.", "La tasa de llegada del punto de partida es la sesión de confirmación estricta de este paso/sesión de punto de partida; en relación con el paso anterior, la proporción es la sesión de confirmación estricta de este paso/la sesión de confirmación estricta del paso anterior. El denominador cero no se calcula, y el punto de partida no tiene proporción de paso superior.", "Le tarif d'arrivée au point de départ est la séance stricte de confirmation de cette séance étape/point de départ ; le rapport par rapport à l'étape précédente est la séance de confirmation stricte de cette étape/la séance de confirmation stricte de l'étape précédente. Le dénominateur zéro n'est pas calculé et le point de départ n'a pas de rapport d'augmentation.", "Die Startpunkt-Ankunftsrate ist die strikte Bestätigungssitzung dieses Schritts/Startpunktsitzung; Das Verhältnis zum vorherigen Schritt ist die strikte Bestätigungssitzung dieses Schritts/die strikte Bestätigungssitzung des vorherigen Schritts. Der Nullnenner wird nicht berechnet und der Startpunkt hat kein Erhöhungsverhältnis.", "translation: managedUi.453eaa0"),
+	}
+}
+
+func builtinEntryBatch40() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.412ce095", "upstreamUI", "差距较大的步骤适合优先核对入口与内容承接，但未确认不等于永久流失；时段进行中应待相同截止口径再比较。最后一步是任意创作模式的提交意图，不是成功任务或计费结果。", "Steps with large gaps are suitable for priority checking of entrance and content acceptance, but unconfirmation does not mean permanent loss; during the period, the same cutoff should be compared before comparing. The final step is a submission intent for any authoring mode, not a successful task or billing result.", "差距較大的步驟適合優先核對入口與內容承接，但未確認不等於永久流失；時段進行中應待相同截止口徑再比較。最後一步是任意創作模式的提交意圖，不是成功任務或計費結果。", "差が大きいステップは、入口とコンテンツの受け入れを優先的に確認するのに適していますが、未確認は永久的な損失を意味するわけではありません。期間中は、同じ締め切り基準で比較する必要があります。最後のステップは、任意の作成モードの送信意図であり、成功したタスクや課金結果ではありません。", "격차가 큰 단계는 진입 및 콘텐츠 수용을 우선적으로 확인하는 데 적합하지만, 미확인이 영구적인 손실을 의미하지는 않습니다. 기간이 진행 중일 때는 동일한 마감 기준으로 비교해야 합니다. 마지막 단계는 임의의 작성 모드에 대한 제출 의도이며, 성공한 작업이나 과금 결과가 아닙니다.", "Los pasos con espacios grandes son adecuados para la verificación prioritaria de entrada y aceptación de contenido, pero la falta de confirmación no significa una pérdida permanente; se debe comparar el mismo límite durante el período. El paso final es una intención de envío para cualquier modo de creación, no una tarea exitosa o un resultado de facturación.", "Les marches avec de grands écarts conviennent au contrôle prioritaire de l'entrée et de l'acceptation du contenu, mais la non-confirmation ne signifie pas une perte permanente ; le même seuil doit être comparé au cours de la période. La dernière étape est une intention de soumission pour n'importe quel mode de création, et non une tâche réussie ou un résultat de facturation.", "Schritte mit großen Lücken eignen sich zur vorrangigen Prüfung des Zugangs und der Inhaltsakzeptanz, eine Nichtbestätigung bedeutet jedoch keinen dauerhaften Verlust; Derselbe Cut-off sollte während des Zeitraums verglichen werden. Der letzte Schritt ist eine Übermittlungsabsicht für einen beliebigen Erstellungsmodus, nicht eine erfolgreiche Aufgabe oder ein Abrechnungsergebnis.", "translation: managedUi.412ce095"),
 		entry("upstream.managedUi.d4ecf83d", "upstreamUI", "时段", "Period", "時段", "期間", "기간", "Punto", "Période", "Punkt", "translation: managedUi.d4ecf83d"),
 		entry("upstream.managedUi.ab42eb18", "upstreamUI", "日期", "Date", "日期", "日付", "날짜", "Fecha", "Date", "Datum", "translation: managedUi.ab42eb18"),
@@ -10652,11 +10675,6 @@ func builtinEntryBatch39() []Entry {
 		entry("upstream.managedUi.32835fbc", "upstreamUI", "峰值", "Peak", "峰值", "ピーク", "피크", "Pico", "Pic", "Höhepunkt", "translation: managedUi.32835fbc"),
 		entry("upstream.managedUi.4596145d", "upstreamUI", " · 未知 {value1} 天", "· Unknown {value1} days", "· 未知 {value1} 天", " · 不明 {value1} 日", " · 알 수 없는 {value1} 일", "· Desconocido {value1} días", "· Inconnu {value1} jours", "· Unbekannte {value1} Tage", "translation: managedUi.4596145d"),
 		entry("upstream.managedUi.e84560a9", "upstreamUI", "焦点", "Focus", "焦點", "フォーカス", "포커스", "Enfoque", "Mise au point", "Fokus", "translation: managedUi.e84560a9"),
-	}
-}
-
-func builtinEntryBatch40() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.477f1878", "upstreamUI", "最新", "Latest", "最新", "最新", "최신", "Reciente", "Dernière", "Neueste", "translation: managedUi.477f1878"),
 		entry("upstream.managedUi.78861d3f", "upstreamUI", " · 进行中", "· Ongoing", "· 進行中", " · 進行中", " · 진행 중", "· En curso", "· En cours", "· Laufend", "translation: managedUi.78861d3f"),
 		entry("upstream.managedUi.2e17c651", "upstreamUI", "会话", "Session", "會話", "セッション", "세션", "Sesión", "Séance", "Sitzung", "translation: managedUi.2e17c651"),
@@ -10895,6 +10913,11 @@ func builtinEntryBatch40() []Entry {
 		entry("upstream.managedUi.7549437d", "upstreamUI", "优先级", "Priority", "優先級", "優先度", "우선순위", "Prioridad", "Priorité", "Priorität", "translation: managedUi.7549437d"),
 		entry("upstream.managedUi.3fe94139", "upstreamUI", "上游文案包含", "Upstream copywriting includes", "上游文案包含", "上流の文言に次を含む", "업스트림 문구에 다음이 포함됨", "La redacción publicitaria ascendente contiene", "La rédaction en amont contient", "Upstream-Copywriting enthält", "translation: managedUi.3fe94139"),
 		entry("upstream.managedUi.1c8bc144", "upstreamUI", "整条替换为", "Replace the entire line with", "整條替換為", "全体を次に置換", "전체를 다음으로 대체", "Reemplace toda la línea con", "Remplacez toute la ligne par", "Ersetzen Sie die gesamte Zeile durch", "translation: managedUi.1c8bc144"),
+	}
+}
+
+func builtinEntryBatch41() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.f9be9d19", "upstreamUI", "操作", "Actions", "操作", "操作", "작업", "Acciones", "Actions", "Aktionen", "translation: managedUi.f9be9d19"),
 		entry("upstream.managedUi.f6a73610", "upstreamUI", "最先", "First", "最先", "最優先", "가장 먼저", "Primero", "Premier", "Zuerst", "translation: managedUi.f6a73610"),
 		entry("upstream.managedUi.ec3c9aec", "upstreamUI", "第 {value1}", "No. {value1}", "第 {value1}", "第 {value1}", "{value1} 번째", "No. {value1}", "Non. {value1}", "Nr. {value1}", "translation: managedUi.ec3c9aec"),
@@ -10913,11 +10936,6 @@ func builtinEntryBatch40() []Entry {
 		entry("upstream.managedUi.c3771cb1", "upstreamUI", "3. 本地预览用户最终文案", "3. Local preview of the user’s final copywriting", "3. 本地預覽用戶最終文案", "3. ユーザーに最終的に表示される文案をローカルでプレビュー", "3. 사용자에게 최종 표시될 문구를 로컬에서 미리보기", "3. Vista previa local de la redacción final del usuario", "3. Aperçu local de la rédaction finale de l'utilisateur", "3. Lokale Vorschau des endgültigen Texts des Benutzers", "translation: managedUi.c3771cb1"),
 		entry("upstream.managedUi.85c1d074", "upstreamUI", "仅当前浏览器", "Current browser only", "僅當前瀏覽器", "現在のブラウザのみ", "현재 브라우저에만 적용", "Solo navegador actual", "Navigateur actuel uniquement", "Nur aktueller Browser", "translation: managedUi.85c1d074"),
 		entry("upstream.managedUi.55a2e799", "upstreamUI", "模拟上游错误文案", "Simulate upstream error copy", "模擬上游錯誤文案", "アップストリームのエラー文案をシミュレート", "업스트림 오류 문구 시뮬레이션", "Simular copia de error ascendente", "Simuler la copie d'erreur en amont", "Upstream-Fehlertext simulieren", "translation: managedUi.55a2e799"),
-	}
-}
-
-func builtinEntryBatch41() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.307b0724", "upstreamUI", "粘贴一段用于本地预览的错误文案", "Paste a piece of error copy for local preview", "貼上一段用於本地預覽的錯誤文案", "ローカルプレビュー用のエラー文案を貼り付け", "로컬 미리보기용 오류 문구 붙여넣기", "Pegue una copia incorrecta para obtener una vista previa local", "Collez un morceau de copie d'erreur pour un aperçu local", "Fehlertext für lokale Vorschau einfügen", "translation: managedUi.307b0724"),
 		entry("upstream.managedUi.d7273cfd", "upstreamUI", "只在内存中计算，不进入保存请求、审计或请求明细。", "Calculated in memory only, does not go into saving requests, auditing, or request details.", "只在記憶體中計算，不進入保存請求、審計或請求明細。", "メモリ内でのみ計算され、保存リクエスト、監査、またはリクエスト明細には含まれません。", "메모리에서만 계산되며 저장 요청, 감사 또는 요청 세부 정보에 포함되지 않습니다.", "Calculado solo en memoria, no entra en guardar solicitudes, auditar ni detalles de solicitudes.", "Calculé en mémoire uniquement, ne prend pas en compte l'enregistrement des demandes, l'audit ou les détails de la demande.", "Wird nur im Speicher berechnet und nicht in Speicheranfragen, Audits oder Anfragedetails übernommen.", "translation: managedUi.d7273cfd"),
 		entry("upstream.managedUi.25d6f4c2", "upstreamUI", "用户最终可见文案", "The copy is ultimately visible to the user", "用戶最終可見文案", "ユーザーに最終的に表示される文案", "사용자에게 최종 표시되는 문구", "Los usuarios finalmente pueden ver la copia.", "La copie est finalement visible par l'utilisateur", "Vom Nutzer final sichtbarer Text", "translation: managedUi.25d6f4c2"),
@@ -11156,6 +11174,11 @@ func builtinEntryBatch41() []Entry {
 		entry("upstream.managedUi.f77b4a60", "upstreamUI", "Agent 动画包导入失败", "Agent animation package import failed", "Agent 動畫包導入失敗", "Agent アニメーションパックのインポートに失敗しました", "Agent 애니메이션 팩 가져오기 실패", "Error al importar el paquete de animación del agente", "L'importation du package d'animation de l'agent a échoué", "Der Import des Agent-Animationspakets ist fehlgeschlagen", "translation: managedUi.f77b4a60"),
 		entry("upstream.managedUi.1a9f73c", "upstreamUI", "Agent 身份与文案", "Agent Identity and Copywriting", "Agent 身分與文案", "Agent のアイデンティティと文案", "Agent 아이덴티티 및 문구", "Identidad del agente y redacción publicitaria", "Identité de l'agent et rédaction", "Agentenidentität und Texterstellung", "translation: managedUi.1a9f73c"),
 		entry("upstream.managedUi.ad28e9fd", "upstreamUI", "独立于站点品牌。助手名称同步用于界面文案和对话中的自我介绍；文案可使用", "Independent of site branding. Assistant name synchronization is used for interface copywriting and self-introduction in conversations; copywriting can be used", "獨立於站點品牌。助手名稱同步用於介面文案和對話中的自我介紹；文案可使用", "サイトブランドから独立。アシスタント名はインターフェース文案と会話での自己紹介に同期して使用されます。文案では使用できます", "사이트 브랜드와 독립적입니다. 어시스턴트 이름은 인터페이스 문구 및 대화 중 자기소개에 동기화되어 사용됩니다. 문구는 다음을 사용할 수 있습니다", "Independiente de la marca del sitio. La sincronización de nombres del asistente se utiliza para la redacción de interfaces y la autopresentación en conversaciones; se puede utilizar redacción publicitaria", "Indépendant de la marque du site. La synchronisation des noms de l'assistant est utilisée pour la rédaction de l'interface et l'auto-introduction dans les conversations ; la rédaction peut être utilisée", "Unabhängig vom Site-Branding. Die Synchronisierung des Namens des Assistenten wird zum Verfassen von Schnittstellentexten und zur Selbstvorstellung in Gesprächen verwendet. Copywriting kann verwendet werden", "translation: managedUi.ad28e9fd"),
+	}
+}
+
+func builtinEntryBatch42() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.60bd94f5", "upstreamUI", "引用名称，不修改工具权限。", "Reference name, does not modify tool permissions.", "引用名稱，不修改工具權限。", "名前を参照し、ツール権限は変更しません。", "이름을 참조하며, 도구 권한은 수정하지 않습니다.", "Nombre de referencia, no modifica los permisos de la herramienta.", "Nom de référence, ne modifie pas les autorisations de l'outil.", "Referenzname, ändert die Werkzeugberechtigungen nicht.", "translation: managedUi.60bd94f5"),
 		entry("upstream.managedUi.9e78c06", "upstreamUI", "Agent 形象", "Agent image", "Agent 形象", "Agent の外観", "Agent 이미지", "Imagen del agente", "Image de l'agent", "Agentenbild", "translation: managedUi.9e78c06"),
 		entry("upstream.managedUi.3a742f74", "upstreamUI", "默认动态球", "Default dynamic ball", "預設動態球", "デフォルトの動的ボール", "기본 동적 공", "Bola dinámica predeterminada", "Balle dynamique par défaut", "Standardmäßiger dynamischer Ball", "translation: managedUi.3a742f74"),
@@ -11174,11 +11197,6 @@ func builtinEntryBatch41() []Entry {
 		entry("upstream.managedUi.29b00c6f", "upstreamUI", "Cubism Web SDK 文档", "Cubism Web SDK Documentation", "Cubism Web SDK 文檔", "Cubism Web SDK ドキュメント", "Cubism Web SDK 문서", "Documentación del SDK web de cubismo", "Documentation du SDK Web Cubisme", "Cubism Web SDK-Dokumentation", "translation: managedUi.29b00c6f"),
 		entry("upstream.managedUi.2ce86a52", "upstreamUI", "下载前请确认素材授权；官方原始包需按上述要求整理为运行时 ZIP，不能直接整包导入。", "Please confirm the material authorization before downloading; the official original package must be organized into a runtime ZIP according to the above requirements and cannot be directly imported as a whole package.", "下載前請確認素材授權；官方原始包需依上述要求整理為運行時 ZIP，不能直接整包導入。", "ダウンロード前に素材のライセンスをご確認ください。公式のオリジナルパッケージは、上記の要件に従ってランタイム ZIP に整理する必要があり、パッケージ全体を直接インポートすることはできません。", "다운로드 전에 자재 라이선스를 확인하세요. 공식 원본 패키지는 위 요구 사항에 따라 런타임 ZIP으로 정리해야 하며, 패키지 전체를 직접 가져올 수 없습니다.", "Confirme la autorización del material antes de descargarlo; el paquete original oficial debe organizarse en un ZIP de tiempo de ejecución de acuerdo con los requisitos anteriores y no se puede importar directamente como un paquete completo.", "Veuillez confirmer l'autorisation matérielle avant de télécharger ; le package original officiel doit être organisé dans un ZIP d'exécution conformément aux exigences ci-dessus et ne peut pas être directement importé dans son ensemble.", "Bitte bestätigen Sie die Materialautorisierung vor dem Herunterladen. Das offizielle Originalpaket muss gemäß den oben genannten Anforderungen in einer Laufzeit-ZIP-Datei organisiert sein und kann nicht direkt als Gesamtpaket importiert werden.", "translation: managedUi.2ce86a52"),
 		entry("upstream.managedUi.44c5d0fc", "upstreamUI", "导入 Live2D 模型（最大 128 MiB）", "Import Live2D model (max 128 MiB)", "導入 Live2D 模型（最大 128 MiB）", "Live2D モデルをインポート（最大 128 MiB）", "Live2D 모델 가져오기 (최대 128 MiB)", "Importar modelo Live2D (máximo 128 MiB)", "Importer le modèle Live2D (max 128 Mo)", "Live2D-Modell importieren (max. 128 MiB)", "translation: managedUi.44c5d0fc"),
-	}
-}
-
-func builtinEntryBatch42() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.13c4cade", "upstreamUI", "移除模型引用", "Remove model reference", "移除模型引用", "モデル参照を削除", "모델 참조 제거", "Eliminar referencia de modelo", "Supprimer la référence du modèle", "Modellreferenz entfernen", "translation: managedUi.13c4cade"),
 		entry("upstream.managedUi.dd7b6913", "upstreamUI", "形象高度", "Image height", "形象高度", "キャラクターの高さ", "캐릭터 높이", "Altura de la imagen", "Hauteur de l'image", "Bildhöhe", "translation: managedUi.dd7b6913"),
 		entry("upstream.managedUi.6d4f802a", "upstreamUI", "Agent 形象预览", "Agent image preview", "Agent 形象預覽", "エージェントキャラクターのプレビュー", "에이전트 캐릭터 미리보기", "Vista previa de la imagen del agente", "Aperçu de l'image de l'agent", "Vorschau des Agentenbildes", "translation: managedUi.6d4f802a"),
@@ -11417,6 +11435,11 @@ func builtinEntryBatch42() []Entry {
 		entry("upstream.managedUi.9a97655f", "upstreamUI", "进程堆内存", "Process heap memory", "進程堆內存", "プロセスヒープメモリ", "프로세스 힙 메모리", "Memoria del montón de procesos", "Mémoire de tas de processus", "Heap-Speicher verarbeiten", "translation: managedUi.9a97655f"),
 		entry("upstream.managedUi.7d310a01", "upstreamUI", "数据磁盘", "Data Disk", "資料磁碟", "データディスク", "데이터 디스크", "Disco de datos", "Disque de données", "Datenträger", "translation: managedUi.7d310a01"),
 		entry("upstream.managedUi.dfec6c1d", "upstreamUI", "PostgreSQL 连接", "PostgreSQL connection", "PostgreSQL 連接", "PostgreSQL 接続", "PostgreSQL 연결", "Conexión PostgreSQL", "Connexion PostgreSQL", "PostgreSQL-Verbindung", "translation: managedUi.dfec6c1d"),
+	}
+}
+
+func builtinEntryBatch43() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.95578540", "upstreamUI", "数据库连接", "Database connection", "資料庫連接", "データベース接続", "데이터베이스 연결", "Conexión a base de datos", "Connexion à la base de données", "Datenbankverbindung", "translation: managedUi.95578540"),
 		entry("upstream.managedUi.d83ae294", "upstreamUI", "服务器与进程", "Server and Process", "伺服器與進程", "サーバーとプロセス", "서버 및 프로세스", "Servidor y Proceso", "Serveur et Processus", "Server und Prozess", "translation: managedUi.d83ae294"),
 		entry("upstream.managedUi.13c66cab", "upstreamUI", "主机", "Host", "主機", "ホスト", "호스트", "Anfitrión", "Hôte", "Gastgeber", "translation: managedUi.13c66cab"),
@@ -11435,11 +11458,6 @@ func builtinEntryBatch42() []Entry {
 		entry("upstream.managedUi.7572ed0e", "upstreamUI", "版本", "Version", "版本", "バージョン", "버전", "Versión", "Version", "Version", "translation: managedUi.7572ed0e"),
 		entry("upstream.managedUi.e68593e3", "upstreamUI", "缓存命中", "Cache hit", "快取命中", "キャッシュヒット", "캐시 히트", "Visita de caché", "Appel du cache", "Cache-Treffer", "translation: managedUi.e68593e3"),
 		entry("upstream.managedUi.e2611b21", "upstreamUI", "事务 / 回滚", "Transaction/Rollback", "事務 / 回滾", "トランザクション / ロールバック", "트랜잭션 / 롤백", "Transacción/Reversión", "Transaction/Annulation", "Transaktion/Rollback", "translation: managedUi.e2611b21"),
-	}
-}
-
-func builtinEntryBatch43() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.2f6af1c8", "upstreamUI", "临时文件 / 死锁", "Temporary file/deadlock", "暫存檔案 / 死鎖", "一時ファイル / デッドロック", "임시 파일 / 데드락", "Archivo temporal/punto muerto", "Fichier temporaire/impasse", "Temporäre Datei/Deadlock", "translation: managedUi.2f6af1c8"),
 		entry("upstream.managedUi.5b8fdf56", "upstreamUI", "PostgreSQL 指标", "PostgreSQL Metrics", "PostgreSQL 指標", "PostgreSQL 指標", "PostgreSQL 지표", "Métricas de PostgreSQL", "Métriques PostgreSQL", "PostgreSQL-Metriken", "translation: managedUi.5b8fdf56"),
 		entry("upstream.managedUi.40153d7d", "upstreamUI", "模式 / 版本", "Mode/Version", "模式 / 版本", "モード / バージョン", "모드 / 버전", "Modo/Versión", "Mode/Version", "Modus/Version", "translation: managedUi.40153d7d"),
@@ -11678,6 +11696,11 @@ func builtinEntryBatch43() []Entry {
 		entry("upstream.managedUi.eabc416d", "upstreamUI", "该渠道与账单日期的对账正在执行，请稍后刷新查看结果", "The reconciliation between this channel and the bill date is in progress. Please refresh later to view the results.", "該通路與帳單日期的對帳正在執行，請稍後刷新查看結果", "このチャネルと請求日付の照合を実行中です。後で更新して結果を確認してください", "이 채널과 청구 날짜의 대사를 진행 중입니다. 나중에 새로고침하여 결과를 확인하세요", "La conciliación entre este canal y la fecha de facturación está en curso. Actualice más tarde para ver los resultados.", "Le rapprochement entre ce canal et la date de facturation est en cours. Veuillez actualiser plus tard pour voir les résultats.", "Der Abgleich zwischen diesem Kanal und dem Rechnungsdatum ist in Bearbeitung. Bitte aktualisieren Sie später, um die Ergebnisse anzuzeigen.", "translation: managedUi.eabc416d"),
 		entry("upstream.managedUi.32e4ee9e", "upstreamUI", "对账完成，自动补发 {value1} 笔", "Reconciliation completed, automatic reissue of {value1} pen", "對帳完成，自動補發 {value1} 筆", "照合完了、自動的に {value1} 件を再発行しました", "대사 완료, 자동으로 {value1}건 재발급", "Conciliación completada, reemisión automática de {value1} bolígrafo", "Rapprochement terminé, réédition automatique du stylo {value1}", "Abstimmung abgeschlossen, automatische Neuausstellung des {value1}-Stifts", "translation: managedUi.32e4ee9e"),
 		entry("upstream.managedUi.9037186", "upstreamUI", "对账完成", "Reconciliation completed", "對帳完成", "照合完了", "대사 완료", "Conciliación completada", "Rapprochement terminé", "Abstimmung abgeschlossen", "translation: managedUi.9037186"),
+	}
+}
+
+func builtinEntryBatch44() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.833d6243", "upstreamUI", "执行对账失败", "Failed to perform reconciliation", "執行對帳失敗", "照合の実行に失敗しました", "대사 실행에 실패했습니다", "No se pudo realizar la conciliación", "Échec de la réconciliation", "Der Abgleich konnte nicht durchgeführt werden", "translation: managedUi.833d6243"),
 		entry("upstream.managedUi.d8a1e91d", "upstreamUI", "读取对账明细失败", "Failed to read reconciliation details", "讀取對帳明細失敗", "照合明細の読み込みに失敗しました", "대사 내역 읽기에 실패했습니다", "No se pudieron leer los detalles de la conciliación", "Échec de la lecture des détails du rapprochement", "Die Abgleichsdetails konnten nicht gelesen werden", "translation: managedUi.d8a1e91d"),
 		entry("upstream.managedUi.fd7a25a6", "upstreamUI", "可用", "Ready", "可用", "利用可能", "사용 가능", "Disponible", "Disponible", "Verfügbar", "translation: managedUi.fd7a25a6"),
@@ -11696,11 +11719,6 @@ func builtinEntryBatch43() []Entry {
 		entry("upstream.managedUi.ac4b36a1", "upstreamUI", "实收", "Actual receipt", "實收", "実収", "실수령", "Recibo real", "Reçu réel", "Tatsächlicher Erhalt", "translation: managedUi.ac4b36a1"),
 		entry("upstream.managedUi.b09aa020", "upstreamUI", "详情", "Details", "詳情", "詳細", "세부 정보", "Detalles", "Détails", "Details", "translation: managedUi.b09aa020"),
 		entry("upstream.managedUi.a302bd73", "upstreamUI", "同步状态", "Sync status", "同步狀態", "同期ステータス", "동기화 상태", "Estado de sincronización", "État de synchronisation", "Synchronisierungsstatus", "translation: managedUi.a302bd73"),
-	}
-}
-
-func builtinEntryBatch44() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.e4e4f801", "upstreamUI", "关闭", "Close", "關閉", "閉じる", "닫기", "Cerrar", "Fermer", "Schließen", "translation: managedUi.e4e4f801"),
 		entry("upstream.managedUi.c85a3bdd", "upstreamUI", "已完成", "Completed", "已完成", "完了", "완료", "Completado", "Terminé", "Abgeschlossen", "translation: managedUi.c85a3bdd"),
 		entry("upstream.managedUi.66dcc8f5", "upstreamUI", "执行中", "Running", "執行中", "実行中", "실행 중", "Corriendo", "Exécution en cours", "Wird ausgeführt", "translation: managedUi.66dcc8f5"),
@@ -11939,6 +11957,11 @@ func builtinEntryBatch44() []Entry {
 		entry("upstream.managedUi.6e971ec0", "upstreamUI", "邮件服务", "Email Service", "郵件服務", "メールサービス", "이메일 서비스", "Servicio de Correo", "Service de messagerie", "E-Mail-Dienst", "translation: managedUi.6e971ec0"),
 		entry("upstream.managedUi.ec2f664e", "upstreamUI", "先决定是否发送注册验证码，再配置 SMTP", "First decide whether to send a registration verification code, then configure SMTP", "先決定是否發送註冊驗證碼，再設定 SMTP", "まず登録確認コードを送信するかどうかを決定し、次に SMTP を設定します", "먼저 가입 인증 코드 발송 여부를 결정한 다음, SMTP를 구성합니다", "Primero decida si enviar un código de verificación de registro y luego configure SMTP", "Décidez d'abord d'envoyer ou non un code de vérification d'inscription, puis configurez SMTP", "Entscheiden Sie zuerst, ob ein Registrierungsbestätigungscode gesendet werden soll, und konfigurieren Sie dann SMTP", "translation: managedUi.ec2f664e"),
 		entry("upstream.managedUi.a22e2bc", "upstreamUI", "功能开放", "Feature Availability", "功能開放", "機能公開設定", "기능 개방", "Disponibilidad de funciones", "Disponibilité des fonctionnalités", "Funktionsverfügbarkeit", "translation: managedUi.a22e2bc"),
+	}
+}
+
+func builtinEntryBatch45() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.5e96b66b", "upstreamUI", "决定前台用户能看到和使用哪些功能", "Decide which features front-end users can see and use", "決定前台使用者可以看到和使用哪些功能", "フロントエンドのユーザーが表示および使用できる機能を決定します", "프론트엔드 사용자가 보고 사용할 수 있는 기능을 결정합니다", "Decida qué funciones pueden ver y usar los usuarios del frontend", "Décidez quelles fonctionnalités les utilisateurs du frontend peuvent voir et utiliser", "Legen Sie fest, welche Funktionen Frontend-Nutzer sehen und verwenden können", "translation: managedUi.5e96b66b"),
 		entry("upstream.managedUi.86d80556", "upstreamUI", "存储资源", "Storage Resources", "儲存資源", "ストレージリソース", "스토리지 리소스", "Recursos de almacenamiento", "Ressources de stockage", "Speicherressourcen", "translation: managedUi.86d80556"),
 		entry("upstream.managedUi.7a1dbcb2", "upstreamUI", "查看资源记录、容量分布与文件预览，可删除单个或批量资源", "View resource records, capacity distribution, and file previews; delete individual or batch resources", "查看資源記錄、容量分布與檔案預覽，可刪除單一或批次資源", "リソース記録、容量分布、ファイルプレビューを表示し、個別または一括でリソースを削除します", "리소스 기록, 용량 분포, 파일 미리보기를 확인하고 개별 또는 일괄 리소스를 삭제합니다", "Vea los registros de recursos, la distribución de capacidad y las vistas previas de archivos; elimine recursos individuales o por lotes", "Consultez les enregistrements de ressources, la distribution de capacité et les aperçus de fichiers ; supprimez des ressources individuelles ou groupées", "Zeigen Sie Ressourcenaufzeichnungen, Kapazitätsverteilung und Dateivorschauen an; löschen Sie einzelne oder mehrere Ressourcen", "translation: managedUi.7a1dbcb2"),
@@ -11957,11 +11980,6 @@ func builtinEntryBatch44() []Entry {
 		entry("upstream.managedUi.d9ce0658", "upstreamUI", "最多", "Most", "最多", "最大", "최대", "La mayoría", "Les plus", "Am meisten", "translation: managedUi.d9ce0658"),
 		entry("upstream.managedUi.554527b", "upstreamUI", "生成参数", "Generation Parameters", "生成參數", "生成パラメータ", "생성 파라미터", "Parámetros de generación", "Paramètres de génération", "Generierungsparameter", "translation: managedUi.554527b"),
 		entry("upstream.managedUi.828c8c50", "upstreamUI", "该类型暂无额外能力参数", "This type has no additional ability parameters.", "此型別暫無額外能力參數", "このタイプには追加の能力パラメータはありません", "이 유형에는 추가 기능 매개변수가 없습니다.", "Este tipo no tiene parámetros de habilidad adicionales.", "Ce type n'a pas de paramètres de capacité supplémentaires.", "Dieser Typ hat keine zusätzlichen Fähigkeitsparameter.", "translation: managedUi.828c8c50"),
-	}
-}
-
-func builtinEntryBatch45() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.4de0912a", "upstreamUI", "线路仍可按优先级和权重参与路由。", "Lines can still participate in routing according to priority and weight.", "線路仍可依優先權和權重參與路由。", "回線は引き続き優先度と重みに基づいてルーティングされます。", "회선은 여전히 우선순위와 가중치에 따라 라우팅에 참여합니다.", "Las líneas aún pueden participar en el enrutamiento según prioridad y peso.", "Les lignes peuvent toujours participer au routage en fonction de la priorité et du poids.", "Linien können weiterhin nach Priorität und Gewicht am Routing teilnehmen.", "translation: managedUi.4de0912a"),
 		entry("upstream.managedUi.7328eeb7", "upstreamUI", "当前能力没有需要设置的默认参数。", "There are no default parameters that need to be set for the current capability.", "目前能力沒有需要設定的預設參數。", "現在の機能には設定が必要なデフォルトパラメータはありません。", "현재 기능에는 설정해야 할 기본 매개변수가 없습니다.", "No hay parámetros predeterminados que deban configurarse para la capacidad actual.", "Aucun paramètre par défaut ne doit être défini pour la capacité actuelle.", "Es gibt keine Standardparameter, die für die aktuelle Funktion festgelegt werden müssen.", "translation: managedUi.7328eeb7"),
 		entry("upstream.managedUi.c67c5dc9", "upstreamUI", "留空时由创作端或线路默认值决定", "When left blank, it is determined by the authoring end or the line default value.", "留空時由創作端或線路預設值決定", "空欄の場合は、クリエイター側または回線のデフォルト値に従います", "비워 두면 제작 측 또는 회선 기본값에 따라 결정됩니다.", "Cuando se deja en blanco, está determinado por el final de la creación o el valor predeterminado de la línea.", "Lorsqu'il est laissé vide, il est déterminé par la fin de la création ou la valeur par défaut de la ligne.", "Wenn es leer bleibt, wird es durch den Standardwert für das Creative-Ende oder die Zeile bestimmt.", "translation: managedUi.c67c5dc9"),
@@ -12200,6 +12218,11 @@ func builtinEntryBatch45() []Entry {
 		entry("upstream.managedUi.b5714e13", "upstreamUI", "1 USD 兑换积分", "1 USD Redeem Points", "1 USD 兌換積分", "1 USD のポイント換算額", "1 USD 환산 포인트", "1 USD Canjear puntos", "1 USD Échanger des points", "1 USD Punkte einlösen", "translation: managedUi.b5714e13"),
 		entry("upstream.managedUi.960c523", "upstreamUI", "1 CNY 兑换积分", "1 CNY Redeem points", "1 CNY 兌換積分", "1 CNY のポイント換算額", "1 CNY 환산 포인트", "1 CNY Canjear puntos", "1 CNY Échanger des points", "1 CNY Punkte einlösen", "translation: managedUi.960c523"),
 		entry("upstream.managedUi.38daa036", "upstreamUI", "删除这条模型倍率", "Delete this model magnification", "刪除此模型倍率", "このモデル倍率を削除", "이 모델 배율 삭제", "Eliminar este modelo de ampliación", "Supprimer ce modèle grossissant", "Diese Modellvergrößerung löschen", "translation: managedUi.38daa036"),
+	}
+}
+
+func builtinEntryBatch46() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.1092d0ef", "upstreamUI", "添加模型倍率", "Add model magnification", "加入模型倍率", "モデル倍率を追加", "모델 배율 추가", "Agregar ampliación de modelo", "Ajouter un grossissement du modèle", "Modellvergrößerung hinzufügen", "translation: managedUi.1092d0ef"),
 		entry("upstream.managedUi.204ee717", "upstreamUI", "排序", "Sort", "排序", "並び替え", "정렬", "Ordenar", "Trier", "Sortieren", "translation: managedUi.204ee717"),
 		entry("upstream.managedUi.d567cf36", "upstreamUI", "已保存", "Saved", "已儲存", "保存済み", "저장됨", "Guardado", "Enregistré", "Gespeichert", "translation: managedUi.d567cf36"),
@@ -12218,11 +12241,6 @@ func builtinEntryBatch45() []Entry {
 		entry("upstream.managedUi.2bd1d2d2", "upstreamUI", "正在加载分类…", "Loading categories…", "正在載入分類…", "分類を読み込み中…", "분류 불러오는 중…", "Cargando categorías…", "Chargement des catégories…", "Kategorien werden geladen…", "translation: managedUi.2bd1d2d2"),
 		entry("upstream.managedUi.9a816580", "upstreamUI", "{value1} 个子分类", "{value1} Subcategory", "{value1} 個子分類", "{value1} 個のサブ分類", "하위 분류 {value1}개", "{value1} Subcategoría", "{value1} Sous-catégorie", "{value1} Unterkategorie", "translation: managedUi.9a816580"),
 		entry("upstream.managedUi.5023a8c4", "upstreamUI", "暂无子分类", "No subcategory yet", "暫無子分類", "サブ分類がありません", "하위 분류가 없습니다", "Aún no hay subcategoría", "Aucune sous-catégorie pour l'instant", "Noch keine Unterkategorie", "translation: managedUi.5023a8c4"),
-	}
-}
-
-func builtinEntryBatch46() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.347a3b4f", "upstreamUI", "已停用", "Disabled", "已停用", "無効", "비활성화됨", "Deshabilitado", "Désactivé", "Deaktiviert", "translation: managedUi.347a3b4f"),
 		entry("upstream.managedUi.9d99dfab", "upstreamUI", "在{value1}下新增子分类", "Add subcategory under {value1}", "在{value1}下新增子分類", "{value1} にサブ分類を追加", "{value1} 하위에 하위 분류 추가", "Agregar subcategoría en {value1}", "Ajouter une sous-catégorie sous {value1}", "Neue Unterkategorie unter {value1} hinzufügen", "translation: managedUi.9d99dfab"),
 		entry("upstream.managedUi.fde920f0", "upstreamUI", "新增子分类", "New subcategory", "新增子分類", "サブ分類を追加", "하위 분류 추가", "Nueva subcategoría", "Nouvelle sous-catégorie", "Neue Unterkategorie", "translation: managedUi.fde920f0"),
@@ -12461,6 +12479,11 @@ func builtinEntryBatch46() []Entry {
 		entry("upstream.managedUi.7ac546f5", "upstreamUI", "请填写撤销原因", "Please fill in the reason for cancellation", "請填寫撤銷原因", "取り消し理由を入力してください", "취소 사유를 입력해 주세요", "Por favor complete el motivo de la cancelación", "Veuillez renseigner le motif de l'annulation", "Bitte geben Sie den Grund für die Stornierung ein", "translation: managedUi.7ac546f5"),
 		entry("upstream.managedUi.3a6a35a7", "upstreamUI", "已撤销扩容", "Expansion canceled", "已撤銷擴容", "容量追加を取り消しました", "용량 증설을 취소했습니다", "Ampliación cancelada", "Extension annulée", "Erweiterung abgebrochen", "translation: managedUi.3a6a35a7"),
 		entry("upstream.managedUi.b1528d03", "upstreamUI", "基础", "Basics", "基礎", "基本", "기본", "Conceptos básicos", "Les bases", "Grundlagen", "translation: managedUi.b1528d03"),
+	}
+}
+
+func builtinEntryBatch47() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.2e0b6cea", "upstreamUI", " + 扩容 {value1}", "+ expansion {value1}", "+ 擴容 {value1}", " + 容量追加 {value1}", " + 증설 {value1}", "+ expansión {value1}", "+ extension {value1}", "+ Erweiterung {value1}", "translation: managedUi.2e0b6cea"),
 		entry("upstream.managedUi.8fef10bd", "upstreamUI", "容量（GB）", "Capacity (GB)", "容量（GB）", "容量（GB）", "용량(GB)", "Capacidad (GB)", "Capacité (Go)", "Kapazität (GB)", "translation: managedUi.8fef10bd"),
 		entry("upstream.managedUi.2c65ae41", "upstreamUI", "有效天数", "Valid days", "有效天數", "有効日数", "유효 기간(일)", "Días válidos", "Jours valides", "Gültige Tage", "translation: managedUi.2c65ae41"),
@@ -12479,11 +12502,6 @@ func builtinEntryBatch46() []Entry {
 		entry("upstream.managedUi.2220d1f2", "upstreamUI", "近 24 小时 P95 耗时：", "P95 elapsed time in the past 24 hours:", "近 24 小時 P95 耗時：", "過去 24 時間の P95 応答時間：", "지난 24시간 P95 응답 시간:", "P95 tiempo transcurrido en las últimas 24 horas:", "P95 Temps écoulé au cours des dernières 24 heures :", "P95 verstrichene Zeit in den letzten 24 Stunden:", "translation: managedUi.2220d1f2"),
 		entry("upstream.managedUi.48f19410", "upstreamUI", "最近失败：", "Recent failures:", "最近失敗：", "最近の失敗：", "최근 실패:", "Fallos recientes:", "Échecs récents :", "Letzte Fehler:", "translation: managedUi.48f19410"),
 		entry("upstream.managedUi.5bdb2967", "upstreamUI", "只统计模型生成请求；方块从左到右为最近 10 次，最右为最新。", "Only counts model generation requests; the boxes from left to right are the last 10 times, and the rightmost is the latest.", "只統計模型產生請求；方塊由左至右為最近 10 次，最右為最新。", "モデル生成リクエストのみを集計します。マスは左から右へ直近 10 回分で、右端が最新です。", "모델 생성 요청만 집계합니다. 사각형은 왼쪽부터 오른쪽으로 최근 10회이며, 가장 오른쪽이 최신입니다.", "Solo cuenta las solicitudes de generación de modelos; los cuadros de izquierda a derecha son las últimas 10 veces y el de la derecha es el último.", "Ne compte que les requêtes de génération de modèle ; les cases de gauche à droite correspondent aux 10 dernières fois et la case la plus à droite est la dernière.", "Zählt nur Modellgenerierungsanfragen; Die Kästchen von links nach rechts sind die letzten 10 Mal, und ganz rechts ist das Neueste.", "translation: managedUi.5bdb2967"),
-	}
-}
-
-func builtinEntryBatch47() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.aecf22f7", "upstreamUI", "近 24 小时成功率 {value1}，共 {value2} 次调用", "Success rate in the past 24 hours {value1}, a total of {value2} calls", "近 24 小時成功率 {value1}，共 {value2} 次調用", "過去 24 時間の成功率 {value1}、合計 {value2} 回の呼び出し", "지난 24시간 성공률 {value1}, 총 {value2}회 호출", "Tasa de éxito en las últimas 24 horas {value1}, un total de {value2} llamadas", "Taux de réussite au cours des dernières 24 heures {value1}, un total de {value2} appels", "Erfolgsquote in den letzten 24 Stunden {value1}, insgesamt {value2} Anrufe", "translation: managedUi.aecf22f7"),
 		entry("upstream.managedUi.85b9fa34", "upstreamUI", "24h 无调用", "24h no call", "24h 無調用", "24 時間呼び出しなし", "24시간 호출 없음", "24h sin llamada", "24h sans appel", "24h kein Anruf", "translation: managedUi.85b9fa34"),
 		entry("upstream.managedUi.b099fd84", "upstreamUI", "{value1} 次", "{value1} times", "{value1} 次", "{value1} 回", "{value1}회", "{value1} veces", "{value1} fois", "{value1} Mal", "translation: managedUi.b099fd84"),
@@ -12722,6 +12740,11 @@ func builtinEntryBatch47() []Entry {
 		entry("upstream.managedUi.f199f54e", "upstreamUI", "已关闭", "Closed", "已關閉", "オフ", "비활성화됨", "Cerrado", "Fermé", "Geschlossen", "translation: managedUi.f199f54e"),
 		entry("upstream.managedUi.d0e2741", "upstreamUI", "未开启，", "Not turned on,", "未開啟，", "未開放、", "활성화되지 않음, ", "No encendido,", "Non allumé,", "Nicht eingeschaltet,", "translation: managedUi.d0e2741"),
 		entry("upstream.managedUi.793e142e", "upstreamUI", "{value1}，切换后立即保存", "{value1}, save immediately after switching", "{value1}，切換後立即儲存", "{value1}、切り替え後に即時保存", "{value1}, 전환 후 즉시 저장", "{value1}, guardar inmediatamente después de cambiar", "{value1}, enregistrez immédiatement après le changement", "{value1}, sofort nach dem Umschalten speichern", "translation: managedUi.793e142e"),
+	}
+}
+
+func builtinEntryBatch48() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.26da432d", "upstreamUI", "模型来源", "Model source", "模型來源", "モデルソース", "모델 소스", "Fuente del modelo", "Source du modèle", "Modellquelle", "translation: managedUi.26da432d"),
 		entry("upstream.managedUi.81049e23", "upstreamUI", "所有模型选择器", "All model selectors", "所有模型選擇器", "すべてのモデル選択ツール", "모든 모델 선택기", "Todos los selectores de modelos", "Tous les sélecteurs de modèles", "Alle Modellauswahlen", "translation: managedUi.81049e23"),
 		entry("upstream.managedUi.18599b7a", "upstreamUI", "用户只看到前台模型目录中整理过的模型。", "Users only see the models organized in the front-end model directory.", "使用者只看到前台模型目錄中整理過的模型。", "ユーザーはフロントエンドのモデルディレクトリに整理されたモデルのみを表示します。", "사용자는 프론트엔드 모델 디렉터리에 정리된 모델만 볼 수 있습니다.", "El usuario solo ve los modelos organizados en el directorio de modelos del front-end.", "L'utilisateur ne voit que les modèles organisés dans le répertoire des modèles front-end.", "Benutzer sehen nur die im Front-End-Modellverzeichnis organisierten Modelle.", "translation: managedUi.18599b7a"),
@@ -12740,11 +12763,6 @@ func builtinEntryBatch47() []Entry {
 		entry("upstream.managedUi.808f9054", "upstreamUI", "按新协议核对能力参数与价格档，不兼容时整批不保存。", "Check the capability parameters and price files according to the new agreement. If they are incompatible, the entire batch will not be saved.", "依新協議核對能力參數與價格檔，不相容時整批不保存。", "新しいプロトコルに従って機能パラメータと価格帯を確認し、互換性がない場合はバッチ全体を保存しません。", "새 프로토콜에 따라 기능 매개변수와 가격 등급을 확인하고, 호환되지 않으면 배치 전체를 저장하지 않습니다.", "Consultar los parámetros de capacidad y ficheros de precios según el nuevo acuerdo. Si son incompatibles, no se guardará todo el lote.", "Vérifiez les paramètres de capacité et les fichiers de prix conformément au nouvel accord. S'ils sont incompatibles, l'intégralité du lot ne sera pas sauvegardée.", "Überprüfen Sie die Leistungsparameter und Preisdateien gemäß der neuen Vereinbarung. Wenn sie nicht kompatibel sind, wird der gesamte Stapel nicht gespeichert.", "translation: managedUi.808f9054"),
 		entry("upstream.managedUi.39d8852d", "upstreamUI", "读取常驻通知列表失败", "Failed to read resident notification list", "讀取常駐通知清單失敗", "常駐通知リストの読み込みに失敗しました", "상시 알림 목록을 읽지 못했습니다.", "No se pudo leer la lista de notificaciones de residentes", "Échec de la lecture de la liste de notification des résidents", "Die Bewohnerbenachrichtigungsliste konnte nicht gelesen werden", "translation: managedUi.39d8852d"),
 		entry("upstream.managedUi.beea6f83", "upstreamUI", "放弃未保存的修改？", "Discard unsaved changes?", "放棄未保存的修改？", "保存されていない変更を破棄しますか？", "저장되지 않은 변경 사항을 버리시겠습니까?", "¿Descartar los cambios no guardados?", "Supprimer les modifications non enregistrées ?", "Nicht gespeicherte Änderungen verwerfen?", "translation: managedUi.beea6f83"),
-	}
-}
-
-func builtinEntryBatch48() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.16f2c354", "upstreamUI", "关闭后本次编辑的内容不会保留。", "The edited content will not be retained after closing.", "關閉後本次編輯的內容不會保留。", "閉じると今回編集した内容は保持されません。", "닫으면 이번에 편집한 내용은 유지되지 않습니다.", "El contenido editado no se conservará después del cierre.", "Le contenu modifié ne sera pas conservé après la fermeture.", "Der bearbeitete Inhalt bleibt nach dem Schließen nicht erhalten.", "translation: managedUi.16f2c354"),
 		entry("upstream.managedUi.2c45701b", "upstreamUI", "放弃修改", "Discard Modifications", "放棄修改", "修正を破棄", "수정 취소", "Descartar modificaciones", "Supprimer les modifications", "Änderungen verwerfen", "translation: managedUi.2c45701b"),
 		entry("upstream.managedUi.bf9741c4", "upstreamUI", "继续编辑", "Continue editing", "繼續編輯", "編集を続ける", "계속 편집", "Seguir editando", "Continuer l'édition", "Weiter bearbeiten", "translation: managedUi.bf9741c4"),
@@ -12983,6 +13001,11 @@ func builtinEntryBatch48() []Entry {
 		entry("upstream.managedUi.a0240062", "upstreamUI", "默认计费倍率", "Default billing rate", "預設計費倍率", "デフォルトの請求倍率", "기본 청구 배율", "Tasa de facturación predeterminada", "Taux de facturation par défaut", "Standard-Abrechnungssatz", "translation: managedUi.a0240062"),
 		entry("upstream.managedUi.f687ffb1", "upstreamUI", "模型独立倍率", "Model independent magnification", "模型獨立倍率", "モデル別倍率", "모델별 배율", "Modelo de aumento independiente", "Grossissement indépendant du modèle", "Modellunabhängige Vergrößerung", "translation: managedUi.f687ffb1"),
 		entry("upstream.managedUi.ae3c9e46", "upstreamUI", "仅为需要覆盖默认倍率的模型添加规则。", "Add rules only for models that need to override the default magnification.", "僅為需要覆蓋預設倍率的模型新增規則。", "デフォルト倍率を上書きする必要があるモデルのみルールを追加してください。", "기본 배율을 재정의해야 하는 모델에만 규칙을 추가하세요.", "Agregue reglas solo para los modelos que necesitan anular la ampliación predeterminada.", "Ajoutez des règles uniquement pour les modèles qui doivent remplacer le grossissement par défaut.", "Fügen Sie Regeln nur für Modelle hinzu, die die Standardvergrößerung überschreiben müssen.", "translation: managedUi.ae3c9e46"),
+	}
+}
+
+func builtinEntryBatch49() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.5f07a683", "upstreamUI", "添加模型", "Add model", "新增模型", "モデルを追加", "모델 추가", "Agregar modelo", "Ajouter un modèle", "Modell hinzufügen", "translation: managedUi.5f07a683"),
 		entry("upstream.managedUi.603095cd", "upstreamUI", "模型标识", "Model identification", "模型標識", "モデル識別子", "모델 식별자", "Identificación del modelo", "Identification du modèle", "Modellidentifikation", "translation: managedUi.603095cd"),
 		entry("upstream.managedUi.1ddb0a0c", "upstreamUI", "倍率", "Magnification", "倍率", "倍率", "배율", "Ampliación", "Grossissement", "Vergrößerung", "translation: managedUi.1ddb0a0c"),
@@ -13001,11 +13024,6 @@ func builtinEntryBatch48() []Entry {
 		entry("upstream.managedUi.30a6d7ab", "upstreamUI", "搜索用户名、显示名称或邮箱", "Search username, display name or email", "搜尋使用者名稱、顯示名稱或郵箱", "ユーザー名、表示名、メールアドレスを検索", "사용자 이름, 표시 이름 또는 이메일 검색", "Buscar nombre de usuario, nombre para mostrar o correo electrónico", "Rechercher un nom d'utilisateur, un nom d'affichage ou une adresse e-mail", "Suchen Sie nach Benutzername, Anzeigename oder E-Mail", "translation: managedUi.30a6d7ab"),
 		entry("upstream.managedUi.12a8e02b", "upstreamUI", "积分变化", "Points changes", "積分變化", "クレジット変動", "크레딧 변동", "Cambios de puntos", "Modifications des points", "Punkteänderungen", "translation: managedUi.12a8e02b"),
 		entry("upstream.managedUi.74e79473", "upstreamUI", "例如 10 或 -2", "e.g. 10 or -2", "例如 10 或 -2", "例: 10 または -2", "예: 10 또는 -2", "p.ej. 10 o -2", "par ex. 10 ou -2", "z.B. 10 oder -2", "translation: managedUi.74e79473"),
-	}
-}
-
-func builtinEntryBatch49() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.2a7ce224", "upstreamUI", "调整原因", "Reason for adjustment", "調整原因", "調整理由", "조정 사유", "Motivo del ajuste", "Raison de l'ajustement", "Grund für die Anpassung", "translation: managedUi.2a7ce224"),
 		entry("upstream.managedUi.5227123b", "upstreamUI", "例如：工单 YC-20260828，补偿失败任务费用", "For example: work order YC-20260828, compensation for failed task costs", "例如：工單 YC-20260828，補償失敗任務費用", "例: チケット YC-20260828、失敗タスク費用の補償", "예: 티켓 YC-20260828, 실패한 작업 비용 보상", "Por ejemplo: orden de trabajo YC-20260828, compensación por costos de tareas fallidas", "Par exemple : bon de travail YC-20260828, compensation pour les coûts de tâches échouées", "Zum Beispiel: Arbeitsauftrag YC-20260828, Entschädigung für fehlgeschlagene Aufgabenkosten", "translation: managedUi.5227123b"),
 		entry("upstream.managedUi.45ec7e70", "upstreamUI", "确认扣减用户积分", "Confirm user points deduction", "確認扣減用戶積分", "ユーザークレジットの減算を確認", "사용자 크레딧 차감 확인", "Confirmar la deducción de puntos de usuario", "Confirmer la déduction des points utilisateur", "Bestätigen Sie den Abzug der Benutzerpunkte", "translation: managedUi.45ec7e70"),
@@ -13244,6 +13262,11 @@ func builtinEntryBatch49() []Entry {
 		entry("upstream.managedUi.47711d52", "upstreamUI", "核销 {value1}", "Write-off {value1}", "核銷 {value1}", "利用済 {value1}", "사용 완료 {value1}", "Cancelación {value1}", "Radiation {value1}", "Abschreibung {value1}", "translation: managedUi.47711d52"),
 		entry("upstream.managedUi.15076bfc", "upstreamUI", "过期 {value1}", "Expired {value1}", "過期 {value1}", "期限切れ {value1}", "만료됨 {value1}", "Caducado {value1}", "Expiré {value1}", "Abgelaufen {value1}", "translation: managedUi.15076bfc"),
 		entry("upstream.managedUi.cc4fd679", "upstreamUI", "禁用 {value1}", "Disable {value1}", "禁用 {value1}", "無効 {value1}", "비활성화됨 {value1}", "Desactivar {value1}", "Désactiver {value1}", "{value1} deaktivieren", "translation: managedUi.cc4fd679"),
+	}
+}
+
+func builtinEntryBatch50() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.dfbabdc1", "upstreamUI", "全部兑换码已复制", "All redemption codes have been copied", "全部兌換碼已複製", "すべての引き換えコードをコピーしました", "모든 교환 코드가 복사되었습니다", "Se han copiado todos los códigos de canje", "Tous les codes de remboursement ont été copiés", "Alle Einlösecodes wurden kopiert", "translation: managedUi.dfbabdc1"),
 		entry("upstream.managedUi.e62085cc", "upstreamUI", "复制失败，请使用下载 TXT 保存兑换码", "Failed to copy, please use download TXT to save the redemption code", "複製失敗，請使用下載 TXT 儲存兌換碼", "コピーに失敗しました。TXT をダウンロードして引き換えコードを保存してください", "복사 실패, TXT 다운로드를 사용하여 교환 코드를 저장하세요", "No se pudo copiar, use la descarga TXT para guardar el código de canje", "Échec de la copie, veuillez utiliser le téléchargement TXT pour enregistrer le code d'échange", "Kopieren fehlgeschlagen. Bitte speichern Sie den Einlösecode mit „Download TXT“.", "translation: managedUi.e62085cc"),
 		entry("upstream.managedUi.23d58683", "upstreamUI", "已生成 {value1} 个兑换码", "{value1} redemption codes have been generated", "已產生 {value1} 個兌換碼", "{value1} 件の引き換えコードを生成しました", "{value1}개의 교환 코드가 생성되었습니다", "Se han generado {value1} códigos de canje", "{value1} des codes de remboursement ont été générés", "{value1} Einlösungscodes wurden generiert", "translation: managedUi.23d58683"),
@@ -13262,11 +13285,6 @@ func builtinEntryBatch49() []Entry {
 		entry("upstream.managedUi.c0f52e49", "upstreamUI", "复制兑换码", "Copy redemption code", "複製兌換碼", "引き換えコードをコピー", "교환 코드 복사", "Copiar código de canje", "Copier le code de remboursement", "Einlösecode kopieren", "translation: managedUi.c0f52e49"),
 		entry("upstream.managedUi.c6373dfb", "upstreamUI", "禁用尾号 {value1} 的兑换码？", "Disable redemption codes ending in {value1}?", "禁用尾號 {value1} 的兌換碼？", "下 4 桁が {value1} の引き換えコードを無効にしますか？", "끝자리가 {value1}인 교환 코드를 비활성화하시겠습니까?", "¿Desactivar los códigos de canje que terminan en {value1}?", "Désactiver les codes d'échange se terminant par {value1} ?", "Einlösecodes deaktivieren, die auf {value1} enden?", "translation: managedUi.c6373dfb"),
 		entry("upstream.managedUi.78e1a04d", "upstreamUI", "确认禁用", "Confirm disable", "確認禁用", "無効化を確認", "비활성화 확인", "Confirmar deshabilitar", "Confirmer la désactivation", "Bestätigen Sie die Deaktivierung", "translation: managedUi.78e1a04d"),
-	}
-}
-
-func builtinEntryBatch50() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.eacf19cb", "upstreamUI", "禁用兑换码", "Disable redemption code", "禁用兌換碼", "引換コードを無効化", "교환 코드 비활성화", "Desactivar código de canje", "Désactiver le code de remboursement", "Einlösecode deaktivieren", "translation: managedUi.eacf19cb"),
 		entry("upstream.managedUi.965ff03b", "upstreamUI", "兑换码明细 · {value1}", "Redemption code details · {value1}", "兌換碼明細 · {value1}", "引換コード詳細 · {value1}", "교환 코드 상세 · {value1}", "Detalles del código de canje · {value1}", "Détails du code de remboursement · {value1}", "Details zum Einlösungscode · {value1}", "translation: managedUi.965ff03b"),
 		entry("upstream.managedUi.f719ad58", "upstreamUI", "兑换码明细", "Redemption code details", "兌換碼明細", "引換コード詳細", "교환 코드 상세", "Detalles del código de canje", "Détails du code de remboursement", "Details zum Einlösungscode", "translation: managedUi.f719ad58"),
@@ -13505,6 +13523,11 @@ func builtinEntryBatch50() []Entry {
 		entry("upstream.managedUi.be29bbf5", "upstreamUI", "已导入 {value1} 个模型，新增模型仍需配置价格后启用", "{value1} models have been imported. New models still need to be configured with a price before being enabled.", "已匯入 {value1} 個模型，新增模型仍需配置價格後啟用", "{value1} 個のモデルをインポートしました。新規モデルは有効化前に価格設定が必要です", "모델 {value1}개를 가져왔습니다. 신규 모델은 활성화 전에 가격을 설정해야 합니다", "{value1}. Los nuevos modelos aún deben configurarse con un precio antes de habilitarse.", "{value1} ont été importés. Les nouveaux modèles doivent encore être configurés avec un prix avant d'être activés.", "{value1} Modelle wurden importiert. Neue Modelle müssen vor der Aktivierung noch mit einem Preis konfiguriert werden.", "translation: managedUi.be29bbf5"),
 		entry("upstream.managedUi.4afc9012", "upstreamUI", "所选模型均已存在，没有新增模型", "All selected models already exist, no new models are added", "所選模型皆已存在，沒有新增模型", "選択されたモデルはすべて既存のもので、新規追加はありません", "선택한 모델이 모두 이미 존재하여 신규 추가된 모델이 없습니다", "Todos los modelos seleccionados ya existen, no se agregan nuevos modelos", "Tous les modèles sélectionnés existent déjà, aucun nouveau modèle n'est ajouté", "Alle ausgewählten Modelle sind bereits vorhanden, es werden keine neuen Modelle hinzugefügt", "translation: managedUi.4afc9012"),
 		entry("upstream.managedUi.f0a0cbed", "upstreamUI", "导入模型失败", "Failed to import model", "導入模型失敗", "モデルのインポートに失敗しました", "모델 가져오기 실패", "No se pudo importar el modelo", "Échec de l'importation du modèle", "Modell konnte nicht importiert werden", "translation: managedUi.f0a0cbed"),
+	}
+}
+
+func builtinEntryBatch51() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.475eee22", "upstreamUI", "模型已删除", "Model has been deleted", "模型已刪除", "モデルを削除しました", "모델이 삭제되었습니다", "El modelo ha sido eliminado", "Modèle supprimé", "Modell gelöscht", "translation: managedUi.475eee22"),
 		entry("upstream.managedUi.d721e2f6", "upstreamUI", "删除模型失败", "Failed to delete model", "刪除模型失敗", "モデルの削除に失敗しました", "모델 삭제 실패", "No se pudo eliminar el modelo", "Échec de la suppression du modèle", "Modell konnte nicht gelöscht werden", "translation: managedUi.d721e2f6"),
 		entry("upstream.managedUi.f2ede839", "upstreamUI", "模型已启用", "Model is enabled", "模型已啟用", "モデルを有効化しました", "모델이 활성화되었습니다", "El modelo está habilitado", "Le modèle est activé", "Modell ist aktiviert", "translation: managedUi.f2ede839"),
@@ -13523,11 +13546,6 @@ func builtinEntryBatch50() []Entry {
 		entry("upstream.managedUi.4526e0b0", "upstreamUI", "上游：", "Upstream:", "上游：", "上流：", "업스트림:", "Aguas arriba:", "En amont :", "Upstream:", "translation: managedUi.4526e0b0"),
 		entry("upstream.managedUi.f9c325b0", "upstreamUI", "待配置", "To be configured", "待配置", "未設定", "구성 필요", "Pendiente", "À configurer", "Noch einzurichten", "translation: managedUi.f9c325b0"),
 		entry("upstream.managedUi.5aeaf0a7", "upstreamUI", "启用", "Enable", "啟用", "有効化", "활성화", "Habilitar", "Activer", "Ein", "translation: managedUi.5aeaf0a7"),
-	}
-}
-
-func builtinEntryBatch51() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.c4663f0c", "upstreamUI", "停用", "Deactivated", "停用", "無効化", "비활성화", "Deshabilitar", "Désactiver", "Aus", "translation: managedUi.c4663f0c"),
 		entry("upstream.managedUi.d9fc0d21", "upstreamUI", "编辑", "Edit", "編輯", "編集", "편집", "Editar", "Modifier", "Bearbeiten", "translation: managedUi.d9fc0d21"),
 		entry("upstream.managedUi.3d90fc1f", "upstreamUI", "复制模型", "Copy model", "複製模型", "モデルをコピー", "모델 복사", "Copiar modelo", "Copier le modèle", "Modell kopieren", "translation: managedUi.3d90fc1f"),
@@ -13766,6 +13784,11 @@ func builtinEntryBatch51() []Entry {
 		entry("upstream.managedUi.66f1c746", "upstreamUI", "输入关键词后按回车", "Enter the keyword and press Enter", "輸入關鍵字後按回車", "キーワードを入力してEnterキーを押してください", "키워드를 입력하고 Enter 키를 누르세요", "Ingrese la palabra clave y presione Enter", "Entrez le mot-clé et appuyez sur Entrée", "Geben Sie das Schlüsselwort ein und drücken Sie die Eingabetaste", "translation: managedUi.66f1c746"),
 		entry("upstream.managedUi.54596d16", "upstreamUI", "展示入口", "Display entrance", "展示入口", "表示入口", "표시 입구", "Entrada de visualización", "Afficher l'entrée", "Eingang anzeigen", "translation: managedUi.54596d16"),
 		entry("upstream.managedUi.c5994a31", "upstreamUI", "创作工作台", "Creation Workbench", "創作工作台", "創作ワークベンチ", "크리에이티브 스튜디오", "Estudio Creativo", "Studio de création", "Kreativstudio", "translation: managedUi.c5994a31"),
+	}
+}
+
+func builtinEntryBatch52() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.9cf44cde", "upstreamUI", "推荐排序", "Recommended sorting", "推薦排序", "おすすめ順", "추천 정렬", "Orden de recomendación", "Tri recommandé", "Empfohlene Sortierung", "translation: managedUi.9cf44cde"),
 		entry("upstream.managedUi.6d2b905", "upstreamUI", "推荐工具", "Recommended Tools", "推薦工具", "おすすめツール", "추천 도구", "Herramientas recomendadas", "Outils recommandés", "Empfohlene Werkzeuge", "translation: managedUi.6d2b905"),
 		entry("upstream.managedUi.da6d6461", "upstreamUI", "结果示例", "Example results", "結果範例", "結果例", "결과 예시", "Ejemplos de resultados", "Exemples de résultats", "Beispielergebnisse", "translation: managedUi.da6d6461"),
@@ -13784,11 +13807,6 @@ func builtinEntryBatch51() []Entry {
 		entry("upstream.managedUi.9acd537b", "upstreamUI", "一句话说明", "One sentence explanation", "一句話說明", "一言で説明", "한 문장 설명", "Descripción en una frase", "Explication en une phrase", "Erklärung in einem Satz", "translation: managedUi.9acd537b"),
 		entry("upstream.managedUi.1d31aecc", "upstreamUI", "预设 {value1} 提示词", "Default {value1} Prompt word", "預設 {value1} 提示詞", "プリセット {value1} プロンプト", "사전 설정 {value1} 프롬프트", "Prompt del ajuste preestablecido {value1}", "Par défaut {value1} Mot d'invite", "Standard {value1} Aufforderungswort", "translation: managedUi.1d31aecc"),
 		entry("upstream.managedUi.df68eefe", "upstreamUI", "提示词模板", "Prompt word template", "提示詞模板", "プロンプトテンプレート", "프롬프트 템플릿", "Plantilla de Word rápida", "Modèle de prompt", "Prompt-Vorlage", "translation: managedUi.df68eefe"),
-	}
-}
-
-func builtinEntryBatch52() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.34c0bb4", "upstreamUI", "启用预设 {value1}", "Enable preset {value1}", "啟用預設 {value1}", "プリセット {value1} を有効化", "사전 설정 {value1} 활성화", "Activar ajuste preestablecido {value1}", "Activer le préréglage {value1}", "Voreinstellung {value1} aktivieren", "translation: managedUi.34c0bb4"),
 		entry("upstream.managedUi.9cffa79e", "upstreamUI", "放弃用户修改？", "Abandon user modification?", "放棄用戶修改？", "ユーザーの変更を破棄しますか？", "사용자 수정을 취소하시겠습니까?", "¿Descartar los cambios del usuario?", "Abandonner la modification de l'utilisateur ?", "Benutzeränderung abbrechen?", "translation: managedUi.9cffa79e"),
 		entry("upstream.managedUi.543e2f2e", "upstreamUI", "尚未保存的账号、角色或状态修改将丢失。", "Unsaved account, role or status modifications will be lost.", "尚未儲存的帳號、角色或狀態修改將會遺失。", "保存されていないアカウント、ロール、ステータスの変更は失われます。", "저장되지 않은 계정, 역할 또는 상태 수정 내용은 손실됩니다.", "Se perderán los cambios no guardados en la cuenta, el rol o el estado.", "Les modifications de compte, de rôle ou de statut non enregistrées seront perdues.", "Nicht gespeicherte Konto-, Rollen- oder Statusänderungen gehen verloren.", "translation: managedUi.543e2f2e"),
@@ -14027,6 +14045,11 @@ func builtinEntryBatch52() []Entry {
 		entry("upstream.managedUi.1690e992", "upstreamUI", "归档", "Archive", "歸檔", "アーカイブ", "보관", "Archivo", "Archives", "Archiv", "translation: managedUi.1690e992"),
 		entry("upstream.managedUi.b56bd3a3", "upstreamUI", "取消", "Cancel", "取消", "キャンセル", "취소", "Cancelar", "Annuler", "Abbrechen", "translation: managedUi.b56bd3a3"),
 		entry("upstream.managedUi.22f138fc", "upstreamUI", "用户反馈收件箱", "User feedback inbox", "用戶回饋收件匣", "ユーザーフィードバック受信トレイ", "사용자 피드백 받은 편지함", "Bandeja de entrada de comentarios de los usuarios", "Boîte de réception des commentaires des utilisateurs", "Benutzer-Feedback-Posteingang", "translation: managedUi.22f138fc"),
+	}
+}
+
+func builtinEntryBatch53() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.2b365478", "upstreamUI", "集中查阅全站用户提交的 Bug 缺陷、功能提议与体验建议，支持收件箱式答复与历史归档管理", "Centralized review of bug reports, feature requests, and experience feedback submitted by users across the platform, with inbox-style replies and archived history management.", "集中檢視全站使用者提交的 Bug 缺陷、功能提議與體驗建議，支援收件匣式回覆與歷史封存管理。", "サイト全体のユーザーから寄せられたバグ報告・機能提案・体験フィードバックを一元的に確認でき、受信トレイ形式の返信や履歴アーカイブ管理に対応します。", "사이트 전체 사용자가 제출한 버그, 기능 제안, 사용성 개선 의견을 한곳에서 확인하고 받은 편지함 형식의 답변과 기록 보관을 관리할 수 있습니다.", "Consulta centralizada de los errores, propuestas de funciones y comentarios de experiencia enviados por los usuarios de toda la plataforma, con respuestas tipo bandeja de entrada y gestión del historial archivado.", "Consultez au même endroit les bugs, propositions de fonctionnalités et retours d'expérience soumis par les utilisateurs de toute la plateforme, avec réponses en mode boîte de réception et gestion des archives historiques.", "Zentrale Übersicht über plattformweit von Nutzern eingereichte Fehler, Funktionsvorschläge und Verbesserungsvorschläge – mit posteingangsartigen Antworten und Verwaltung des Archivverlaufs.", "translation: managedUi.2b365478"),
 		entry("upstream.managedUi.3d4d0c06", "upstreamUI", "当前列表数", "Current list number", "目前列表數", "現在のリスト件数", "현재 목록 수", "Número de lista actual", "Numéro de liste actuel", "Aktuelle Listennummer", "translation: managedUi.3d4d0c06"),
 		entry("upstream.managedUi.967f8e6e", "upstreamUI", "待处理", "Pending", "待處理", "保留中", "대기 중", "Pendiente", "En attente", "Ausstehend", "translation: managedUi.967f8e6e"),
@@ -14045,11 +14068,6 @@ func builtinEntryBatch52() []Entry {
 		entry("upstream.managedUi.90e6fad3", "upstreamUI", "已解决", "Resolved", "已解決", "解決済み", "해결됨", "Resuelto", "Résolu", "Behoben", "translation: managedUi.90e6fad3"),
 		entry("upstream.managedUi.5fb1a7dd", "upstreamUI", "已关闭", "Closed", "已關閉", "クローズ済み", "종료됨", "Cerrado", "Fermé", "Geschlossen", "translation: managedUi.5fb1a7dd"),
 		entry("upstream.managedUi.4d118ef6", "upstreamUI", "查询", "Query", "查詢", "照会", "문의", "Consulta", "Requête", "Abfrage", "translation: managedUi.4d118ef6"),
-	}
-}
-
-func builtinEntryBatch53() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.856cf42", "upstreamUI", "刷新", "Refresh", "重新整理", "更新", "새로고침", "Actualizar", "Actualiser", "Aktualisieren", "translation: managedUi.856cf42"),
 		entry("upstream.managedUi.8174c8b6", "upstreamUI", "反馈详情与处理回复", "Feedback details and processing reply", "回饋詳情與處理回复", "フィードバック詳細と処理返信", "피드백 세부 정보 및 처리 답변", "Detalles de comentarios y respuesta de procesamiento", "Détails des commentaires et traitement de la réponse", "Feedback-Details und Bearbeitung der Antwort", "translation: managedUi.8174c8b6"),
 		entry("upstream.managedUi.e820bc0a", "upstreamUI", "提交用户：", "Submitting user:", "提交用戶：", "送信ユーザー：", "제출 사용자:", "Usuario remitente:", "Utilisateur soumettant :", "Einreichender Benutzer:", "translation: managedUi.e820bc0a"),
@@ -14288,6 +14306,11 @@ func builtinEntryBatch53() []Entry {
 		entry("upstream.managedUi.6e1cb7cb", "upstreamUI", "模型目录格式", "Model directory format", "模型目錄格式", "モデルディレクトリ形式", "모델 디렉터리 형식", "Formato del directorio de modelos", "Format du répertoire modèle", "Modellverzeichnisformat", "translation: managedUi.6e1cb7cb"),
 		entry("upstream.managedUi.383beaa5", "upstreamUI", "留空保留原凭证", "Leave blank to retain the original voucher", "留空保留原憑證", "空欄の場合は元の認証情報を保持", "비워두면 기존 자격 증명 유지", "Dejar en blanco para conservar las credenciales originales", "Laisser vide pour conserver le bon original", "Lassen Sie das Feld leer, um den Originalgutschein aufzubewahren", "translation: managedUi.383beaa5"),
 		entry("upstream.managedUi.e3e774a9", "upstreamUI", "API Key 或 Access Key", "API Key or Access Key", "API Key 或 Access Key", "API キーまたはアクセスキー", "API 키 또는 액세스 키", "API Key o Access Key", "API Clé ou clé d'accès", "API Schlüssel oder Zugriffsschlüssel", "translation: managedUi.e3e774a9"),
+	}
+}
+
+func builtinEntryBatch54() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.3dcf6783", "upstreamUI", "Secret Key（可选）", "Secret Key (optional)", "Secret Key（選填）", "Secret Key（任意）", "Secret Key (선택)", "Secret Key (Opcional)", "Clé secrète (facultatif)", "Secret Key (optional)", "translation: managedUi.3dcf6783"),
 		entry("upstream.managedUi.4be94272", "upstreamUI", "留空保留原 Secret Key", "Leave blank to retain the original Secret Key", "留空保留原 Secret Key", "空欄の場合は元のシークレットキーを保持します", "비워 두면 기존 Secret Key를 유지합니다", "Dejar en blanco para conservar la clave secreta original", "Laissez vide pour conserver la clé secrète d'origine", "Lassen Sie das Feld leer, um den ursprünglichen Geheimschlüssel beizubehalten", "translation: managedUi.4be94272"),
 		entry("upstream.managedUi.a36cc0ce", "upstreamUI", "代理地址", "Proxy address", "代理位址", "プロキシアドレス", "프록시 주소", "Dirección del proxy", "Adresse proxy", "Proxy-Adresse", "translation: managedUi.a36cc0ce"),
@@ -14306,11 +14329,6 @@ func builtinEntryBatch53() []Entry {
 		entry("upstream.managedUi.9588e876", "upstreamUI", "搜索服务商", "Search service provider", "搜尋服務商", "プロバイダーを検索", "제공업체 검색", "Buscar proveedor de servicios", "Fournisseur de services de recherche", "Suchdienstanbieter", "translation: managedUi.9588e876"),
 		entry("upstream.managedUi.42a60771", "upstreamUI", "同步于 {value1}", "synchronized with {value1}", "同步於 {value1}", "{value1}に同期", "{value1}에 동기화됨", "Sincronizado con {value1}", "synchronisé avec {value1}", "synchronisiert mit {value1}", "translation: managedUi.42a60771"),
 		entry("upstream.managedUi.12a7901", "upstreamUI", " · 更新于 {value1}", "· Updated on {value1}", "· 更新於 {value1}", " · 更新日時：{value1}", " · {value1}에 업데이트됨", " · Actualizado el {value1}", "· Mis à jour le {value1}", "· Aktualisiert am {value1}", "translation: managedUi.12a7901"),
-	}
-}
-
-func builtinEntryBatch54() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.6c24bf22", "upstreamUI", "刷新目录", "Refresh directory", "刷新目錄", "カタログを更新", "카탈로그 새로고침", "Actualizar directorio", "Actualiser le répertoire", "Verzeichnis aktualisieren", "translation: managedUi.6c24bf22"),
 		entry("upstream.managedUi.44f81cb2", "upstreamUI", "按标签筛选", "Filter by tags", "依標籤篩選", "タグで絞り込む", "태그로 필터링", "Filtrar por etiquetas", "Filtrer par tags", "Nach Tags filtern", "translation: managedUi.44f81cb2"),
 		entry("upstream.managedUi.14b126b0", "upstreamUI", "全部", "All", "全部", "すべて", "전체", "Todos", "Tous", "Alle", "translation: managedUi.14b126b0"),
@@ -14549,6 +14567,11 @@ func builtinEntryBatch54() []Entry {
 		entry("upstream.managedUi.b8aaf6fd", "upstreamUI", "支持图片、视频、音频和文本节点；节点会保留相对位置，并整体放到当前可视区域中心。", "Supports image, video, audio and text nodes; the nodes will retain their relative positions and be placed in the center of the current visual area.", "支援圖片、影片、音訊和文字節點；節點會保留相對位置，並整體放到目前視覺區域中心。", "画像、動画、音声、テキストノードに対応。ノードは相対位置を保持し、現在の表示領域の中央にまとめて配置されます。", "이미지, 동영상, 오디오 및 텍스트 노드를 지원합니다. 노드는 상대적 위치를 유지한 채 현재 보이는 영역 중앙에 배치됩니다.", "Admite nodos de imagen, video, audio y texto; los nodos conservarán sus posiciones relativas y se colocarán en general en el centro del área visual actual.", "Prend en charge les nœuds image, vidéo, audio et texte ; les nœuds conserveront leurs positions relatives et seront globalement placés au centre de la zone visuelle actuelle.", "Unterstützt Bild-, Video-, Audio- und Textknoten; Die Knoten behalten ihre relative Position und werden insgesamt in der Mitte des aktuellen visuellen Bereichs platziert.", "translation: managedUi.b8aaf6fd"),
 		entry("upstream.managedUi.68b743f7", "upstreamUI", "个暂不支持的节点未导入，相关连线已自动忽略。", "currently unsupported nodes have not been imported and related connections have been automatically ignored.", "個暫不支援的節點未匯入，相關連線已自動忽略。", "個の未対応ノードはインポートされず、関連する接続は自動的に無視されました。", "개의 지원하지 않는 노드가 가져오지 않았으며 관련 연결은 자동으로 무시되었습니다.", "Los nodos actualmente no compatibles no se han importado y las conexiones relacionadas se han ignorado automáticamente.", "Les nœuds actuellement non pris en charge n'ont pas été importés et les connexions associées ont été automatiquement ignorées.", "Derzeit nicht unterstützte Knoten wurden nicht importiert und zugehörige Verbindungen wurden automatisch ignoriert.", "translation: managedUi.68b743f7"),
 		entry("upstream.managedUi.7b888466", "upstreamUI", "条无效连线已自动忽略。", "invalid connections have been automatically ignored.", "條無效連線已自動忽略。", "本の無効な接続は自動的に無視されました。", "개의 유효하지 않은 연결이 자동으로 무시되었습니다.", "las conexiones no válidas se han ignorado automáticamente.", "les connexions invalides ont été automatiquement ignorées.", "ungültige Verbindungen wurden automatisch ignoriert.", "translation: managedUi.7b888466"),
+	}
+}
+
+func builtinEntryBatch55() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.afb896cb", "upstreamUI", "个最近任务失败但仍有历史结果的节点已保留。", "nodes with recent task failures but still have historical results have been retained.", "個最近任務失敗但仍有歷史結果的節點已保留。", "最近のタスクは失敗しましたが、履歴結果が残っているノードが個保持されました。", "최근 작업은 실패했지만 기존 결과가 남아 있는 노드가 개 보존되었습니다.", "se han conservado los nodos con fallas de tareas recientes pero que aún tienen resultados históricos.", "Les nœuds avec des échecs de tâches récents mais avec toujours des résultats historiques ont été conservés.", "Knoten mit kürzlichen Aufgabenfehlern, aber immer noch mit historischen Ergebnissen, wurden beibehalten.", "translation: managedUi.afb896cb"),
 		entry("upstream.managedUi.ce4f48e3", "upstreamUI", "个尚未生成结果的节点已作为占位节点保留。", "nodes that have not yet generated results have been reserved as placeholder nodes.", "個尚未產生結果的節點已保留為佔位節點。", "結果がまだ生成されていないノードが個、プレースホルダーノードとして保持されました。", "아직 결과가 생성되지 않은 노드가 개의 자리 표시 노드로 보존되었습니다.", "los nodos que aún no han generado resultados se han reservado como nodos de marcador de posición.", "qui n'ont pas encore généré de résultats ont été réservés comme nœuds réservés.\nLes nœuds spéciaux", "Knoten, die noch keine Ergebnisse generiert haben, wurden als Platzhalterknoten reserviert.", "translation: managedUi.ce4f48e3"),
 		entry("upstream.managedUi.9bff13c4", "upstreamUI", "个多结果节点已使用首个结果。", "multi-result nodes have consumed the first result.\nExisting results remain for", "個多結果節點已使用首個結果。", "個の複数結果ノードは最初の結果を使用しました。", "개의 다중 결과 노드에서 첫 번째 결과를 사용했습니다.", "los nodos multiresultado han consumido el primer resultado.\nLos resultados existentes permanecen para", "Les nœuds multi-résultats ont consommé le premier résultat.\nLes résultats existants restent pour les nœuds de balises expirés", "Knoten mit mehreren Ergebnissen haben das erste Ergebnis verbraucht.\nVorhandene Ergebnisse bleiben für", "translation: managedUi.9bff13c4"),
@@ -14567,11 +14590,6 @@ func builtinEntryBatch54() []Entry {
 		entry("upstream.managedUi.12be44f8", "upstreamUI", "取消任务失败", "Failed to cancel task", "取消任務失敗", "タスクのキャンセルに失敗しました", "작업 취소 실패", "Error al cancelar la tarea", "Échec de l'annulation de la tâche", "Aufgabe konnte nicht abgebrochen werden", "translation: managedUi.12be44f8"),
 		entry("upstream.managedUi.d7fa622b", "upstreamUI", "未找到要接续的会话，请从首页重新进入。", "The conversation to be continued was not found, please re-enter from the home page.", "未找到要接續的會話，請從首頁重新進入。", "続行するセッションが見つかりません。ホームページから再度入ってください。", "이어서 진행할 대화를 찾을 수 없습니다. 홈에서 다시 들어가 주세요.", "No se encontró la conversación a continuar, por favor vuelve a ingresar desde la página de inicio.", "La conversation à poursuivre n'a pas été trouvée, veuillez la saisir à nouveau depuis la page d'accueil.", "Das fortzusetzende Gespräch wurde nicht gefunden. Bitte geben Sie es von der Startseite aus erneut ein.", "translation: managedUi.d7fa622b"),
 		entry("upstream.managedUi.4c6ef460", "upstreamUI", "转入素材读取失败", "Failed to read the transferred material", "轉入素材讀取失敗", "転入素材の読み込みに失敗しました", "가져온 소재를 읽지 못했습니다", "No se pudo leer el material importado", "Échec de la lecture du matériel transféré", "Importiertes Material konnte nicht gelesen werden", "translation: managedUi.4c6ef460"),
-	}
-}
-
-func builtinEntryBatch55() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.464ee381", "upstreamUI", "绘图节点已删除，但本地绘图缓存清理失败", "The drawing node was deleted, but the local drawing cache cleanup failed", "繪圖節點已刪除，但本機繪圖快取清理失敗", "描画ノードは削除されましたが、ローカル描画キャッシュのクリーンアップに失敗しました", "그리기 노드는 삭제되었으나 로컬 그리기 캐시 정리에 실패했습니다", "Se eliminó el nodo de dibujo, pero falló la limpieza de la caché de dibujo local", "Le nœud de dessin a été supprimé, mais le nettoyage du cache de dessin local a échoué", "Der Zeichnungsknoten wurde gelöscht, aber die Bereinigung des lokalen Zeichnungscache ist fehlgeschlagen", "translation: managedUi.464ee381"),
 		entry("upstream.managedUi.7deb623", "upstreamUI", "已将参考图「{value1}」替换为「{value2}」，提示词已同步更新", "The reference picture \"{value1}\" has been replaced by \"{value2}\", and the prompt word has been updated simultaneously.", "已將參考圖「{value1}」替換為「{value2}」，提示詞已同步更新", "参考画像「{value1}」を「{value2}」に置き換えました。プロンプトも同期更新されています", "참고 이미지 「{value1}」을(를) 「{value2}」(으)로 교체했으며, 프롬프트가 함께 업데이트되었습니다", "La imagen de referencia \"{value1}\" ha sido reemplazada por \"{value2}\" y la palabra de aviso se ha actualizado simultáneamente.", "L'image de référence \"{value1}\" a été remplacée par \"{value2}\", et le mot d'invite a été mis à jour simultanément.", "Das Referenzbild „{value1}“ wurde durch „{value2}“ ersetzt und gleichzeitig wurden die Eingabeaufforderungswörter aktualisiert.", "translation: managedUi.7deb623"),
 		entry("upstream.managedUi.4aae76d3", "upstreamUI", "参考图片已替换", "The reference picture has been replaced", "參考圖片已替換", "参考画像が置き換えられました", "참고 이미지가 교체되었습니다", "La imagen de referencia ha sido reemplazada.", "L'image de référence a été remplacée", "Das Referenzbild wurde ersetzt", "translation: managedUi.4aae76d3"),
@@ -14810,6 +14828,11 @@ func builtinEntryBatch55() []Entry {
 		entry("upstream.managedUi.46ba0c5", "upstreamUI", "排版字号阶梯 (Typography Ladder)", "Typography Ladder", "排版字階梯 (Typography Ladder)", "タイポグラフィ階層 (タイポグラフィ・ラダー)", "타이포그래피 계층 (타이포그래피 래더)", "Escala de Tipografía (Escala Tipográfica)", "Échelle de typographie", "Typografie-Leiter", "translation: managedUi.46ba0c5"),
 		entry("upstream.managedUi.a98122d7", "upstreamUI", "圆角与层级抬升 (Radii & Elevation)", "Radii & Elevation", "圓角與層級抬升 (Radii & Elevation)", "角丸と階層の持ち上げ (角丸 & エレベーション)", "모서리 둥글기와 계층 상승 (라운드 & 엘리베이션)", "Radios y Elevación (Radios y Elevación)", "Rayons et élévation", "Radien und Höhe", "translation: managedUi.a98122d7"),
 		entry("upstream.managedUi.b4865c9c", "upstreamUI", "交互状态控制台：", "Interaction status console:", "互動狀態控制台：", "インタラクション状態コンソール：", "인터랙션 상태 콘솔:", "Consola de Estados de Interacción:", "Console d'état de l'interaction :", "Interaktionsstatuskonsole:", "translation: managedUi.b4865c9c"),
+	}
+}
+
+func builtinEntryBatch56() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.d13a2be5", "upstreamUI", "勾选以全局触发按钮的 loading 或 disabled 状态", "Check to globally trigger the loading or disabled state of the button", "勾選以全域觸發按鈕的 loading 或 disabled 狀態", "ボタンのローディング状態または無効状態をグローバルにトリガーするにはチェックしてください", "버튼의 로딩 또는 비활성 상태를 전역으로 트리거하려면 체크하세요", "Marque para activar globalmente el estado de carga o deshabilitado del botón", "Cochez pour déclencher globalement l'état de chargement ou de désactivation du bouton", "Aktivieren Sie diese Option, um den Lade- oder Deaktivierungsstatus der Schaltfläche global auszulösen", "translation: managedUi.d13a2be5"),
 		entry("upstream.managedUi.71caa2b9", "upstreamUI", "加载中 (Loading)", "Loading", "載入中 (Loading)", "読み込み中 (Loading)", "로딩 중 (Loading)", "Cargando (Loading)", "Chargement", "Wird geladen", "translation: managedUi.71caa2b9"),
 		entry("upstream.managedUi.370bc7db", "upstreamUI", "禁用态 (Disabled)", "Disabled", "禁用態 (Disabled)", "無効状態 (Disabled)", "비활성 상태 (Disabled)", "Deshabilitado (Disabled)", "Désactivé", "Deaktiviert", "translation: managedUi.370bc7db"),
@@ -14828,11 +14851,6 @@ func builtinEntryBatch55() []Entry {
 		entry("upstream.managedUi.c79ce562", "upstreamUI", "排队中", "Queued", "排隊中", "キューに入る", "대기 중", "En cola", "En file d'attente", "In der Warteschlange", "translation: managedUi.c79ce562"),
 		entry("upstream.managedUi.1ff65df5", "upstreamUI", "生成失败", "Generation failed", "生成失敗", "生成に失敗しました", "생성 실패", "Generación fallida", "Échec de la génération", "Generierung fehlgeschlagen", "translation: managedUi.1ff65df5"),
 		entry("upstream.managedUi.29c46116", "upstreamUI", "标准输入框与密码框 (Inputs)", "Standard input box and password box (Inputs)", "標準輸入框與密碼框 (Inputs)", "標準入力ボックスとパスワードボックス (Inputs)", "표준 입력 상자 및 비밀번호 상자 (Inputs)", "Campos de entrada y contraseña estándar (Inputs)", "Zone de saisie standard et zone de mot de passe (entrées)", "Standard-Eingabefeld und Passwortfeld (Eingaben)", "translation: managedUi.29c46116"),
-	}
-}
-
-func builtinEntryBatch56() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.d3f244cf", "upstreamUI", "用户名或邮箱", "Username or email", "使用者名稱或信箱", "ユーザー名またはメールアドレス", "사용자 이름 또는 이메일", "Usuario o correo electrónico", "Nom d'utilisateur ou e-mail", "Benutzername oder E-Mail", "translation: managedUi.d3f244cf"),
 		entry("upstream.managedUi.28cc38de", "upstreamUI", "请输入用户名或注册邮箱", "Please enter your username or registered email address", "請輸入使用者名稱或註冊信箱", "ユーザー名または登録メールアドレスを入力してください", "사용자 이름 또는 등록된 이메일 주소를 입력하세요", "Introduzca el nombre de usuario o el correo electrónico registrado", "Veuillez saisir votre nom d'utilisateur ou votre adresse e-mail enregistrée", "Bitte geben Sie Ihren Benutzernamen oder Ihre registrierte E-Mail-Adresse ein", "translation: managedUi.28cc38de"),
 		entry("upstream.managedUi.22687d79", "upstreamUI", "密码输入 (带显隐切换)", "Password input (with visible/hidden switching)", "密碼輸入 (帶顯隱切換)", "パスワード入力 (表示/非表示切り替え付き)", "비밀번호 입력 (표시/숨김 전환 포함)", "Entrada de contraseña (conmutación visible/oculta)", "Saisie du mot de passe (avec commutation visible/cachée)", "Passworteingabe (mit sichtbarer/versteckter Umschaltung)", "translation: managedUi.22687d79"),
@@ -15071,6 +15089,11 @@ func builtinEntryBatch56() []Entry {
 		entry("upstream.managedUi.630b346d", "upstreamUI", "安装技能", "Install Skill", "安裝技能", "スキルをインストール", "스킬 설치", "Instalar habilidad", "Installer la compétence", "Fertigkeit installieren", "translation: managedUi.630b346d"),
 		entry("upstream.managedUi.d498cae3", "upstreamUI", "从空白创建单文件技能", "Create single file from blank skill", "從空白建立單一檔案技能", "空白から単一ファイルのスキルを作成", "빈 파일에서 단일 파일 스킬 만들기", "Crear una habilidad de un solo archivo desde cero", "Créer un fichier unique à partir d'une compétence vierge", "Erstellen Sie eine einzelne Datei aus einem leeren Skill", "translation: managedUi.d498cae3"),
 		entry("upstream.managedUi.a1d0573a", "upstreamUI", "取消", "Cancel", "取消", "キャンセル", "취소", "Cancelar", "Annuler", "Abbrechen", "translation: managedUi.a1d0573a"),
+	}
+}
+
+func builtinEntryBatch57() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.23e51389", "upstreamUI", "支持标准", "Support standards", "支援標準", "サポート標準", "지원 표준", "Soportar estándar", "Normes de support", "Unterstützt Standards", "translation: managedUi.23e51389"),
 		entry("upstream.managedUi.977c674c", "upstreamUI", "、包含多层目录的 ZIP 技能包，或公开 GitHub 仓库。名称和简介会优先从技能入口自动读取。", ", a ZIP skill pack containing multiple levels of directories, or a public GitHub repository. The name and introduction will be automatically read from the skill portal first.", "、包含多層目錄的 ZIP 技能包，或公開 GitHub 倉庫。名稱和簡介會優先從技能入口自動讀取。", "、複数階層のディレクトリを含むZIPスキルパック、または公開GitHubリポジトリ。名前と紹介は、スキルポータルから自動的に読み込まれます。", ", 여러 디렉터리 계층을 포함하는 ZIP 스킬 패키지 또는 공개 GitHub 저장소. 이름과 소개는 스킬 포털에서 자동으로 읽어옵니다.", ", un paquete de habilidades ZIP que contiene varios niveles de directorios, o un repositorio público de GitHub. El nombre y la introducción se leerán automáticamente desde el portal de habilidades primero.", ", un pack de compétences ZIP contenant plusieurs niveaux de répertoires, ou un référentiel GitHub public. Le nom et l'introduction seront d'abord lus automatiquement à partir du portail de compétences.", ", ein ZIP-Skill-Pack mit mehreren Verzeichnisebenen oder ein öffentliches GitHub-Repository. Der Name und die Einführung werden zuerst automatisch aus dem Skill-Portal gelesen.", "translation: managedUi.977c674c"),
 		entry("upstream.managedUi.5e1a80b9", "upstreamUI", "GitHub 地址", "GitHub address", "GitHub 位址", "GitHub アドレス", "GitHub 주소", "Dirección de GitHub", "Adresse GitHub", "GitHub-Adresse", "translation: managedUi.5e1a80b9"),
@@ -15089,11 +15112,6 @@ func builtinEntryBatch56() []Entry {
 		entry("upstream.managedUi.9f0c3103", "upstreamUI", "正在读取技能", "Loading skills", "正在讀取技能", "スキルを読み込み中", "스킬 불러오는 중", "Cargando habilidad", "Chargement des compétences", "Ladefähigkeiten", "translation: managedUi.9f0c3103"),
 		entry("upstream.managedUi.8c938664", "upstreamUI", "返回技能库", "Return to skill library", "返回技能庫", "スキルライブラリに戻る", "스킬 라이브러리로 돌아가기", "Volver a la biblioteca de habilidades", "Retour à la bibliothèque de compétences", "Zurück zur Fertigkeitsbibliothek", "translation: managedUi.8c938664"),
 		entry("upstream.managedUi.54e42fc4", "upstreamUI", "正在打开技能工作台", "Opening skills workbench", "正在開啟技能工作台", "スキルワークベンチを開いています", "스킬 작업대 여는 중", "Abriendo el banco de trabajo de habilidades", "Ouverture de l'atelier de compétences", "Eröffnung der Skills-Workbench", "translation: managedUi.54e42fc4"),
-	}
-}
-
-func builtinEntryBatch57() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.3b31546d", "upstreamUI", "删除“{value1}”？", "Delete “{value1}”?", "刪除「{value1}」？", "「{value1}」を削除しますか？", "“{value1}”을(를) 삭제하시겠습니까?", "¿Eliminar “{value1}”?", "Supprimer « {value1} » ?", "„{value1}“ löschen?", "translation: managedUi.3b31546d"),
 		entry("upstream.managedUi.147c805f", "upstreamUI", "删除文件夹“{value1}”？", "Delete folder “{value1}”?", "刪除資料夾「{value1}」？", "フォルダー「{value1}」を削除しますか？", "“{value1}” 폴더를 삭제하시겠습니까?", "¿Eliminar la carpeta \"{value1}\"?", "Supprimer le dossier « {value1} » ?", "Ordner „{value1}“ löschen?", "translation: managedUi.147c805f"),
 		entry("upstream.managedUi.3e9c32be", "upstreamUI", "保存后才会从技能包中移除；保存前可通过“放弃修改”恢复。", "It will be removed from the skill package after saving; it can be restored by \"discard modifications\" before saving.", "保存後才會從技能包中移除；保存前可透過「放棄修改」恢復。", "保存後にスキルパッケージから削除されます。保存前は「変更を破棄」で復元できます。", "저장해야 스킬 패키지에서 제거됩니다. 저장 전에는 “변경 사항 폐기”로 복원할 수 있습니다.", "Solo se eliminará del paquete de habilidades al guardar; antes de guardar, se puede restaurar mediante \"Descartar cambios\".", "Il sera supprimé du package de compétences après la sauvegarde ; il peut être restauré en « rejetant les modifications » avant de l'enregistrer.", "Es wird nach dem Speichern aus dem Fertigkeitspaket entfernt; Es kann durch „Änderungen verwerfen“ vor dem Speichern wiederhergestellt werden.", "translation: managedUi.3e9c32be"),
@@ -15332,6 +15350,11 @@ func builtinEntryBatch57() []Entry {
 		entry("upstream.managedUi.970797e2", "upstreamUI", "图片质量", "Image Quality", "圖片品質", "画質", "이미지 품질", "Calidad de imagen", "Qualité d'image", "Bildqualität", "translation: managedUi.970797e2"),
 		entry("upstream.managedUi.1fbbb96b", "upstreamUI", "生成张数", "Number of Images", "生成張數", "生成枚数", "생성 장수", "Número de imágenes", "Nombre d'images", "Anzahl der Bilder", "translation: managedUi.1fbbb96b"),
 		entry("upstream.managedUi.6385e1fb", "upstreamUI", "自定义", "Custom", "自訂", "カスタム", "사용자 정의", "Personalizado", "Personnalisé", "Benutzerdefiniert", "translation: managedUi.6385e1fb"),
+	}
+}
+
+func builtinEntryBatch58() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.d9dd654b", "upstreamUI", "生成张数，范围 1 到 {value1}", "The number of generated sheets, ranging from 1 to {value1}", "產生張數，範圍 1 到 {value1}", "生成枚数（1〜{value1}）", "생성 매수, 1부터 {value1}까지", "Número de hojas generadas, rango de 1 a {value1}", "Le nombre de feuilles générées, allant de 1 à {value1}", "Die Anzahl der generierten Blätter, im Bereich von 1 bis {value1}", "translation: managedUi.d9dd654b"),
 		entry("upstream.managedUi.d6d6498c", "upstreamUI", "张", "Zhang", "張", "枚", "장", "Zhang", "Zhang", "Zhang", "translation: managedUi.d6d6498c"),
 		entry("upstream.managedUi.384dfaff", "upstreamUI", "生成设置：{value1}", "Build settings: {value1}", "生成設定：{value1}", "生成設定：{value1}", "생성 설정: {value1}", "Configuración de generación: {value1}", "Paramètres de génération : {value1}", "Build-Einstellungen: {value1}", "translation: managedUi.384dfaff"),
@@ -15350,11 +15373,6 @@ func builtinEntryBatch57() []Entry {
 		entry("upstream.managedUi.a07d26e8", "upstreamUI", "成", "into", "成", "成", "成", "成", "dans", "in", "translation: managedUi.a07d26e8"),
 		entry("upstream.managedUi.f1f5731c", "upstreamUI", "选择图片模型", "Select picture model", "選擇圖片模型", "画像モデルを選択してください", "사진 모델 선택", "Seleccionar modelo de imagen", "Sélectionner le modèle d'image", "Bildmodell auswählen", "translation: managedUi.f1f5731c"),
 		entry("upstream.managedUi.8456b65a", "upstreamUI", "选择视频模型", "Select video model", "選擇視訊模型", "ビデオモデルを選択してください", "동영상 모델 선택", "Seleccionar modelo de vídeo", "Sélectionnez le modèle vidéo", "Videomodell auswählen", "translation: managedUi.8456b65a"),
-	}
-}
-
-func builtinEntryBatch58() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.a29f188c", "upstreamUI", "选择文本模型", "Select text model", "選擇文字模型", "テキストモデルの選択", "텍스트 모델 선택", "Seleccionar modelo de texto", "Sélectionnez le modèle de texte", "Textmodell auswählen", "translation: managedUi.a29f188c"),
 		entry("upstream.managedUi.577b1035", "upstreamUI", "秒", "second", "秒", "秒", "초", "segundo", "s", "Sek.", "translation: managedUi.577b1035"),
 		entry("upstream.managedUi.4b669983", "upstreamUI", "上游原生界面", "Native interface", "上游原生介面", "標準インターフェース", "기본 인터페이스", "Interfaz nativa", "Interface native", "Native Oberfläche", "translation: managedUi.4b669983"),
@@ -15593,6 +15611,11 @@ func builtinEntryBatch58() []Entry {
 		entry("upstream.managedUi.bcdab4d5", "upstreamUI", "项目还没有分集", "Project has no episodes yet", "項目還沒有分集", "プロジェクトにはまだ話がありません", "프로젝트에 아직 회차가 없습니다", "El proyecto aún no tiene episodios", "Le projet n’a pas encore d’épisodes", "Das Projekt hat noch keine Folgen", "translation: managedUi.bcdab4d5"),
 		entry("upstream.managedUi.180528e2", "upstreamUI", "分集图片读取失败", "Failed to load episode images", "分集圖片讀取失敗", "各話の画像を読み込めません", "회차 이미지 읽기 실패", "Error al cargar imágenes del episodio", "Échec du chargement des images de l’épisode", "Folgenbilder konnten nicht geladen werden", "translation: managedUi.180528e2"),
 		entry("upstream.managedUi.61d14848", "upstreamUI", "第 {value1} 集 · 附加图片", "Episode {value1} · Additional images", "第 {value1} 集 · 附加圖片", "第{value1}話 · 追加画像", "{value1}화 · 추가 이미지", "Episodio {value1} · Imágenes adicionales", "Épisode {value1} · Images supplémentaires", "Folge {value1} · Zusätzliche Bilder", "translation: managedUi.61d14848"),
+	}
+}
+
+func builtinEntryBatch59() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.c8fa485d", "upstreamUI", "分集附加图片", "Additional episode images", "分集附加圖片", "各話の追加画像", "회차 추가 이미지", "Imágenes adicionales del episodio", "Images supplémentaires de l’épisode", "Zusätzliche Folgenbilder", "translation: managedUi.c8fa485d"),
 		entry("upstream.managedUi.4e94390", "upstreamUI", "资产库", "Asset library", "資產庫", "素材ライブラリ", "에셋 라이브러리", "Biblioteca de recursos", "Bibliothèque de ressources", "Asset-Bibliothek", "translation: managedUi.4e94390"),
 		entry("upstream.managedUi.7ebbefea", "upstreamUI", "按集核查", "Review by episode", "按集核查", "話ごとに確認", "회차별 검토", "Revisar por episodio", "Vérifier par épisode", "Nach Folge prüfen", "translation: managedUi.7ebbefea"),
@@ -15611,11 +15634,6 @@ func builtinEntryBatch58() []Entry {
 		entry("upstream.managedUi.c26289f5", "upstreamUI", "已有账号可在个人设置中绑定微信，继续使用原有项目与余额。", "Existing accounts can link WeChat in profile settings and keep their projects and balance.", "已有賬號可在個人設置中綁定微信，繼續使用原有項目與餘額。", "既存アカウントは個人設定でWeChatを連携でき、プロジェクトと残高を引き続き利用できます。", "기존 계정은 개인 설정에서 WeChat을 연결하고 프로젝트와 잔액을 유지할 수 있습니다.", "Las cuentas existentes pueden vincular WeChat desde ajustes y conservar proyectos y saldo.", "Les comptes existants peuvent lier WeChat dans leur profil et conserver projets et solde.", "Bestehende Konten können WeChat im Profil verknüpfen und behalten Projekte und Guthaben.", "translation: managedUi.c26289f5"),
 		entry("upstream.managedUi.a3a71a4", "upstreamUI", "AppID（网站应用）", "AppID (website application)", "AppID（網站應用）", "AppID（Webサイトアプリ）", "AppID (웹사이트 앱)", "AppID (aplicación web)", "AppID (application web)", "AppID (Website-Anwendung)", "translation: managedUi.a3a71a4"),
 		entry("upstream.managedUi.47a02c13", "upstreamUI", "微信开放平台的网站应用 AppID", "Website AppID from WeChat Open Platform", "微信開放平台的網站應用 AppID", "WeChat Open PlatformのWebサイトAppID", "WeChat Open Platform 웹사이트 AppID", "AppID web de WeChat Open Platform", "AppID web de WeChat Open Platform", "Website-AppID der WeChat Open Platform", "translation: managedUi.47a02c13"),
-	}
-}
-
-func builtinEntryBatch59() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.af56ec", "upstreamUI", "留空保留原密钥", "Leave blank to retain the original key", "留空保留原密鑰", "空欄のままにすると元のキーを保持します", "비워 두면 기존 키를 유지합니다", "Déjelo en blanco para conservar la clave original", "Laisser vide pour conserver la clé d'origine", "Lassen Sie das Feld leer, um den Originalschlüssel aufzubewahren", "translation: managedUi.af56ec"),
 		entry("upstream.managedUi.62517248", "upstreamUI", "仅在服务端加密保存", "Encrypted and stored on the server only", "僅在服務端加密保存", "サーバー側のみで暗号化して保存", "서버에만 암호화하여 저장", "Cifrado y guardado solo en el servidor", "Chiffré et conservé uniquement sur le serveur", "Nur verschlüsselt auf dem Server gespeichert", "translation: managedUi.62517248"),
 		entry("upstream.managedUi.eef6dd8d", "upstreamUI", "本站回调地址", "Callback address of this site", "本站回呼位址", "このサイトのコールバックアドレス", "이 사이트의 콜백 주소", "Dirección de devolución de llamada de este sitio", "Adresse de rappel de ce site", "Rückrufadresse dieser Site", "translation: managedUi.eef6dd8d"),
@@ -15854,6 +15872,11 @@ func builtinEntryBatch59() []Entry {
 		entry("upstream.managedUi.36646788", "upstreamUI", "免费输入张数", "Free input images", "免費輸入張數", "無料入力画像数", "무료 입력 이미지 수", "Imágenes de entrada gratuitas", "Nombre d’images d’entrée gratuites", "Kostenlose Eingabebilder", "translation: managedUi.36646788"),
 		entry("upstream.managedUi.e4e759c9", "upstreamUI", "输出像素上限（含边界；0 为不限）", "Output pixel limit (inclusive; 0 means unlimited)", "輸出像素上限（含邊界；0 表示不限）", "出力ピクセル上限（境界を含む。0 は無制限）", "출력 픽셀 상한 (경계 포함, 0은 무제한)", "Límite de píxeles de salida (incluido; 0 significa sin límite)", "Plafond de pixels de sortie (inclus ; 0 signifie illimité)", "Obergrenze der Ausgabepixel (einschließlich; 0 bedeutet unbegrenzt)", "translation: managedUi.e4e759c9"),
 		entry("upstream.managedUi.694f94ec", "upstreamUI", "输出图 {value1} / 张", "Output images {value1} / image", "輸出圖 {value1} / 張", "出力画像 {value1} / 枚", "출력 이미지 {value1} / 장", "Imágenes de salida {value1} / imagen", "Images de sortie {value1} / image", "Ausgabebilder {value1} / Bild", "translation: managedUi.694f94ec"),
+	}
+}
+
+func builtinEntryBatch60() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.7918febc", "upstreamUI", "删除输出像素档位", "Delete output pixel tier", "刪除輸出像素級距", "出力ピクセルの料金帯を削除", "출력 픽셀 구간 삭제", "Eliminar nivel de píxeles de salida", "Supprimer le palier de pixels de sortie", "Ausgabepixel-Stufe löschen", "translation: managedUi.7918febc"),
 		entry("upstream.managedUi.47e49a46", "upstreamUI", "删除", "Delete", "刪除", "削除", "삭제", "Eliminar", "Supprimer", "Löschen", "translation: managedUi.47e49a46"),
 		entry("upstream.managedUi.36b57af7", "upstreamUI", "添加输出像素档位", "Add output pixel tier", "新增輸出像素級距", "出力ピクセルの料金帯を追加", "출력 픽셀 구간 추가", "Añadir nivel de píxeles de salida", "Ajouter un palier de pixels de sortie", "Ausgabepixel-Stufe hinzufügen", "translation: managedUi.36b57af7"),
@@ -15872,11 +15895,6 @@ func builtinEntryBatch59() []Entry {
 		entry("upstream.managedUi.ae87a892", "upstreamUI", "下架“{value1}”？", "Unpublish “{value1}”?", "下架「{value1}」？", "「{value1}」を非公開にしますか？", "“{value1}” 게시를 취소할까요?", "¿Retirar «{value1}»?", "Retirer « {value1} » de la publication ?", "„{value1}“ zurückziehen?", "translation: managedUi.ae87a892"),
 		entry("upstream.managedUi.5b8f39d", "upstreamUI", "下架后用户不能再浏览或新引用该素材。已有画布引用的访问仍在完善中，下架前请确认相关用户不再需要该素材。", "After unpublishing, users cannot browse or create new references to this asset. Access for existing canvas references is still being improved. Confirm those users no longer need it before unpublishing.", "下架後，使用者將無法瀏覽或新增引用。既有畫布引用的存取仍在完善中，下架前請確認相關使用者已不再需要此素材。", "非公開にすると、ユーザーは素材の閲覧や新しい参照を作成できなくなります。既存のキャンバス参照からのアクセスは改善中です。非公開にする前に、該当ユーザーが素材を必要としないことを確認してください。", "게시를 취소하면 사용자가 소재를 찾아보거나 새로 참조할 수 없습니다. 기존 캔버스 참조의 접근 기능은 아직 개선 중입니다. 취소 전에 관련 사용자가 더 이상 해당 소재를 필요로 하지 않는지 확인하세요.", "Al retirarlo, los usuarios no podrán verlo ni crear nuevas referencias. El acceso desde referencias existentes en lienzos sigue en desarrollo. Confirma que esos usuarios ya no lo necesitan antes de retirarlo.", "Après retrait, les utilisateurs ne pourront plus parcourir cette ressource ni créer de nouvelles références. L’accès depuis les références existantes des canevas est encore en cours d’amélioration. Vérifiez que ces utilisateurs n’en ont plus besoin avant le retrait.", "Nach dem Zurückziehen können Nutzer das Asset weder durchsuchen noch neu referenzieren. Der Zugriff über bestehende Arbeitsflächenreferenzen wird noch verbessert. Stelle vorher sicher, dass die betreffenden Nutzer es nicht mehr benötigen.", "translation: managedUi.5b8f39d"),
 		entry("upstream.managedUi.8abd9a34", "upstreamUI", "确认下架", "Confirm unpublishing", "確認下架", "非公開を確定", "게시 취소 확인", "Confirmar retirada", "Confirmer le retrait", "Zurückziehen bestätigen", "translation: managedUi.8abd9a34"),
-	}
-}
-
-func builtinEntryBatch60() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.7f7b88d9", "upstreamUI", "取消", "Cancel", "取消", "キャンセル", "취소", "Cancelar", "Annuler", "Abbrechen", "translation: managedUi.7f7b88d9"),
 		entry("upstream.managedUi.e01b01d3", "upstreamUI", "“{value1}”已下架", "“{value1}” unpublished", "「{value1}」已下架", "「{value1}」を非公開にしました", "“{value1}” 게시 취소됨", "«{value1}» retirado", "« {value1} » retiré", "„{value1}“ zurückgezogen", "translation: managedUi.e01b01d3"),
 		entry("upstream.managedUi.8502aee8", "upstreamUI", "下架失败", "Failed to unpublish", "下架失敗", "非公開にできませんでした", "게시 취소 실패", "No se pudo retirar", "Échec du retrait", "Zurückziehen fehlgeschlagen", "translation: managedUi.8502aee8"),
@@ -16115,6 +16133,11 @@ func builtinEntryBatch60() []Entry {
 		entry("upstream.managedUi.f4cdcb9b", "upstreamUI", "请先确认素材使用授权", "Confirm you have permission to use the asset first", "請先確認素材使用授權", "先に素材の利用許諾を確認してください", "먼저 소재 사용 권한을 확인하세요", "Confirma primero que tienes permiso para usar el recurso", "Confirmez d’abord l’autorisation d’utiliser la ressource", "Bestätige zuerst die Nutzungsrechte am Asset", "translation: managedUi.f4cdcb9b"),
 		entry("upstream.managedUi.7146a5ab", "upstreamUI", "已提交官方素材推荐，等待管理员审核", "Official asset recommendation submitted for administrator review", "官方素材推薦已提交，等待管理員審核", "公式素材の推薦を提出しました。管理者の審査をお待ちください", "공식 소재 추천을 제출했습니다. 관리자 검토를 기다리세요", "Recomendación enviada para revisión del administrador", "Recommandation envoyée pour examen par l’administrateur", "Asset-Empfehlung zur Administratorprüfung eingereicht", "translation: managedUi.7146a5ab"),
 		entry("upstream.managedUi.ad59459", "upstreamUI", "提交官方素材推荐失败", "Failed to submit official asset recommendation", "提交官方素材推薦失敗", "公式素材の推薦を提出できませんでした", "공식 소재 추천 제출 실패", "No se pudo enviar la recomendación del recurso", "Échec de l’envoi de la recommandation de ressource", "Asset-Empfehlung konnte nicht eingereicht werden", "translation: managedUi.ad59459"),
+	}
+}
+
+func builtinEntryBatch61() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.35535ed", "upstreamUI", "推荐为官方素材", "Recommend as an official asset", "推薦為官方素材", "公式素材として推薦", "공식 소재로 추천", "Recomendar como recurso oficial", "Recommander comme ressource officielle", "Als offizielles Asset empfehlen", "translation: managedUi.35535ed"),
 		entry("upstream.managedUi.88cd9399", "upstreamUI", "提交审核", "Submit for review", "提交審核", "審査に提出", "검토 요청", "Enviar a revisión", "Soumettre à examen", "Zur Prüfung einreichen", "translation: managedUi.88cd9399"),
 		entry("upstream.managedUi.f49d1b2a", "upstreamUI", "取消", "Cancel", "取消", "キャンセル", "취소", "Cancelar", "Annuler", "Abbrechen", "translation: managedUi.f49d1b2a"),
@@ -16133,11 +16156,6 @@ func builtinEntryBatch60() []Entry {
 		entry("upstream.managedUi.88546890", "upstreamUI", "文本朗读", "Text to speech", "文字朗讀", "テキスト読み上げ", "텍스트 읽기", "Lectura de texto", "Lecture de texte", "Text vorlesen", "translation: managedUi.88546890"),
 		entry("upstream.managedUi.ae653d32", "upstreamUI", "配音待选音色", "Dubbing voice not selected", "配音尚未選取音色", "吹き替え音声が未選択", "더빙 음성 선택 대기", "Voz de doblaje sin seleccionar", "Voix de doublage non sélectionnée", "Synchronstimme noch nicht ausgewählt", "translation: managedUi.ae653d32"),
 		entry("upstream.managedUi.4d4bef1c", "upstreamUI", "预览、对比并切换历史版本", "Preview, compare and switch historical versions", "預覽、比較及切換歷史版本", "過去のバージョンを確認・比較・切り替え", "이전 버전 미리 보기, 비교 및 전환", "Previsualizar, comparar y cambiar versiones anteriores", "Prévisualiser, comparer et changer de version antérieure", "Frühere Versionen ansehen, vergleichen und wechseln", "translation: managedUi.4d4bef1c"),
-	}
-}
-
-func builtinEntryBatch61() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.ede11824", "upstreamUI", "由平台管理员维护的官方图片、视频素材库，所有用户可浏览并导入个人素材库或当前项目。", "An official image and video library maintained by administrators. All users can browse and import assets into their personal library or current project.", "由平台管理員維護的官方圖片與影片庫，所有使用者皆可瀏覽並匯入個人素材庫或目前專案。", "管理者が運営する公式画像・動画ライブラリです。すべてのユーザーが閲覧し、個人ライブラリや現在のプロジェクトに素材を取り込めます。", "관리자가 관리하는 공식 이미지 및 동영상 라이브러리입니다. 모든 사용자가 소재를 찾아보고 개인 라이브러리나 현재 프로젝트로 가져올 수 있습니다.", "Biblioteca oficial de imágenes y vídeos gestionada por administradores. Todos los usuarios pueden explorar e importar recursos a su biblioteca o proyecto actual.", "Bibliothèque officielle d’images et de vidéos gérée par les administrateurs. Tous les utilisateurs peuvent la parcourir et importer des ressources dans leur bibliothèque ou projet actuel.", "Von Administratoren verwaltete offizielle Bild- und Videobibliothek. Alle Nutzer können Assets durchsuchen und in ihre Bibliothek oder ihr aktuelles Projekt importieren.", "translation: managedUi.ede11824"),
 		entry("upstream.managedUi.6df3715a", "upstreamUI", "画幅 / 尺寸", "Aspect ratio / Size", "畫面比例 / 尺寸", "アスペクト比 / サイズ", "화면 비율 / 크기", "Relación de aspecto / Tamaño", "Format / Dimensions", "Seitenverhältnis / Größe", "translation: managedUi.6df3715a"),
 		entry("upstream.managedUi.c57bf69", "upstreamUI", "输出格式", "Output format", "輸出格式", "出力形式", "출력 형식", "Formato de salida", "Format de sortie", "Ausgabeformat", "translation: managedUi.c57bf69"),
@@ -16376,6 +16394,11 @@ func builtinEntryBatch61() []Entry {
 		entry("upstream.managedUi.75bee9bf", "upstreamUI", "短剧创作", "Short dramas", "短劇創作", "ショートドラマ", "숏드라마", "Dramas cortos", "Courts métrages", "Kurzserien", "translation: managedUi.75bee9bf"),
 		entry("upstream.managedUi.bf067920", "upstreamUI", "图片生成", "Image generation", "圖片生成", "画像生成", "이미지 생성", "Generación de Imágenes", "Génération d'images", "Bildgenerierung", "translation: managedUi.bf067920"),
 		entry("upstream.managedUi.dd69dbce", "upstreamUI", "视频生成", "Video generation", "影片生成", "動画生成", "비디오 생성", "Generación de Video", "Génération vidéo", "Videogenerierung", "translation: managedUi.dd69dbce"),
+	}
+}
+
+func builtinEntryBatch62() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.d4f2ef52", "upstreamUI", "电商 Agent", "E-commerce Agent", "電商 Agent", "ECエージェント", "이커머스 에이전트", "Agente de comercio electrónico", "Agent e-commerce", "E-Commerce-Agent", "translation: managedUi.d4f2ef52"),
 		entry("upstream.managedUi.86aa311d", "upstreamUI", "电商 Agent 配置", "E-commerce Agent configuration", "電商 Agent 配置", "E コマース Agent 設定", "전자상거래 Agent 구성", "Configuración del Agente de comercio electrónico", "Configuration de l'agent de commerce électronique", "E-Commerce-Agent-Konfiguration", "translation: managedUi.86aa311d"),
 		entry("upstream.managedUi.cbd3911c", "upstreamUI", "商品视频", "Product Video", "商品影片", "商品動画", "제품 비디오", "Video de producto", "Vidéo de produit", "Produktvideo", "translation: managedUi.cbd3911c"),
@@ -16394,11 +16417,6 @@ func builtinEntryBatch61() []Entry {
 		entry("upstream.managedUi.a5cac450", "upstreamUI", "更新时间", "Updated at", "更新時間", "更新日時", "업데이트 시간", "Actualizado", "Mise à jour", "Aktualisiert am", "translation: managedUi.a5cac450"),
 		entry("upstream.managedUi.735ebdaf", "upstreamUI", "创建时间", "Creation time", "建立時間", "作成日時", "생성 시간", "Fecha de creación", "Créée le", "Erstellt", "translation: managedUi.735ebdaf"),
 		entry("upstream.managedUi.a4ff14d", "upstreamUI", "状态", "Status", "狀態", "状態", "상태", "Estado", "État", "Status", "translation: managedUi.a4ff14d"),
-	}
-}
-
-func builtinEntryBatch62() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.4efdbdb", "upstreamUI", "上游请求", "Upstream Request", "上游請求", "上流リクエスト", "업스트림 요청", "Solicitud ascendente", "Demande en amont", "Upstream-Anfrage", "translation: managedUi.4efdbdb"),
 		entry("upstream.managedUi.2970d713", "upstreamUI", "单码积分", "Single code points", "單碼積分", "コード単位のポイント", "코드당 포인트", "Puntos de código único", "Points de code uniques", "Einzelne Codepunkte", "translation: managedUi.2970d713"),
 		entry("upstream.managedUi.6538957b", "upstreamUI", "总数", "Total", "總數", "合計", "총계", "Total", "Total", "Gesamt", "translation: managedUi.6538957b"),
@@ -16637,6 +16655,11 @@ func builtinEntryBatch62() []Entry {
 		entry("upstream.managedUi.635532fa", "upstreamUI", "控制模型资产不兼容时是继续使用 Prompt，还是阻止任务", "Choose whether to proceed with the prompt or block the task when model assets are incompatible.", "控制模型資產不相容時是繼續使用 Prompt，還是阻止任務", "モデル資産が不一致である場合、プロモットを進めるか、または課題をブロックするかを選択します。", "모델 자산이 불일치 할 때 즉시 작업을 진행하거나 차단하는지 선택합니다.", "Seleccione si proceder con el prompt o bloquear la tarea cuando los activos de modelo son incompatibles.", "Choisissez s'il faut procéder avec le prompt ou bloquer la tâche lorsque les actifs de modèle sont incompatibles.", "Wählen Sie, ob Sie mit dem Schnellzug vorgehen oder die Aufgabe blockieren, wenn die Modellvermögenswerte nicht kompatibel sind.", "translation: managedUi.635532fa"),
 		entry("upstream.managedUi.81c3e504", "upstreamUI", "选区内没有图片、视频或音频", "The selection contains no images, video or audio.", "選區內沒有圖片、影片或音訊", "選択には画像、ビデオ、オーディオが含まれていません。", "선택에는 이미지, 비디오 또는 오디오가 포함되지 않습니다.", "La selección no contiene imágenes, vídeo o audio.", "La sélection ne contient pas d'images, de vidéos ou d'audio.", "Die Auswahl enthält keine Bilder, Video oder Audio.", "translation: managedUi.81c3e504"),
 		entry("upstream.managedUi.af6f1dd", "upstreamUI", "逐个下载，跳过 {value1} 个非媒体节点", "Download individually and skip {value1} non-media nodes", "逐個下載，跳過 {value1} 個非媒體節點", "個別ダウンロードとスカイ {value1} 非メディアノード", "개별적으로 다운로드하고 {value1} 비미디어 노드를 벗어나십시오.", "Descarga individualmente y salga {value1} no-media nodos", "Télécharger individuellement et échapper {value1} nœuds non médiatiques", "Download individuell und skip {value1} nicht-media nodes", "translation: managedUi.af6f1dd"),
+	}
+}
+
+func builtinEntryBatch63() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.bc809f0f", "upstreamUI", "逐个下载为独立文件", "Download each as a separate file", "逐個下載為獨立檔案", "各ファイルを別々のファイルとしてダウンロード", "각각 별도의 파일로 다운로드", "Descargar cada uno como un archivo separado", "Téléchargez chacune comme un fichier distinct", "Download jedes als separate Datei", "translation: managedUi.bc809f0f"),
 		entry("upstream.managedUi.ba94eacc", "upstreamUI", "保持相对布局并加大边距", "Keep the relative layout and increase spacing", "保持相對佈局並加大邊距", "相対的な配置を維持し、スペースを増やす", "상대적 배열을 유지하고 공간을 늘리십시오.", "Mantener el diseño relativo y aumentar el espacio", "Maintenez le layout relatif et augmentez l'espace", "Halten Sie die relative Layout und erhöhen Sie den Spaziergang", "translation: managedUi.ba94eacc"),
 		entry("upstream.managedUi.6d633978", "upstreamUI", "设为设定参考图", "Use as a reference image for the setting", "設為設定參考圖", "設定のための参考画像として使用する", "설정에 대한 참조 이미지로 사용", "Utilice como imagen de referencia para el enfoque", "Utiliser comme image de référence pour la configuration", "Verwenden Sie als Referenzbild für die Setup", "translation: managedUi.6d633978"),
@@ -16655,11 +16678,6 @@ func builtinEntryBatch62() []Entry {
 		entry("upstream.managedUi.ba9b583f", "upstreamUI", "生成质量", "Generation quality", "生成質量", "世代品質", "품질의 세대", "La calidad de la generación", "Qualité génération", "Generation Qualität", "translation: managedUi.ba9b583f"),
 		entry("upstream.managedUi.12c2de21", "upstreamUI", "视频质量", "Video quality", "影片質量", "動画品質", "비디오 품질", "Video calidad", "La qualité vidéo", "Videoqualität", "translation: managedUi.12c2de21"),
 		entry("upstream.managedUi.83ae06a3", "upstreamUI", "视频生成音频", "Generate audio with video", "影片生成音訊", "動画でオーディオを生成する", "비디오를 통해 오디오를 생성", "Generar audio con video", "Gérer l'audio avec la vidéo", "Audio mit Video generieren", "translation: managedUi.83ae06a3"),
-	}
-}
-
-func builtinEntryBatch63() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.c5aec3f0", "upstreamUI", "视频水印", "Video watermark", "影片水印", "ビデオ水マーク", "비디오 워터마크", "Vídeo de Watermark", "Vidéo Watermark", "Video Wasserzeichen", "translation: managedUi.c5aec3f0"),
 		entry("upstream.managedUi.4618bb5d", "upstreamUI", "音频语速", "Speech rate", "音訊語速", "スピーチ率", "연설율", "Rata de habla", "Le taux de parole", "Sprachrate", "translation: managedUi.4618bb5d"),
 		entry("upstream.managedUi.dfa18c3e", "upstreamUI", "音频指令", "Audio instructions", "音訊指令", "オーディオ指示", "오디오 지침", "Instrucciones de audio", "Instructions audio", "Audio Anweisungen", "translation: managedUi.dfa18c3e"),
@@ -16898,6 +16916,11 @@ func builtinEntryBatch63() []Entry {
 		entry("upstream.managedUi.b36844d0", "upstreamUI", "登录页品牌强调文字", "Brand accent text on the login page", "登入頁品牌強調文字", "ブランド エクセント テキスト ログイン ページ", "로그인 페이지에 있는 브랜드 주목 텍스트", "Texto de acento de marca en la página de login", "Texte d'accent de marque sur la page de login", "Brand-Accent-Text auf der Login-Seite", "translation: managedUi.b36844d0"),
 		entry("upstream.managedUi.7f721314", "upstreamUI", "登录页次要文字", "Login secondary text", "登入頁次要文字", "ログイン 次元テキスト", "로그인 초기 텍스트", "Logotipo Secundario", "Logement secondaire", "Login Sekundärtext", "translation: managedUi.7f721314"),
 		entry("upstream.managedUi.37118d94", "upstreamUI", "登录页说明和辅助信息", "Login descriptions and supporting information", "登入頁說明和輔助資訊", "ログイン情報とサポート情報の説明", "로그인 설명 및 지원 정보", "Descripciones de login y información de soporte", "Description de l'accompagnement et informations de support", "Login-Beschreibungen und Unterstützung von Informationen", "translation: managedUi.37118d94"),
+	}
+}
+
+func builtinEntryBatch64() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.7f89bb8e", "upstreamUI", "按钮圆角", "Button corner radius", "按鈕圓角", "ボタン ラジオ", "버튼 뿔의 라디오", "Rámesis de botón", "Le bouton de rayon", "Klickknappen Röntgen", "translation: managedUi.7f89bb8e"),
 		entry("upstream.managedUi.24c6e82d", "upstreamUI", "输入框圆角", "Input corner radius", "輸入框圓角", "入力角のラジオ", "링 링 라디오", "Ría de entrada", "Résumé : Résumée de rayon", "Input-Radius in den Winkel", "translation: managedUi.24c6e82d"),
 		entry("upstream.managedUi.19101185", "upstreamUI", "卡片圆角", "Card corner radius", "卡片圓角", "カード 角 ラジオ", "카드 코너 라디오", "Ría de la Tarjeta", "Le rayon de la carte", "Kartenspiegel Rádium", "translation: managedUi.19101185"),
@@ -16916,11 +16939,6 @@ func builtinEntryBatch63() []Entry {
 		entry("upstream.managedUi.d4505cbe", "upstreamUI", "常规过渡时长", "Standard transition duration", "常規過渡時長", "標準移行期間", "표준 전환 기간", "Duración de transición estándar", "Durée de transition standard", "Standardübergangsdauer", "translation: managedUi.d4505cbe"),
 		entry("upstream.managedUi.1f581335", "upstreamUI", "试试清空搜索词，或放宽筛选条件。", "Clear the search or broaden the filters.", "試試清空搜尋詞，或放寬篩選條件。", "検索を解除したり、フィルターを拡張したりします。", "검색을 끄거나 필터를 확장합니다.", "Descargar la búsqueda o ampliar los filtros.", "Télécharger la recherche ou étendre les filtres.", "Lassen Sie die Suche aus oder erweitern Sie die Filter.", "translation: managedUi.1f581335"),
 		entry("upstream.managedUi.92f2def8", "upstreamUI", "把 Eagle 作为{value1}的外部素材来源，直接浏览和管理 Eagle 原始文件。", "Use Eagle as an external asset source for {value1}. Browse and manage the original Eagle files directly.", "把 Eagle 作為{value1}的外部素材來源，直接瀏覽和管理 Eagle 原始檔案。", "エーグルを外部資産源として使用して {value1}. 直接オリジナルのエーグルファイルを閲覧して管理します。", "{value1}에 대한 외부 자산 출처로 Eagle을 사용하십시오. 원본 Eagle 파일을 직접 탐색하고 관리하십시오.", "Utilice Eagle como una fuente de activos externos para {value1}. Navega y gestiona los archivos Eagle originales directamente.", "Utilisez Eagle comme source d'actif externe pour {value1}. Navigez et gérez les fichiers Eagle originaux directement.", "Verwenden Sie Eagle als externe Vermögensquelle für {value1}. Browse und verwalte die ursprünglichen Eagle-Dateien direkt.", "translation: managedUi.92f2def8"),
-	}
-}
-
-func builtinEntryBatch64() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.2e0ca4da", "upstreamUI", "Eagle 是{value1}的外部素材来源；这里复用{value2}素材库的浏览方式，直接读取和写入 Eagle 原始文件。", "Eagle supplies external assets for {value1}. Browse them like assets in the {value2} library and read or edit the original Eagle files directly.", "Eagle 是{value1}的外部素材來源；這裡複用{value2}素材庫的瀏覽方式，直接讀取和寫入 Eagle 原始檔案。", "エーグルは外部資産を {value1} に提供します. 図書館の {value2} に資産のようにそれらを閲覧し、オリジナルのエーグルファイルを直接読み、編集します。", "Eagle은 {value1}에 대한 외부 자산을 공급합니다. {value2} 라이브러리에서 자산처럼 그들을 탐색하고 원래 Eagle 파일을 직접 읽거나 편집하십시오.", "El Eagle suministra activos externos para {value1}. Navega como activos en la biblioteca {value2} y lee o edita los archivos originales del Eagle directamente.", "Eagle fournit des actifs externes pour {value1}. Brouillez-les comme des actifs dans la bibliothèque {value2} et lisez ou modifiez directement les fichiers Eagle originaux.", "Eagle liefert externe Vermögenswerte für {value1}Sie werden wie Vermögenswerte in der {value2} Bibliothek und lesen oder bearbeiten die ursprünglichen Eagle-Dateien direkt.", "translation: managedUi.2e0ca4da"),
 		entry("upstream.managedUi.b94dc21", "upstreamUI", "尚未读取的集不会记为零资产。", "Episodes that have not been read are excluded from zero-asset counts.", "尚未讀取的集不會記為零資產。", "読まないエピソードはゼロ資産数から除外されます。", "읽지 않은 에피소드는 0 자산 계산에서 제외됩니다.", "Los episodios que no se han leído están excluidos de los cuentos de activos cero.", "Les épisodes qui n'ont pas été lues sont exclues des comptes d'actifs zéro.", "Episoden, die nicht gelesen wurden, werden aus den Zero-Asset-Zahlungen ausgeschlossen.", "translation: managedUi.b94dc21"),
 		entry("upstream.managedUi.6ee32bf8", "upstreamUI", "指标", "Metric", "指標", "メトリック", "미터", "Metrico", "Métrique", "Metrik", "translation: managedUi.6ee32bf8"),
@@ -17159,6 +17177,11 @@ func builtinEntryBatch64() []Entry {
 		entry("upstream.managedUi.ab1ad741", "upstreamUI", "明细", "Details", "明細", "詳細", "세부 사항", "Detalles", "Les détails", "Details", "translation: managedUi.ab1ad741"),
 		entry("upstream.managedUi.c4dda4f4", "upstreamUI", "商户订单号", "Merchant order number", "商戶訂單號", "商人の注文番号", "상품명 주문 번호", "Número de pedido de comerciante", "Numéro de commande de marchandise", "Handelsbestellnummer", "translation: managedUi.c4dda4f4"),
 		entry("upstream.managedUi.d21cc417", "upstreamUI", "金额", "Amount", "金額", "金額", "수량", "cantidad", "Le montant", "Menge", "translation: managedUi.d21cc417"),
+	}
+}
+
+func builtinEntryBatch65() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.870f536f", "upstreamUI", "类型创建后不能修改；如需改类型请新建商品。", "Product type is fixed after creation. Create another product to use a different type.", "型別建立後不能修改；如需改型別請新建商品。", "製品タイプは作成後に固定されます 別のタイプを使用するために別の製品を作成します。", "제품 유형은 만들기 후에 고정됩니다.다른 유형을 사용하기 위해 다른 제품을 만드십시오.", "El tipo de producto se fija después de la creación. Crear otro producto para utilizar un tipo diferente.", "Le type de produit est fixé après la création. Créez un autre produit pour utiliser un type différent.", "Produkttyp wird nach der Erstellung festgelegt. Erstellen Sie ein anderes Produkt, um einen anderen Typ zu verwenden.", "translation: managedUi.870f536f"),
 		entry("upstream.managedUi.71d2f5ac", "upstreamUI", "存储空间商品在关闭积分功能后仍可购买。", "Storage products remain available for purchase when credits are disabled.", "儲存空間商品在關閉積分功能後仍可購買。", "保管製品は、クレジットが無効になった場合に購入可能となります。", "저장 제품은 신용이 취소되면 구매를 위해 사용할 수 있습니다.", "Los productos de almacenamiento permanecen disponibles para la compra cuando los créditos están disabilitados.", "Les produits de stockage restent disponibles pour l'achat lorsque les crédits sont invalides.", "Lagerprodukte bleiben für den Kauf verfügbar, wenn Kredite nicht verfügbar sind.", "translation: managedUi.71d2f5ac"),
 		entry("upstream.managedUi.5a41449b", "upstreamUI", "支付渠道需支持所选货币；国内支付渠道通常只接受人民币。", "The payment channel must support the selected currency. Domestic Chinese payment channels usually accept only CNY.", "支付渠道需支援所選貨幣；國內支付渠道通常只接受人民幣。", "支払いチャンネルは選択した通貨をサポートしなければなりません 国内の中国の支払いチャネルは通常、CNYのみを受け入れる。", "지불 채널은 선택한 통화를 지원해야합니다.국가 중국 지불 채너는 일반적으로 CNY 만 받아 들일 수 있습니다.", "El canal de pago debe soportar la moneda seleccionada. canales de pago chinos locales generalmente aceptan sólo CNY.", "Le canal de paiement doit soutenir la monnaie sélectionnée. les canaux de paiement chinois locaux acceptent généralement seulement CNY.", "Die Zahlungskanäle müssen die gewählte Währung unterstützen. Inländische chinesische Zahlungskanälen akzeptieren in der Regel nur CNY.", "translation: managedUi.5a41449b"),
@@ -17177,11 +17200,6 @@ func builtinEntryBatch64() []Entry {
 		entry("upstream.managedUi.ab778687", "upstreamUI", "当前供应线路无法覆盖全部创作端能力", "The current provider routes do not cover all studio capabilities", "當前供應線路無法覆蓋全部創作端能力", "現在のプロバイダールートは、スタジオのすべての能力をカバーしていません。", "현재의 공급자 경로는 모든 스튜디오 능력을 다루지 않습니다.", "Las rutas actuales del proveedor no cubren todas las capacidades del estudio", "Les routes actuelles du fournisseur ne couvrent pas toutes les capacités de l'étude", "Die aktuellen Anbieter-Routen decken nicht alle Studio-Fähigkeiten ab", "translation: managedUi.ab778687"),
 		entry("upstream.managedUi.924241de", "upstreamUI", "当前供应线路暂不可结算", "The current provider routes are unavailable for billing", "當前供應線路暫不可結算", "現在のプロバイダールートは請求に利用できません。", "현재의 공급자 경로는 청구에 사용할 수 없습니다.", "Las rutas actuales del proveedor no están disponibles para la facturación", "Les routes actuelles du fournisseur ne sont pas disponibles pour la facturation", "Die aktuellen Anbieter-Routen sind für die Rechnung nicht verfügbar", "translation: managedUi.924241de"),
 		entry("upstream.managedUi.964dbdfe", "upstreamUI", "上游 ID", "Upstream ID", "上游 ID", "アップストリームID", "업그레이드 ID", "El ID de Upstream", "L’identification Upstream", "Anbieter-ID", "translation: managedUi.964dbdfe"),
-	}
-}
-
-func builtinEntryBatch65() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.8673e0f6", "upstreamUI", "协议", "Protocol", "協議", "プロトコル", "프로토콜", "Protocolo", "Protocole", "Protokoll", "translation: managedUi.8673e0f6"),
 		entry("upstream.managedUi.7628a66f", "upstreamUI", "平台状态", "Platform status", "平臺狀態", "プラットフォームの状態", "플랫폼 상태", "El estado de la plataforma", "Statut de plateforme", "Status der Plattform", "translation: managedUi.7628a66f"),
 		entry("upstream.managedUi.12d698c6", "upstreamUI", "货币兑换", "Currency conversion", "貨幣兌換", "通貨変換", "통화 변환", "Conversión de divisas", "La conversion de la monnaie", "Währung konvertiert", "translation: managedUi.12d698c6"),
@@ -17420,6 +17438,11 @@ func builtinEntryBatch65() []Entry {
 		entry("upstream.managedUi.69a66ea0", "upstreamUI", "请检查网络后重试。", "Check your network connection and try again.", "請檢查網路後重試。", "ネットワーク接続をチェックして、また試してみてください。", "네트워크 연결을 확인하고 다시 시도하십시오.", "Verifique su conexión de red y intente de nuevo.", "Vérifiez votre connexion réseau et essayez à nouveau.", "Überprüfen Sie Ihre Netzwerkverbindung und versuchen Sie es erneut.", "translation: managedUi.69a66ea0"),
 		entry("upstream.managedUi.74df6980", "upstreamUI", "读取本地缓存与账号同步状态", "Reading the local cache and account sync status", "讀取本地快取與賬號同步狀態", "地元のキャッシュとアカウントの同期状態を読む", "현지 캐시 및 계정 동기화 상태를 읽기", "Leer el estado de cache local y la sincronización de la cuenta", "Lire le cache local et le statut de synchronisation de compte", "Lesen Sie den lokalen Cache und den Konto-Sync-Status", "translation: managedUi.74df6980"),
 		entry("upstream.managedUi.51604361", "upstreamUI", "图片、分镜和灵感，都可以在这里自由组织。", "Organize images, storyboards and ideas freely here.", "圖片、分鏡和靈感，都可以在這裡自由組織。", "画像、ストーリーボード、アイデアを自由にここで整理します。", "여기에서 자유롭게 이미지, 스토리보드 및 아이디어를 조직하십시오.", "Organiza imágenes, storyboards y ideas libremente aquí.", "Organiser des images, des storyboards et des idées librement ici.", "Organisieren Sie Bilder, Storyboards und Ideen frei hier.", "translation: managedUi.51604361"),
+	}
+}
+
+func builtinEntryBatch66() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.6493e23e", "upstreamUI", "搜索节点", "Search nodes", "搜尋節點", "ノード検索", "검색 노드", "Buscando Nódulos", "Rechercher les nodes", "Suche Node", "translation: managedUi.6493e23e"),
 		entry("upstream.managedUi.c797da81", "upstreamUI", "选好出品场景，上传商品原图，设置数量后生成。主图、场景图、模特图按批次保存在这里。", "Choose a scene, upload the original product image and set a quantity to generate. Main images, scene images and model shots are saved here by batch.", "選好出品場景，上傳商品原圖，設定數量後生成。主圖、場景圖、模特圖按批次儲存在這裡。", "シーンを選択し、オリジナルの製品画像をアップロードし、生成する量を設定します。 メイン画像、シーン画像、モデルショットはバッチによってここに保存されます。", "장면을 선택하고, 원래 제품 이미지를 업로드하고 생성할 수 있는 양을 설정합니다.주요 이미지, 장면 이미지 및 모델 촬영은 배치에 의해 저장됩니다.", "Seleccione una escena, cargue la imagen del producto original y fija una cantidad para generar. imágenes principales, imágenes de escena y imágenes de modelo se guardan aquí por el conjunto.", "Choisissez une scène, téléchargez l'image du produit original et définissez une quantité à générer. Les images principales, les images de scène et les images de modèle sont enregistrées ici par un ensemble.", "Wählen Sie eine Szenen, laden Sie die ursprüngliche Produktbild auf und setzen Sie eine Menge, die generiert werden soll. Hauptbilder, Szenenbilder und Modellbilder werden hier durch Battchen gespeichert.", "translation: managedUi.c797da81"),
 		entry("upstream.managedUi.8f92f286", "upstreamUI", "选好镜头场景，上传商品首帧，一次可并行生成多条。生成的视频按批次保存在这里。", "Choose a shot and upload the first product frame to generate multiple videos in parallel. Videos are saved here by batch.", "選好鏡頭場景，上傳商品首幀，一次可並行生成多條。生成的影片按批次儲存在這裡。", "撮影を選択し、最初の製品フレームをアップロードして、複数のビデオを並行して生成します。", "촬영을 선택하고 첫 번째 제품 프레임을 업로드하여 여러 동시에 비디오를 생성합니다.", "Seleccione una imagen y cargue el primer marco de producto para generar varios vídeos en paralelo.", "Choisissez un tir et téléchargez le premier cadre de produit pour générer plusieurs vidéos en parallèle.", "Wählen Sie einen Schlag und laden Sie den ersten Produktrahmen hoch, um mehrere Videos parallel zu generieren.", "translation: managedUi.8f92f286"),
@@ -17438,11 +17461,6 @@ func builtinEntryBatch65() []Entry {
 		entry("upstream.managedUi.dbfffa38", "upstreamUI", "可选，留空时自动读取", "Optional. Leave blank to detect automatically.", "可選，留空時自動讀取", "オプション: 自動的に検出するために白いままにします。", "선택적입니다.자동적으로 감지하기 위해 빈을 남겨 두십시오.", "Opcional. dejar blanco para detectar automáticamente.", "Optionnel. laisser blanche pour détecter automatiquement.", "Optional. lassen Sie das Blatt automatisch erkennen.", "translation: managedUi.dbfffa38"),
 		entry("upstream.managedUi.b9604c1f", "upstreamUI", "公开后其他用户可以加入使用。", "Publish this skill to let other users add and use it.", "公開後其他使用者可以加入使用。", "このスキルを公開して、他のユーザーが追加して使用するようにします。", "이 기술을 게시하여 다른 사용자가 추가하고 사용하도록하십시오.", "Publica esta habilidad para que otros usuarios la añaden y la utilicen.", "Publicez cette compétence pour permettre aux autres utilisateurs de l’ajouter et de l’utiliser.", "Veröffentlichen Sie diese Fähigkeit, um anderen Benutzern zu erlauben, sie hinzuzufügen und zu verwenden.", "translation: managedUi.b9604c1f"),
 		entry("upstream.managedUi.5991d800", "upstreamUI", "后台每 6 小时检查一次提交版本，并记录最近检查与同步时间。", "The server checks the commit every six hours and records the latest check and sync times.", "後臺每 6 小時檢查一次提交版本，並記錄最近檢查與同步時間。", "サーバーは6時間ごとにコマンドをチェックし、最新のチェックと同期時間を記録します。", "서버는 6시간마다 수행을 검사하고 최신 체크 및 동기화 시간을 기록합니다.", "El servidor verifica el compromiso cada seis horas y registra los últimos tiempos de verificación y sincronización.", "Le serveur vérifie l’engagement toutes les six heures et enregistre les derniers temps de vérification et de synchronisation.", "Der Server überprüft die Verpflichtung alle sechs Stunden und registriert die neuesten Check- und Sync-Times.", "translation: managedUi.5991d800"),
-	}
-}
-
-func builtinEntryBatch66() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.41b62916", "upstreamUI", "文件工作台仅供技能作者使用。你仍可在技能详情中浏览文件和使用技能。", "Only the skill author can use the file workspace. You can still browse files and use the skill from its details page.", "檔案工作臺僅供技能作者使用。你仍可在技能詳情中瀏覽檔案和使用技能。", "スキル作家だけがファイルワークスペースを使用することができます. あなたはまだファイルをブラウジングし、その詳細ページからスキルを使用することができます。", "기술 작가만이 파일 작업 공간을 사용할 수 있습니다.당신은 여전히 파일을 탐색하고 그것의 세부 사항 페이지에서 기술을 사용할 수있다.", "Sólo el autor de la habilidad puede utilizar el espacio de trabajo del archivo. todavía puede navegar en los archivos y utilizar la habilidad de su página de detalles.", "Seul l'auteur de la compétence peut utiliser le champ de travail du fichier. Vous pouvez toujours naviguer les fichiers et utiliser la compétence de sa page détaillée.", "Nur der Skillsutor kann den Datei-Worksplatz verwenden. Sie können immer noch Dateien browsen und die Skills aus seiner Details-Seite verwenden.", "translation: managedUi.41b62916"),
 		entry("upstream.managedUi.4b13510d", "upstreamUI", "从左侧资源管理器选择文件浏览。", "Select a file in the explorer on the left to view it.", "從左側資源管理器選擇檔案瀏覽。", "左側の探検器でファイルを選択して表示します。", "왼쪽에 있는 탐색기에서 파일을 선택하여 볼 수 있습니다.", "Seleccione un archivo en el explorador en la izquierda para verlo.", "Sélectionnez un fichier dans l'explorateur à gauche pour le voir.", "Wählen Sie eine Datei im Explorer auf der linken Seite aus, um sie zu sehen.", "translation: managedUi.4b13510d"),
 		entry("upstream.managedUi.b403d270", "upstreamUI", "从左侧资源管理器选择文件，或新建文件。修改后统一保存为一个新版本。", "Select or create a file in the explorer on the left. Save all changes together as a new version.", "從左側資源管理器選擇檔案，或新建檔案。修改後統一儲存為一個新版本。", "左側の探検器でファイルを選択または作成します. すべての変更を新しいバージョンとして保存します。", "왼쪽에 있는 탐색기에서 파일을 선택하거나 만들 수 있습니다.새 버전으로 모든 변경 사항을 함께 저장합니다.", "Seleccione o crea un archivo en el explorador en la izquierda. Salva todos los cambios juntos como una nueva versión.", "Sélectionnez ou créez un fichier dans l'explorateur à gauche. Enregistrer tous les changements ensemble en tant que nouvelle version.", "Wählen Sie oder erstellen Sie eine Datei im Explorer links. Speichern Sie alle Änderungen zusammen als eine neue Version.", "translation: managedUi.b403d270"),
@@ -17681,6 +17699,11 @@ func builtinEntryBatch66() []Entry {
 		entry("upstream.managedUi.d7df1b1c", "upstreamUI", "反转", "Plot twists", "反轉", "トウイズ トウイズ", "틀림없는 트위터", "Título: Plot twists", "Plot twists", "Plot Twists", "translation: managedUi.d7df1b1c"),
 		entry("upstream.managedUi.c8ce1ed1", "upstreamUI", "古典", "Classical", "古典", "クラシック", "클래식", "Clásico", "classique", "Klassische", "translation: managedUi.c8ce1ed1"),
 		entry("upstream.managedUi.7bf0df07", "upstreamUI", "古风", "Historical Chinese style", "古風", "中国時代劇風", "중국 고전풍", "Estilo histórico chino", "Style historique chinois", "Historischer chinesischer Stil", "translation: managedUi.7bf0df07"),
+	}
+}
+
+func builtinEntryBatch67() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.21cc18e6", "upstreamUI", "史诗", "Epic", "史詩", "エピソード", "에피소드", "Epic", "Epic", "Epic", "translation: managedUi.21cc18e6"),
 		entry("upstream.managedUi.bfebe4e", "upstreamUI", "后宫", "Imperial harem", "後宮", "帝国ハレム", "제국의 하람", "Imperial Harem", "Le Harem impérial", "Imperatorischer Harem", "translation: managedUi.bfebe4e"),
 		entry("upstream.managedUi.9791bff3", "upstreamUI", "商战", "Corporate rivalry", "商戰", "企業競争", "기업 경쟁", "La rivalidad corporativa", "La rivalité des entreprises", "Corporate Rivalität", "translation: managedUi.9791bff3"),
@@ -17699,11 +17722,6 @@ func builtinEntryBatch66() []Entry {
 		entry("upstream.managedUi.1f007787", "upstreamUI", "宫斗", "Court intrigue", "宮鬥", "裁判所のインテリジェンス", "법원 흥분", "La intriga de la corte", "La Cour intrigue", "Gerichtsintrigue", "translation: managedUi.1f007787"),
 		entry("upstream.managedUi.e4febd2c", "upstreamUI", "家庭", "Family", "家庭", "ファミリー", "가족", "Familia", "Famille", "Familie", "translation: managedUi.e4febd2c"),
 		entry("upstream.managedUi.7aa5f906", "upstreamUI", "寓言", "Fable", "寓言", "ファブリック", "파이프", "Fable", "Fable", "Fabel", "translation: managedUi.7aa5f906"),
-	}
-}
-
-func builtinEntryBatch67() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.8b66a496", "upstreamUI", "封神", "Deification legends", "封神", "伝説 デイフィクション", "전설을 망치다", "La leyenda de la deificación", "Les légendes de la défaite", "Deifizierende Legenden", "translation: managedUi.8b66a496"),
 		entry("upstream.managedUi.941a6f4b", "upstreamUI", "小店", "Small shop", "小店", "小さなお店", "작은 가게", "Pequeña tienda", "Petit magasin", "Kleine Shop", "translation: managedUi.941a6f4b"),
 		entry("upstream.managedUi.b85ec0dd", "upstreamUI", "少女", "Teen girls", "少女", "青少年女の子", "십대 소녀", "Niñas adolescentes", "Les adolescentes", "Teen Mädchen", "translation: managedUi.b85ec0dd"),
@@ -17942,6 +17960,11 @@ func builtinEntryBatch67() []Entry {
 		entry("upstream.managedUi.d7126ca0", "upstreamUI", "真人质感、自然细节", "Live-action texture and natural detail", "真人質感、自然細節", "ライブアクションテキストと自然の詳細", "라이브 액션 텍스처와 자연 세부 사항", "Textura de acción en vivo y detalles naturales", "Textures d'action en direct et détails naturels", "Live-Action Textur und natürliche Details", "translation: managedUi.d7126ca0"),
 		entry("upstream.managedUi.afec973a", "upstreamUI", "真实比例、绘画塑形", "Realistic proportions and painterly forms", "真實比例、繪畫塑形", "現実的な比率と絵画形態", "현실적인 비율과 그림 형태", "Proporciones realistas y formas pintorescas", "Les proportions réalistes et les formes peintres", "Realistische Proportionen und malerische Formen", "translation: managedUi.afec973a"),
 		entry("upstream.managedUi.30133ed1", "upstreamUI", "古装 / 年代真人", "Live-action costume and period drama", "古裝 / 年代真人", "ライブアクションコスチュームと期間ドラマ", "라이브 액션 드레스 및 기간 드라마", "Vestido de acción en vivo y drama de la época", "Costume d'action en direct et drame de périodes", "Live-Action Kostüm und Period Drama", "translation: managedUi.30133ed1"),
+	}
+}
+
+func builtinEntryBatch68() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.6c5788", "upstreamUI", "仙山宗门、秘境与法术", "Mountain sects, hidden realms and spells", "仙山宗門、秘境與法術", "山のセクト、隠れた領域とスパール", "산악 세트, 숨겨진 영역 및 묘지", "Sectos de montaña, reinos ocultos y espaldas", "Sectes de montagne, Régions cachées et Spells", "Bergssekte, versteckte Räume und Spellen", "translation: managedUi.6c5788"),
 		entry("upstream.managedUi.bf950044", "upstreamUI", "宫苑殿堂、礼制与华服", "Imperial palaces, court ritual and fine garments", "宮苑殿堂、禮制與華服", "帝国宮殿、裁判儀式、美しい服装", "제국 궁전, 법원 의식 및 훌륭한 옷", "Palacios imperiales, rituales de corte y vestidos finos", "Palais impérial, rituels de cour et vêtements fine", "Imperiale Paläste, Gerichtsrituale und schöne Kleidung", "translation: managedUi.bf950044"),
 		entry("upstream.managedUi.23f0d006", "upstreamUI", "江湖客栈、竹林与刀剑", "Martial-world inns, bamboo forests and swords", "江湖客棧、竹林與刀劍", "戦闘世界の入り口、竹の森と剣", "전쟁 세계 잔디, 바보 숲과 검", "Inns del mundo martial, bosques de bambú y espadas", "Inns du monde martial, forêts de bambou et épées", "Martial-World Inns, Bambuswald und Schwert", "translation: managedUi.23f0d006"),
@@ -17960,11 +17983,6 @@ func builtinEntryBatch67() []Entry {
 		entry("upstream.managedUi.9272d7ca", "upstreamUI", "严格对称构图与马卡龙配色。", "Strict symmetry and a pastel macaron palette.", "嚴格對稱構圖與馬卡龍配色。", "厳しいシンメトリーとパステルマカロンパレット。", "엄격한 상징과 파스텔 마카론 팔레트.", "Simetría estricta y una paleta de macaron de pastel.", "Symétrie stricte et une palette de macaron pastel.", "Strenge Symmetrie und eine Pastel-Macaron-Palle.", "translation: managedUi.9272d7ca"),
 		entry("upstream.managedUi.3f149699", "upstreamUI", "旧街巷、年代陈设与怀旧生活", "Old alleys, period furnishings and nostalgic everyday life.", "舊街巷、年代陳設與懷舊生活", "古い家具、期間の家具、そしてノスタルギーの日常生活。", "오래된 가구, 기간 가구 및 노스탈기적 인 일상 생활.", "Viejos alemanes, mobiliario de tiempo y la vida cotidiana nostálgica.", "Vieux aléas, meubles de temps et vie quotidienne nostalgique.", "Alte Alen, Periode Möbel und nostalgisches Alltag.", "translation: managedUi.3f149699"),
 		entry("upstream.managedUi.5297e4bd", "upstreamUI", "港片霓虹，暖红胶片与高颗粒。", "Hong Kong cinema neon, warm red film tones and pronounced grain.", "港片霓虹，暖紅膠片與高顆粒。", "香港の映画ネオン、暖かい赤い映画の音と発音した穀物。", "홍콩 영화 니온, 따뜻한 빨간색 영화 톤과 발음 된 곡물.", "Hong Kong cine neón, tonos de cine rojo caliente y grano pronunciado.", "Hong Kong cinéma neon, chaud rouge film tones et grain prononcé.", "Hong Kong Kino Neon, warme rote Filmtonen und ausdrückte Getreide.", "translation: managedUi.5297e4bd"),
-	}
-}
-
-func builtinEntryBatch68() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.6dd19378", "upstreamUI", "青山绿水与新农村，明亮正向。", "Green hills, clear water and a bright, optimistic vision of rural renewal.", "青山綠水與新農村，明亮正向。", "緑の丘、清潔な水と、農村再生の明るく楽観的なビジョン。", "녹색 언덕, 깨끗한 물과 광촌 재생에 대한 밝고 낙관적 인 비전.", "Las colinas verdes, el agua limpia y una visión brillante y optimista de la renovación rural.", "Des collines vertes, des eaux claires et une vision lumineuse et optimiste du renouvellement rural.", "Grüne Hügel, sauberes Wasser und eine helle, optimistische Vision der ländlichen Erneuerung.", "translation: managedUi.6dd19378"),
 		entry("upstream.managedUi.cfbe65a7", "upstreamUI", "毛茸茸的动物主角，表情丰富。", "Expressive, furry animal protagonists.", "毛茸茸的動物主角，表情豐富。", "素晴らしい、野生動物の主人公。", "흥미롭고 흥미로운 동물 주인공들.", "Expresivos y animales protagonistas.", "Des animaux de personnage, des protagonistes.", "Expressive, furry Tier Protagonisten.", "translation: managedUi.cfbe65a7"),
 		entry("upstream.managedUi.77e88128", "upstreamUI", "粉嫩古风与柔和光晕的甜宠漫。", "A sweet historical romance comic with soft pinks and gentle halos.", "粉嫩古風與柔和光暈的甜寵漫。", "柔らかいピンクと柔らかいハロスを持つ甘い歴史的なロマンチック漫画。", "달콤한 역사적인 로맨스 코미디, 부드러운 핀크와 부드러운 할로스.", "Un cómico romántico histórico dulce con pinces suaves y halos suaves.", "Une comédie romantique historique douce avec des pinces douces et des halos douces.", "Ein süßes historisches Romantik-Komik mit weichen Pinsen und weichen Halos.", "translation: managedUi.77e88128"),
@@ -18203,6 +18221,11 @@ func builtinEntryBatch68() []Entry {
 		entry("upstream.managedUi.3a788427", "upstreamUI", "v1.0.5: 支持流式生成状态进度向 Open-WebUI 回传展示。", "v1.0.5: Added streaming generation progress in Open-WebUI.", "v1.0.5: 支援流式生成狀態進度向 Open-WebUI 回傳展示。", "v1.0.5: Open-WebUI でストリーミング生成の進歩を追加しました。", "v1.0.5 : Open-WebUI에서 스트리밍 발전을 추가합니다.", "v1.0.5: Añadió el progreso de la generación de streaming en Open-WebUI.", "v1.0.5 : Progrès de génération de streaming ajouté dans Open-WebUI.", "v1.0.5: Erweiterte Streaming-Generationsprozess in der Open-WebUI.", "translation: managedUi.3a788427"),
 		entry("upstream.managedUi.a15cc3e4", "upstreamUI", "MCP 协议", "MCP protocol", "MCP 協議", "MCP プロトコル", "MCP 프로토콜", "Protocolo MCP", "protocole MCP", "MCP Protokoll", "translation: managedUi.a15cc3e4"),
 		entry("upstream.managedUi.8c21e326", "upstreamUI", "@supdance 帮我将以下剧情拆解为 6 个分镜镜头，要求赛博朋克霓虹雨夜风格：主角在屋顶俯瞰霓虹都市，突然发现无人机追踪器逼近...", "@supdance Break this story into six storyboard shots set on a rainy cyberpunk night. The protagonist looks over a neon city from a rooftop and spots a tracking drone closing in.", "@supdance 幫我將以下劇情拆解為 6 個分鏡鏡頭，要求賽博朋克霓虹雨夜風格：主角在屋頂俯瞰霓虹都市，突然發現無人機追蹤器逼近...", "@supdance このストーリーを6つのストーリーボードショットに切り落とし、雨のサイバーパンクの夜、主人公は屋根からネオンの街を眺め、トラッキングドローンが閉じ込められているのを見る。", "@supdance 이 이야기를 비가 내리는 사이버 펑크 밤에 세운 여섯 개의 스토리 보드 샷으로 찢어 놓으십시오.이 주인공은 지붕에서 니온 도시를 바라보고 추적 드론이 닫혀있는 것을 발견합니다.", "@supdance Combina esta historia en seis tiras de storyboard colocadas en una noche de cyberpunk lluviosa.El protagonista mira sobre una ciudad de neon desde un techo y observa un drone de rastreamiento en el cierre.", "@supdance Brechez cette histoire en six scripts de storyboard mis sur une nuit de cyberpunk pluie.Le protagoniste regarde sur une ville de neon d'un toit et regarde un drone de suivi en fermeture.", "@supdance Brechen Sie diese Geschichte in sechs Storyboards, die auf einer regneten Cyberpunk-Nacht gesetzt werden.Der Hauptdarsteller betrachtet eine Neon-Stadt von einem Dach und zeigt eine Tracking-Droone-Schließung in.", "translation: managedUi.8c21e326"),
+	}
+}
+
+func builtinEntryBatch69() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.ffbc84ae", "upstreamUI", "@supdance 生成一名 26 岁东亚女性侦探的角色三视图，黑色风衣，短发微卷，眼神锐利，锁定此角色外观以便后续连续生成镜头。", "@supdance Make three views of a 26-year-old East Asian woman detective with a black trench coat, short wavy hair and a sharp gaze. Lock her appearance for the following shots.", "@supdance 生成一名 26 歲東亞女性偵探的角色三檢視，黑色風衣，短髮微卷，眼神銳利，鎖定此角色外觀以便後續連續生成鏡頭。", "@supdance 26歳の東アジアの女性探偵の3つの視点を作り、黒いトランチコート、短い波動の髪と鋭いガジーを持っています。", "@supdance 26 세의 동아시아 여성 탐정은 검은  ⁇  옷, 짧은 휘발성 머리카락과 날카로운 가스와 함께 3 개의 시선을 만들었습니다.", "@supdance Haz tres vistas de una detective de 26 años de Asia Oriental con una camiseta negra, cabello curto y un cabello agudo.", "@supdance Faites trois vues d'une détective asiatique de 26 ans avec un coussin noir, des cheveux courts et des cheveux épais.", "@supdance Machen Sie drei Aussichten einer 26-jährigen östasiatischen Detektivin mit einem schwarzen Schwanzhaut, kurzen watthaften Haaren und einem scharfen Gase.", "translation: managedUi.ffbc84ae"),
 		entry("upstream.managedUi.7c344488", "upstreamUI", "@supdance 驱动刚才生成的侦探立绘，执行镜头：从特写缓缓拉远，背景霓虹车流划过光晕，发丝随微风飘拂，时长 5 秒。", "@supdance Animate the detective reference. Start with a close-up and slowly pull back as neon traffic glows behind her and a light breeze moves her hair. Duration: 5 seconds.", "@supdance 驅動剛才生成的偵探立繪，執行鏡頭：從特寫緩緩拉遠，背景霓虹車流劃過光暈，髮絲隨微風飄拂，時長 5 秒。", "@supdance 探偵の参照を動かし、ネオントラフィックが彼女の後ろに輝き、軽いブレイズが彼女の髪を動かすように、ゆっくりと振り回し、近づいて始める。", "@supdance 탐정 참조를 동기 부여하십시오. 가까이 올라가서 천천히 네온 트래픽이 그녀 뒤에서 빛나고 가벼운 브레이즈가 그녀의 머리카락을 움직이면서 뒤로 끌어 올리십시오.", "@supdance Comienza con una aproximación y retira lentamente mientras el tráfico de neón se brilla detrás de ella y un brillo de luz mueve su pelo.", "@supdance Commencez par un rapprochement et retirez lentement comme le trafic neon brille derrière elle et une brise lumineuse bouge ses cheveux.", "@supdance Beginnen Sie mit einem nahen und langsam zurückziehen, als Neon-Traffic hinter ihr glänzt und eine leichte Brise ihre Haare bewegt.", "translation: managedUi.7c344488"),
 		entry("upstream.managedUi.96315186", "upstreamUI", "@supdance 生成一段 15 秒紧凑悬疑的电影配乐，重低音电子脉冲逐渐加速，伴随雨声环境音，适配追逐场景。", "@supdance Create a tense 15-second film score for a chase. Use an accelerating deep electronic pulse and ambient rain.", "@supdance 生成一段 15 秒緊湊懸疑的電影配樂，重低音電子脈衝逐漸加速，伴隨雨聲環境音，適配追逐場景。", "@supdance 追いかけるための緊張15秒のフィルムスコアを作成し、深い電子パルスと環境雨を加速させます。", "@supdance 추격을 위해 15초의 긴장한 영화 점수를 만들고 깊은 전자 펄스와 환경 비를 가속화하십시오.", "@supdance Crea un puntuación de película de 15 segundos de tensión para una caza. Utilice un pulso electrónico profundo acelerador y lluvia ambiente.", "@supdance Créez un score de film de 15 secondes pour un chasseur. Utilisez une pulsation électronique accélérante et une pluie ambiante.", "@supdance Erstellen Sie eine Spannungspur von 15 Sekunden für einen Jagd. Verwenden Sie einen beschleunigenden tiefen elektronischen Puls und Umgebung Regen.", "translation: managedUi.96315186"),
@@ -18221,11 +18244,6 @@ func builtinEntryBatch68() []Entry {
 		entry("upstream.managedUi.d91aaa4f", "upstreamUI", "皮肤", "Skin", "皮膚", "皮膚", "피부", "La piel", "La peau", "Haut", "translation: managedUi.d91aaa4f"),
 		entry("upstream.managedUi.b9f2913b", "upstreamUI", "清透修饰", "Subtle retouch", "清透修飾", "軽いレタッチ", "은은한 피부 보정", "Retoque suave", "Retouche légère", "Dezente Retusche", "translation: managedUi.b9f2913b"),
 		entry("upstream.managedUi.872082c5", "upstreamUI", "自然肤质", "Natural skin texture", "自然膚質", "自然皮膚テキスト", "자연스러운 피부 텍스처", "La textura natural de la piel", "La texture naturelle de la peau", "Natürliche Hauttexture", "translation: managedUi.872082c5"),
-	}
-}
-
-func builtinEntryBatch69() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.7ba47d6", "upstreamUI", "真实肌理", "Realistic skin texture", "真實肌理", "リアルな肌の質感", "사실적인 피부 질감", "Textura de piel realista", "Texture de peau réaliste", "Realistische Hauttextur", "translation: managedUi.7ba47d6"),
 		entry("upstream.managedUi.e6b206b6", "upstreamUI", "纹理", "Texture", "紋理", "テキスト", "텍스트", "Texto", "Texte", "Textur", "translation: managedUi.e6b206b6"),
 		entry("upstream.managedUi.85747c5e", "upstreamUI", "柔和纹理", "Soft texture", "柔和紋理", "柔らかいテキスト", "부드러운 텍스트", "Textura suave", "Texture douce", "Soft Textur", "translation: managedUi.85747c5e"),
@@ -18464,6 +18482,11 @@ func builtinEntryBatch69() []Entry {
 		entry("upstream.managedUi.60a6a1df", "upstreamUI", "俯视：从正上方向下看，正交投影，环绕已锁定", "Top view: looking straight down, orthographic projection, orbit locked", "俯視：從正上往下看，使用正交投影，已鎖定旋轉", "上面図：真上からの正投影、回転はロックされています", "상단 뷰: 바로 위에서 내려다보는 직교 투영이며 회전은 잠겨 있습니다", "Vista superior: desde arriba, proyección ortográfica, órbita bloqueada", "Vue de dessus : projection orthographique verticale, rotation verrouillée", "Draufsicht: senkrecht nach unten, orthografische Projektion, Drehung gesperrt", "translation: managedUi.60a6a1df"),
 		entry("upstream.managedUi.33edfb7d", "upstreamUI", "正视：沿 -Z 方向看向场景，正交投影，环绕已锁定", "Front view: facing -Z, orthographic projection, orbit locked", "正視：沿 -Z 方向看向場景，使用正交投影，已鎖定旋轉", "正面図：-Z方向からの正投影、回転はロックされています", "-Z 방향의 전면 직교 투영이며 회전은 잠겨 있습니다", "Vista frontal: hacia -Z, proyección ortográfica, órbita bloqueada", "Vue de face : vers -Z, projection orthographique, rotation verrouillée", "Vorderansicht: Blickrichtung -Z, orthografische Projektion, Drehung gesperrt", "translation: managedUi.33edfb7d"),
 		entry("upstream.managedUi.64fc4d5e", "upstreamUI", "背视：沿 +Z 方向看向场景，正交投影，环绕已锁定", "Back view: facing +Z, orthographic projection, orbit locked", "背視：沿 +Z 方向看向場景，使用正交投影，已鎖定旋轉", "背面図：+Z方向からの正投影、回転はロックされています", "+Z 방향의 후면 직교 투영이며 회전은 잠겨 있습니다", "Vista trasera: hacia +Z, proyección ortográfica, órbita bloqueada", "Vue arrière : vers +Z, projection orthographique, rotation verrouillée", "Rückansicht: Blickrichtung +Z, orthografische Projektion, Drehung gesperrt", "translation: managedUi.64fc4d5e"),
+	}
+}
+
+func builtinEntryBatch70() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.684ad026", "upstreamUI", "左视：沿 +X 方向看向场景，正交投影，环绕已锁定", "Left view: facing +X, orthographic projection, orbit locked", "左視：沿 +X 方向看向場景，使用正交投影，已鎖定旋轉", "左側面図：+X方向からの正投影、回転はロックされています", "+X 방향의 왼쪽 직교 투영이며 회전은 잠겨 있습니다", "Vista izquierda: hacia +X, proyección ortográfica, órbita bloqueada", "Vue de gauche : vers +X, projection orthographique, rotation verrouillée", "Linke Ansicht: Blickrichtung +X, orthografische Projektion, Drehung gesperrt", "translation: managedUi.684ad026"),
 		entry("upstream.managedUi.c4c6c643", "upstreamUI", "右视：沿 -X 方向看向场景，正交投影，环绕已锁定", "Right view: facing -X, orthographic projection, orbit locked", "右視：沿 -X 方向看向場景，使用正交投影，已鎖定旋轉", "右側面図：-X方向からの正投影、回転はロックされています", "-X 방향의 오른쪽 직교 투영이며 회전은 잠겨 있습니다", "Vista derecha: hacia -X, proyección ortográfica, órbita bloqueada", "Vue de droite : vers -X, projection orthographique, rotation verrouillée", "Rechte Ansicht: Blickrichtung -X, orthografische Projektion, Drehung gesperrt", "translation: managedUi.c4c6c643"),
 		entry("upstream.managedUi.1c7029fb", "upstreamUI", "自适应", "Auto", "自適應", "自動", "자동", "Automático", "Auto", "Automatisch", "translation: managedUi.1c7029fb"),
@@ -18482,11 +18505,6 @@ func builtinEntryBatch69() []Entry {
 		entry("upstream.managedUi.d4f81aea", "upstreamUI", "有未确认操作，后台处理中", "Unconfirmed changes are being processed in the background", "未確認的變更正在背景處理", "未確認の変更をバックグラウンドで処理中", "확인되지 않은 변경 사항을 백그라운드에서 처리 중입니다", "Los cambios sin confirmar se están procesando en segundo plano", "Les modifications non confirmées sont traitées en arrière-plan", "Unbestätigte Änderungen werden im Hintergrund verarbeitet", "translation: managedUi.d4f81aea"),
 		entry("upstream.managedUi.d0fcf500", "upstreamUI", "已保存", "Saved", "已儲存", "保存済み", "저장됨", "Guardado", "Enregistré", "Gespeichert", "translation: managedUi.d0fcf500"),
 		entry("upstream.managedUi.47053183", "upstreamUI", "骨盆", "Pelvis", "骨盆", "骨盤", "골반", "Pelvis", "Bassin", "Becken", "translation: managedUi.47053183"),
-	}
-}
-
-func builtinEntryBatch70() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.9cb4df44", "upstreamUI", "脊柱", "Spine", "脊柱", "背骨", "척추", "Columna vertebral", "Colonne vertébrale", "Wirbelsäule", "translation: managedUi.9cb4df44"),
 		entry("upstream.managedUi.efb974a9", "upstreamUI", "胸腔", "Chest", "胸腔", "胸部", "가슴", "Tórax", "Thorax", "Brustkorb", "translation: managedUi.efb974a9"),
 		entry("upstream.managedUi.7050370d", "upstreamUI", "颈部", "Neck", "頸部", "首", "목", "Cuello", "Cou", "Hals", "translation: managedUi.7050370d"),
@@ -18725,6 +18743,11 @@ func builtinEntryBatch70() []Entry {
 		entry("upstream.managedUi.542412e9", "upstreamUI", "缩放到 100%", "Zoom to 100%", "縮放到 100%", "割り切れ100%", "100 %까지 줄어든다.", "Desconectado al 100%", "Réduire à 100%", "Abschreiben bis zu 100%", "translation: managedUi.542412e9"),
 		entry("upstream.managedUi.930fd266", "upstreamUI", "画布快捷键", "Canvas shortcuts", "畫布快捷鍵", "キャンバスのショートカット", "캔버스 단축키", "Atajos del lienzo", "Raccourcis du canevas", "Tastenkürzel der Arbeitsfläche", "translation: managedUi.930fd266"),
 		entry("upstream.managedUi.a42fb5f3", "upstreamUI", "共享到团队", "Share with team", "共享到團隊", "チームに共有する", "팀에 공유하기", "Compartir con el equipo", "Partagez avec l'équipe", "Teilen Sie mit dem Team", "translation: managedUi.a42fb5f3"),
+	}
+}
+
+func builtinEntryBatch71() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.a712a53", "upstreamUI", "重试同一发布请求", "Retry the same share request", "重試同一釋出請求", "同じ投稿のリクエストを再度試す", "같은 신청서를 다시 시도해 보세요.", "Reexaminar la misma solicitud de publicación", "Réécrire la même demande", "Wiederholen Sie die gleiche Anfrage.", "translation: managedUi.a712a53"),
 		entry("upstream.managedUi.ec9e5a3", "upstreamUI", "共享 {value1} 项", "Share {value1} items", "共享 {value1} 項", "共有 {value1} 項目", "공유 {value1} 항목", "Compartir el {value1}", "Partager les éléments {value1}", "{value1} Teile teilen", "translation: managedUi.ec9e5a3"),
 		entry("upstream.managedUi.f0124ddc", "upstreamUI", "关闭", "Close", "關閉", "閉じる", "닫기", "Cerrar", "Fermer", "Schließen", "translation: managedUi.f0124ddc"),
@@ -18743,11 +18766,6 @@ func builtinEntryBatch70() []Entry {
 		entry("upstream.managedUi.c924af62", "upstreamUI", "已成功共享 {value1} 项", "Successfully shared {value1} items", "已成功共享 {value1} 項", "成功した{value1} 項目を共有", "성공적으로 공유한 {value1} 항목", "Compartir con éxito los elementos {value1}", "Partage réussi des éléments {value1}", "{value1}-Einheiten erfolgreich teilt", "translation: managedUi.c924af62"),
 		entry("upstream.managedUi.ef75c1d4", "upstreamUI", "查看团队库", "View team library", "檢視團隊庫", "チーム図書館を見る", "팀 리스트 보기", "Ver el equipo.", "Voir le groupe", "Schauen Sie sich die Teambibliothek an", "translation: managedUi.ef75c1d4"),
 		entry("upstream.managedUi.df003f2", "upstreamUI", "素材 {value1} 未共享", "Asset {value1} could not be shared", "素材 {value1} 未共享", "材料 {value1} 未共有", "재료 {value1} 공유되지 않음", "Materiales {value1} No compartido", "Matériaux {value1} Non partagé", "{value1} nicht geteilt", "translation: managedUi.df003f2"),
-	}
-}
-
-func builtinEntryBatch71() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.c09f182d", "upstreamUI", "正在打开制作台", "Opening the production workspace", "正在開啟製作台", "がクラフトステーションをオープンしています", "가 제작 스테이션을 엽니다", "está abriendo la estación de elaboración", "Ouverture de l'atelier de création", "Werkstatt wird geöffnet", "translation: managedUi.c09f182d"),
 		entry("upstream.managedUi.de43d8a7", "upstreamUI", "返回作品列表", "Back to projects", "返回作品列表", "作品一覧に戻る", "작품 목록으로 돌아가기", "Volver a la lista de proyectos", "Retour à la liste des œuvres", "Zurück zur Werkeliste", "translation: managedUi.de43d8a7"),
 		entry("upstream.managedUi.45a53951", "upstreamUI", "正在打开制作台…", "Opening the production workspace…", "正在開啟製作臺…", "製造店が開設...", "제작소가 열리고 있는 ...", "Se abre la fábrica...", "Il ouvre la production...", "Die Produktionsstätte ist geöffnet...", "translation: managedUi.45a53951"),
@@ -18986,6 +19004,11 @@ func builtinEntryBatch71() []Entry {
 		entry("upstream.managedUi.ac780d1a", "upstreamUI", "换一版", "Change a version.", "換一版", "変換版", "한 번의 버전을 바꾸어", "Cambiar una versión", "Changez une version", "Eine Version ändern", "translation: managedUi.ac780d1a"),
 		entry("upstream.managedUi.afaffa83", "upstreamUI", "范围", "range", "範圍", "範囲", "범위", "rango", "Plage", "Bereich", "translation: managedUi.afaffa83"),
 		entry("upstream.managedUi.d2244f60", "upstreamUI", "密度", "The density", "密度", "密度", "밀도", "densidad", "La densité", "Dichte", "translation: managedUi.d2244f60"),
+	}
+}
+
+func builtinEntryBatch72() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.7bf1c8c8", "upstreamUI", "街上路人", "The street people.", "街上路人", "街頭の人", "거리 사람들", "Los callejeros", "Les gens de rue", "Straßenbewohner", "translation: managedUi.7bf1c8c8"),
 		entry("upstream.managedUi.203cfa22", "upstreamUI", "已拆出", "has been dissolved.", "已拆出", "解散した。", "분해되었습니다.", "Se desmanteló", "a été démantelé", "wurde abgeschafft", "translation: managedUi.203cfa22"),
 		entry("upstream.managedUi.f466bf56", "upstreamUI", "个实例为独立对象。调整上面的参数会重新生成整片布景，已拆出的对象保留。", "An instance is an independent object. adjusting the above parameters will re-create the whole plot of the layout, the dissolved object is retained.", "個實例為獨立對象。調整上面的參數會重新生成整片佈景，已拆出的對象保留。", "例は独立したオブジェクトです。上記のパラメータを調整すると、全体のデザインを再生し、解体されたオブジェクトが保存されます。", "예제는 독립적 인 개체입니다. 위의 매개 변수를 조정하면 전체 묘목을 재생하고, 분해 된 개체가 보존됩니다.", "Un ejemplo es un objeto independiente. ajustar los parámetros anteriormente se re-generará la imagen de la placa entera, y los objetos que se han desmontado se conservan.", "Un exemple est un objet indépendant. ajuster les paramètres ci-dessus reproduira l'ensemble de la table, les objets déchirés sont conservés.", "Ein Beispiel ist ein unabhängiges Objekt. Die Anpassung der oben genannten Parameter wird die gesamte Bildschirm herstellen, die entzündete Objekt bewahrt.", "translation: managedUi.f466bf56"),
@@ -19004,11 +19027,6 @@ func builtinEntryBatch71() []Entry {
 		entry("upstream.managedUi.7135f858", "upstreamUI", "跟拍方位", "with the position.", "跟拍方位", "撮影の方向", "사진 촬영 방향", "y la dirección de la fotografía.", "et la position de la photographie", "Mit dem Bild", "translation: managedUi.7135f858"),
 		entry("upstream.managedUi.6ba74f93", "upstreamUI", "按方位默认距离", "Distance by direction.", "按方位默認距離", "距離を定めるところ", "위치에 따라 지정된 거리", "Distancia de la dirección.", "Distance par position.", "Abstand nach der Verhältnis", "translation: managedUi.6ba74f93"),
 		entry("upstream.managedUi.53a981f8", "upstreamUI", "跟拍景别", "Not with the picture.", "跟拍景別", "撮影しないで", "촬영을 하지 마세요.", "No te quedes con la imagen", "Ne pas faire la photo.", "Nicht mit dem Bild", "translation: managedUi.53a981f8"),
-	}
-}
-
-func builtinEntryBatch72() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.8b1ef1d0", "upstreamUI", "自动", "Auto", "自動", "自動", "자동", "Automático", "Auto", "Automatisch", "translation: managedUi.8b1ef1d0"),
 		entry("upstream.managedUi.c3dc443", "upstreamUI", "运动规律", "The Sports Law", "運動規律", "運動の法則", "운동의 법칙", "La Ley del Deporte", "La loi du sport", "Sportregeln", "translation: managedUi.c3dc443"),
 		entry("upstream.managedUi.8b49e857", "upstreamUI", "运镜运动规律", "The law of the sport.", "運鏡運動規律", "鏡運動のルール", "⁇ 경 운동의 규칙", "Las leyes del movimiento de los espellos", "Les lois du sport des lunettes", "Das Regeln des Spiegels", "translation: managedUi.8b49e857"),
@@ -19247,6 +19265,11 @@ func builtinEntryBatch72() []Entry {
 		entry("upstream.managedUi.53d31dee", "upstreamUI", "清空运镜（", "The airspace (", "清空運鏡（", "空気の鏡(", "빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는 빛나는", "El espello de la luz (", "Le miroir (", "Die Luftschutz- und Luftschutz-Speicher (", "translation: managedUi.53d31dee"),
 		entry("upstream.managedUi.4d308947", "upstreamUI", "项）", "The item)", "項）", "項目)", "⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇", "El objeto)", "⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇", "und", "translation: managedUi.4d308947"),
 		entry("upstream.managedUi.4a7ad708", "upstreamUI", "俯视", "Looking at", "俯視", "見る", "쳐다보는", "mirando", "regarder", "Blick auf", "translation: managedUi.4a7ad708"),
+	}
+}
+
+func builtinEntryBatch73() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.546b264f", "upstreamUI", "世界引擎视口工具", "World Engine viewport tools", "世界引擎視窗工具", "ワールドエンジンのビューツール", "월드 엔진 뷰포트 도구", "Herramientas de la vista 3D", "Outils de la vue 3D", "Werkzeuge der 3D-Ansicht", "translation: managedUi.546b264f"),
 		entry("upstream.managedUi.d7b9c8c3", "upstreamUI", "更多取景与机位（C 切换 3D / 机位）", "More views and position (C switch 3D / position)", "更多取景與機位（C 切換 3D / 機位）", "より多くの景色と位置(C 交換 3D / 位置)", "더 많은 전망과 위치 (C 교체 3D / 위치)", "Más vistas y lugares (C cambio 3D / lugares)", "Plus de vues et de positionnement (C 3D / positionnement)", "Mehr Aussicht und Standort (C 3D / Standort wechseln)", "translation: managedUi.d7b9c8c3"),
 		entry("upstream.managedUi.7b9f7fa8", "upstreamUI", "画幅比例：{value1}（{value2}）", "The picture proportion:{value1}（{value2}）", "畫幅比例：{value1}（{value2}）", "画像の比率:{value1}（{value2}）", "그림의 비율 :{value1}（{value2}）", "La proporción de la imagen:{value1}（{value2}）", "Le rapport de taille :{value1}（{value2}）", "Die Bildgröße:{value1}（{value2}）", "translation: managedUi.7b9f7fa8"),
@@ -19265,11 +19288,6 @@ func builtinEntryBatch72() []Entry {
 		entry("upstream.managedUi.a82c325e", "upstreamUI", "重新画运镜路径", "Re-imagine the road.", "重新畫運鏡路徑", "再画鏡路線", "다시 망원경 경로를 묘사합니다.", "Reapareciendo el camino de la espalda", "Récupérer la route des lunettes", "Wieder malen Sie die Spiegelstraße", "translation: managedUi.a82c325e"),
 		entry("upstream.managedUi.f0d2d1ea", "upstreamUI", "在视口里画运镜路径", "Painting the road in the eye.", "在視口裡畫運鏡路徑", "視線の通路を描く。", "시야에서 망설임을 묘사하는 길", "Pintura de la vía de la mirada.", "Dans la vue, le chemin de l'écran", "Im Blick auf die Spiegelstraße", "translation: managedUi.f0d2d1ea"),
 		entry("upstream.managedUi.eed5423e", "upstreamUI", "在这个点后面插入途经点", "In this point, the entrance point.", "在這個點後面插入途經點", "この点の後ろに、入り口の点。", "이 지점 뒤에 삽입된 지점", "En este punto, el punto de entrada.", "A ce point, le point de départ est entré.", "Hinter diesem Punkt ist die Einführung", "translation: managedUi.eed5423e"),
-	}
-}
-
-func builtinEntryBatch73() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.caf44946", "upstreamUI", "删除这个途经点", "Remove this path.", "刪除這個途經點", "この道を削除する。", "이 길을 끄는 것", "Eliminar este punto de paso.", "Supprimer ce point de route.", "Entfernen Sie diesen Weg.", "translation: managedUi.caf44946"),
 		entry("upstream.managedUi.4d7dd517", "upstreamUI", "路径至少保留 2 个点", "Route retains at least 2 points.", "路徑至少保留 2 個點", "最低2点のルートを保管する", "최소 2개의 지점을 유지할 수 있습니다.", "El camino tiene al menos dos puntos.", "Réserver au moins 2 points.", "Die Route bewahrt mindestens 2 Punkte.", "translation: managedUi.4d7dd517"),
 		entry("upstream.managedUi.761df779", "upstreamUI", "让人物走这条轨迹，镜头跟在后面", "Let people go this track, the camera follows behind.", "讓人物走這條軌跡，鏡頭跟在後面", "人がこの道を歩き、映像は後ろに続く。", "이 길을 가고, 촬영은 뒤로 갔다.", "La gente se va por la pista, la cámara sigue detrás.", "Laissez les gens marcher sur cette piste, la caméra suit derrière.", "Lassen Sie die Menschen die Spur gehen, die Kamera folgt hinter sich.", "translation: managedUi.761df779"),
@@ -19508,6 +19526,11 @@ func builtinEntryBatch73() []Entry {
 		entry("upstream.managedUi.19809b01", "upstreamUI", "删除 {label}", "Removed {label}", "刪除 {label}", "削除 {label}", "삭제 {label}", "Eliminar {label}", "supprimer {label}", "Entfernen {label}", "translation: managedUi.19809b01"),
 		entry("upstream.managedUi.9ea0c08a", "upstreamUI", "世界引擎其余面板仍可使用。可重试重建视口；若持续失败请检查显卡驱动或浏览器 WebGL 支持。", "World EngineThe rest of the panel is still available. re-testable viewing; if continued failure, check the graphics card drive or browser WebGL support.", "世界引擎其餘面板仍可使用。可重試重建視口；若持續失敗請檢查顯卡驅動或瀏覽器 WebGL 支持。", "ワールドエンジン残りのパネルはまだ利用できます 再試用可能 再構築 視野; 継続的な失敗の場合は、グラフィックカードドライブまたは WebGL ブラウザのサポートをチェックしてください。", "월드 엔진나머지 패널은 여전히 사용할 수 있습니다. 재시험 가능한 시각 포트; 지속적인 실패가 발생하면 그래픽 카드 드라이브 또는 브라우저 WebGL 지원을 확인합니다.", "Motor de mundosEl resto del panel sigue disponible. puede re-establecer el portal de vista; si no se puede realizar un error continuo, consulte el driver de tarjeta gráfica o el soporte del navegador WebGL.", "Moteur de mondeLe reste du panneau est toujours disponible. réessayable de reconstruire la porte de vue; si le défaut continue, vérifiez le driver de carte graphique ou le support WebGL du navigateur.", "World EngineDie restlichen Panel sind noch verfügbar. Wiederversuchen Sie die Wiederherstellung des Visions; Wenn Sie weiterhin versagen, überprüfen Sie die Graphic Card Drive oder die WebGL-Support-Browser.", "translation: managedUi.9ea0c08a"),
 		entry("upstream.managedUi.bbcc47b0", "upstreamUI", "世界引擎", "World Engine", "世界引擎", "ワールドエンジン", "월드 엔진", "Motor de mundos", "Moteur de monde", "World Engine", "translation: managedUi.bbcc47b0"),
+	}
+}
+
+func builtinEntryBatch74() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.24e17ff", "upstreamUI", "世界引擎 P0 复现台", "World Engine P0 is re-established", "世界引擎 P0 復現臺", "ワールドエンジン P0 復活", "월드 엔진 P0 회복", "Motor de mundos P0 Recuperación", "Moteur de monde P0 Récupération", "World Engine P0 Wiederherstellung", "translation: managedUi.24e17ff"),
 		entry("upstream.managedUi.b86e643b", "upstreamUI", "暂无世界引擎事件。触发下方矩阵中的失败场景后点击「刷新事件」。", "No timeWorld EngineAfter triggering the failure scene in the matrix below, click \"Update the event\".", "暫無世界引擎事件。觸發下方矩陣中的失敗場景後點擊「刷新事件」。", "無時間ワールドエンジン事件を起動する下のマトリックスの失敗シーンは「更新事件」をクリックします。", "⁇ 이 없음월드 엔진이벤트. 아래 매트릭스에서 실패 시나리오를 유발 한 후 \"현재 이벤트\"를 클릭합니다.", "No hayMotor de mundosDespués de desencadenar la escena de fracaso en la matriz abajo, haga clic en \"Actualiza los acontecimientos\".", "moment nonMoteur de mondeAprès avoir provoqué la scène d'échec dans la matrix ci-dessous, cliquez sur « Actualiser l'événement ».", "Momentan keineWorld EngineNach dem Fall der Versagen in der Matrix unten klicken Sie auf \"Update Event\".", "translation: managedUi.b86e643b"),
 		entry("upstream.managedUi.1aeceb08", "upstreamUI", "一条长街，两侧商铺与摊位", "A long street, two sides of the store and the store.", "一條長街，兩側商鋪與攤位", "長い通り、両側の店と店。", "길거리, 두 측면의 상점과 잔치", "Una calle larga, dos tiendas y un almacén.", "Une rue longue, deux côtés des magasins et des magasins", "Ein Lange Straße, zwei Seiten Einkaufs- und Einkaufsräume", "translation: managedUi.1aeceb08"),
@@ -19526,11 +19549,6 @@ func builtinEntryBatch73() []Entry {
 		entry("upstream.managedUi.6e354a60", "upstreamUI", "后退同时推焦，主体不变、背景压近", "Backward at the same time focus, subject is unchanged, background is closer", "後退同時推焦，主體不變、背景壓近", "後退と同時に焦点を当て、主体は変わらず、背景は圧縮", "뒤로 돌아가서 동시에 집중하고, 주제는 변하지 않고, 배경은 가까워지고", "El foco se vuelve atrás, el sujeto no cambia, el fondo se acerca.", "Le retour est en même temps, le sujet n'est pas changé, le contexte est enclin.", "Hintergrund und Hintergrund sind nicht verändert, Hintergrund und Hintergrund sind nicht verändert.", "translation: managedUi.6e354a60"),
 		entry("upstream.managedUi.2a1b2a3f", "upstreamUI", "后退同时推长焦段：主体大小不变，背景向主体压近（《迷魂记》）", "Backward and backward simultaneously push the focus section: the subject size is unchanged, the background is closer to the subject (The Lost Soul Memory)", "後退同時推長焦段：主體大小不變，背景向主體壓近（《迷魂記》）", "後退と同時に焦点を伸ばす:主体の大きさは変わらず、背景は主体に近づく(『迷魂記』)", "뒤로 돌아가서 동시에 초점 단계를 연장합니다 : 주제 크기가 변하지 않고 배경이 주제에 가까워집니다.", "Retraso al mismo tiempo, el punto de foco se prolonga: el tamaño del sujeto no cambia, el fondo se acerca al sujeto (La memoria de la alma perdida)", "Retour en arrière et longueur de la zone de focalisation : la taille du sujet ne change pas, le fond se rapproche du sujet (The Lost Soul Record)", "Rückkehr und gleichzeitig die Fokusphase verlängern: Die Größe des Subjekts ändert sich nicht, die Hintergrundung ist dem Subjekts nahe (The Lost Soul Memory)", "translation: managedUi.2a1b2a3f"),
 		entry("upstream.managedUi.1add3fbd", "upstreamUI", "呼吸感的轻微晃动，可与其他运镜叠加", "The breathing sensation is slightly swallowed, which can be overlaped with other spots.", "呼吸感的輕微晃動，可與其他運鏡疊加", "呼吸感の軽い振動、他のスパイラスと並べることができます。", "호흡감의 가벼운 움직임, 다른 망원경과 함께 덮을 수 있습니다.", "La respiración se deslizará ligeramente y se puede sobrecargar con otros lentes.", "Un légèrement mouvement de la respiration, peut être surmonté avec d'autres lunettes.", "Ein leichte Atemschwingung, die mit anderen Spiegeln überflutet werden kann", "translation: managedUi.1add3fbd"),
-	}
-}
-
-func builtinEntryBatch74() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.ccb9fcae", "upstreamUI", "回写构图", "Save framing to canvas", "將構圖存回畫布", "構図をキャンバスに保存", "구도를 캔버스에 저장", "Guardar encuadre en el lienzo", "Enregistrer le cadrage sur le canevas", "Bildausschnitt auf der Leinwand speichern", "translation: managedUi.ccb9fcae"),
 		entry("upstream.managedUi.def918c2", "upstreamUI", "在人物前方倒退跟拍中景，说到关键处收紧到近景", "In front of the character back and shoot the middle scene, saying the key spot to close to the nearby scene.", "在人物前方倒退跟拍中景，說到關鍵處收緊到近景", "人物の前で振り返って中景を撮影し、重要な場所に近視に近づくことを話す。", "사람 앞에서 뒤로 돌아가서 중간 장면을 찍고, 중요한 장소를 가까이에 밀어 넣는 것을 말한다.", "En la parte delante de la persona se vuelve y se hace la escena, dice que el punto clave se acerca a la vista cercana.", "En face de la figure, le film se remet en arrière et le centre, dit que le point clé est étroitement à la vue proche.", "Vor dem Hintergrund der Figuren zurück und mit dem Mittelblick, sagen Sie, dass die Schlüsselpunkte zu der Nähe", "translation: managedUi.def918c2"),
 		entry("upstream.managedUi.68b679ab", "upstreamUI", "城市街道", "The city streets.", "城市街道", "都市街道", "도시 거리", "Las calles de la ciudad", "rue de la ville", "Stadtstraßen", "translation: managedUi.68b679ab"),
@@ -19769,6 +19787,11 @@ func builtinEntryBatch74() []Entry {
 		entry("upstream.managedUi.e2745ead", "upstreamUI", "开启后工作台侧边栏底部将挂载「3 格生态快链 + 5 枚官方社媒图标」；关闭此开关或在插件管理禁用插件时，停靠区会立即热卸载并自动恢复原有「定价表」导航分组。", "Mounts 3 ecosystem cards and 5 social icons at the bottom of the workspace sidebar. Disabling this switch or the plugin immediately unmounts the dock and restores the standalone Pricing group.", "開啟後工作台側邊欄底部將掛載「3 格生態快鏈 + 5 枚官方社媒圖示」；關閉此開關或在插件管理停用插件時，停靠區會立即熱卸載並自動恢復原有「定價表」導覽分組。", "有効にするとサイドバー下部に3つのクイックカードと5つの公式SNSアイコンが表示されます。無効化すると即座にアンマウントされ、元の料金グループが復元されます。", "활성화 시 사이드바 하단에 3개의 카드와 5개의 공식 소셜 아이콘이 마운트됩니다. 비활성화하면 즉시 언마운트되고 기존 요금 그룹이 복원됩니다.", "Monta 3 tarjetas y 5 iconos sociales en la barra lateral. Al desactivar este interruptor o el plugin, se desmonta al instante y restaura el grupo de precios original.", "Affiche 3 cartes et 5 icônes sociales au bas de la barre latérale. La désactivation démonte immédiatement le dock et restaure le groupe Tarifs.", "Bindet 3 Karten und 5 Social-Icons unten in der Seitenleiste ein. Beim Deaktivieren wird das Dock sofort ausgehängt und die ursprüngliche Preisgruppe wiederhergestellt.", "translation: managedUi.e2745ead"),
 		entry("upstream.managedUi.3431c40", "upstreamUI", "启用侧边栏生态停靠区", "Enable Sidebar Ecosystem Dock", "啟用側邊欄生態停靠區", "サイドバードックを有効にする", "사이드바 도크 활성화", "Habilitar dock lateral del ecosistema", "Activer le dock latéral", "Seitenleisten-Dock aktivieren", "translation: managedUi.3431c40"),
 		entry("upstream.managedUi.42d98288", "upstreamUI", "控制全站工作台侧边栏底部停靠区是否热挂载。", "Controls whether the bottom dock is hot-mounted across workspaces.", "控制全站工作台側邊欄底部停靠區是否熱掛載。", "ワークスペースのサイドバー下部にドックをマウントするか制御します。", "워크스페이스 사이드바 하단에 도크를 마운트할지 제어합니다.", "Controla si el dock inferior se monta en caliente en los espacios.", "Contrôle le montage à chaud du dock inférieur.", "Steuert das Hot-Mounting des unteren Seitenleisten-Docks.", "translation: managedUi.42d98288"),
+	}
+}
+
+func builtinEntryBatch75() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.3725df71", "upstreamUI", "自动收起中部孤立「定价表」导航分组", "Collapse standalone Pricing nav group", "自動收起中部孤立「定價表」導覽分組", "中段の独立した料金グループを折り畳む", "중간 단독 요금 그룹 접기", "Ocultar grupo aislado de Precios", "Masquer le groupe Tarifs isolé", "Isolierte Preisgruppe ausblenden", "translation: managedUi.3725df71"),
 		entry("upstream.managedUi.10eb62a0", "upstreamUI", "启用停靠区时隐藏中部孤立的定价表分组，释放历史会话列表空间；卸载插件后自动恢复。", "Hides the standalone Pricing section when the dock is active to free space for conversation history, and restores it when disabled.", "啟用停靠區時隱藏中部孤立的定價表分組，釋放歷史對話列表空間；卸載插件後自動恢復。", "ドック有効時に中段の料金セクションを非表示にして履歴領域を広げ、無効化時に自動復元します。", "도크 활성화 시 단독 요금 섹션을 숨겨 대화 기록 공간을 넓히고 비활성화 시 복원합니다.", "Oculta la sección aislada de Precios cuando el dock está activo para dar espacio al historial y la restaura al desactivar.", "Masque la section Tarifs isolée lorsque le dock est actif pour libérer de l'espace et la restaure à la désactivation.", "Blendet den separaten Preisbereich bei aktivem Dock aus und stellt ihn beim Deaktivieren wieder her.", "translation: managedUi.10eb62a0"),
 		entry("upstream.managedUi.edf04246", "upstreamUI", "自动收起中部孤立定价表分组", "Auto-hide standalone Pricing group", "自動收起中部孤立定價表分組", "独立料金グループを自動非表示", "단독 요금 그룹 자동 숨김", "Ocultar automáticamente el grupo de precios", "Masquer automatiquement le groupe Tarifs", "Separate Preisgruppe automatisch ausblenden", "translation: managedUi.edf04246"),
@@ -19787,11 +19810,6 @@ func builtinEntryBatch74() []Entry {
 		entry("upstream.managedUi.de07f505", "upstreamUI", "未保存", "Unsaved", "未儲存", "未保存", "저장되지 않음", "Sin guardar", "Non enregistré", "Ungespeichert", "translation: managedUi.de07f505"),
 		entry("upstream.managedUi.2e7ee99b", "upstreamUI", "恢复默认", "Reset Default", "恢復預設", "初期値に戻す", "기본값 복원", "Restablecer", "Réinitialiser", "Zurücksetzen", "translation: managedUi.2e7ee99b"),
 		entry("upstream.managedUi.204d8457", "upstreamUI", "保存设置", "Save Settings", "儲存設定", "設定を保存", "설정 저장", "Guardar ajustes", "Enregistrer", "Einstellungen speichern", "translation: managedUi.204d8457"),
-	}
-}
-
-func builtinEntryBatch75() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.40c8d88e", "upstreamUI", "实时效果预览", "Live Preview", "即時效果預覽", "リアルタイムプレビュー", "실시간 미리보기", "Vista previa en vivo", "Aperçu en direct", "Live-Vorschau", "translation: managedUi.40c8d88e"),
 		entry("upstream.managedUi.e464cf8a", "upstreamUI", "展开态", "Expanded", "展開態", "展開状態", "펼침 상태", "Expandido", "Déplié", "Ausgeklappt", "translation: managedUi.e464cf8a"),
 		entry("upstream.managedUi.a27fd3b1", "upstreamUI", "折叠态", "Collapsed", "摺疊態", "折りたたみ状態", "접힘 상태", "Contraído", "Replié", "Eingeklappt", "translation: managedUi.a27fd3b1"),
@@ -20030,6 +20048,11 @@ func builtinEntryBatch75() []Entry {
 		entry("upstream.managedUi.5a4034f7", "upstreamUI", "报价暂不可用", "Estimate unavailable", "暫時無法提供報價", "見積もりを表示できません", "예상 비용을 확인할 수 없습니다", "Presupuesto no disponible", "Estimation indisponible", "Kostenschätzung nicht verfügbar", "translation: managedUi.5a4034f7"),
 		entry("upstream.managedUi.df942b33", "upstreamUI", "最多 {count} 张图片", "Up to {count} images", "最多 {count} 張圖片", "画像は最大 {count} 枚", "이미지 최대 {count}장", "Hasta {count} imágenes", "Jusqu’à {count} images", "Bis zu {count} Bilder", "translation: managedUi.df942b33"),
 		entry("upstream.managedUi.d5ca8cce", "upstreamUI", "最多 {count} 条视频", "Up to {count} videos", "最多 {count} 部影片", "動画は最大 {count} 本", "동영상 최대 {count}개", "Hasta {count} vídeos", "Jusqu’à {count} vidéos", "Bis zu {count} Videos", "translation: managedUi.d5ca8cce"),
+	}
+}
+
+func builtinEntryBatch76() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.4733165", "upstreamUI", "图片生成", "Image generation", "圖片產生", "画像生成", "이미지 생성", "Generación de imágenes", "Génération d’images", "Bilderstellung", "translation: managedUi.4733165"),
 		entry("upstream.managedUi.1a2cbeef", "upstreamUI", "视频生成", "Video generation", "影片產生", "動画生成", "동영상 생성", "Generación de vídeo", "Génération vidéo", "Videoerstellung", "translation: managedUi.1a2cbeef"),
 		entry("upstream.managedUi.901eaac2", "upstreamUI", "可选参数随模型变化", "Available options depend on the model", "可選參數依模型而異", "利用できる設定はモデルによって異なります", "설정 옵션은 모델에 따라 다릅니다", "Las opciones dependen del modelo", "Les options varient selon le modèle", "Die Optionen hängen vom Modell ab", "translation: managedUi.901eaac2"),
@@ -20048,11 +20071,6 @@ func builtinEntryBatch75() []Entry {
 		entry("upstream.managedUi.653bf6a5", "upstreamUI", "自定义数量（4 到 {limit}）", "Custom quantity (4 to {limit})", "自訂數量（4 到 {limit}）", "生成数を指定（4〜{limit}）", "수량 직접 입력(4~{limit})", "Cantidad personalizada (de 4 a {limit})", "Quantité personnalisée (de 4 à {limit})", "Eigene Anzahl (4 bis {limit})", "translation: managedUi.653bf6a5"),
 		entry("upstream.managedUi.cca00108", "upstreamUI", "增加 1", "Increase by 1", "增加 1", "1 増やす", "1 늘리기", "Aumentar en 1", "Augmenter de 1", "Um 1 erhöhen", "translation: managedUi.cca00108"),
 		entry("upstream.managedUi.6c09ad62", "upstreamUI", "减少 1", "Decrease by 1", "減少 1", "1 減らす", "1 줄이기", "Disminuir en 1", "Diminuer de 1", "Um 1 verringern", "translation: managedUi.6c09ad62"),
-	}
-}
-
-func builtinEntryBatch76() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.5a8c8d23", "upstreamUI", "商品白底主图", "White-background product hero", "商品白底主圖", "白背景の商品メイン画像", "흰 배경 상품 대표 이미지", "Imagen principal con fondo blanco", "Image principale sur fond blanc", "Produkt-Hauptbild auf Weiß", "translation: managedUi.5a8c8d23"),
 		entry("upstream.managedUi.3f171ed6", "upstreamUI", "商品柔影主图", "Soft-shadow product hero", "商品柔影主圖", "柔らかな影の商品メイン画像", "부드러운 그림자의 상품 대표 이미지", "Imagen principal con sombra suave", "Image principale avec ombre douce", "Produkt-Hauptbild mit weichem Schatten", "translation: managedUi.3f171ed6"),
 		entry("upstream.managedUi.858fdeef", "upstreamUI", "商品多角度套图", "Multi-angle product set", "商品多角度套圖", "商品マルチアングル画像", "다각도 상품 이미지 세트", "Serie del producto desde varios ángulos", "Série produit sous plusieurs angles", "Produktbilder aus mehreren Blickwinkeln", "translation: managedUi.858fdeef"),
@@ -20291,6 +20309,11 @@ func builtinEntryBatch76() []Entry {
 		entry("upstream.managedUi.1d32c9a2", "upstreamUI", "提升清晰度、去除压缩噪点并恢复边缘，不重画文字、商标、五官或商品结构", "Improve clarity, remove compression noise, and restore edges without redrawing text, trademarks, facial features, or product structure.", "提升清晰度、去除壓縮雜訊並恢復邊緣，不重畫文字、商標、五官或商品結構", "テキスト、商標、顔の特徴、または製品構造を再描画することなく、明瞭さを改善し、圧縮ノイズを除去し、エッジを復元します。", "텍스트, 상표, 얼굴 특징 또는 제품 구조를 다시 그리지 않고도 선명도를 높이고 압축 노이즈를 제거하며 가장자리를 복원합니다.", "Mejore la claridad, elimine el ruido de compresión y restaure los bordes sin volver a dibujar el texto, las marcas comerciales, los rasgos faciales o la estructura del producto.", "Améliorez la clarté, supprimez le bruit de compression et restaurez les bords sans redessiner le texte, les marques, les traits du visage ou la structure du produit.", "Verbessern Sie die Klarheit, entfernen Sie Komprimierungsrauschen und stellen Sie Kanten wieder her, ohne Text, Marken, Gesichtszüge oder Produktstruktur neu zu zeichnen.", "translation: managedUi.1d32c9a2"),
 		entry("upstream.managedUi.8d601ef2", "upstreamUI", "待修复图片", "Pictures to be repaired", "待修復圖片", "修復する写真", "수리할 사진", "Cuadros a reparar", "Tableaux à réparer", "Bilder müssen repariert werden", "translation: managedUi.8d601ef2"),
 		entry("upstream.managedUi.c8975772", "upstreamUI", "统一视觉风格参考", "Unified visual style reference", "統一視覺風格參考", "統一されたビジュアルスタイルのリファレンス", "통합된 시각적 스타일 참조", "Referencia de estilo visual unificada", "Référence de style visuel unifié", "Einheitliche visuelle Stilreferenz", "translation: managedUi.c8975772"),
+	}
+}
+
+func builtinEntryBatch77() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.b3a7c902", "upstreamUI", "把参考图的色彩、笔触、光线和质感迁移到目标画面，构图和主体身份保持", "Transfer the color, brushstrokes, light and texture of the reference image to the target image, while maintaining the composition and subject identity.", "把參考圖的色彩、筆觸、光線和質感移轉到目標畫面，構圖和主體身分保持", "構成と被写体のアイデンティティを維持しながら、参照画像の色、ブラシストローク、光、およびテクスチャをターゲット画像に転送します。", "구도와 피사체의 정체성을 유지하면서 참조 이미지의 색상, 붓질, 빛 및 질감을 대상 이미지로 전송합니다.", "Transfiere el color, las pinceladas, la luz y la textura de la imagen de referencia a la imagen de destino, manteniendo la composición y la identidad del sujeto.", "Transférer la couleur, les coups de pinceau, la lumière et la texture de l'image de référence vers l'image cible, tout en conservant la composition et l'identité du sujet.", "Übertragen Sie Farbe, Pinselstriche, Licht und Textur des Referenzbilds auf das Zielbild und behalten Sie dabei die Komposition und die Identität des Motivs bei.", "translation: managedUi.b3a7c902"),
 		entry("upstream.managedUi.d93bef34", "upstreamUI", "目标图", "Target map", "目標圖", "ターゲットマップ", "타겟 맵", "Mapa de destino", "Carte cible", "Zielkarte", "translation: managedUi.d93bef34"),
 		entry("upstream.managedUi.7664792e", "upstreamUI", "风格参考图", "Style reference picture", "風格參考圖", "スタイル参考画像", "스타일 참고 사진", "Imagen de referencia de estilo.", "Image de référence de style", "Stil-Referenzbild", "translation: managedUi.7664792e"),
@@ -20309,11 +20332,6 @@ func builtinEntryBatch76() []Entry {
 		entry("upstream.managedUi.fcf01b4c", "upstreamUI", "服装首帧", "First frame of clothing", "服裝首幀", "衣服の最初のフレーム", "옷의 첫 번째 프레임", "Primera armadura de ropa.", "Première confection de vêtements", "Erstes Kleidungsstück", "translation: managedUi.fcf01b4c"),
 		entry("upstream.managedUi.c1d368fb", "upstreamUI", "服装模特转身展示", "Clothing model turns around to show", "服裝模特兒轉身展示", "衣料品モデルが振り返って見せる", "의상모델이 돌아서서 보여주다", "Modelo de ropa se da vuelta para mostrar.", "Le mannequin de vêtements se retourne pour montrer", "Bekleidungsmodell dreht sich um, um es zu zeigen", "translation: managedUi.c1d368fb"),
 		entry("upstream.managedUi.29d68233", "upstreamUI", "模特从正面缓慢转向侧面并回望镜头，单一连续动作，衣着与身份保持一致", "The model slowly turns from the front to the side and looks back at the camera, a single continuous movement, and the clothing is consistent with the identity.", "模特兒從正面緩慢轉向側面並回望鏡頭，單一連續動作，衣著與身份保持一致", "モデルはゆっくりと正面から横に向きを変え、カメラを振り返るという単一の連続した動きであり、服装はアイデンティティと一致しています。", "모델이 정면에서 측면으로 천천히 돌아서 카메라를 바라보는 모습, 하나의 연속적인 움직임, 의상이 아이덴티티와 일치합니다.", "La modelo gira lentamente de frente hacia un lado y mira hacia la cámara, un solo movimiento continuo, y la ropa es consistente con la identidad.", "Le modèle se tourne lentement de l'avant vers le côté et regarde la caméra, un seul mouvement continu, et les vêtements sont conformes à l'identité.", "Das Modell dreht sich langsam von vorne zur Seite und blickt zurück in die Kamera, eine einzige kontinuierliche Bewegung, und die Kleidung stimmt mit der Identität überein.", "translation: managedUi.29d68233"),
-	}
-}
-
-func builtinEntryBatch77() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.14895234", "upstreamUI", "模特首帧", "Model first frame", "模特兒首幀", "モデルの最初のフレーム", "모델 첫 번째 프레임", "Modelo primer cuadro", "Modèle premier cadre", "Modell erster Rahmen", "translation: managedUi.14895234"),
 		entry("upstream.managedUi.190704e0", "upstreamUI", "鞋履步态展示", "Shoe gait display", "鞋履步態展示", "靴歩行表示", "신발 보행 표시", "Visualización de la marcha del zapato.", "Affichage de la démarche de la chaussure", "Schuhganganzeige", "translation: managedUi.190704e0"),
 		entry("upstream.managedUi.87d90f24", "upstreamUI", "脚步自然向前两步，镜头低位跟拍鞋面和鞋底，鞋款结构、左右脚及步态连续", "Take two natural steps forward. The camera follows the upper and sole of the shoe from a low position. The structure of the shoe, the left and right feet and the gait are continuous.", "腳步自然向前兩步，鏡頭低位跟拍鞋面和鞋底，鞋款結構、左右腳及步態連續", "自然に 2 歩前に進みます。カメラは低い位置からシューズのアッパーとソールを追います。靴の構造、左右の足と歩行は連続しています。", "자연스럽게 두 걸음 앞으로 나아갑니다. 카메라는 낮은 위치에서 신발의 윗부분과 밑창을 따라갑니다. 신발의 구조와 좌우 발, 보행이 연속적이다.", "Da dos pasos naturales hacia adelante. La cámara sigue la pala y la suela del zapato desde una posición baja. La estructura del zapato, los pies izquierdo y derecho y la marcha son continuos.", "Faites deux pas naturels en avant. La caméra suit la tige et la semelle de la chaussure depuis une position basse. La structure de la chaussure, les pieds gauche et droit ainsi que la démarche sont continus.", "Machen Sie zwei natürliche Schritte vorwärts. Die Kamera verfolgt das Obermaterial und die Sohle des Schuhs aus niedriger Position. Die Struktur des Schuhs, der linke und rechte Fuß sowie der Gang sind durchgehend.", "translation: managedUi.87d90f24"),
@@ -20552,6 +20570,11 @@ func builtinEntryBatch77() []Entry {
 		entry("upstream.managedUi.a30524bc", "upstreamUI", "Kling 4.0 Official API 独立请求协议插件。", "Kling 4.0 Official API independent request protocol plug-in.", "Kling 4.0 Official API 獨立請求協定插件。", "Kling 4.0 公式 API に依存しないリクエスト プロトコル プラグイン。", "Kling 4.0 공식 API 독립 요청 프로토콜 플러그인.", "Complemento de protocolo de solicitud independiente API oficial de Kling 4.0.", "Kling 4.0 Plug-in de protocole de requête indépendant de l'API officielle.", "Kling 4.0 Offizielles API-Plug-in für unabhängige Anforderungsprotokolle.", "translation: managedUi.a30524bc"),
 		entry("upstream.managedUi.fb854d3e", "upstreamUI", "Kling Image 独立请求协议插件。", "Kling Image independent request protocol plug-in.", "Kling Image 獨立請求協定外掛。", "Kling Image に依存しないリクエスト プロトコル プラグイン。", "Kling 이미지 독립 요청 프로토콜 플러그인.", "Complemento de protocolo de solicitud independiente de Kling Image.", "Plug-in de protocole de requête indépendant de Kling Image.", "Kling Image unabhängiges Anforderungsprotokoll-Plug-in.", "translation: managedUi.fb854d3e"),
 		entry("upstream.managedUi.f91f0610", "upstreamUI", "Kling Video 独立请求协议插件。", "Kling Video independent request protocol plug-in.", "Kling Video 獨立請求協議插件。", "Kling Video に依存しないリクエスト プロトコル プラグイン。", "Kling 비디오 독립 요청 프로토콜 플러그인.", "Complemento de protocolo de solicitud independiente de Kling Video.", "Plug-in de protocole de requête indépendant Kling Video.", "Kling Video unabhängiges Anforderungsprotokoll-Plug-in.", "translation: managedUi.f91f0610"),
+	}
+}
+
+func builtinEntryBatch78() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.b50d6df3", "upstreamUI", "LiteLLM Proxy Chat 独立请求协议插件。", "LiteLLM Proxy Chat independent request protocol plug-in.", "LiteLLM Proxy Chat 獨立請求協定插件。", "LiteLLM プロキシ チャット独立したリクエスト プロトコル プラグイン。", "LiteLLM 프록시 채팅 독립 요청 프로토콜 플러그인.", "Complemento de protocolo de solicitud independiente LiteLLM Proxy Chat.", "Plug-in de protocole de requête indépendant LiteLLM Proxy Chat.", "LiteLLM Proxy Chat unabhängiges Anforderungsprotokoll-Plug-in.", "translation: managedUi.b50d6df3"),
 		entry("upstream.managedUi.e79290d", "upstreamUI", "LocalAI Chat 独立请求协议插件。", "LocalAI Chat independent request protocol plug-in.", "LocalAI Chat 獨立請求協定插件。", "LocalAI Chat に依存しないリクエスト プロトコル プラグイン。", "LocalAI Chat 독립 요청 프로토콜 플러그인.", "Complemento de protocolo de solicitud independiente de LocalAI Chat.", "Plug-in de protocole de requête indépendant LocalAI Chat.", "Plugin für unabhängiges Anforderungsprotokoll von LocalAI Chat.", "translation: managedUi.e79290d"),
 		entry("upstream.managedUi.857bcee7", "upstreamUI", "Luma Dream Machine 独立请求协议插件。", "Luma Dream Machine independent request protocol plug-in.", "Luma Dream Machine 獨立請求協定插件。", "Luma Dream Machine に依存しないリクエスト プロトコル プラグイン。", "Luma Dream Machine 독립 요청 프로토콜 플러그인.", "Complemento de protocolo de solicitud independiente de Luma Dream Machine.", "Plug-in de protocole de requête indépendant de Luma Dream Machine.", "Unabhängiges Anforderungsprotokoll-Plug-in für Luma Dream Machine.", "translation: managedUi.857bcee7"),
@@ -20570,11 +20593,6 @@ func builtinEntryBatch77() []Entry {
 		entry("upstream.managedUi.40dcf266", "upstreamUI", "Ollama Chat 独立请求协议插件。", "Ollama Chat independent request protocol plug-in.", "Ollama Chat 獨立請求協定插件。", "Ollama Chat independent request protocol plug-in.", "Ollama Chat 독립 요청 프로토콜 플러그인.", "Complemento de protocolo de solicitud independiente de Ollama Chat.", "Plug-in de protocole de requête indépendant Ollama Chat.", "Ollama Chat unabhängiges Anfrageprotokoll-Plug-in.", "translation: managedUi.40dcf266"),
 		entry("upstream.managedUi.d48b4e60", "upstreamUI", "OpenAI Audio Speech 独立请求协议插件。", "OpenAI Audio Speech independent request protocol plug-in.", "OpenAI Audio Speech 獨立請求協定插件。", "OpenAI Audio Speech に依存しないリクエスト プロトコル プラグイン。", "OpenAI 오디오 음성 독립 요청 프로토콜 플러그인.", "Complemento de protocolo de solicitud independiente OpenAI Audio Speech.", "Plug-in de protocole de requête indépendant OpenAI Audio Speech.", "OpenAI Audio Speech unabhängiges Anforderungsprotokoll-Plug-in.", "translation: managedUi.d48b4e60"),
 		entry("upstream.managedUi.1532f67d", "upstreamUI", "OpenAI Chat Completions 独立请求协议插件。", "OpenAI Chat Completions independent request protocol plug-in.", "OpenAI Chat Completions 獨立請求協定插件。", "OpenAI Chat Completions independent request protocol plug-in.", "OpenAI Chat 완료 독립 요청 프로토콜 플러그인.", "Complemento de protocolo de solicitud independiente OpenAI Chat Completions.", "Plug-in de protocole de requête indépendant OpenAI Chat Completions.", "OpenAI Chat Completions unabhängiges Anforderungsprotokoll-Plug-in.", "translation: managedUi.1532f67d"),
-	}
-}
-
-func builtinEntryBatch78() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.94deb316", "upstreamUI", "OpenAI Images 独立请求协议插件。", "OpenAI Images independent request protocol plug-in.", "OpenAI Images 獨立請求協定插件。", "OpenAI Images independent request protocol plug-in.", "OpenAI 이미지 독립 요청 프로토콜 플러그인.", "Complemento de protocolo de solicitud independiente de imágenes OpenAI.", "Plug-in de protocole de requête indépendant OpenAI Images.", "OpenAI Images unabhängiges Anforderungsprotokoll-Plug-in.", "translation: managedUi.94deb316"),
 		entry("upstream.managedUi.78a5ebfa", "upstreamUI", "OpenAI Responses 独立请求协议插件。", "OpenAI Responses independent request protocol plug-in.", "OpenAI Responses 獨立請求協定插件。", "OpenAI Responses independent request protocol plug-in.", "OpenAI 응답 독립 요청 프로토콜 플러그인.", "Complemento de protocolo de solicitud independiente de OpenAI Responses.", "Plug-in de protocole de requête indépendant OpenAI Responses.", "OpenAI Responses unabhängiges Anforderungsprotokoll-Plug-in.", "translation: managedUi.78a5ebfa"),
 		entry("upstream.managedUi.bde87df6", "upstreamUI", "OpenAI Videos / Sora 独立请求协议插件。", "OpenAI Videos/Sora independent request protocol plugin.", "OpenAI Videos / Sora 獨立請求協定插件。", "OpenAI Videos/Sora independent request protocol plugin.", "OpenAI Videos/Sora 독립 요청 프로토콜 플러그인.", "Complemento de protocolo de solicitud independiente OpenAI Videos/Sora.", "Plugin de protocole de requête indépendant OpenAI Vidéos/Sora.", "Unabhängiges Anforderungsprotokoll-Plugin für OpenAI Videos/Sora.", "translation: managedUi.bde87df6"),
@@ -20813,6 +20831,11 @@ func builtinEntryBatch78() []Entry {
 		entry("upstream.managedUi.aaf58b5b", "upstreamUI", "零一万物 Yi Chat", "Zero One Thing Yi Chat", "零一萬物 Yi Chat", "ゼロワンシングイーチャット", "제로원씽 이 채팅", "Cero una cosa Yi Chat", "Zero One Thing Yi Chat", "Zero One Thing Yi Chat", "translation: managedUi.aaf58b5b"),
 		entry("upstream.managedUi.34782392", "upstreamUI", "零一万物 Yi Chat 独立请求协议插件。", "Zero Yiwu Yi Chat independent request protocol plug-in.", "零一萬物 Yi Chat 獨立請求協定插件。", "Zero Yiwu Yi チャット独立リクエスト プロトコル プラグイン。", "Zero Yiwu Yi Chat 독립 요청 프로토콜 플러그인.", "Complemento de protocolo de solicitud independiente Zero Yiwu Yi Chat.", "Plug-in de protocole de demande indépendant Zero Yiwu Yi Chat.", "Zero Yiwu Yi Chat unabhängiges Anforderungsprotokoll-Plug-in.", "translation: managedUi.34782392"),
 		entry("upstream.managedUi.15dca834", "upstreamUI", "音频协议", "Audio protocol", "音訊協議", "オーディオプロトコル", "오디오 프로토콜", "Protocolo de audio", "Protocole audio", "Audioprotokoll", "translation: managedUi.15dca834"),
+	}
+}
+
+func builtinEntryBatch79() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.67adbfa4", "upstreamUI", "项目画布", "Project Canvas", "項目畫布", "プロジェクトキャンバス", "프로젝트 캔버스", "Proyecto Lienzo", "Toile de projet", "Projektleinwand", "translation: managedUi.67adbfa4"),
 		entry("upstream.managedUi.c2a211a9", "upstreamUI", "首屏突出商品整体", "The first screen highlights the overall product", "首屏突出商品整體", "最初の画面は製品全体を強調表示します", "첫 번째 화면에서는 제품 전체를 강조합니다.", "La primera pantalla destaca el producto general.", "Le premier écran met en évidence l'ensemble du produit", "Der erste Bildschirm beleuchtet das Gesamtprodukt", "translation: managedUi.c2a211a9"),
 		entry("upstream.managedUi.ab94c4bb", "upstreamUI", "2. 配置 {provider} 接入", "2. Configure {provider} access", "2. 設定 {provider} 接入", "2. {provider} アクセスを構成する", "2. {provider} 액세스 구성", "2. Configurar el acceso {provider}", "2. Configurer l'accès {provider}", "2. Konfigurieren Sie den {provider}-Zugriff", "translation: managedUi.ab94c4bb"),
@@ -20831,11 +20854,6 @@ func builtinEntryBatch78() []Entry {
 		entry("upstream.managedUi.8ea1394b", "upstreamUI", "上游生成响应和落库资源的单文件上限。", "Maximum file size for generated upstream responses and stored assets.", "上游生成響應和落庫資源的單檔案上限。", "最大ファイルサイズ 生成されたアップストリーム回答と保存された資産のための", "최대 파일 크기 생성된 upstream 응답 및 저장된 자산에 대 한.", "El tamaño máximo de archivo para las respuestas generadas y los activos almacenados.", "La taille maximale du fichier pour les réponses upstream générées et les actifs stockés.", "Maximale Dateigröße für generierte Upstream-Reaktionen und gespeicherte Vermögenswerte.", "translation: managedUi.8ea1394b"),
 		entry("upstream.managedUi.bba6b8c9", "upstreamUI", "不足 1 分钟", "Less than 1 minute", "少於 1 分鐘", "1分未満", "1분 미만", "Menos de 1 minuto", "Moins de 1 minute", "Weniger als 1 Minute", "translation: managedUi.bba6b8c9"),
 		entry("upstream.managedUi.6e70f407", "upstreamUI", "中转到系统渠道的请求体上限。", "Maximum request body size relayed to a system channel.", "中轉到系統渠道的請求體上限。", "最大要求の体サイズは、システムチャンネルにリリースされます。", "최대 요청 시체 크기가 시스템 채널에 전달됩니다.", "El tamaño máximo de la solicitud del cuerpo se relaciona a un canal del sistema.", "La taille maximale du corps de la demande est relayée à un canal système.", "Maximale Anfrage Körpergröße auf einen Systemkanal.", "translation: managedUi.6e70f407"),
-	}
-}
-
-func builtinEntryBatch79() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.54c498c5", "upstreamUI", "中转到自定义上游的请求体上限。", "Maximum request body size relayed to a custom provider.", "中轉到自定義上游的請求體上限。", "最大要求の体サイズは、カスタマイズされたプロバイダーにリリースされます。", "최대 요청 시체 크기가 사용자 지정 공급자에게 전달됩니다.", "El tamaño máximo de la solicitud del cuerpo se relata a un proveedor personalizado.", "La taille maximale de la demande est relayée à un fournisseur personnalisé.", "Maximale Anfrage Körpergröße an einen angepassten Anbieter übertragen.", "translation: managedUi.54c498c5"),
 		entry("upstream.managedUi.36988c4d", "upstreamUI", "仅计入画布和素材。Agent 历史单独设置；MCP 配置与调用记录另有每账号 64 MiB 上限。", "This covers canvas and asset storage. Agent history has a separate limit. MCP configuration and call logs have a separate 64 MiB limit per account.", "僅計入畫布和素材。Agent 歷史單獨設定；MCP 配置與呼叫記錄另有每賬號 64 MiB 上限。", "Agent 歴史は別々に設定され、MCP 設定と通話記録は、各アカウントの 64 MiB トップ 制限があります。", "그림과 재료만 계산합니다.Agent 역사는 별도로 설정되며;MCP 구성 및 전화 기록은 각 계정에 대해 64 MiB의 상단 제한이 있습니다.", "Solo se calcula el tablero y el material.Agent Historia se configura por separado; MCP Configuración y registro de llamadas tienen un límite superior de 64 MiB por cuenta.", "Seul le tableau et le matériel sont comptés.Agent Historique est définie séparément;MCP Configuration et enregistrement de appel sont à la limite supérieure 64 MiB pour chaque compte.", "Agent ist individuell eingestellt; MCP ist die Konfiguration und die Anrufregister sind 64 MiB Obergrenze für jeden Konto.", "translation: managedUi.36988c4d"),
 		entry("upstream.managedUi.7746059c", "upstreamUI", "任务创建", "Task creation", "任務建立", "タスク創造", "작업 창조", "Tarea Creación", "Task Création", "Aufgabe Schöpfung", "translation: managedUi.7746059c"),
@@ -21074,6 +21092,11 @@ func builtinEntryBatch79() []Entry {
 		entry("upstream.managedUi.9483fbc7", "upstreamUI", "社交登录分区", "Social login partition", "社群登入分區", "ソーシャルログインパーティション", "소셜 로그인 파티션", "Partición de inicio de sesión social", "Partition de connexion sociale", "Social-Login-Partition", "translation: managedUi.9483fbc7"),
 		entry("upstream.managedUi.e3a041bb", "upstreamUI", "素材组", "Asset group", "素材組", "素材グループ", "소재 그룹", "Grupo de activos", "Groupe de ressources", "Asset-Gruppe", "translation: managedUi.e3a041bb"),
 		entry("upstream.managedUi.476d405b", "upstreamUI", "结束日期", "End date", "結束日期", "終了日", "종료일", "Fecha de finalización", "Date de fin", "Enddatum", "translation: managedUi.476d405b"),
+	}
+}
+
+func builtinEntryBatch80() []Entry {
+	return []Entry{
 		entry("upstream.managedUi.61d87433", "upstreamUI", "统一管理模型展示、HTML 页面和邮件中心。各模块保留原有配置与权限。", "Unified management of model display, HTML pages and mail center. Each module retains its original configuration and permissions.", "統一管理模型展示、HTML 頁面和郵件中心。各模組保留原有配置與權限。", "モデル表示、HTMLページ、メールセンターを一元管理。各モジュールは元の構成と権限を保持します。", "모델 표시, HTML 페이지, 메일 센터 통합 관리. 각 모듈은 원래 구성과 권한을 유지합니다.", "Gestión unificada de visualización de modelos, páginas HTML y centro de correo. Cada módulo conserva su configuración y permisos originales.", "Gestion unifiée de l'affichage des modèles, des pages HTML et du centre de messagerie. Chaque module conserve sa configuration et ses autorisations d'origine.", "Einheitliche Verwaltung von Modellanzeige, HTML-Seiten und Mailcenter. Jedes Modul behält seine ursprüngliche Konfiguration und Berechtigungen.", "translation: managedUi.61d87433"),
 		entry("upstream.managedUi.74d3482d", "upstreamUI", "统计数据不可用", "Statistics not available", "統計資料不可用", "統計は利用できません", "통계를 이용할 수 없습니다.", "Estadísticas no disponibles", "Statistiques non disponibles", "Statistiken nicht verfügbar", "translation: managedUi.74d3482d"),
 		entry("upstream.managedUi.cc738c24", "upstreamUI", "编辑一级分类 · {name}", "Edit first-level classification · {name}", "編輯一級分類 · {name}", "第一レベル分類の編集 · {name}", "1차 분류 편집 · {name}", "Editar clasificación de primer nivel · {name}", "Modifier la classification de premier niveau · {name}", "Klassifizierung der ersten Ebene bearbeiten · {name}", "translation: managedUi.cc738c24"),
@@ -21092,11 +21115,6 @@ func builtinEntryBatch79() []Entry {
 		entry("upstream.managedUi.f99bd8c2", "upstreamUI", "配置", "Configure", "配置", "設定", "구성", "Configurar", "Configurer", "Einrichten", "translation: managedUi.f99bd8c2"),
 		entry("upstream.managedUi.de96369f", "upstreamUI", "音乐工作台使用后台配置的平台音乐模型、统一音频生成任务与实时报价，提供简单和歌词创作、目标时长、原始 MP3 播放下载及共享任务历史。模型与版本由渠道配置决定。", "The music workbench uses the platform music model configured in the background, unified audio generation tasks and real-time quotes, providing simple and lyric creation, target duration, original MP3 playback download and shared task history. The model and version are determined by the channel configuration.", "音樂工作台使用後台配置的平台音樂模型、統一音訊產生任務與即時報價，提供簡單和歌詞創作、目標時長、原始 MP3 播放下載及共享任務歷史。模型與版本由頻道配置決定。", "ミュージック ワークベンチは、バックグラウンドで構成されたプラットフォーム音楽モデル、統合されたオーディオ生成タスクとリアルタイムの引用を使用し、シンプルな歌詞の作成、ターゲットの長さ、オリジナルの MP3 再生のダウンロード、および共有タスク履歴を提供します。モデルとバージョンはチャネル構成によって決まります。", "음악 워크벤치는 백그라운드에서 구성된 플랫폼 음악 모델, 통합 오디오 생성 작업 및 실시간 인용문을 사용하여 간단하고 가사 생성, 목표 지속 시간, 원본 MP3 재생 다운로드 및 공유 작업 기록을 제공합니다. 모델과 버전은 채널 구성에 따라 결정됩니다.", "Music Workbench utiliza el modelo de música de plataforma configurado en segundo plano, tareas de generación de audio unificadas y citas en tiempo real, proporcionando creación de letras y simple, duración objetivo, descarga de reproducción de MP3 original e historial de tareas compartido. El modelo y la versión están determinados por la configuración del canal.", "L'atelier musical utilise le modèle musical de la plate-forme configuré en arrière-plan, des tâches de génération audio unifiées et des citations en temps réel, fournissant une création simple et lyrique, une durée cible, un téléchargement de lecture MP3 originale et un historique des tâches partagé. Le modèle et la version sont déterminés par la configuration du canal.", "Die Musik-Workbench nutzt das im Hintergrund konfigurierte Plattform-Musikmodell, einheitliche Audio-Generierungsaufgaben und Echtzeit-Zitate und bietet einfache und lyrische Erstellung, Zieldauer, Original-MP3-Wiedergabe-Download und gemeinsamen Aufgabenverlauf. Modell und Version werden durch die Kanalkonfiguration bestimmt.", "translation: managedUi.de96369f"),
 		entry("upstream.managedUi.dbb08c76", "upstreamUI", "页面", "Page", "頁面", "ページ", "페이지", "Página", "Page", "Seite", "translation: managedUi.dbb08c76"),
-	}
-}
-
-func builtinEntryBatch80() []Entry {
-	return []Entry{
 		entry("upstream.managedUi.49a55e09", "upstreamUI", "页面管理", "Page Management", "頁面管理", "ページ管理", "페이지 관리", "Gestión de páginas", "Gestion des pages", "Seitenverwaltung", "translation: managedUi.49a55e09"),
 		entry("upstream.managedUi.fd739bb9", "upstreamUI", "默认", "Default", "預設", "デフォルト", "기본값", "Por defecto", "Par défaut", "Standard", "translation: managedUi.fd739bb9"),
 		entry("upstream.managedUi.6a09a07", "upstreamUI", "SupDance 官方 MCP Server 目前处于什么阶段？", "What is the current development stage of the official SupDance MCP Server?", "SupDance 官方 MCP Server 目前處於什麼階段？", "公式 SupDance MCP Server の現在の開発状況は？", "공식 SupDance MCP Server는 현재 어떤 단계인가요?", "¿En qué etapa está el servidor MCP oficial de SupDance?", "Où en est le développement du serveur MCP officiel de SupDance ?", "In welcher Phase befindet sich der offizielle SupDance MCP-Server?", "translation: managedUi.6a09a07"),
@@ -21335,6 +21353,11 @@ func builtinEntryBatch80() []Entry {
 		entry("creation.creation.f378166f5749698a", "creationUI", "智能匹配", "intelligent matching", "智慧匹配", "インテリジェントマッチング", "지능형 매칭", "coincidencia inteligente", "Correspondance intelligente", "Intelligentes Matching", "supdance-creation: creation.f378166f5749698a"),
 		entry("creation.creation.36bc9e692ab5f20f", "creationUI", "现代黑体", "modern black body", "現代黑體", "モダンなブラックボディ", "모던 블랙 바디", "cuerpo negro moderno", "Sans-serif moderne", "Moderne Grotesk", "supdance-creation: creation.36bc9e692ab5f20f"),
 		entry("creation.creation.160534040edaabae", "creationUI", "几何科技", "Geometry Technology", "幾何科技", "ジオメトリ テクノロジー", "기하학 기술", "Tecnología de geometría", "Géométrique tech", "Geometrisch-tech", "supdance-creation: creation.160534040edaabae"),
+	}
+}
+
+func builtinEntryBatch81() []Entry {
+	return []Entry{
 		entry("creation.creation.302630111043bf51", "creationUI", "杂志宋衬线", "Magazine Song Serif", "雜誌宋襯線", "マガジンソングセリフ", "매거진 송세리프", "Revista Canción Serif", "Serif magazine", "Magazin-Serif", "supdance-creation: creation.302630111043bf51"),
 		entry("creation.creation.ada21b2b6e0d4fc0", "creationUI", "柔和圆体", "soft round body", "柔和圓柱體", "ソフトラウンドボディ", "소프트 라운드 바디", "cuerpo redondo suave", "Police arrondie douce", "Weiche Rounded-Schrift", "supdance-creation: creation.ada21b2b6e0d4fc0"),
 		entry("creation.creation.7b468f13ffbe4a25", "creationUI", "醒目标题体", "eye-catching title body", "醒目標題體", "目を惹くタイトル本体", "눈길을 끄는 타이틀 바디", "cuerpo del título llamativo", "Titre percutant", "Auffällige Titelschrift", "supdance-creation: creation.7b468f13ffbe4a25"),
@@ -21353,11 +21376,6 @@ func builtinEntryBatch80() []Entry {
 		entry("creation.creation.0dbdabf0143473d3", "creationUI", "智能编排", "Intelligent Orchestration", "智慧編排", "インテリジェントなオーケストレーション", "지능형 오케스트레이션", "Orquestación inteligente", "Mise en page intelligente", "Intelligente Anordnung", "supdance-creation: creation.0dbdabf0143473d3"),
 		entry("creation.creation.0afaaeed47d7e6af", "creationUI", "杂志编辑", "Magazine Editor", "雜誌編輯", "雑誌編集者", "잡지 편집자", "Editor de revista", "Édition magazine", "Magazin-Redaktion", "supdance-creation: creation.0afaaeed47d7e6af"),
 		entry("creation.creation.cb459b65fb00a5bc", "creationUI", "卖点模块", "selling point module", "賣點模組", "セールス ポイント モジュール", "판매 포인트 모듈", "módulo de punto de venta", "Module de points forts", "Verkaufsargumente-Modul", "supdance-creation: creation.cb459b65fb00a5bc"),
-	}
-}
-
-func builtinEntryBatch81() []Entry {
-	return []Entry{
 		entry("creation.creation.e9f475581ea2ba29", "creationUI", "沉浸场景", "immersive scene", "沉浸場景", "臨場感あふれるシーン", "몰입형 장면", "escena inmersiva", "Scène immersive", "Immersive Szene", "supdance-creation: creation.e9f475581ea2ba29"),
 		entry("creation.creation.4971824420dede59", "creationUI", "极简主视觉", "minimalist main vision", "極簡主視覺", "ミニマリストのメインビジョン", "미니멀리스트 메인 비전", "visión principal minimalista", "Visuel principal minimaliste", "Minimalistische Hauptvisualisierung", "supdance-creation: creation.4971824420dede59"),
 		entry("creation.creation.ff45ae6ea9f02ed2", "creationUI", "细节对照", "detailed comparison", "細節對照", "の詳細比較", "상세 비교", "comparación detallada", "Comparaison des détails", "Detailvergleich", "supdance-creation: creation.ff45ae6ea9f02ed2"),
@@ -21596,6 +21614,11 @@ func builtinEntryBatch81() []Entry {
 		entry("creation.creation.d3d11d7a704d5c97", "creationUI", "投放平台与语言", "delivery platform and language", "投放平台與語言", "配信プラットフォームと言語", "제공 플랫폼 및 언어", "plataforma de entrega e idioma", "Plateforme de diffusion et langue", "Veröffentlichungsplattform und Sprache", "supdance-creation: creation.d3d11d7a704d5c97"),
 		entry("creation.creation.e860ac192e19ff06", "creationUI", "平台决定图片规范与文案约束，语言决定图中文字。", "The platform determines the image specifications and copywriting constraints, and the language determines the text in the image.", "平台決定圖片規格與文案約束，語言決定圖中文字。", "プラットフォームは画像の仕様とコピーライティングの制約を決定し、言語は画像内のテキストを決定します。", "플랫폼은 이미지 사양과 카피라이팅 제약 조건을 결정하고, 언어는 이미지의 텍스트를 결정합니다.", "La plataforma determina las especificaciones de la imagen y las restricciones de redacción, y el idioma determina el texto de la imagen.", "La plateforme détermine les normes d'image et les contraintes du texte, la langue détermine le texte dans l'image.", "Die Plattform bestimmt die Bildstandards und Textvorgaben, die Sprache bestimmt den Text im Bild.", "supdance-creation: creation.e860ac192e19ff06"),
 		entry("creation.creation.8ce67e096138c2c8", "creationUI", "关闭参数", "close parameters", "關閉參數", "パラメータを閉じる", "닫기 매개변수", "cerrar parámetros", "Fermer les paramètres", "Parameter schließen", "supdance-creation: creation.8ce67e096138c2c8"),
+	}
+}
+
+func builtinEntryBatch82() []Entry {
+	return []Entry{
 		entry("creation.creation.0703309cb1bbe989", "creationUI", "输出语言", "output language", "輸出語言", "出力言語", "출력 언어", "idioma de salida", "Langue de sortie", "Ausgabesprache", "supdance-creation: creation.0703309cb1bbe989"),
 		entry("creation.creation.e8158f6de3196b2a", "creationUI", "目标地区（可选）", "target area (optional)", "目標地區（選購）", "ターゲットエリア (オプション)", "대상 영역(옵션)", "área objetivo (opcional)", "Région cible (facultatif)", "Zielregion (optional)", "supdance-creation: creation.e8158f6de3196b2a"),
 		entry("creation.creation.318fbb6693b25f1b", "creationUI", "目标国家或地区", "Target country or region", "目標國家或地區", "対象となる国または地域", "대상 국가 또는 지역", "País o región de destino", "Pays ou région cible", "Zielland oder -region", "supdance-creation: creation.318fbb6693b25f1b"),
@@ -21614,11 +21637,6 @@ func builtinEntryBatch81() []Entry {
 		entry("creation.creation.0ddab77a9912c8f1", "creationUI", "切换至{value1}，当前品类的选择将清空。", "Switch to {value1}, and the selection of the current category will be cleared.", "切換至{value1}，目前品類的選擇將會清空。", "{value1} に切り替えると、現在のカテゴリの選択がクリアされます。", "{value1}로 전환하면 현재 카테고리 선택이 지워집니다.", "Cambie a {value1} y se borrará la selección de la categoría actual.", "Passage à {value1} : la sélection de la catégorie actuelle sera effacée.", "Wechsel zu {value1}: Die Auswahl der aktuellen Kategorie wird gelöscht.", "supdance-creation: creation.0ddab77a9912c8f1"),
 		entry("creation.creation.79dc1e12dbc61fd7", "creationUI", "根据商品描述，从当前品类推荐适合的物料。", "Based on the product description, recommend suitable materials from the current category.", "根據商品描述，從目前品類推薦適合的物料。", "製品の説明に基づいて、現在のカテゴリから適切な素材を推奨します。", "제품 설명을 기반으로 현재 카테고리에서 적합한 재료를 추천합니다.", "Según la descripción del producto, recomiende materiales adecuados de la categoría actual.", "Recommande des assets adaptés à la catégorie actuelle selon la description du produit.", "Empfiehlt anhand der Produktbeschreibung passende Assets aus der aktuellen Kategorie.", "supdance-creation: creation.79dc1e12dbc61fd7"),
 		entry("creation.creation.564149c74897db9a", "creationUI", "智能选择", "Smart selection", "智慧選擇", "スマートな選択", "스마트 선택", "Selección inteligente", "Sélection intelligente", "Intelligente Auswahl", "supdance-creation: creation.564149c74897db9a"),
-	}
-}
-
-func builtinEntryBatch82() []Entry {
-	return []Entry{
 		entry("creation.creation.654be86b738b77e1", "creationUI", "清空当前物料，重新挑选创作组合。", "Clear the current materials and re-select the creative combination.", "清空當前物料，重新挑選創作組合。", "現在のマテリアルをクリアし、クリエイティブの組み合わせを再選択します。", "현재 소재를 지우고 크리에이티브 조합을 다시 선택하세요.", "Borre los materiales actuales y vuelva a seleccionar la combinación creativa.", "Vider les ressources actuelles et choisir une nouvelle combinaison de création.", "Aktuelle Assets leeren und eine neue Kreationstkombination auswählen.", "supdance-creation: creation.654be86b738b77e1"),
 		entry("creation.common.reset", "creationUI", "重置", "Reset", "重設", "リセット", "초기화", "Restablecer", "Réinitialiser", "Zurücksetzen", "supdance-creation: common.reset"),
 		entry("creation.creation.7ecf1cde648680d2", "creationUI", "已选", "Selected", "已選", "選択済み", "선택됨", "Seleccionado", "Sélectionné", "Ausgewählt", "supdance-creation: creation.7ecf1cde648680d2"),
@@ -21857,6 +21875,11 @@ func builtinEntryBatch82() []Entry {
 		entry("creation.creation.6c85890723f199cf", "creationUI", "添加商品参考图", "Add product reference picture", "新增商品參考圖", "製品参考画像を追加", "제품 참조 사진 추가", "Agregar imagen de referencia del producto", "Ajouter une image de référence du produit", "Produktreferenzbild hinzufügen", "supdance-creation: creation.6c85890723f199cf"),
 		entry("creation.creation.caaa9f6cf6de2d87", "creationUI", "商品参考图片上传区", "product reference picture upload area", "商品參考圖片上傳區", "製品参考画像アップロードエリア", "제품 참조 사진 업로드 영역", "área de carga de imágenes de referencia del producto", "Zone de téléversement des images de référence du produit", "Bereich zum Hochladen von Produktreferenzbildern", "supdance-creation: creation.caaa9f6cf6de2d87"),
 		entry("creation.creation.2be75d9968af021a", "creationUI", "自己的商品图", "own product picture", "自己的商品圖", "自身の製品画像", "자체 제품 사진", "imagen propia del producto", "Vos propres images du produit", "Eigene Produktbilder", "supdance-creation: creation.2be75d9968af021a"),
+	}
+}
+
+func builtinEntryBatch83() []Entry {
+	return []Entry{
 		entry("creation.creation.5147a1f77f9e95c2", "creationUI", "上传你的商品主图、细节、包装或 Logo，可一次添加多张。需要借鉴的风格与排版图片请放在下方。", "Upload your product main image, details, packaging or logo, and you can add multiple images at one time. Please put the style and layout pictures you need to learn from below.", "上傳你的商品主圖、細節、包裝或 Logo，可一次增加多張。需要參考的風格與排版圖片請放在下方。", "製品のメイン画像、詳細、パッケージ、ロゴをアップロードすると、一度に複数の画像を追加できます。学習する必要のあるスタイルとレイアウトの写真を以下に配置してください。", "제품 메인 이미지, 세부 정보, 포장 또는 로고를 업로드하고 한 번에 여러 이미지를 추가할 수 있습니다. 아래에서 학습해야 할 스타일과 레이아웃 사진을 넣어주세요.", "Sube la imagen principal, los detalles, el empaque o el logotipo de tu producto y podrás agregar varias imágenes a la vez. Coloque las imágenes de estilo y diseño que necesita aprender a continuación.", "Téléversez l'image principale de votre produit, des détails, l'emballage ou le logo, plusieurs images à la fois possible. Placez ci-dessous les images de style et de mise en page à prendre comme référence.", "Lade dein Produkthauptbild, Details, Verpackung oder Logo hoch – mehrere Bilder auf einmal möglich. Stil- und Layoutbilder, die als Vorlage dienen sollen, fügst du unten ein.", "supdance-creation: creation.5147a1f77f9e95c2"),
 		entry("creation.creation.bdfe0a56a07022bc", "creationUI", "商品参考图片", "product reference pictures", "商品參考圖片", "製品参考写真", "제품 참고 사진", "imágenes de referencia del producto", "Image de référence du produit", "Produktreferenzbild", "supdance-creation: creation.bdfe0a56a07022bc"),
 		entry("creation.creation.c59b602c7eb9b13e", "creationUI", "正在上传 {value1}", "is uploading {value1}", "正在上傳 {value1}", "は {value1} をアップロードしています", "가 {value1}를 업로드하는 중입니다.", "está subiendo {value1}", "Téléversement de {value1} en cours", "{value1} wird hochgeladen", "supdance-creation: creation.c59b602c7eb9b13e"),
@@ -21875,11 +21898,6 @@ func builtinEntryBatch82() []Entry {
 		entry("creation.settings.upload_avatar_tab", "creationUI", "上传图片", "Upload Image", "上傳圖片", "画像をアップロード", "이미지 업로드", "Subir imagen", "Télécharger une image", "Bild hochladen", "supdance-creation: settings.upload_avatar_tab"),
 		entry("creation.creation.25c6f2f07c5f1146", "creationUI", "全选已完成的图片", "Select all completed pictures", "全選已完成的圖片", "完成した写真をすべて選択してください", "완료된 사진 모두 선택", "Seleccionar todas las imágenes completadas", "Sélectionner toutes les images terminées", "Alle fertigen Bilder auswählen", "supdance-creation: creation.25c6f2f07c5f1146"),
 		entry("creation.creation.9d01d064713d19bf", "creationUI", "上传图片到画布", "Upload pictures to canvas", "上傳圖片到畫布", "写真をキャンバスにアップロード", "캔버스에 사진 업로드", "Subir imágenes al lienzo", "Téléverser une image sur le canevas", "Bild auf die Leinwand hochladen", "supdance-creation: creation.9d01d064713d19bf"),
-	}
-}
-
-func builtinEntryBatch83() []Entry {
-	return []Entry{
 		entry("creation.creation.006c3685e304ca6c", "creationUI", "画布操作", "canvas operation", "畫布操作", "キャンバス操作", "캔버스 작업", "operación de lienzo", "Opérations sur le canevas", "Leinwandaktionen", "supdance-creation: creation.006c3685e304ca6c"),
 		entry("creation.creation.184506303bf55375", "creationUI", "裁剪", "Cut", "裁剪", "カット", "컷", "Cortar", "Rogner", "Zuschneiden", "supdance-creation: creation.184506303bf55375"),
 		entry("creation.creation.a51aeb51bed71393", "creationUI", "图层分离", "Layer separation", "圖層分離", "レイヤー分離", "레이어 분리", "Separación de capas", "Séparation des calques", "Ebenentrennung", "supdance-creation: creation.a51aeb51bed71393"),
@@ -22118,6 +22136,11 @@ func builtinEntryBatch83() []Entry {
 		entry("creation.creation.1ed8e136a837ce18", "creationUI", "场景参考图提示词", "scene reference picture prompt word", "場景參考圖提示詞", "シーン参考画像プロンプトワード", "장면 참조 그림 프롬프트 단어", "palabra de aviso de imagen de referencia de escena", "Prompt de l'image de référence de la scène", "Prompt für das Szenen-Referenzbild", "supdance-creation: creation.1ed8e136a837ce18"),
 		entry("creation.creation.0cdac6e4dac13ea6", "creationUI", "不支持的变量：", "Unsupported variables:", "不支援的變數：", "サポートされていない変数:", "지원되지 않는 변수:", "Variables no admitidas:", "Variables non prises en charge : ", "Nicht unterstützte Variablen: ", "supdance-creation: creation.0cdac6e4dac13ea6"),
 		entry("creation.creation.a085e1003dd76140", "creationUI", "。保存时会被拒绝，可用变量见上方。", ". Will be rejected on save, available variables are shown above.", "。保存時會被拒絕，可用變數見上方。", "。保存時に拒否されます。使用可能な変数は上に示されています。", ". 저장 시 거부되며 사용 가능한 변수는 위에 표시됩니다.", ". Se rechazará al guardar; las variables disponibles se muestran arriba.", ". Elles seront rejetées lors de l'enregistrement ; les variables disponibles sont indiquées ci-dessus.", ". Diese werden beim Speichern abgelehnt; verfügbare Variablen finden Sie oben.", "supdance-creation: creation.a085e1003dd76140"),
+	}
+}
+
+func builtinEntryBatch84() []Entry {
+	return []Entry{
 		entry("creation.creation.0ab7c93b810be5e1", "creationUI", "约束来自技能「", "Constraints come from skills \"", "約束來自技能“", "制約はスキルから生まれる」", "제약은 스킬에서 비롯됩니다.\"", "Las limitaciones provienen de las habilidades \"", "Les contraintes proviennent de la compétence « ", "Die Einschränkungen stammen aus dem Skill « ", "supdance-creation: creation.0ab7c93b810be5e1"),
 		entry("creation.creation.58657f416eb5dd05", "creationUI", "实际发送预览", "actual sending preview", "實際發送預覽", "実際の送信プレビュー", "실제 전송 미리보기", "vista previa de envío real", "Aperçu réel de l'envoi", "Tatsächliche Sendevorschau", "supdance-creation: creation.58657f416eb5dd05"),
 		entry("creation.creation.3e21707a0972ad7a", "creationUI", "以「", "with \"", "以「", "付き", "\"", "con \"", "Prendre « ", "Am Beispiel von « ", "supdance-creation: creation.3e21707a0972ad7a"),
@@ -22136,11 +22159,6 @@ func builtinEntryBatch83() []Entry {
 		entry("creation.creation.c55038b272b109b8", "creationUI", "字", "words", "字", "ワード", "단어", "palabras", "caractères", "Zeichen", "supdance-creation: creation.c55038b272b109b8"),
 		entry("creation.creation.86b6d0d63062ba81", "creationUI", "正在读取…", "Reading…\nWhen", "正在閱讀…", "読書中…", "읽는 중…", "Leyendo…\ncuando", "Lecture en cours…", "Wird gelesen…", "supdance-creation: creation.86b6d0d63062ba81"),
 		entry("creation.creation.d0ff38ebe7aec001", "creationUI", "未包含 {value1} / {value2} 时，导入后会在末尾自动补上本角色信息。", "does not contain {value1} / {value2}, this character information will be automatically added at the end after importing.", "未包含 {value1} / {value2} 時，匯入後會在最後自動補上本角色資訊。", "に{value1} / {value2}が含まれていない場合、この文字情報はインポート後の最後に自動的に追加されます。", "에 {value1} / {value2}가 포함되어 있지 않으면 가져오기 후 마지막에 이 문자 정보가 자동으로 추가됩니다.", "no contiene {value1} / {value2}, la información de este carácter se agregará automáticamente al final después de la importación.", "Si {value1} / {value2} ne sont pas inclus, les informations de ce personnage seront automatiquement ajoutées à la fin après l'importation.", "Wenn {value1} / {value2} nicht enthalten sind, werden die Informationen dieser Figur nach dem Import automatisch am Ende ergänzt.", "supdance-creation: creation.d0ff38ebe7aec001"),
-	}
-}
-
-func builtinEntryBatch84() []Entry {
-	return []Entry{
 		entry("creation.creation.0d36879811743a3f", "creationUI", "导入整份文件", "Import the entire file", "匯入整份文件", "ファイル全体をインポートします", "전체 파일 가져오기", "Importar el archivo completo", "Importer tout le fichier", "Gesamte Datei importieren", "supdance-creation: creation.0d36879811743a3f"),
 		entry("creation.creation.eb43bc072a42b7cd", "creationUI", "导入选中内容", "Import selected content", "匯入選取內容", "選択したコンテンツをインポートします", "선택한 콘텐츠 가져오기", "Importar contenido seleccionado", "Importer la sélection", "Auswahl importieren", "supdance-creation: creation.eb43bc072a42b7cd"),
 		entry("creation.creation.c82963b09face483", "creationUI", "章 ·", "Chapter ·", "章 ·", "章 ·", "장 ·", "Capítulo ·", "Chapitre ·", "Kapitel ·", "supdance-creation: creation.c82963b09face483"),
@@ -22379,6 +22397,11 @@ func builtinEntryBatch84() []Entry {
 		entry("creation.creation.f29acd414340e617", "creationUI", "{value1} 更多操作", "{value1} More operations", "{value1} 更多操作", "{value1} その他の操作", "{value1} 추가 작업", "{value1} Más operaciones", "{value1} autres actions", "{value1} weitere Aktionen", "supdance-creation: creation.f29acd414340e617"),
 		entry("creation.creation.4a8b34d2148facd0", "creationUI", "选择资产提取技能", "Select asset extraction skills", "選擇資產提取技能", "アセット抽出スキルの選択", "자산 추출 기술 선택", "Seleccionar habilidades de extracción de activos", "Sélectionner la compétence d'extraction d'assets", "Asset-Extraktions-Fähigkeit auswählen", "supdance-creation: creation.4a8b34d2148facd0"),
 		entry("creation.creation.c8931976efc3ee4d", "creationUI", "建立作品圣经时，会把所选文件全文交给文本模型，按其中的方法提取角色、道具与场景；输出结构由系统固定。", "When creating a story bible, the full text of the selected file will be handed over to the text model, and characters, props and scenes will be extracted according to the method; the output structure is fixed by the system.", "建立作品聖經時，會把所選文件全文交給文本模型，依其中的方法提取角色、道具與場景；輸出結構由系統固定。", "作品バイブルを作成する場合、選択したファイルの全文がテキストモデルに渡され、その方法に従って登場人物、小道具、シーンが抽出されます。出力構造はシステムによって固定されます。", "작업 성경을 만들 때 선택한 파일의 전체 텍스트가 텍스트 모델로 전달되고 방법에 따라 캐릭터, 소품 및 장면이 추출됩니다. 출력 구조는 시스템에 의해 고정됩니다.", "Al crear una historia bíblica, el texto completo del archivo seleccionado se entregará al modelo de texto y los personajes, accesorios y escenas se extraerán de acuerdo con el método; la estructura de salida es fijada por el sistema.", "Lors de la création de la bible de l'œuvre, l'intégralité des fichiers sélectionnés est transmise au modèle de texte, qui en extrait les personnages, les accessoires et les scènes selon les méthodes qu'ils contiennent ; la structure de sortie est fixée par le système.", "Beim Erstellen der Werk-Bibel wird der vollständige Inhalt der ausgewählten Dateien an das Textmodell übergeben, das daraus nach den darin beschriebenen Methoden Charaktere, Requisiten und Szenen extrahiert; die Ausgabestruktur wird vom System fest vorgegeben.", "supdance-creation: creation.c8931976efc3ee4d"),
+	}
+}
+
+func builtinEntryBatch85() []Entry {
+	return []Entry{
 		entry("creation.creation.db43772fce039a5e", "creationUI", "选择分镜拆分技能", "Select storyboard splitting skills", "選擇分鏡分割技能", "ストーリーボード分割スキルの選択", "스토리보드 분할 기술 선택", "Seleccionar habilidades para dividir el guión gráfico", "Sélectionner la compétence de découpage du storyboard", "Storyboard-Aufteilungs-Fähigkeit auswählen", "supdance-creation: creation.db43772fce039a5e"),
 		entry("creation.creation.59c1a3cd42d07a5b", "creationUI", "改编每集剧本时，会把所选文件全文交给文本模型，按其中的方法拆分镜头；输出结构由系统固定。", "When adapting the script of each episode, the full text of the selected file will be given to the text model, and the shots will be split according to the method; the output structure is fixed by the system.", "改編每集劇本時，會把所選文件全文交給文本模型，並依其中的方法分割鏡頭；輸出結構由系統固定。", "各エピソードの脚本を調整する際、選択したファイルの全文がテキスト モデルに与えられ、ショットはその方法に従って分割されます。出力構造はシステムによって固定されます。", "각 에피소드의 대본을 조정할 때 선택한 파일의 전체 텍스트가 텍스트 모델에 제공되고 방법에 따라 장면이 분할됩니다. 출력 구조는 시스템에 의해 고정됩니다.", "Al adaptar el guión de cada episodio, se entregará al modelo de texto el texto completo del archivo seleccionado, y las tomas se dividirán según el método; la estructura de salida es fijada por el sistema.", "Lors de l'adaptation du script de chaque épisode, le contenu intégral du fichier sélectionné est transmis au modèle de texte, qui découpe les plans selon la méthode qu'il contient ; la structure de sortie est fixée par le système.", "Bei der Anpassung des Drehbuchs jeder Folge wird der vollständige Inhalt der ausgewählten Datei an das Textmodell übergeben, das die Einstellungen nach der darin beschriebenen Methode aufteilt; die Ausgabestruktur wird vom System fest vorgegeben.", "supdance-creation: creation.59c1a3cd42d07a5b"),
 		entry("creation.creation.aaabefa6260209be", "creationUI", "选择视频提示词技能", "Select video prompt word skills", "選擇視頻提示詞技能", "ビデオ プロンプトの単語スキルを選択してください", "비디오 프롬프트 단어 기술 선택", "Seleccione habilidades de palabras con indicaciones de video", "Choisir une compétence de prompt vidéo", "Video-Prompt-Fähigkeit auswählen", "supdance-creation: creation.aaabefa6260209be"),
@@ -22397,11 +22420,6 @@ func builtinEntryBatch84() []Entry {
 		entry("creation.creation.76335ad50b982204", "creationUI", "分镜拆分", "split shot", "分鏡拆分", "スプリットショット", "분할 샷", "tiro dividido", "Découpage du storyboard", "Storyboard-Aufteilung", "supdance-creation: creation.76335ad50b982204"),
 		entry("creation.creation.54dc9515ae861c38", "creationUI", "每集改编为镜头表，输出最长、最慢的一步", "Each episode is adapted into a shot list, outputting the longest and slowest step", "每集改編為鏡頭表，輸出最長、最慢的一步", "各エピソードはショット リストに適応され、最も長くて最も遅いステップを出力します。", "각 에피소드는 샷 목록에 적용되어 가장 길고 가장 느린 단계를 출력합니다.", "Cada episodio se adapta a una lista de tomas, generando el paso más largo y más lento.", "Chaque épisode est adapté en table de plans ; l'étape la plus longue et la plus lente", "Jede Episode wird in eine Shotlist umgewandelt ; der längste und langsamste Schritt", "supdance-creation: creation.54dc9515ae861c38"),
 		entry("creation.canvas.video_prompt", "creationUI", "视频提示词", "Video Prompt", "影片提示詞", "動画プロンプト", "비디오 프롬프트", "Prompt de video", "Prompt vidéo", "Video-Prompt", "supdance-creation: canvas.video_prompt"),
-	}
-}
-
-func builtinEntryBatch85() []Entry {
-	return []Entry{
 		entry("creation.creation.3630b6f8bc2febfd", "creationUI", "按镜头表把每个剧情段写成完整视频提示词", "Write each plot segment into a complete video prompt according to the shot list", "按鏡頭表把每個劇情段寫成完整影片提示詞", "ショット リストに従って、各プロット セグメントを完全なビデオ プロンプトに書き込みます", "촬영 목록에 따라 각 플롯 세그먼트를 완전한 비디오 프롬프트에 작성합니다.", "Escriba cada segmento de la trama en un mensaje de video completo de acuerdo con la lista de tomas", "Rédiger un prompt vidéo complet pour chaque segment de l'intrigue selon le plan de tirage", "Für jedes Handlungssegment gemäß Shotlist einen vollständigen Video-Prompt schreiben", "supdance-creation: creation.3630b6f8bc2febfd"),
 		entry("creation.admin.user_role", "creationUI", "角色", "Role", "角色", "ロール", "역할", "Rol", "Personnage", "Charakter", "supdance-creation: admin.user_role"),
 		entry("creation.creation.1fac7b5b8f2e372b", "creationUI", "画幅按参考图方案", "frame according to the reference picture plan", "畫幅依參考圖方案", "フレーム参考図案による", "프레임", "marco según plano de imagen de referencia", "Format selon le schéma de l'image de référence", "Bildformat nach Referenzbild-Schema", "supdance-creation: creation.1fac7b5b8f2e372b"),
@@ -22640,6 +22658,11 @@ func builtinEntryBatch85() []Entry {
 		entry("creation.common.filter", "creationUI", "筛选", "Filter", "篩選", "フィルター", "필터", "Filtrar", "Filtrer", "Filtern", "supdance-creation: common.filter"),
 		entry("creation.creation.d3b272c957bbc419", "creationUI", "重试失败的 {value1} 个", "{value1} failed retries", "重試失敗的 {value1} 個", "{value1} は再試行に失敗しました", "{value1} 재시도 실패", "{value1} reintentos fallidos", "Réessayer les {value1} échecs", "{value1} fehlgeschlagene erneut versuchen", "supdance-creation: creation.d3b272c957bbc419"),
 		entry("creation.creation.7ae9f813db8d0f0f", "creationUI", "参考图还没有生成", "reference picture has not been generated yet", "參考圖還沒生成", "参照画像はまだ生成されていません", "참조 사진이 아직 생성되지 않았습니다.", "la imagen de referencia aún no se ha generado", "L'image de référence n'a pas encore été générée", "Das Referenzbild wurde noch nicht generiert", "supdance-creation: creation.7ae9f813db8d0f0f"),
+	}
+}
+
+func builtinEntryBatch86() []Entry {
+	return []Entry{
 		entry("creation.creation.ae9f792e4e34c774", "creationUI", "先核对角色、道具与场景的名称和外观描述，满意后再生成参考图；也可以在右侧单独生成某一个。参考图会随剧情段视频请求一起发送，保持人物和道具一致。", "First check the names and appearance descriptions of the characters, props and scenes, and then generate a reference picture when you are satisfied; you can also generate one separately on the right. Reference images are sent with video requests for plot segments to keep characters and props consistent.", "先檢查角色、道具與場景的名稱和外觀描述，滿意後再產生參考圖；也可以在右側單獨生成某一個。參考圖會隨劇情段影片請求一起發送，保持人物和道具一致。", "まず、キャラクター、小道具、シーンの名前と外観の説明を確認し、満足したら参考画像を生成します。右側で個別に生成することもできます。参照画像は、キャラクターと小道具の一貫性を保つために、プロット セグメントのビデオ リクエストとともに送信されます。", "먼저 캐릭터, 소품, 장면의 이름과 외모 설명을 확인한 후 만족스러우면 참조 사진을 생성하세요. 오른쪽에서 별도로 생성할 수도 있습니다. 캐릭터와 소품의 일관성을 유지하기 위해 줄거리 세그먼트에 대한 비디오 요청과 함께 참조 이미지가 전송됩니다.", "Primero verifique los nombres y descripciones de la apariencia de los personajes, accesorios y escenas, y luego genere una imagen de referencia cuando esté satisfecho; También puedes generar uno por separado a la derecha. Las imágenes de referencia se envían con solicitudes de video para segmentos de la trama para mantener la coherencia de los personajes y los accesorios.", "Vérifiez d'abord les noms et les descriptions d'apparence des personnages, des accessoires et des décors, puis générez les images de référence une fois satisfait ; vous pouvez aussi en générer une seule séparément à droite. Les images de référence sont envoyées avec chaque demande de vidéo de segment d'histoire afin de maintenir la cohérence des personnages et des accessoires.", "Prüfen Sie zuerst Namen und Erscheinungsbeschreibungen von Charakteren, Requisiten und Szenen und generieren Sie die Referenzbilder erst, wenn Sie zufrieden sind; Sie können auch rechts ein einzelnes separat generieren. Referenzbilder werden mit jeder Storyboard-Videoanfrage gesendet, um Charaktere und Requisiten konsistent zu halten.", "supdance-creation: creation.ae9f792e4e34c774"),
 		entry("creation.creation.3301c5c72d199284", "creationUI", "生成全部参考图", "generates all reference images", "產生全部參考圖", "はすべての参照イメージを生成します", "는 모든 참조 이미지를 생성합니다.", "genera todas las imágenes de referencia", "Générer toutes les images de référence", "Alle Referenzbilder generieren", "supdance-creation: creation.3301c5c72d199284"),
 		entry("creation.creation.a0bacec44f47968a", "creationUI", "更新中…", "Updating...", "更新中…", "更新中...", "업데이트 중...", "Actualizando...", "Mise à jour…", "Aktualisierung…", "supdance-creation: creation.a0bacec44f47968a"),
@@ -22658,11 +22681,6 @@ func builtinEntryBatch85() []Entry {
 		entry("creation.creation.faf0e15acbcc4fb3", "creationUI", "参考图生成中…", "Reference image is being generated...", "參考圖生成…", "参照画像を生成中です...", "참조 이미지를 생성하는 중입니다...", "Se está generando imagen de referencia...", "Génération de l'image de référence…", "Referenzbild wird generiert…", "supdance-creation: creation.faf0e15acbcc4fb3"),
 		entry("creation.creation.d53abcb6f23d1e22", "creationUI", "尚未生成参考图：确认描述后点下方生成，或上传已有的形象图", "The reference picture has not been generated yet: After confirming the description, click below to generate, or upload an existing image.", "尚未產生參考圖：確認描述後點下方生成，或上傳現有的圖像圖", "参照画像はまだ生成されていません: 説明を確認した後、以下をクリックして生成するか、既存の画像をアップロードしてください。", "참조 사진이 아직 생성되지 않았습니다. 설명을 확인한 후 아래를 클릭하여 생성하거나 기존 이미지를 업로드하세요.", "La imagen de referencia aún no se ha generado: después de confirmar la descripción, haga clic a continuación para generar o cargar una imagen existente.", "Pas encore d'image de référence : validez la description puis cliquez sur Générer ci-dessous, ou importez une image existante", "Noch kein Referenzbild vorhanden: Beschreibung bestätigen und unten auf Generieren klicken oder ein vorhandenes Bild hochladen", "supdance-creation: creation.d53abcb6f23d1e22"),
 		entry("creation.creation.855d1b2cb22a7cb0", "creationUI", "{value1}设定", "{value1} settings", "{value1}設定", "{value1}の設定", "{value1} 설정", "{value1} configuración", "Fiche de {value1}", "Profil von {value1}", "supdance-creation: creation.855d1b2cb22a7cb0"),
-	}
-}
-
-func builtinEntryBatch86() []Entry {
-	return []Entry{
 		entry("creation.creation.2f03b0c4244f8c20", "creationUI", "锁定形象", "Lock image", "鎖定形象", "ロック画像", "잠금 이미지", "Imagen de bloqueo", "Verrouiller l'apparence", "Aussehen sperren", "supdance-creation: creation.2f03b0c4244f8c20"),
 		entry("creation.creation.d44e9b3d3b31d37b", "creationUI", "名称", "Name", "名稱", "名前", "이름", "Nombre", "Nom", "Name", "supdance-creation: creation.d44e9b3d3b31d37b"),
 		entry("creation.creation.65f3f0a1a0d8c522", "creationUI", "别名与称呼", "Alias and title", "別名與稱呼", "別名とタイトル", "별칭 및 직함", "Alias y título", "Alias et appellations", "Aliase und Bezeichnungen", "supdance-creation: creation.65f3f0a1a0d8c522"),
@@ -22901,6 +22919,11 @@ func builtinEntryBatch86() []Entry {
 		entry("creation.creation.d16c1fbaf89b5b36", "creationUI", "；参考图仍会随请求发送，在正文里写明谁是谁，视频模型才不会认错。", "; The reference picture will still be sent with the request. Please indicate who is who in the text so that the video model will not admit the mistake.", "；参考图仍会随请求发送，在正文里写明谁是谁，视频模型才不会认错。", ";参考画像もリクエストとともに送信されます。動画モデルにバレないように本文中に誰が誰であるかを明記してください。", "; 참조 사진은 요청과 함께 전송됩니다. 영상 모델이 인정하지 않도록 본문에 누가 누구인지 명시해주세요.", "; La imagen de referencia aún se enviará con la solicitud. Indique quién es quién en el texto para que el modelo del video no admita el error.", " ; les images de référence seront quand même envoyées avec la requête, décrivez dans le texte qui est qui pour que le modèle vidéo ne se trompe pas.", " ; die Referenzbilder werden dennoch mit der Anfrage gesendet, beschreiben Sie im Text, wer wer ist, damit das Videomodell sie nicht verwechselt.", "supdance-creation: creation.d16c1fbaf89b5b36"),
 		entry("creation.creation.a5e03fe42d1b25dd", "creationUI", "连同开头的参考图说明共", "together with the reference picture description at the beginning", "连同开头的参考图说明共", "冒頭の参考画像説明と合わせて、", "시작 부분의 참고 사진 설명과 함께,", "junto con la descripción de la imagen de referencia al principio", "Avec la description de l'image de référence au début, cela fait ", "Inklusive der Referenzbildbeschreibung am Anfang sind es ", "supdance-creation: creation.a5e03fe42d1b25dd"),
 		entry("creation.creation.7b7a2dab242c167c", "creationUI", "个字符，超过视频模型上限", "characters, exceeding the video model limit", "个字符，超过视频模型上限", "文字、ビデオ モデルの制限を超えています", "자, 동영상 모델 제한 초과", "caracteres, superando el límite del modelo de vídeo", " caractères, ce qui dépasse la limite du modèle vidéo de ", " Zeichen und überschreitet damit das Limit des Videomodells von ", "supdance-creation: creation.7b7a2dab242c167c"),
+	}
+}
+
+func builtinEntryBatch87() []Entry {
+	return []Entry{
 		entry("creation.creation.4667c13f0417dac6", "creationUI", "个字符。", "characters.", "個字元。", "文字。", "문자.", "caracteres.", " caractères.", " Zeichen.", "supdance-creation: creation.4667c13f0417dac6"),
 		entry("creation.creation.4db7952c5b59ee6f", "creationUI", "手动改写的版本需要精简后才能生成视频。", "The manually rewritten version needs to be streamlined before the video can be generated.", "手動改寫的版本需要精簡後才能產生影片。", "手動で書き直されたバージョンは、ビデオを生成する前に合理化する必要があります。", "동영상을 생성하려면 수동으로 다시 작성한 버전을 간소화해야 합니다.", "La versión reescrita manualmente debe optimizarse antes de poder generar el video.", "La version réécrite manuellement doit être raccourcie avant de pouvoir générer la vidéo.", "Die manuell überarbeitete Version muss gekürzt werden, bevor das Video generiert werden kann.", "supdance-creation: creation.4db7952c5b59ee6f"),
 		entry("creation.creation.5a1c6e12dcfb51a8", "creationUI", "生成视频时会按上限自动重新撰写，不会截断。", "When generating a video, it will be automatically rewritten according to the upper limit without truncation.", "生成视频时会按上限自动重新撰写，不会截断。", "動画を生成する際、切り捨てられることなく上限に従って自動的に書き換えられます。", "동영상 생성 시 잘림 없이 상한선에 맞춰 자동으로 다시 작성됩니다.", "Al generar un video, se reescribirá automáticamente según el límite superior sin truncamiento.", "Lors de la génération vidéo, le texte sera automatiquement réécrit selon la limite, sans être tronqué.", "Bei der Videogenerierung wird der Text automatisch gemäß dem Limit neu verfasst, ohne abgeschnitten zu werden.", "supdance-creation: creation.5a1c6e12dcfb51a8"),
@@ -22919,11 +22942,6 @@ func builtinEntryBatch86() []Entry {
 		entry("creation.creation.be37d84119d6b71f", "creationUI", "动作", "Action", "動作", "アクション", "액션", "Acción", "Action", "Aktion", "supdance-creation: creation.be37d84119d6b71f"),
 		entry("creation.creation.f877fd93b5ecbd6a", "creationUI", "起幅画面", "starting screen", "起幅畫面", "開始画面", "시작 화면", "pantalla de inicio", "Image de départ", "Startbild", "supdance-creation: creation.f877fd93b5ecbd6a"),
 		entry("creation.settings.prompts_unsaved", "creationUI", "未保存", "Unsaved", "未儲存", "未保存", "저장되지 않음", "Sin guardar", "Non enregistré", "Nicht gespeichert", "supdance-creation: settings.prompts_unsaved"),
-	}
-}
-
-func builtinEntryBatch87() []Entry {
-	return []Entry{
 		entry("creation.creation.acb842c81dcdb272", "creationUI", "提示词撰写失败", "Prompt word writing failed", "提示詞撰寫失敗", "プロンプトワードの書き込みに失敗しました", "프롬프트 단어 쓰기 실패", "Error al escribir palabras rápidamente", "Échec de la rédaction du prompt", "Fehler beim Schreiben des Prompts", "supdance-creation: creation.acb842c81dcdb272"),
 		entry("creation.creation.108210bde4504d72", "creationUI", "视频后处理失败", "Video post-processing failed", "视频后处理失败", "ビデオの後処理に失敗しました", "비디오 후처리 실패", "Error en el posprocesamiento del vídeo", "Échec du post-traitement vidéo", "Fehler bei der Videonachbearbeitung", "supdance-creation: creation.108210bde4504d72"),
 		entry("creation.creation.0020ef4d317f8862", "creationUI", "撰写提示词中", "Writing prompt word", "撰寫提示詞中", "プロンプトワードの作成", "프롬프트 단어 쓰기", "Escritura de palabras clave", "Rédaction du prompt", "Prompt wird geschrieben", "supdance-creation: creation.0020ef4d317f8862"),
@@ -23162,6 +23180,11 @@ func builtinEntryBatch87() []Entry {
 		entry("creation.creation.57b23686416b9a7e", "creationUI", "AI 一键整套商品图", "AI one-click complete set of product images", "AI 一鍵整套商品圖", "AI ワンクリックの製品画像の完全なセット", "AI 원클릭 제품 이미지 완성 세트", "Conjunto completo de imágenes de productos con IA con un solo clic", "Jeu complet de visuels produits en un clic avec l'IA", "Komplettes Produktbildset mit einem KI-Klick", "supdance-creation: creation.57b23686416b9a7e"),
 		entry("creation.creation.9937e365aaf3a085", "creationUI", "简体中文", "Simplified Chinese", "簡體中文", "簡体字中国語", "중국어 간체", "Chino simplificado", "Chinois simplifié", "Vereinfachtes Chinesisch", "supdance-creation: creation.9937e365aaf3a085"),
 		entry("creation.creation.7bf7a60617de1a5d", "creationUI", "繁体中文", "Traditional Chinese", "繁體中文", "繁体字中国語", "중국어 번체", "Chino tradicional", "Chinois traditionnel", "Traditionelles Chinesisch", "supdance-creation: creation.7bf7a60617de1a5d"),
+	}
+}
+
+func builtinEntryBatch88() []Entry {
+	return []Entry{
 		entry("creation.creation.ffb5f47363d4eedd", "creationUI", "日文", "Japanese", "日文", "日本語", "일본어", "japonés", "Japonais", "Japanisch", "supdance-creation: creation.ffb5f47363d4eedd"),
 		entry("creation.creation.9adb531f355ad086", "creationUI", "韩文", "Korean", "韓文", "韓国語", "한국어", "coreano", "Coréen", "Koreanisch", "supdance-creation: creation.9adb531f355ad086"),
 		entry("creation.creation.056c699350257241", "creationUI", "法文", "French", "法文", "フランス語", "프랑스어", "Francés", "Français", "Französisch", "supdance-creation: creation.056c699350257241"),
@@ -23180,11 +23203,6 @@ func builtinEntryBatch87() []Entry {
 		entry("creation.creation.51284ac71fb65306", "creationUI", "新中式", "New Chinese style", "新中式", "新しい中国スタイル", "새로운 중국 스타일", "Nuevo estilo chino", "Style chinois moderne", "Moderner chinesischer Stil", "supdance-creation: creation.51284ac71fb65306"),
 		entry("creation.creation.ea3ed876e813d355", "creationUI", "日系", "Japanese", "日系", "日本語", "일본어", "japonés", "Style japonais", "Japanischer Stil", "supdance-creation: creation.ea3ed876e813d355"),
 		entry("creation.creation.e99856adba74d5e3", "creationUI", "韩系", "Korean", "韓系", "韓国語", "한국어", "coreano", "Style coréen", "Koreanischer Stil", "supdance-creation: creation.e99856adba74d5e3"),
-	}
-}
-
-func builtinEntryBatch88() []Entry {
-	return []Entry{
 		entry("creation.creation.eaa6d46e70157043", "creationUI", "欧美商业", "European and American Business", "歐美商業", "欧米ビジネス", "유럽 및 미국 비즈니스", "Negocios Europeos y Americanos", "Commercial occidental", "Westlicher Kommerzialstil", "supdance-creation: creation.eaa6d46e70157043"),
 		entry("creation.creation.fb20f3de968665ce", "creationUI", "高级棚拍", "Advanced studio photography", "高級棚拍", "高度なスタジオ撮影", "고급 스튜디오 사진", "Fotografía de estudio avanzada", "Shooting studio haut de gamme", "Hochwertiger Studio-Shooting", "supdance-creation: creation.fb20f3de968665ce"),
 		entry("creation.creation.dcf8241d750610ce", "creationUI", "真实生活场景", "Real life scenes", "真實生活場景", "現実の生活シーン", "실제 생활 장면", "Escenas de la vida real", "Scènes de vie authentiques", "Authentische Alltagsszenen", "supdance-creation: creation.dcf8241d750610ce"),
@@ -23423,6 +23441,11 @@ func builtinEntryBatch88() []Entry {
 		entry("creation.creation.64d6cb04753a8787", "creationUI", "极光梦幻", "Aurora Dream", "極光夢幻", "オーロラドリーム", "오로라 드림", "Sueño Aurora", "Rêve d'aurore", "Polarlicht-Traum", "supdance-creation: creation.64d6cb04753a8787"),
 		entry("creation.creation.ffe5afc5549f5ee3", "creationUI", "主角", "Protagonist", "主角", "主人公", "주인공", "Protagonista", "Personnage principal", "Hauptfigur", "supdance-creation: creation.ffe5afc5549f5ee3"),
 		entry("creation.creation.63abb8e7cbd54001", "creationUI", "（作品圣经建立后自动填入角色外貌）", "(The appearance of the character will be automatically filled in after the story bible is created)", "（作品聖經建立後自動填入角色外貌）", "(キャラクターの容姿は作品聖書作成後に自動で記入されます)", "(캐릭터의 외형은 작품성경 생성 후 자동으로 채워집니다)", "(La apariencia del personaje se completará automáticamente después de crear la historia bíblica)", "(Rempli automatiquement avec l'apparence du personnage une fois la bible de l'œuvre établie)", "(Wird automatisch mit dem Aussehen des Charakters ausgefüllt, sobald die Werk-Bibel erstellt ist)", "supdance-creation: creation.63abb8e7cbd54001"),
+	}
+}
+
+func builtinEntryBatch89() []Entry {
+	return []Entry{
 		entry("creation.creation.b3c2ecb2fd1b365d", "creationUI", "主场景", "Main scene", "主場景", "メインシーン", "메인씬", "Escena principal", "Scène principale", "Hauptszene", "supdance-creation: creation.b3c2ecb2fd1b365d"),
 		entry("creation.creation.602c9a4772e4e4d1", "creationUI", "（作品圣经建立后自动填入环境描述）", "(The environment description is automatically filled in after the story bible is created)", "（作品聖經建立後自動填入環境描述）", "(作品聖書の作成後に環境説明が自動的に入力されます)", "(워크바이블 생성 후 환경설명이 자동으로 채워집니다)", "(La descripción del entorno se completa automáticamente después de crear la historia bíblica)", "(Rempli automatiquement avec la description de l'environnement une fois la bible de l'œuvre établie)", "(Wird automatisch mit der Umgebungbeschreibung ausgefüllt, sobald die Werk-Bibel erstellt ist)", "supdance-creation: creation.602c9a4772e4e4d1"),
 		entry("creation.creation.03f0d6930a930608", "creationUI", "写实电影感", "Realistic movie feel", "寫實電影感", "リアルな映画の雰囲気", "실감나는 영화 느낌", "Sensación de película realista", "Cinématique réaliste", "Realistischer Kino-Look", "supdance-creation: creation.03f0d6930a930608"),
@@ -23441,11 +23464,6 @@ func builtinEntryBatch88() []Entry {
 		entry("creation.creation.a3a49f72f77e016e", "creationUI", "拆镜与段提示词", "Mirror removal and segment prompts", "拆鏡與段落提示詞", "ミラーの削除とセグメントのプロンプト", "미러 제거 및 세그먼트 프롬프트", "Eliminación de espejos y mensajes de segmento", "Découpage des plans et prompts de segments", "Szenenaufteilung und Segment-Prompts", "supdance-creation: creation.a3a49f72f77e016e"),
 		entry("creation.creation.6cb7b2f0dcce0d24", "creationUI", "按剧情段生成视频", "Generate videos according to plot segments", "按劇情段產生視頻", "プロットセグメントに従ってビデオを生成", "줄거리 세그먼트에 따라 동영상 생성", "Generar videos según segmentos de trama", "Générer des vidéos par segment d'intrigue", "Videos nach Handlungsabschnitten generieren", "supdance-creation: creation.6cb7b2f0dcce0d24"),
 		entry("creation.projects.compose_final_video", "creationUI", "合成成片", "Render Final Film", "合成成片", "本編をレンダリング合成", "최종 영상 합성", "Componer película final", "Assembler le film final", "Finales Video zusammenfügen", "supdance-creation: projects.compose_final_video"),
-	}
-}
-
-func builtinEntryBatch89() []Entry {
-	return []Entry{
 		entry("creation.creation.804088c724259ca1", "creationUI", "{value1}合计 {value2} 字，每集原文不超过 {value3} 字，请减少每集章数", "{value1} totals {value2} words. The original text of each episode should not exceed {value3} words. Please reduce the number of chapters in each episode.", "{value1}合計 {value2} 字，每集原文不超過 {value3} 字，請減少每集章數", "{value1} は {value2} ワードを合計します。各エピソードの原文は {value3} ワードを超えてはなりません。各エピソードの章数を減らしてください。", "{value1}는 총 {value2} 단어입니다. 각 에피소드의 원본 텍스트는 {value3} 단어를 초과할 수 없습니다. 각 에피소드의 챕터 수를 줄여주세요.", "{value1} totales {value2} palabras. El texto original de cada episodio no debe exceder las {value3} palabras. Reduzca el número de capítulos de cada episodio.", "{value1} total : {value2} caractères. Chaque épisode ne doit pas dépasser {value3} caractères dans le texte original, veuillez réduire le nombre de chapitres par épisode.", "{value1} gesamt: {value2} Zeichen. Der Originaltext jeder Folge darf {value3} Zeichen nicht überschreiten. Bitte reduzieren Sie die Anzahl der Kapitel pro Folge.", "supdance-creation: creation.804088c724259ca1"),
 		entry("creation.creation.72677c936308cc9b", "creationUI", "插入失败", "Insertion failed", "插入失敗", "挿入に失敗しました", "삽입 실패", "Error al insertar", "Échec de l'insertion", "Einfügen fehlgeschlagen", "supdance-creation: creation.72677c936308cc9b"),
 		entry("creation.creation.b9a047c9410f6020", "creationUI", "{value1} 段", "{value1} segment", "{value1} 段", "{value1} セグメント", "{value1} 세그먼트", "{value1} segmento", "{value1} segments", "{value1} Segmente", "supdance-creation: creation.b9a047c9410f6020"),
@@ -23684,6 +23702,11 @@ func builtinEntryBatch89() []Entry {
 		entry("creation.creation.2456afb0709e5073", "creationUI", "{value1}参考", "{value1} references", "{value1}參考", "{value1}の参照素材", "{value1} 참조", "{value1} referencias", "Références — {value1}", "Referenzen – {value1}", "supdance-creation: creation.2456afb0709e5073"),
 		entry("creation.creation.85671af6e41c198a", "creationUI", "{value1} 个参考", "{value1} references", "{value1} 個參考", "参照素材 {value1}件", "참조 {value1}개", "{value1} referencias", "{value1} références", "{value1} Referenzen", "supdance-creation: creation.85671af6e41c198a"),
 		entry("creation.creation.a021b52e0612e069", "creationUI", "提前{value1}分组", "Move the {value1} group up", "提前{value1}分組", "{value1}グループを上に移動", "{value1} 그룹 위로 이동", "Mover el grupo {value1} hacia arriba", "Remonter le groupe {value1}", "Gruppe {value1} nach oben verschieben", "supdance-creation: creation.a021b52e0612e069"),
+	}
+}
+
+func builtinEntryBatch90() []Entry {
+	return []Entry{
 		entry("creation.creation.af4f6d90a5e319ca", "creationUI", "后移{value1}分组", "Move the {value1} group down", "後移{value1}分組", "{value1}グループを下に移動", "{value1} 그룹 아래로 이동", "Mover el grupo {value1} hacia abajo", "Descendre le groupe {value1}", "Gruppe {value1} nach unten verschieben", "supdance-creation: creation.af4f6d90a5e319ca"),
 		entry("creation.creation.187b88cd44e46d10", "creationUI", "手动选择", "Manual selection", "手動選擇", "手動選択", "수동 선택", "Selección manual", "Sélection manuelle", "Manuelle Auswahl", "supdance-creation: creation.187b88cd44e46d10"),
 		entry("creation.creation.1652c27d66840d47", "creationUI", "按对白自动开启", "Automatically enabled from dialogue", "按對白自動開啟", "台詞に基づいて自動で有効", "대사에 따라 자동으로 켜짐", "Habilitado automáticamente desde el diálogo", "Activé automatiquement selon les dialogues", "Anhand des Dialogs automatisch aktiviert", "supdance-creation: creation.1652c27d66840d47"),
@@ -23702,11 +23725,6 @@ func builtinEntryBatch89() []Entry {
 		entry("creation.creation.b20901bc6d5fd37d", "creationUI", "已添加 {value1} 项 · 点击卡片按钮添加或移除", "{value1} added · Use the card buttons to add or remove", "已新增 {value1} 項目 · 點擊卡片按鈕新增或移除", "{value1}件追加済み・カードのボタンで追加または削除", "{value1}개 추가됨 · 카드 버튼으로 추가 또는 제거", "{value1} agregado · Utilice los botones de la tarjeta para agregar o eliminar", "{value1} ajouté(s) · Utilisez les boutons des cartes pour ajouter ou retirer", "{value1} hinzugefügt · Über die Kartenschaltflächen hinzufügen oder entfernen", "supdance-creation: creation.b20901bc6d5fd37d"),
 		entry("creation.creation.6f976e0e70dc0a51", "creationUI", "{value1}资产", "Assets — {value1}", "{value1}資產", "{value1}の素材", "{value1} 에셋", "Activos — {value1}", "Ressources — {value1}", "Material – {value1}", "supdance-creation: creation.6f976e0e70dc0a51"),
 		entry("creation.creation.7013995fd3364f19", "creationUI", "放大预览{value1}", "Enlarge preview for {value1}", "放大預覽{value1}", "{value1}のプレビューを拡大", "{value1} 미리 보기 확대", "Ampliar vista previa para {value1}", "Agrandir l’aperçu de {value1}", "Vorschau für {value1} vergrößern", "supdance-creation: creation.7013995fd3364f19"),
-	}
-}
-
-func builtinEntryBatch90() []Entry {
-	return []Entry{
 		entry("creation.creation.d117ed1cad63dce5", "creationUI", "暂无{value1}图片", "No images for {value1} yet", "暫無{value1}圖片", "{value1}の画像がありません", "{value1} 이미지가 없습니다", "Aún no hay imágenes para {value1}", "Aucune image pour {value1}", "Noch keine Bilder für {value1}", "supdance-creation: creation.d117ed1cad63dce5"),
 		entry("creation.creation.bd6f19e3549033d1", "creationUI", "移除参考图{value1}", "Remove reference image {value1}", "移除參考圖{value1}", "参照画像「{value1}」を削除", "참조 이미지 {value1} 제거", "Eliminar imagen de referencia {value1}", "Retirer l’image de référence {value1}", "Referenzbild {value1} entfernen", "supdance-creation: creation.bd6f19e3549033d1"),
 		entry("creation.creation.4d0e009671c1c2bd", "creationUI", "添加参考图{value1}", "Add reference image {value1}", "新增參考圖{value1}", "参照画像「{value1}」を追加", "참조 이미지 {value1} 추가", "Agregar imagen de referencia {value1}", "Ajouter l’image de référence {value1}", "Referenzbild {value1} hinzufügen", "supdance-creation: creation.4d0e009671c1c2bd"),
@@ -23945,6 +23963,11 @@ func builtinEntryBatch90() []Entry {
 		entry("creation.creation.1583e1d97dec15fb", "creationUI", "确认使用当前提示词", "Confirm the use of current indications.", "確認使用當前提示詞", "現在のヒント用語の使用を確認する", "현재 사용자 지침을 확인합니다.", "Confirmar el uso de la palabra actual", "Confirmation de l'utilisation actuelle de la parole d'avis", "Bestätigen Sie die aktuelle Anweisung", "supdance-creation: creation.1583e1d97dec15fb"),
 		entry("creation.creation.f16f1c0fc6a2f03f", "creationUI", "提示词待核对", "The word to be checked.", "提示詞待核對", "検証のためのアドバイス", "조언은 검토해야 한다.", "La palabra para comprobar", "Les mots à vérifier", "Ein Hinweis auf die Überprüfung", "supdance-creation: creation.f16f1c0fc6a2f03f"),
 		entry("creation.creation.9e07e3c0532d4976", "creationUI", "上传", "Upload", "上傳", "アップロード", "업로드", "Subir", "Téléverser", "Hochladen", "supdance-creation: creation.9e07e3c0532d4976"),
+	}
+}
+
+func builtinEntryBatch91() []Entry {
+	return []Entry{
 		// ==================== modelUI: 模型显示文案 (171) ====================
 		entry("model.nano-banana-pro-edit-ultra.description", "modelUI", "按参考图调整人物、物件与文字，支持最高 4K 输出。", "Adjust characters, objects and text according to the reference image, supporting up to 4K output.", "按參考圖調整人物、物件與文字，支援最高 4K 輸出。", "参考画像に従って文字、オブジェクト、テキストを調整し、最大 4K 出力をサポートします。", "참조 이미지에 따라 문자, 개체 및 텍스트를 조정하여 최대 4K 출력을 지원합니다.", "Modifica personajes, objetos y texto a partir de una imagen de referencia, con salida de hasta 4K.", "Modifiez les personnages, les objets et le texte d’une image de référence, avec une sortie jusqu’à 4K.", "Personen, Objekte und Text anhand eines Referenzbilds bearbeiten; Ausgabe bis zu 4K.", "supdance-models: nano-banana-pro-edit-ultra.description"),
 		entry("model.nano-banana-pro-edit-ultra.name", "modelUI", "Nano Banana Pro Ultra 图像编辑 · 最高 4K", "Nano Banana Pro Ultra Image Editing · Up to 4K", "Nano Banana Pro Ultra 影像編輯 · 最高 4K", "Nano Banana Pro Ultra 画像編集 · 最大 4K", "Nano Banana Pro Ultra 이미지 편집 · 최대 4K", "Nano Banana Pro Ultra Edición de imágenes · Hasta 4K", "Nano Banana Pro Ultra Édition d’images · Jusqu’à 4K", "Nano Banana Pro Ultra Bildbearbeitung · Bis zu 4K", "supdance-models: nano-banana-pro-edit-ultra.name"),
@@ -23963,11 +23986,6 @@ func builtinEntryBatch90() []Entry {
 		entry("model.krea-v3-edit.description", "modelUI", "在参考图上调整材质、光线和整体视觉风格。", "Adjust materials, lighting, and overall visual style on the reference image.", "在參考圖上調整材質、光線和整體視覺風格。", "参考画像のマテリアル、照明、全体的なビジュアルスタイルを調整します。", "참조 이미지의 재료, 조명 및 전반적인 시각적 스타일을 조정합니다.", "Ajuste los materiales, la iluminación y el estilo visual general en la imagen de referencia.", "Ajustez les matériaux, l'éclairage et le style visuel général sur l'image de référence.", "Passen Sie Materialien, Beleuchtung und den gesamten visuellen Stil am Referenzbild an.", "supdance-models: krea-v3-edit.description"),
 		entry("model.krea-v3-edit.name", "modelUI", "Krea 3 图像编辑", "Krea 3 Image Editing", "Krea 3 影像編輯", "Krea 3 画像編集", "Krea 3 이미지 편집", "Krea 3 Edición de imágenes", "Krea 3 Édition d’images", "Krea 3 Bildbearbeitung", "supdance-models: krea-v3-edit.name"),
 		entry("model.flux3-text.description", "modelUI", "适合人物、产品与空间场景的画面构思。", "Picture ideas suitable for characters, products and spatial scenes.", "適合人物、產品與空間場景的畫面構思。", "キャラクターや商品、空間シーンに合わせたイメージアイデア。", "캐릭터, 제품, 공간 장면에 적합한 그림 아이디어입니다.", "Ideas de imágenes adecuadas para personajes, productos y escenas espaciales.", "Idées d'images adaptées aux personnages, aux produits et aux scènes spatiales.", "Bildideen passend zu Charakteren, Produkten und Raumszenen.", "supdance-models: flux3-text.description"),
-	}
-}
-
-func builtinEntryBatch91() []Entry {
-	return []Entry{
 		entry("model.flux3-text.name", "modelUI", "FLUX 3 Image 文生图", "FLUX 3 Image Text to Image", "FLUX 3 Image 文生圖", "FLUX 3 Image テキストから画像", "FLUX 3 Image 텍스트로 이미지", "FLUX 3 Image Texto a imagen", "FLUX 3 Image Texte vers image", "FLUX 3 Image Text zu Bild", "supdance-models: flux3-text.name"),
 		entry("model.flux3-klein-edit.description", "modelUI", "根据参考图和修改说明，调整画面内容与细节。", "Adjust the screen content and details according to the reference picture and modification instructions.", "根據參考圖表和修改說明，調整畫面內容與細節。", "参考画像と修正手順に従って、画面の内容と詳細を調整します。", "참조 사진과 수정 지침에 따라 화면 내용과 세부 사항을 조정하세요.", "Ajuste el contenido y los detalles de la pantalla de acuerdo con la imagen de referencia y las instrucciones de modificación.", "Ajustez le contenu et les détails de l'écran en fonction de l'image de référence et des instructions de modification.", "Bildinhalte und Details anhand eines Referenzbildes und Ihrer Änderungswünsche anpassen.", "supdance-models: flux3-klein-edit.description"),
 		entry("model.flux3-klein-edit.name", "modelUI", "FLUX 3 Klein 9B 图像编辑", "FLUX 3 Klein 9B Image Editing", "FLUX 3 Klein 9B 影像編輯", "FLUX 3 Klein 9B 画像編集", "FLUX 3 Klein 9B 이미지 편집", "FLUX 3 Klein 9B Edición de imágenes", "FLUX 3 Klein 9B Édition d’images", "FLUX 3 Klein 9B Bildbearbeitung", "supdance-models: flux3-klein-edit.name"),

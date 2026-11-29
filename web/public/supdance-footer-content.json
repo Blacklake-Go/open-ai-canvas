@@ -1,0 +1,372 @@
+{
+    "copy": {
+        "en-US": {
+            "slogan": "AI Creative Workspace",
+            "vision": "Generate images, video, music, and text with leading AI models. Bring ideas from concept to production in one workspace.",
+            "channels": "Social media and communities",
+            "studio": "Creative Studio",
+            "production": "Production Workspace",
+            "ecosystem": "Platform Ecosystem",
+            "support": "Compliance & Support",
+            "integrations": "MCP Ecosystem",
+            "image": "Image Models",
+            "video": "Video Models",
+            "text": "Text Models",
+            "music": "Music Models",
+            "moreModels": "More models",
+            "wechatChannels": "WeChat Channels",
+            "icp": "ICP registration",
+            "home": "Home",
+            "qqGroup": "QQ community group",
+            "qqOfficial": "SupDance official group",
+            "red": "Xiaohongshu (RED)"
+        },
+        "zh-CN": {
+            "slogan": "生成式 AI 创作工作台",
+            "vision": "汇集主流图像、视频、音乐与文本模型，支持从创意构思到内容制作的完整创作流程。",
+            "channels": "官方社交媒体与社群",
+            "studio": "创作工作室",
+            "production": "制作工作台",
+            "ecosystem": "平台生态",
+            "support": "合规与支持",
+            "integrations": "MCP 连接生态",
+            "image": "图像模型",
+            "video": "视频模型",
+            "text": "文本模型",
+            "music": "音乐模型",
+            "moreModels": "更多模型",
+            "wechatChannels": "微信视频号",
+            "icp": "备案编号",
+            "home": "首页",
+            "qqGroup": "QQ 交流群",
+            "qqOfficial": "SupDance 官方群",
+            "red": "小红书 (RED)"
+        },
+        "zh-TW": {
+            "slogan": "生成式 AI 創作工作台",
+            "vision": "匯集主流圖像、影片、音樂與文字模型，支援從創意構思到內容製作的完整創作流程。",
+            "channels": "官方社群媒體與交流社群",
+            "studio": "創作工作室",
+            "production": "製作工作台",
+            "ecosystem": "平台生態",
+            "support": "合規與支援",
+            "integrations": "MCP 連線生態",
+            "image": "圖像模型",
+            "video": "影片模型",
+            "text": "文字模型",
+            "music": "音樂模型",
+            "moreModels": "更多模型",
+            "wechatChannels": "微信視訊號",
+            "icp": "備案編號",
+            "home": "首頁",
+            "qqGroup": "QQ 交流群",
+            "qqOfficial": "SupDance 官方群",
+            "red": "小紅書 (RED)"
+        },
+        "es-ES": {
+            "slogan": "Espacio de creación con IA",
+            "vision": "Genera imágenes, vídeo, música y texto con modelos líderes. Pasa de la idea a la producción en un solo espacio.",
+            "channels": "Redes sociales y comunidades",
+            "studio": "Estudio creativo",
+            "production": "Espacio de producción",
+            "ecosystem": "Ecosistema de la plataforma",
+            "support": "Cumplimiento y soporte",
+            "integrations": "Ecosistema MCP",
+            "image": "Modelos de imagen",
+            "video": "Modelos de vídeo",
+            "text": "Modelos de texto",
+            "music": "Modelos de música",
+            "moreModels": "Más modelos",
+            "wechatChannels": "WeChat Channels",
+            "icp": "Registro ICP",
+            "home": "Inicio",
+            "qqGroup": "Grupo de la comunidad de QQ",
+            "qqOfficial": "Grupo oficial de SupDance",
+            "red": "Xiaohongshu (RED)"
+        },
+        "fr-FR": {
+            "slogan": "Espace de création IA",
+            "vision": "Générez des images, des vidéos, de la musique et du texte avec des modèles de référence. Passez de l’idée à la production dans un même espace.",
+            "channels": "Réseaux sociaux et communautés",
+            "studio": "Studio de création",
+            "production": "Espace de production",
+            "ecosystem": "Écosystème de la plateforme",
+            "support": "Conformité et assistance",
+            "integrations": "Écosystème MCP",
+            "image": "Modèles d’image",
+            "video": "Modèles vidéo",
+            "text": "Modèles de texte",
+            "music": "Modèles de musique",
+            "moreModels": "Plus de modèles",
+            "wechatChannels": "WeChat Channels",
+            "icp": "Enregistrement ICP",
+            "home": "Accueil",
+            "qqGroup": "Groupe communautaire QQ",
+            "qqOfficial": "Groupe officiel SupDance",
+            "red": "Xiaohongshu (RED)"
+        },
+        "de-DE": {
+            "slogan": "Kreativ-Workspace für KI",
+            "vision": "Erstelle Bilder, Videos, Musik und Texte mit führenden KI-Modellen. Arbeite von der Idee bis zur Produktion in einem Workspace.",
+            "channels": "Soziale Netzwerke und Communitys",
+            "studio": "Kreativstudio",
+            "production": "Produktionsbereich",
+            "ecosystem": "Plattform-Ökosystem",
+            "support": "Compliance & Support",
+            "integrations": "MCP-Ökosystem",
+            "image": "Bildmodelle",
+            "video": "Videomodelle",
+            "text": "Textmodelle",
+            "music": "Musikmodelle",
+            "moreModels": "Weitere Modelle",
+            "wechatChannels": "WeChat Channels",
+            "icp": "ICP-Registrierung",
+            "home": "Startseite",
+            "qqGroup": "QQ-Communitygruppe",
+            "qqOfficial": "Offizielle SupDance-Gruppe",
+            "red": "Xiaohongshu (RED)"
+        },
+        "ja-JP": {
+            "slogan": "生成 AI 制作ワークスペース",
+            "vision": "主要な AI モデルで画像・動画・音楽・テキストを生成し、企画から制作までを一つの環境で進められます。",
+            "channels": "公式 SNS・コミュニティ",
+            "studio": "クリエイティブスタジオ",
+            "production": "制作ワークスペース",
+            "ecosystem": "プラットフォーム連携",
+            "support": "法令遵守・サポート",
+            "integrations": "MCP 連携エコシステム",
+            "image": "画像モデル",
+            "video": "動画モデル",
+            "text": "テキストモデル",
+            "music": "音楽モデル",
+            "moreModels": "その他のモデル",
+            "wechatChannels": "WeChat チャンネル",
+            "icp": "ICP 登録番号",
+            "home": "ホーム",
+            "qqGroup": "QQ コミュニティグループ",
+            "qqOfficial": "SupDance 公式グループ",
+            "red": "小紅書（RED）"
+        },
+        "ko-KR": {
+            "slogan": "생성형 AI 창작 작업 공간",
+            "vision": "주요 AI 모델로 이미지, 영상, 음악, 텍스트를 생성하고 기획부터 제작까지 한곳에서 작업할 수 있습니다.",
+            "channels": "공식 소셜 미디어 및 커뮤니티",
+            "studio": "크리에이티브 스튜디오",
+            "production": "제작 작업 공간",
+            "ecosystem": "플랫폼 생태계",
+            "support": "규정 준수 및 지원",
+            "integrations": "MCP 연동 생태계",
+            "image": "이미지 모델",
+            "video": "영상 모델",
+            "text": "텍스트 모델",
+            "music": "음악 모델",
+            "moreModels": "더 많은 모델",
+            "wechatChannels": "WeChat 채널",
+            "icp": "ICP 등록 번호",
+            "home": "홈",
+            "qqGroup": "QQ 커뮤니티 그룹",
+            "qqOfficial": "SupDance 공식 그룹",
+            "red": "샤오홍슈 (RED)"
+        }
+    },
+    "socialOrder": ["x", "youtube", "instagram", "threads", "xiaohongshu", "wechat-channels", "tiktok", "reddit"],
+    "chatOrder": ["discord", "qq", "wechat", "line", "telegram", "whatsapp"],
+    "socialAliases": {
+        "twitter": "x",
+        "xhs": "xiaohongshu",
+        "red": "xiaohongshu"
+    },
+    "legacy": {
+        "slogan": "AI 创意工作室",
+        "vision": "面向创作者、独立工作室与团队的专业生成式 AI 创作工作台与模型接入层，支持模型发现、生成与工作流协作。",
+        "channels": "官方社交媒体与社区"
+    },
+    "modelColumns": {
+        "visual": ["image", "video"],
+        "textMusic": ["text", "music"]
+    },
+    "models": [
+        {
+            "category": "image",
+            "href": "/pricing.html#section-3",
+            "featured": ["GPT Image 2", "Nano Banana 2.1", "Seedream 5.5", "FLUX 3 Image", "Qwen 3.0"],
+            "brands": [
+                {
+                    "brand": "OpenAI",
+                    "models": ["GPT Image 2"]
+                },
+                {
+                    "brand": "Google",
+                    "models": ["Nano Banana 2.1", "Nano Banana Pro", "Nano Banana 2", "Nano Banana 2 Lite", "Nano Banana 1"]
+                },
+                {
+                    "brand": "ByteDance",
+                    "models": ["Seedream 5.5", "Seedream 5.0 Pro", "Seedream 5.0 Flash", "Seedream 5.0", "Seedream 4.0"]
+                },
+                {
+                    "brand": "Black Forest Labs",
+                    "models": ["FLUX 3 Image", "FLUX 3 Image Klein"]
+                },
+                {
+                    "brand": "Alibaba",
+                    "models": ["Wan 2.7 Pro", "Wan 2.5 Preview", "Qwen 3.0", "Qwen 2.0", "Z-Image Turbo"]
+                },
+                {
+                    "brand": "Krea",
+                    "models": ["Krea 3", "Krea 2 Turbo", "Krea 2 Large"]
+                },
+                {
+                    "brand": "Youchuan",
+                    "models": ["Youchuan 8.1", "Youchuan 7", "Youchuan Niji 7"]
+                },
+                {
+                    "brand": "xAI",
+                    "models": ["Grok Imagine"]
+                }
+            ]
+        },
+        {
+            "category": "video",
+            "href": "/pricing.html#section-4",
+            "featured": ["Seedance 2.0", "Kling 4.0", "Veo 3.1 Pro", "Sora 2", "MiniMax H3 Max"],
+            "brands": [
+                {
+                    "brand": "ByteDance",
+                    "models": ["Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
+                },
+                {
+                    "brand": "Kling",
+                    "models": ["Kling 4.0", "Kling 3.0 Pro", "Kling 2.6 Standard", "Kling 2.5 Turbo Standard"]
+                },
+                {
+                    "brand": "Google",
+                    "models": ["Veo 3.1 Pro", "Veo 3.1 Fast", "Veo 3.1 Lite"]
+                },
+                {
+                    "brand": "OpenAI",
+                    "models": ["Sora 2"]
+                },
+                {
+                    "brand": "MiniMax",
+                    "models": ["MiniMax H3 Max", "MiniMax H3 Max Turbo", "MiniMax H3", "MiniMax Hailuo 2.3 Pro", "MiniMax Hailuo 2.3 Fast"]
+                },
+                {
+                    "brand": "Vidu",
+                    "models": ["Vidu Q3 Pro", "Vidu Q3 Drama", "Vidu Q2 Pro", "Vidu Q2 Pro Fast", "Vidu Q2 Turbo"]
+                },
+                {
+                    "brand": "xAI",
+                    "models": ["Grok Imagine 1.5", "Grok Imagine"]
+                },
+                {
+                    "brand": "Lightricks",
+                    "models": ["LTX-2.3"]
+                },
+                {
+                    "brand": "Skywork",
+                    "models": ["SkyReels 4"]
+                },
+                {
+                    "brand": "PixVerse",
+                    "models": ["PixVerse 6"]
+                },
+                {
+                    "brand": "MAGI",
+                    "models": ["MAGI-2"]
+                }
+            ]
+        },
+        {
+            "category": "music",
+            "href": "/toolbox/music",
+            "featured": ["Suno v6", "Mureka v9", "MiniMax Music 2.6", "Suno v5.5", "Mureka v7.6"],
+            "brands": [
+                {
+                    "brand": "Suno",
+                    "models": ["Suno v6", "Suno v5.5"]
+                },
+                {
+                    "brand": "Mureka",
+                    "models": ["Mureka v9", "Mureka v7.6"]
+                },
+                {
+                    "brand": "MiniMax",
+                    "models": ["MiniMax Music 2.6", "MiniMax Music 2.5"]
+                }
+            ]
+        },
+        {
+            "category": "text",
+            "href": "/pricing.html#section-6",
+            "featured": ["GPT-6.2 Sol Saver", "Claude Fable 5", "Gemini 4 Argon", "DeepSeek V4.1 Flash", "Doubao Seed 2.1 Pro"],
+            "brands": [
+                {
+                    "brand": "OpenAI",
+                    "models": ["GPT-6.2 Sol Saver"]
+                },
+                {
+                    "brand": "Anthropic",
+                    "models": ["Claude Fable 5"]
+                },
+                {
+                    "brand": "Google",
+                    "models": ["Gemini 4 Argon"]
+                },
+                {
+                    "brand": "DeepSeek",
+                    "models": ["DeepSeek V4.1 Flash"]
+                },
+                {
+                    "brand": "ByteDance",
+                    "models": ["Doubao Seed 2.1 Pro", "Doubao Seed 2.1 Lite"]
+                },
+                {
+                    "brand": "Zhipu",
+                    "models": ["GLM 5.3 Flash"]
+                }
+            ]
+        }
+    ],
+    "connections": [
+        [
+            {
+                "label": "ChatGPT",
+                "id": "chatgpt"
+            },
+            {
+                "label": "Qoder",
+                "id": "qoder"
+            },
+            {
+                "label": "Google Antigravity",
+                "id": "antigravity"
+            }
+        ],
+        [
+            {
+                "label": "WorkBuddy",
+                "id": "workbuddy"
+            },
+            {
+                "label": "豆包",
+                "id": "doubao"
+            },
+            {
+                "label": "Grok",
+                "id": "grok"
+            },
+            {
+                "label": "DeepSeek",
+                "id": "deepseek"
+            },
+            {
+                "label": "TRAE IDE",
+                "id": "trae"
+            },
+            {
+                "label": "TraeWork",
+                "id": "traework"
+            }
+        ]
+    ]
+}

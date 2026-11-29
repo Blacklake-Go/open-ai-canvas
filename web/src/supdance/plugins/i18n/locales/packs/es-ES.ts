@@ -2,13 +2,14 @@ import { FEDERATION_I18N_ENTRIES } from "../federation";
 import { EMAIL_CENTER_I18N_ENTRIES } from "@/supdance/plugins/email-marketing/messages";
 import { PAGE_MANAGEMENT_ENTRIES } from "@/supdance/plugins/compact-model-picker/page-messages";
 import { HTML_ADMIN_I18N_ENTRIES } from "../html-admin";
+import { SIGNUP_PROMO_I18N_ENTRIES } from "../signup-promo";
 import { PAYMENT_RECONCILIATION_CATALOGS } from "../payment-reconciliation";
 import { MUSIC_SITE_I18N_ENTRIES } from "../music-site";
 import { MARKETING_I18N_ENTRIES } from "@/supdance/marketing/translations";
 
 const pack: Record<string, string> = {
     "public.integrations.setup.workbuddyToken.title": "Obtener un token de acceso para WorkBuddy",
-    ...Object.fromEntries(HTML_ADMIN_I18N_ENTRIES.map((entry) => [entry.key, entry.translations["es-ES"]])),
+    ...Object.fromEntries([...HTML_ADMIN_I18N_ENTRIES, ...SIGNUP_PROMO_I18N_ENTRIES].map((entry) => [entry.key, entry.translations["es-ES"]])),
     ...Object.fromEntries([...EMAIL_CENTER_I18N_ENTRIES, ...PAGE_MANAGEMENT_ENTRIES].map((entry) => [entry.key, entry.translations["es-ES"]])),
     ...PAYMENT_RECONCILIATION_CATALOGS["es-ES"],
     ...Object.fromEntries(FEDERATION_I18N_ENTRIES.map((entry) => [entry.key, entry.translations["es-ES"]])),

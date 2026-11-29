@@ -7,7 +7,12 @@ import "./site-footer.css";
 
 import { DEFAULT_HTML_SITE_FOOTER_CONFIG, fetchPublicHtmlSiteFooterConfig } from "@/supdance/plugins/html-page-manager/api";
 import type { HtmlSiteFooterConfig } from "@/supdance/plugins/html-page-manager/types";
-import { localizeSocialLabel, publicChrome } from "@/supdance/pages/public-copy/public-page";
+import content from "../../../../public/supdance-footer-content.json";
+
+const modelColumns = Object.entries(content.modelColumns).map(([column, categories]) => ({
+    column,
+    models: categories.flatMap((category) => content.models.filter((model) => model.category === category)),
+}));
 
 const aboutLabels: Readonly<Record<string, string>> = {
     "zh-TW": "關於我們",
@@ -21,18 +26,24 @@ const aboutLabels: Readonly<Record<string, string>> = {
 };
 
 const footerLabels = {
-    "zh-TW": { title: "法律與支援", center: "法律中心", contact: "聯絡我們" },
-    "es-ES": { title: "Información legal y ayuda", center: "Centro legal", contact: "Contactar" },
-    "zh-CN": { title: "法律与支持", center: "法律中心", contact: "联系我们" },
-    "en-US": { title: "Legal & support", center: "Legal center", contact: "Contact us" },
-    "fr-FR": { title: "Informations et assistance", center: "Centre juridique", contact: "Nous contacter" },
-    "de-DE": { title: "Rechtliches & Support", center: "Rechtliche Informationen", contact: "Kontakt" },
-    "ja-JP": { title: "法務・サポート", center: "法務情報", contact: "お問い合わせ" },
-    "ko-KR": { title: "법률 및 지원", center: "법률 정보", contact: "문의하기" },
+    "zh-TW": { center: "法律中心", contact: "聯絡我們" },
+    "es-ES": { center: "Centro legal", contact: "Contactar" },
+    "zh-CN": { center: "法律中心", contact: "联系我们" },
+    "en-US": { center: "Legal center", contact: "Contact us" },
+    "fr-FR": { center: "Centre juridique", contact: "Nous contacter" },
+    "de-DE": { center: "Rechtliche Informationen", contact: "Kontakt" },
+    "ja-JP": { center: "法務情報", contact: "お問い合わせ" },
+    "ko-KR": { center: "법률 정보", contact: "문의하기" },
 };
 
-const socialIconAliases: Readonly<Record<string, string>> = { twitter: "x", xhs: "xiaohongshu", red: "xiaohongshu" };
-const socialIconIds = new Set(["x", "youtube", "instagram", "xiaohongshu", "qq", "threads", "discord", "reddit"]);
+const socialIconAliases: Readonly<Record<string, string>> = content.socialAliases;
+const socialIconIds = new Set(["x", "youtube", "instagram", "xiaohongshu", "qq", "threads", "discord", "reddit", "wechat-channels"]);
+
+const socialRank = new Map([...content.socialOrder, ...content.chatOrder].map((id, index) => [id, index]));
+function channelRank(id: string) {
+    const key = id.toLowerCase();
+    return socialRank.get(socialIconAliases[key] ?? key) ?? content.socialOrder.length - 0.5;
+}
 
 function SocialVectorIcon({ id }: { id: string }) {
     const key = id.toLowerCase();
@@ -66,7 +77,7 @@ function getSocialHoverClass(id: string): string {
 }
 
 function SmartLink({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
-    if (href !== ABOUT_PATH && href.startsWith("/") && !href.endsWith(".html")) {
+    if (href !== ABOUT_PATH && href.startsWith("/") && !href.startsWith("//") && !href.split(/[?#]/, 1)[0].endsWith(".html")) {
         return (
             <Link to={href} className={className}>
                 {children}
@@ -91,9 +102,10 @@ export function SupdanceAboutFooter({ pagePath, configOverride, forceShow = fals
     const { t } = useI18n();
     const locale = useLocaleStore((state) => state.locale);
     const labels = footerLabels[locale];
+    const copy = content.copy[locale] ?? content.copy["en-US"];
     const toolColumns = [
         {
-            title: t("nav.sidebar.headingTools"),
+            title: copy.studio,
             links: [
                 { label: t("nav.sidebar.toolboxImage"), href: "/toolbox/image" },
                 { label: t("nav.sidebar.toolboxVideo"), href: "/toolbox/video" },
@@ -104,7 +116,7 @@ export function SupdanceAboutFooter({ pagePath, configOverride, forceShow = fals
             ],
         },
         {
-            title: t("nav.sidebar.home"),
+            title: copy.production,
             links: [
                 { label: t("nav.sidebar.canvas"), href: "/canvas" },
                 { label: t("nav.sidebar.projects"), href: "/projects" },
@@ -127,6 +139,12 @@ export function SupdanceAboutFooter({ pagePath, configOverride, forceShow = fals
     }, [configOverride]);
 
     const cfg = configOverride || remoteConfig;
+    const socialLinks = [...cfg.socialLinks];
+    if (!socialLinks.some(({ id }) => id.toLowerCase() === "wechat-channels")) {
+        socialLinks.push({ id: "wechat-channels", name: copy.wechatChannels, href: "", handle: "" });
+    }
+    socialLinks.sort((a, b) => channelRank(a.id) - channelRank(b.id));
+    const copyText = (field: keyof typeof content.legacy, saved: string) => (!saved || saved === content.legacy[field] ? copy[field] : t(saved));
 
     if (!forceShow) {
         if (!cfg.enabled) return null;
@@ -142,15 +160,15 @@ export function SupdanceAboutFooter({ pagePath, configOverride, forceShow = fals
         <footer className="supdance-site-footer relative mt-20 border-t border-white/10 bg-[#0a0a09] pt-16 pb-12 overflow-hidden text-[#f7f7f5]">
             <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 relative z-10">
                 {/* TIER 3: 产品体系、开发者生态、合规政策与技术订阅 */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+                <div className="supdance-footer-grid pb-12 border-b border-white/10">
                     {/* 第 1 列：品牌徽标与企业愿景 (占据 4 列) */}
-                    <div className="lg:col-span-4 flex flex-col items-start space-y-4">
-                        <Link to="/" className="group flex flex-col items-start gap-1.5 cursor-pointer no-underline" aria-label={`${cfg.brandName} · ${publicChrome("home", locale)}`}>
+                    <div className="supdance-footer-brand flex flex-col items-start space-y-4">
+                        <Link to="/" className="group flex flex-col items-start gap-1.5 cursor-pointer no-underline" aria-label={`${cfg.brandName} · ${copy.home}`}>
                             <img src="/supdance-footer-logo.png" alt={cfg.brandName} className="supdance-footer-logo" width="1000" height="220" />
-                            <span className="text-xs font-mono tracking-wider text-[#8e8e8a] uppercase">{t(cfg.brandSlogan)}</span>
+                            <span className="text-xs font-mono tracking-wider text-[#8e8e8a] uppercase">{copyText("slogan", cfg.brandSlogan)}</span>
                         </Link>
 
-                        <p className="text-xs text-[#8e8e8a] leading-relaxed max-w-sm m-0">{t(cfg.brandVision)}</p>
+                        <p className="text-xs text-[#8e8e8a] leading-relaxed max-w-sm m-0">{copyText("vision", cfg.brandVision)}</p>
 
                         <div className="pt-2 text-xs font-mono text-[#8e8e8a] space-y-1">
                             <a href={`mailto:${cfg.supportEmail}`} className="text-[#8e8e8a] hover:text-[#f7f7f5] transition-colors no-underline">
@@ -160,12 +178,19 @@ export function SupdanceAboutFooter({ pagePath, configOverride, forceShow = fals
 
                         {/* 品牌官方社交与社区入口 */}
                         <div className="pt-3 flex flex-col items-start gap-2.5">
-                            <span className="text-[11px] font-mono text-[#8e8e8a] tracking-wider uppercase">{t(cfg.officialChannelsText)}</span>
+                            <span className="text-[11px] font-mono text-[#8e8e8a] tracking-wider uppercase">{copyText("channels", cfg.officialChannelsText)}</span>
                             <div className="flex items-center flex-wrap gap-2">
-                                {cfg.socialLinks.map((item) => {
+                                {socialLinks.map((item) => {
                                     const href = safeSocialHref(item.href);
+                                    if (item.id.toLowerCase() === "wechat-channels" && !href) {
+                                        return (
+                                            <span key={item.id} role="img" aria-label={copy.wechatChannels} title={copy.wechatChannels} data-social={item.id} className="supdance-footer-unlinked-channel">
+                                                <SocialVectorIcon id={item.id} />
+                                            </span>
+                                        );
+                                    }
                                     if (!href) return null;
-                                    const label = localizeSocialLabel(item.handle ? `${item.name} (${item.handle})` : item.name, locale);
+                                    const label = (item.handle ? `${item.name} (${item.handle})` : item.name).replace("QQ 交流群", copy.qqGroup).replace("SupDance 官方群", copy.qqOfficial).replace("小红书 (RED)", copy.red);
                                     return (
                                         <a
                                             key={item.id}
@@ -175,6 +200,7 @@ export function SupdanceAboutFooter({ pagePath, configOverride, forceShow = fals
                                             className={`relative flex items-center justify-center size-11 rounded-xl bg-white/5 border border-white/10 text-[#8e8e8a] motion-safe:transition-all motion-safe:duration-200 cursor-pointer motion-safe:hover:scale-105 motion-safe:active:scale-95 ${getSocialHoverClass(item.id)}`}
                                             title={label}
                                             aria-label={label}
+                                            data-social={item.id}
                                         >
                                             <SocialVectorIcon id={item.id} />
                                         </a>
@@ -186,9 +212,9 @@ export function SupdanceAboutFooter({ pagePath, configOverride, forceShow = fals
 
                     {/* 第 2 & 3 列：导航链接矩阵 (各占 2 列) */}
                     {toolColumns.map((col, idx) => (
-                        <div key={`${col.title}-${idx}`} className="lg:col-span-2 space-y-3">
-                            <div className="text-xs font-bold text-[#f7f7f5] uppercase tracking-wider font-mono">{col.title}</div>
-                            <ul className="space-y-2 text-xs text-[#8e8e8a] list-none p-0 m-0">
+                        <div key={`${col.title}-${idx}`} data-footer-link-section>
+                            <h2 className="supdance-footer-heading">{col.title}</h2>
+                            <ul className="supdance-footer-discovery-list">
                                 {col.links.map((lnk, lIdx) => (
                                     <li key={`${lnk.label}-${lIdx}`}>
                                         <SmartLink href={lnk.href} className="text-[#8e8e8a] hover:text-[#f7f7f5] transition-colors no-underline">
@@ -200,9 +226,59 @@ export function SupdanceAboutFooter({ pagePath, configOverride, forceShow = fals
                         </div>
                     ))}
 
-                    <div className="lg:col-span-4 space-y-3">
-                        <div className="text-xs font-bold text-[#f7f7f5] uppercase tracking-wider font-mono">{t("public.footer.legal_support")}</div>
-                        <ul className="space-y-2 text-xs text-[#8e8e8a] list-none p-0 m-0">
+                    <div data-footer-discovery="models" data-footer-model-columns>
+                        {modelColumns.map(({ column, models }) => (
+                            <div key={column} data-footer-model-column={column}>
+                                {models.map(({ category, featured, href, brands }) => {
+                                    const title = copy[category as keyof typeof copy];
+                                    return (
+                                        <section key={category} data-model-category={category} data-footer-link-section>
+                                            <h2 className="supdance-footer-heading">{title}</h2>
+                                            <ul>
+                                                <li>
+                                                    <SmartLink href={href} className="supdance-footer-model">
+                                                        {featured.map((model) => (
+                                                            <span key={model} data-featured-model>
+                                                                {model}
+                                                            </span>
+                                                        ))}
+                                                    </SmartLink>
+                                                </li>
+                                            </ul>
+                                            <details className="supdance-footer-all-models" data-footer-all-models>
+                                                <summary aria-label={`${title} · ${copy.moreModels}`}>{copy.moreModels}</summary>
+                                                <ul>
+                                                    {brands.map(({ brand, models }) => (
+                                                        <li key={brand} data-model-brand={brand}>
+                                                            <strong>{brand}</strong>
+                                                            <ul>
+                                                                {models.map((model) => (
+                                                                    <li key={model}>{model}</li>
+                                                                ))}
+                                                            </ul>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </details>
+                                        </section>
+                                    );
+                                })}
+                            </div>
+                        ))}
+                    </div>
+                    <section data-footer-discovery="mcp" data-footer-link-section>
+                        <h2 className="supdance-footer-heading">{copy.integrations}</h2>
+                        <ul className="supdance-footer-discovery-list">
+                            {content.connections.flat().map(({ id, label }) => (
+                                <li key={id}>
+                                    <SmartLink href={`/integrations?platform=${id}`}>{label}</SmartLink>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                    <div data-footer-link-section>
+                        <h2 className="supdance-footer-heading">{copy.support}</h2>
+                        <ul className="supdance-footer-discovery-list">
                             {[
                                 { label: t("legal.terms"), href: "/terms" },
                                 { label: t("legal.privacy"), href: "/privacy" },
@@ -230,7 +306,7 @@ export function SupdanceAboutFooter({ pagePath, configOverride, forceShow = fals
                             <>
                                 <span className="hidden sm:inline">·</span>
                                 <a href={cfg.icpHref || "https://beian.miit.gov.cn/"} target="_blank" rel="noopener noreferrer" className="text-[#70706b] hover:text-[#f7f7f5] transition-colors no-underline">
-                                    {cfg.icpNumber.replace(/^备案编号[：:]\s*/, `${publicChrome("icp", locale)} · `)}
+                                    {cfg.icpNumber.replace(/^备案编号[：:]\s*/, `${copy.icp} · `)}
                                 </a>
                             </>
                         )}
