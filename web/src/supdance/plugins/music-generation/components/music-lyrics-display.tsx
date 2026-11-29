@@ -1,9 +1,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { LocateFixed, Maximize2 } from "lucide-react";
+import { Button } from "antd";
 import { IconButton } from "@/components/ui/base/buttons";
 import { useI18n } from "@/supdance/plugins/i18n";
 import { activeMusicLyricIndex, musicLyricTimeline } from "../services/music-lyric-timeline";
 import type { MusicOutput } from "../services/music-api";
+import { useMusicLyricAlignment } from "../services/use-music-lyric-alignment";
 import { useMusicStore } from "../stores/use-music-store";
 import "../styles/music-lyrics-display.css";
 
@@ -11,7 +13,7 @@ function lyricTime(seconds: number) {
     return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 }
 
-export function MusicLyricsDisplay({ lyrics, instrumental, output, expanded, onExpand }: { lyrics: string; instrumental: boolean; output: MusicOutput; expanded?: boolean; onExpand?: () => void }) {
+export function MusicLyricsDisplay({ lyrics, instrumental, userId, taskId, output, expanded, onExpand }: { lyrics: string; instrumental: boolean; userId: string; taskId: string; output: MusicOutput; expanded?: boolean; onExpand?: () => void }) {
     const { t } = useI18n();
     const expandLabel = t("music.track_expand_lyrics", undefined, "Expand lyrics");
     const headingId = useId();
@@ -25,7 +27,8 @@ export function MusicLyricsDisplay({ lyrics, instrumental, output, expanded, onE
     const active = useMusicStore((state) => state.playingTaskId === output.id && !state.playbackError);
     const measured = useMusicStore((state) => (state.playingTaskId === output.id ? state.duration : 0));
     const duration = measured || Math.max(0, output.durationMs || 0) / 1000;
-    const cues = instrumental ? undefined : output.lyricsCues;
+    const alignment = useMusicLyricAlignment(userId, taskId, output, !instrumental);
+    const cues = instrumental ? undefined : alignment.cues;
     const timeline = useMemo(() => musicLyricTimeline(lyrics, duration, cues), [lyrics, duration, cues]);
     const hasLyrics = timeline.some((row) => !row.section);
 
@@ -108,8 +111,23 @@ export function MusicLyricsDisplay({ lyrics, instrumental, output, expanded, onE
                 <div>
                     <h2 id={headingId}>{t("music.track_lyrics")}</h2>
                     {timeline.some((row) => row.start !== null && !row.timestamped) && <p className="creation-music-card-meta">{t("music.track_estimated_lyrics")}</p>}
+                    {alignment.aligning && (
+                        <p className="creation-music-card-meta" role="status">
+                            {t("music.track_lyrics_aligning")}
+                        </p>
+                    )}
+                    {!alignment.aligning && alignment.failed && (
+                        <p className="creation-music-card-meta" role="status">
+                            {t("music.track_lyrics_alignment_failed")}
+                        </p>
+                    )}
                 </div>
                 <div className="music-lyrics-actions">
+                    {alignment.canAlign && !alignment.aligning && !expanded && (
+                        <Button htmlType="button" className="min-h-11" onClick={() => alignment.align()}>
+                            {t("music.track_lyrics_align")}
+                        </Button>
+                    )}
                     {hasLyrics && active && <IconButton icon={LocateFixed} className="size-11" aria-label={t("music.track_lyrics_follow")} title={t("music.track_lyrics_follow")} aria-pressed={following} onClick={() => setFollowing(!following)} />}
                     {onExpand && <IconButton icon={Maximize2} className="size-11" aria-label={expandLabel} title={expandLabel} aria-haspopup="dialog" onClick={onExpand} />}
                 </div>

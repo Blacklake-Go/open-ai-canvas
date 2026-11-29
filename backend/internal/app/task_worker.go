@@ -185,6 +185,9 @@ func (w *taskWorkerCoordinator) processClaimedTask(task *model.Task, globalSlot 
 
 	// 时间线转写由本地 whisper.cpp 执行，不经计费与模型渠道路由，
 	// 在进入通用生成流程前按类型分叉到独立执行器。
+	if task.Type == musicLyricJobType {
+		return w.processMusicLyricAlignment(ctx, task)
+	}
 	if task.Type == model.TaskTypeTimelineTranscription {
 		return w.processTimelineTranscription(task, ctx)
 	}
@@ -456,6 +459,8 @@ func taskExecutionTimeoutWithPolicy(taskType string, policy RuntimeTaskPolicy) t
 	case taskType == model.TaskTypeTimelineTranscription:
 		// 本地转写受媒体时长影响，给出独立宽松超时。
 		return 20 * time.Minute
+	case taskType == musicLyricJobType:
+		return 8 * time.Minute
 	case taskType == model.TaskTypeTimelineRender:
 		// 渲染是整条时间线的重编码，耗时随长度线性增长。
 		return 60 * time.Minute

@@ -42,7 +42,7 @@ export function MusicExpandedPlayer({ task, output, open, onClose, navigation }:
                         <h1 id={titleId}>{title}</h1>
                         {task.model && <p>{task.model}</p>}
                     </header>
-                    <MusicLyricsDisplay key={output.id} expanded lyrics={instrumental ? "" : task.lyrics?.trim() || ""} instrumental={instrumental} output={output} />
+                    <MusicLyricsDisplay key={output.id} expanded userId={task.userId} taskId={task.taskId} lyrics={instrumental ? "" : task.lyrics?.trim() || ""} instrumental={instrumental} output={output} />
                 </div>
                 <WaveformPlayer key={output.id} docked={false} taskId={output.id} audioUrl={output.audioUrl} title={title} durationSeconds={(output.durationMs || 0) / 1000} output={output} navigation={navigation} onToggleLyrics={onClose} />
             </div>

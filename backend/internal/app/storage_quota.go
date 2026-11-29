@@ -189,6 +189,17 @@ func (s *Service) saveTaskCompletionWithinStorageQuota(task *model.Task, resultJ
 			return writer.registerRecoveredMediaAssets(completed)
 		}
 	}
+	if completed.Type == "canvas_audio" && lyricAlignmentConfigured() {
+		registerOutputs := register
+		register = func(repo *repository.Repository) error {
+			if registerOutputs != nil {
+				if err := registerOutputs(repo); err != nil {
+					return err
+				}
+			}
+			return queueAutomaticMusicLyrics(repo, &completed)
+		}
+	}
 	if err := s.repo.SaveTaskCompletionWithRegistration(&completed, expectedStatus, results, register); err != nil {
 		return err
 	}

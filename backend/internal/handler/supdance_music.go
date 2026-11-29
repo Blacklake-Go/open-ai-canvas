@@ -125,6 +125,27 @@ func RegisterSupDanceMusicRoutes(r *gin.RouterGroup, svc *service.Service) {
 			ok(c, pageResult)
 		})
 
+		lyricAlignment := func(c *gin.Context) {
+			user, err := currentUser(c, svc)
+			if err != nil {
+				failService(c, err)
+				return
+			}
+			index, err := strconv.Atoi(c.Param("index"))
+			if err != nil || index < 0 {
+				fail(c, http.StatusBadRequest, fmt.Errorf("invalid music output index"))
+				return
+			}
+			view, err := svc.MusicLyricAlignment(c.Request.Context(), user.ID, c.Param("id"), index, c.Request.Method == http.MethodPost)
+			if err != nil {
+				failService(c, err)
+				return
+			}
+			ok(c, view)
+		}
+		musicGroup.GET("/tasks/:id/outputs/:index/lyric-alignment", lyricAlignment)
+		musicGroup.POST("/tasks/:id/outputs/:index/lyric-alignment", lyricAlignment)
+
 		musicGroup.GET("/tasks/:id/cover", func(c *gin.Context) {
 			user, err := currentUser(c, svc)
 			if err != nil {

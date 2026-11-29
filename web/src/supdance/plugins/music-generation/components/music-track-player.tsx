@@ -110,7 +110,7 @@ export function MusicTrackPlayer({ task, output, onRefresh, refreshing, studio =
                     </p>
                 )}
             </CreationMusicCard>
-            <MusicLyricsDisplay lyrics={lyrics} instrumental={instrumental} output={output} onExpand={onExpand} />
+            <MusicLyricsDisplay lyrics={lyrics} instrumental={instrumental} userId={task.userId} taskId={task.taskId} output={output} onExpand={onExpand} />
         </>
     );
 }

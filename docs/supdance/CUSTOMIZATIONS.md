@@ -243,6 +243,7 @@ SupDance Studio 私有 v2 入口同时承载官网图像、视频和音乐生成
 - 宿主接缝登记于 `supdance-music-host-tasks`、`supdance-music-player-docking`、`supdance-music-original-asset-titles` compatibility registry 与 `supdance/config/baseline.json`。实现、迁移与风险见 [音乐实现说明](music-studio/IMPLEMENTATION.md)，实测范围见 [音乐验收记录](music-studio/VERIFICATION.md)。
 - 音乐工作台和独立播放页通过路由配置收起全局悬浮 Agent，使用页面工具栏中的 Agent 入口，避免遮挡作品操作和播放控制。
 - 已校准的歌词以毫秒起止时间随音频输出的 `lyricsCues` 保存。展开和收起的歌词视图共用该时间轴，纯伴奏间隔清除高亮。已有 LRC 和只有歌词原文的历史结果继续使用对应的读取方式。
+- 启用本地歌词识别引擎后，生成任务归档人声音轨时自动加入无积分的对齐队列。已有歌曲可从播放页提交，任务按音轨去重。已有原词按照人声识别时间匹配，未提供原词的歌曲使用识别出的歌词。匹配不足会保留现有歌词并允许重试。部署配置见[音乐工作台运维](./MUSIC_LYRIC_ALIGNMENT.md)。
 
 ## 完整上游同步：正式版与 main
 
