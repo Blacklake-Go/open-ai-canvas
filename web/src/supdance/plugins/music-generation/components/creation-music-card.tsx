@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronRight, Disc3, Download, LoaderCircle, Pause, Play, Repeat1, Volume2, VolumeX } from "lucide-react";
+import { ChevronRight, Disc3, LoaderCircle, Pause, Play, Repeat1, Volume2, VolumeX } from "lucide-react";
 import { Link, useLocation } from "react-router";
 
 import { CachedResourceImage } from "@/components/cached-resource-image";
@@ -9,6 +9,7 @@ import { loadAudioWaveform } from "@/lib/canvas/canvas-audio-waveform";
 import { useI18n } from "@/supdance/plugins/i18n";
 import { useMusicStore } from "../stores/use-music-store";
 import { musicTrackHref, type MusicTrackIdentity } from "../services/music-track-route";
+import { MusicDownloadButton } from "./music-download-button";
 import "../styles/creation-music-card.css";
 
 const INLINE_WAVEFORM_BARS = 56;
@@ -295,7 +296,6 @@ function CreationMusicTrackRow({
     const targetDurationHint = targetDurationSeconds && targetDurationSeconds > 0 ? t("music.target_duration_hint", { seconds: targetDurationSeconds }, "目标时长 {seconds} 秒，实际时长以音频为准") : undefined;
 
     const initialDurationText = duration > 0 ? formatClock(duration) : "--:--";
-    const downloadFileName = totalTracks > 1 ? `${title}-${index + 1}.mp3` : `${title}.mp3`;
 
     return (
         <div className="creation-music-track">
@@ -308,9 +308,7 @@ function CreationMusicTrackRow({
                     ) : (
                         <span>{t("music.track_number", { number: index + 1 }, "作品 {number}")}</span>
                     )}
-                    <a href={track.url} download={downloadFileName} className="creation-music-track-download" aria-label={t("music.original_download")} title={t("music.original_download")}>
-                        <Download className="size-3" aria-hidden="true" />
-                    </a>
+                    <MusicDownloadButton output={{ audioUrl: track.url, storageKey: track.storageKey, durationMs: track.durationMs }} title={`${title}-${index + 1}`} className="size-11" />
                 </div>
             ) : null}
 

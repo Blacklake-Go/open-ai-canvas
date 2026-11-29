@@ -131,11 +131,7 @@
     color: var(--creation-muted, var(--muted-foreground));
 }
 
-.creation-music-card .creation-music-track-download:hover {
-    background: var(--creation-surface-hover, var(--surface-hover));
-}
-
-.creation-music-card :is(.creation-music-song-card, .creation-music-track-download):focus-visible {
+.creation-music-card .creation-music-song-card:focus-visible {
     outline: 2px solid var(--creation-accent, var(--ring));
     outline-offset: 2px;
 }
@@ -164,17 +160,6 @@
     gap: var(--space-2, 8px);
     color: var(--creation-muted, #838991);
     font-size: var(--fs-label, 11px);
-}
-
-.creation-music-track-download {
-    display: grid;
-    flex: 0 0 44px;
-    height: 44px;
-    place-items: center;
-    border: 1px solid var(--creation-border, var(--border));
-    border-radius: var(--r-md);
-    color: var(--creation-text, var(--foreground));
-    text-decoration: none;
 }
 
 .creation-music-track-controls {

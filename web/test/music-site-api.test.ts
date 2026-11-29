@@ -50,6 +50,10 @@ describe("music workbench platform integration", () => {
         const result = projectSiteMusicTask(task({ resultJson: JSON.stringify({ mode: "audio", audios: [{ storageKey: "resource:actual-audio", mimeType: "audio/mpeg", durationMs: 152830, bytes: 4892674 }] }) }));
         expect(result.outputs?.[0]).toMatchObject({ format: "mp3", mimeType: "audio/mpeg", durationMs: 152830, bytes: 4892674 });
     });
+    test("recognizes native WAV even when the provider reports a default MP3 format", () => {
+        const result = projectSiteMusicTask(task({ resultJson: JSON.stringify({ mode: "audio", audios: [{ storageKey: "resource:actual-wav", format: "mp3", mimeType: "audio/x-wav", durationMs: 2500 }] }) }));
+        expect(result.outputs?.[0]).toMatchObject({ format: "wav", mimeType: "audio/x-wav" });
+    });
     test("blocks a 1500-credit quote with 194.76 credits available, and blocks unknown balances", () => {
         const quote = { logicalModelId: "", billingMode: "fixed_request", quantity: 1, amountMicrocredits: 1500000000, estimated: false };
         expect(musicCreationAllowed(quote, 194760000)).toBe(false);

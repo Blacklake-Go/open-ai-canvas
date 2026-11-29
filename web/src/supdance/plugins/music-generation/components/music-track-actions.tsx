@@ -1,12 +1,12 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { Dropdown, type MenuProps } from "antd";
-import { Download, ExternalLink, FolderOpen, Heart, Info, MoreHorizontal, Scissors, Share2, SlidersHorizontal } from "lucide-react";
+import { Download, ExternalLink, FileAudio, FolderOpen, Heart, Info, MoreHorizontal, Scissors, Share2, SlidersHorizontal } from "lucide-react";
 import { IconButton } from "@/components/ui/base/buttons";
 import { useI18n } from "@/supdance/plugins/i18n";
 import type { MusicOutput, MusicTask } from "../services/music-api";
 import { canLocateMusicAsset } from "../services/music-assets";
-import { downloadMusicOutput } from "../services/music-site-api";
+import { downloadMusicOutput, downloadMusicWav } from "../services/music-site-api";
 import { musicTrackHref } from "../services/music-track-route";
 
 export function MusicTrackActions({
@@ -38,6 +38,8 @@ export function MusicTrackActions({
     const navigate = useNavigate();
     const [open, setOpen] = useState(false);
     const trigger = useRef<HTMLButtonElement>(null);
+    const exportRequest = useRef<AbortController | null>(null);
+    useEffect(() => () => exportRequest.current?.abort(), []);
     const [busy, setBusy] = useState(false);
     const [feedback, setFeedback] = useState<{ status: "error" | "copied"; message: string }>();
     const title = task.title || t("music.default_track_title");
@@ -63,7 +65,7 @@ export function MusicTrackActions({
         try {
             await action();
         } catch (error) {
-            setFeedback({ status: "error", message: error instanceof Error ? error.message : t(fallback) });
+            setFeedback({ status: "error", message: fallback === "music.wav_export_failed" || !(error instanceof Error) ? t(fallback) : error.message });
         } finally {
             setBusy(false);
         }
@@ -90,6 +92,24 @@ export function MusicTrackActions({
             label: t("music.original_download"),
             disabled: !hasAudio || busy,
             onClick: () => void run(() => downloadMusicOutput(output, title + "-" + (output.outputIndex + 1)), "music.download_failed"),
+        },
+        {
+            key: "wav",
+            icon: <FileAudio size={16} />,
+            label: t("music.export_wav"),
+            disabled: !hasAudio || busy,
+            onClick: () => {
+                if (exportRequest.current) return;
+                const controller = new AbortController();
+                exportRequest.current = controller;
+                void run(async () => {
+                    try {
+                        await downloadMusicWav(output, title + "-" + (output.outputIndex + 1), controller.signal);
+                    } finally {
+                        exportRequest.current = null;
+                    }
+                }, "music.wav_export_failed");
+            },
         },
     ];
 

@@ -3,12 +3,11 @@ import { useI18n } from "@/supdance/plugins/i18n";
 import type { MusicOutput, MusicTask } from "../services/music-api";
 import { musicOutputLabel } from "../services/music-tools";
 import { canLocateMusicAsset } from "../services/music-assets";
-import { downloadMusicOutput } from "../services/music-site-api";
 import { useMusicStore } from "../stores/use-music-store";
+import { MusicDownloadButton } from "./music-download-button";
 
 export function MusicTaskDetails({ task, onReuse, onTrim, onAsset, selectedOutputId }: { task: MusicTask; selectedOutputId?: string; onReuse?: () => void; onTrim?: (output: MusicOutput) => void; onAsset?: (output: MusicOutput) => Promise<void> }) {
     const { t } = useI18n();
-    const [downloadFailed, setDownloadFailed] = useState(false);
     const [assetError, setAssetError] = useState("");
     const playingId = useMusicStore((state) => state.playingTaskId);
     const playing = useMusicStore((state) => state.isPlaying);
@@ -49,20 +48,7 @@ export function MusicTaskDetails({ task, onReuse, onTrim, onAsset, selectedOutpu
                                 <button type="button" className="min-h-11 rounded-lg border border-border px-4" onClick={() => toggle(output.id, output.audioUrl!)}>
                                     {t(playing && playingId === output.id ? "music.player_pause" : "music.player_play")}
                                 </button>
-                                <button
-                                    type="button"
-                                    className="min-h-11 rounded-lg border border-border px-4"
-                                    onClick={async () => {
-                                        setDownloadFailed(false);
-                                        try {
-                                            await downloadMusicOutput(output, task.title || t("music.default_track_title"));
-                                        } catch {
-                                            setDownloadFailed(true);
-                                        }
-                                    }}
-                                >
-                                    {t("music.original_download")}
-                                </button>
+                                <MusicDownloadButton output={output} title={task.title || t("music.default_track_title")} className="min-h-11" text />
                             </div>
                         )}
                         {onTrim && task.status === "completed" && (output.audioUrl || output.storageKey) && (
@@ -88,11 +74,6 @@ export function MusicTaskDetails({ task, onReuse, onTrim, onAsset, selectedOutpu
                     </section>
                 ))}
             {assetError && <p role="alert">{assetError}</p>}
-            {downloadFailed && (
-                <p role="alert" className="text-destructive">
-                    {t("music.download_failed")}
-                </p>
-            )}
             {onReuse && (
                 <button type="button" className="min-h-11 rounded-lg border border-border px-4" onClick={onReuse}>
                     {t("music.reuse_settings")}

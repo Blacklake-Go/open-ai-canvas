@@ -12,13 +12,27 @@ import { adminResourceFileUrl } from "@/services/api/admin-storage";
 import { resourceIdFromStorageKey } from "@/services/api/resources";
 import { readMusicLyricCues } from "./music-lyric-timeline";
 
-export async function downloadMusicOutput(output: MusicOutput, title: string) {
-    const format = output.format || (output.mimeType?.split(";")[0] === "audio/mpeg" ? "mp3" : undefined);
+export type MusicDownloadSource = Pick<MusicOutput, "audioUrl" | "storageKey" | "adminResourceId" | "durationMs" | "format" | "mimeType">;
+
+function archivedMusicFormat(output: MusicDownloadSource): MusicOutput["format"] {
+    const mime = output.mimeType?.split(";")[0].trim().toLowerCase();
+    if (mime === "audio/mpeg") return "mp3";
+    if (mime === "audio/wav" || mime === "audio/x-wav" || mime === "audio/wave") return "wav";
+    return output.format;
+}
+
+export async function downloadMusicOutput(output: MusicDownloadSource, title: string) {
+    const format = archivedMusicFormat(output);
     if (output.adminResourceId) {
         startBrowserDownload(adminResourceFileUrl(output.adminResourceId, true), title + (format ? "." + format : ""));
         return;
     }
     return downloadBrowserMedia({ storageKey: output.storageKey, url: output.audioUrl, fileName: title + (format ? "." + format : "") });
+}
+
+export async function downloadMusicWav(output: MusicDownloadSource, title: string, signal: AbortSignal) {
+    const { exportMusicWav } = await import("./music-wav-export");
+    await exportMusicWav(output, title, signal);
 }
 
 export async function siteMusicQuote(model: string, _duration = 0, signal?: AbortSignal, operation?: MusicOperation) {
@@ -41,7 +55,7 @@ export function projectSiteMusicTask(task: MusicHostTask): MusicTask {
         durationMs: item.durationMs,
         bytes: item.bytes,
         mimeType: item.mimeType,
-        format: (item.format || (item.mimeType?.split(";")[0] === "audio/mpeg" ? "mp3" : undefined)) as MusicTask["format"],
+        format: archivedMusicFormat({ format: item.format as MusicOutput["format"], mimeType: item.mimeType }),
         lyricsCues: "lyricsCues" in item ? readMusicLyricCues(item.lyricsCues) : undefined,
     }));
     return {

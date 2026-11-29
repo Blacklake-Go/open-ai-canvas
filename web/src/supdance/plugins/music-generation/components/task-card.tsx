@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Play, Pause, Download, Disc3 } from "lucide-react";
+import { Play, Pause, Disc3 } from "lucide-react";
 import { useI18n } from "@/supdance/plugins/i18n";
 import { useMusicStore } from "../stores/use-music-store";
 import { recoverGenerationTaskMedia } from "@/services/api/task-center";
-import { downloadMusicOutput } from "../services/music-site-api";
 import type { MusicTask } from "../services/music-api";
+import { MusicDownloadButton } from "./music-download-button";
 
 export function TaskCard({ task, onDetails }: { task: MusicTask; onDetails?: () => void }) {
     const { t } = useI18n();
@@ -48,20 +48,7 @@ export function TaskCard({ task, onDetails }: { task: MusicTask; onDetails?: () 
                     </button>
                     <span>{t("music.track_number", { number: index + 1 }, "Track {number}")}</span>
                     <span>{output.durationMs ? (output.durationMs / 1000).toFixed(1) + "s" : "—"}</span>
-                    <button
-                        type="button"
-                        disabled={!output.storageKey && !output.audioUrl}
-                        onClick={async () => {
-                            try {
-                                await downloadMusicOutput(output, title + "-" + (index + 1));
-                            } catch (cause) {
-                                setError(cause instanceof Error ? cause.message : String(cause));
-                            }
-                        }}
-                        aria-label={t("music.original_download")}
-                    >
-                        <Download size={18} />
-                    </button>
+                    <MusicDownloadButton output={output} title={title + "-" + (index + 1)} className="size-11" />
                 </div>
             ))}
             {task.canRecoverMedia && (

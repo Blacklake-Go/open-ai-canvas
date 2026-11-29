@@ -1,17 +1,17 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { Download, FastForward, Rewind } from "lucide-react";
+import { FastForward, Rewind } from "lucide-react";
 import { Button } from "antd";
 import { IconButton } from "@/components/ui/base/buttons";
 import { Select } from "@/components/ui/base/select";
 import { useI18n } from "@/supdance/plugins/i18n";
 import type { MusicOutput, MusicTask } from "../services/music-api";
-import { downloadMusicOutput } from "../services/music-site-api";
 import { musicOutputLabel } from "../services/music-tools";
 import { useMusicStore } from "../stores/use-music-store";
 import { CreationMusicCard } from "./creation-music-card";
 import { MusicCoverControls, useMusicCover } from "./music-cover-controls";
 import { MusicLyricsDisplay } from "./music-lyrics-display";
+import { MusicDownloadButton } from "./music-download-button";
 
 const playbackRates = [0.75, 1, 1.25, 1.5, 2];
 
@@ -24,7 +24,6 @@ export function MusicTrackPlayer({ task, output, onRefresh, refreshing, studio =
     const audio = useMusicStore((s) => (s.playingTaskId === outputId ? s.audioElement : null));
     const measuredDuration = useMusicStore((s) => (s.playingTaskId === outputId && Number.isFinite(s.duration) ? s.duration : 0));
     const [rate, setRate] = useState("1");
-    const [download, setDownload] = useState<"idle" | "busy" | "error">("idle");
     const instrumental = task.instrumental || /^(instrumental|accompaniment)$/i.test(output.stemName?.trim() || "");
     const lyrics = instrumental ? "" : task.lyrics?.trim() || "";
     const created = useMemo(() => {
@@ -56,16 +55,6 @@ export function MusicTrackPlayer({ task, output, onRefresh, refreshing, studio =
         const current = playback.audioElement?.currentTime ?? playback.currentTime;
         playback.seekAudio(Math.max(0, Math.min(measuredDuration, current + delta)));
     };
-    const downloadAudio = async () => {
-        setDownload("busy");
-        try {
-            await downloadMusicOutput(output, task.outputs && task.outputs.length > 1 ? `${title}-${output.outputIndex + 1}` : title);
-            setDownload("idle");
-        } catch {
-            setDownload("error");
-        }
-    };
-
     return (
         <>
             <CreationMusicCard
@@ -84,17 +73,7 @@ export function MusicTrackPlayer({ task, output, onRefresh, refreshing, studio =
                     <IconButton icon={FastForward} disabled={!measuredDuration} className="size-11" aria-label={t("music.track_forward")} title={t("music.track_forward")} onClick={() => seekBy(15)} />
                     <Select<string> ariaLabel={t("music.track_rate")} options={rateOptions} value={rate} onChange={setRate} className="min-h-11" />
                     {cover.data && <MusicCoverControls key={task.taskId} userId={task.userId} taskId={task.taskId} cover={cover.data} onChange={(view) => queryClient.setQueryData(["music-cover", task.userId, task.taskId], view)} />}
-                    {!studio && (
-                        <IconButton
-                            icon={Download}
-                            className="ms-auto size-11"
-                            disabled={!output.audioUrl && !output.storageKey}
-                            loading={download === "busy"}
-                            aria-label={t("music.original_download")}
-                            title={t("music.original_download")}
-                            onClick={() => void downloadAudio()}
-                        />
-                    )}
+                    {!studio && <MusicDownloadButton output={output} title={(task.outputs?.length || 0) > 1 ? `${title}-${output.outputIndex + 1}` : title} className="ms-auto size-11" />}
                 </div>
                 {!output.audioUrl && (
                     <div className="creation-music-track-error" role="alert">
@@ -103,11 +82,6 @@ export function MusicTrackPlayer({ task, output, onRefresh, refreshing, studio =
                             {t("common.reload")}
                         </Button>
                     </div>
-                )}
-                {download === "error" && (
-                    <p className="creation-music-track-error" role="alert">
-                        {t("music.download_failed")}
-                    </p>
                 )}
             </CreationMusicCard>
             <MusicLyricsDisplay lyrics={lyrics} instrumental={instrumental} userId={task.userId} taskId={task.taskId} output={output} onExpand={onExpand} />

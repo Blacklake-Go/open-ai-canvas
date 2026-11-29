@@ -1,10 +1,10 @@
-import { Play, Pause, Volume2, VolumeX, SkipBack, SkipForward, Download, Repeat1, Maximize2, Minimize2, ArrowRight, Disc3, Heart, ListMusic } from "lucide-react";
+import { Play, Pause, Volume2, VolumeX, SkipBack, SkipForward, Repeat1, Maximize2, Minimize2, ArrowRight, Disc3, Heart, ListMusic } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CachedResourceImage } from "@/components/cached-resource-image";
 import { useI18n } from "@/supdance/plugins/i18n";
 import { useMusicStore } from "../stores/use-music-store";
 import type { MusicOutput } from "../services/music-api";
-import { downloadMusicOutput } from "../services/music-site-api";
+import { MusicDownloadButton } from "./music-download-button";
 import { MusicSeekControl } from "./music-seek-control";
 import { MusicPlaybackQueue, type MusicFavorites, type MusicQueueActions, type MusicQueueItem } from "./music-playback-queue";
 import { musicTime } from "../services/music-tools";
@@ -42,7 +42,7 @@ export function WaveformPlayer({
 }) {
     const { t } = useI18n();
     const lyricsLabel = docked ? t("music.track_expand_lyrics", undefined, "Expand lyrics") : t("common.close");
-    const [downloadError, setDownloadError] = useState(false);
+    const [downloadError, setDownloadError] = useState("");
     const [queueOpen, setQueueOpen] = useState(false);
     const playerRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
@@ -149,23 +149,7 @@ export function WaveformPlayer({
                             {volumeSlider()}
                         </div>
                     </details>
-                    {output && (
-                        <button
-                            type="button"
-                            disabled={!output.audioUrl && !output.storageKey}
-                            onClick={async () => {
-                                setDownloadError(false);
-                                try {
-                                    await downloadMusicOutput(output, title || taskId);
-                                } catch {
-                                    setDownloadError(true);
-                                }
-                            }}
-                            aria-label={t("music.original_download")}
-                        >
-                            <Download size={18} />
-                        </button>
-                    )}
+                    {output && <MusicDownloadButton key={output.id} output={output} title={title || taskId} className="size-11" onFailure={setDownloadError} />}
                     {onToggleLyrics && (
                         <button type="button" aria-haspopup={docked ? "dialog" : undefined} onClick={onToggleLyrics} title={lyricsLabel} aria-label={lyricsLabel}>
                             {docked ? <Maximize2 size={18} /> : <Minimize2 size={18} />}
@@ -180,7 +164,7 @@ export function WaveformPlayer({
             </div>
             <MusicSeekControl trackId={taskId} audioUrl={audioUrl} current={current} duration={duration} label={t("music.player_progress")} />
             {buffering && <p role="status">{t("music.buffering", undefined, "Buffering audio…")}</p>}
-            {downloadError && <p role="alert">{t("music.download_failed")}</p>}
+            {downloadError && <p role="alert">{downloadError}</p>}
             {error && (
                 <div role="alert">
                     {t(error, undefined, "Audio could not be played.")}{" "}

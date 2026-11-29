@@ -225,4 +225,17 @@ export const musicTrackDefinitions = [
         "Choisissez un JPEG, PNG ou WebP respectant les limites.",
         "Wählen Sie ein JPEG, PNG oder WebP innerhalb der Uploadlimits.",
     ],
+    ["download_audio", "下载音频", "Download audio", "下載音訊", "音声をダウンロード", "오디오 다운로드", "Descargar audio", "Télécharger l’audio", "Audio herunterladen"],
+    ["export_wav", "导出 WAV", "Export WAV", "匯出 WAV", "WAV を書き出す", "WAV 내보내기", "Exportar WAV", "Exporter en WAV", "WAV exportieren"],
+    [
+        "wav_export_failed",
+        "无法导出 WAV。请重试，或下载原始音频。",
+        "Could not export WAV. Try again or download the original audio.",
+        "無法匯出 WAV。請重試，或下載原始音訊。",
+        "WAV を書き出せませんでした。再試行するか、元の音声をダウンロードしてください。",
+        "WAV를 내보낼 수 없습니다. 다시 시도하거나 원본 오디오를 다운로드하세요.",
+        "No se pudo exportar el WAV. Inténtalo de nuevo o descarga el audio original.",
+        "Impossible d’exporter le WAV. Réessayez ou téléchargez l’audio original.",
+        "WAV konnte nicht exportiert werden. Versuchen Sie es erneut oder laden Sie das Original-Audio herunter.",
+    ],
 ];
