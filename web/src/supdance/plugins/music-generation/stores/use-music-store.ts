@@ -21,6 +21,7 @@ export type MusicDraft = {
     title: string;
     lyrics: string;
     tags: string;
+    simpleTags: string;
     songLanguage: string;
     instrumental: boolean;
     duration: number;
@@ -39,6 +40,7 @@ const DEFAULT_DRAFT: MusicDraft = {
     title: "",
     lyrics: "",
     tags: "",
+    simpleTags: "",
     songLanguage: "",
     instrumental: false,
     duration: 180,
@@ -225,7 +227,8 @@ export const useMusicStore = create<MusicState>((set, get) => ({
         try {
             const saved = await getDraftStorage().getItem<MusicDraft>(`draft_${userId}`);
             if (saved && sequence === userScopeSequence) {
-                set({ draft: { ...DEFAULT_DRAFT, ...saved } });
+                const simpleTags = saved.simpleTags ?? (saved.mode === "simple" ? saved.tags : "") ?? "";
+                set({ draft: { ...DEFAULT_DRAFT, ...saved, simpleTags } });
             }
         } catch {
             // ignore storage failure
@@ -354,7 +357,7 @@ export const useMusicStore = create<MusicState>((set, get) => ({
                 prompt: draft.mode === "simple" ? draft.prompt.trim() : "",
                 title: cap.titleSupported ? draft.title.trim() || undefined : undefined,
                 lyrics: cap.lyricsSupported && draft.mode === "custom" ? draft.lyrics : undefined,
-                tags: cap.styleSupported ? draft.tags.trim() || undefined : undefined,
+                tags: cap.styleSupported ? (draft.mode === "simple" ? draft.simpleTags : draft.tags).trim() || undefined : undefined,
                 songLanguage: cap.styleSupported ? draft.songLanguage.trim() || undefined : undefined,
                 instrumental: cap.instrumentalSupported && draft.instrumental,
                 format: "mp3",

@@ -84,6 +84,17 @@ export const musicLyricsDefinitions: string[][] = [
     ],
     // 段落标签分组 / 清空（与 music-composer 的 lyric_structure/lyric_outline 不重复）
     ["lyric_sections", "段落标签", "Sections", "段落標籤", "セクション", "섹션 태그", "Secciones"],
+    ["lyric_workspace_open", "展开编辑", "Expand editor", "展開編輯", "エディターを拡大", "편집기 확장", "Ampliar editor", "Agrandir l’éditeur", "Editor vergrößern"],
+    ["lyric_workspace_title", "歌词创作", "Write lyrics", "歌詞創作", "歌詞を書く", "가사 작성", "Escribir letra", "Écrire les paroles", "Liedtext schreiben"],
+    ["lyric_workspace_done", "完成编辑", "Done editing", "完成編輯", "編集を完了", "편집 완료", "Terminar edición", "Terminer l’édition", "Bearbeitung abschließen"],
+    ["lyric_section_intro", "前奏", "Intro", "前奏", "イントロ", "인트로", "Introducción", "Introduction", "Intro"],
+    ["lyric_section_verse_1", "第一段主歌", "Verse 1", "第一段主歌", "Aメロ 1", "1절", "Estrofa 1", "Couplet 1", "Strophe 1"],
+    ["lyric_section_pre_chorus", "副歌前段", "Pre-chorus", "副歌前段", "サビ前", "프리코러스", "Preestribillo", "Pré-refrain", "Pre-Chorus"],
+    ["lyric_section_chorus", "副歌", "Chorus", "副歌", "サビ", "후렴", "Estribillo", "Refrain", "Refrain"],
+    ["lyric_section_verse_2", "第二段主歌", "Verse 2", "第二段主歌", "Aメロ 2", "2절", "Estrofa 2", "Couplet 2", "Strophe 2"],
+    ["lyric_section_bridge", "桥段", "Bridge", "橋段", "ブリッジ", "브리지", "Puente", "Pont", "Bridge"],
+    ["lyric_section_instrumental", "器乐段", "Instrumental", "器樂段", "間奏", "연주 구간", "Instrumental", "Instrumental", "Instrumentalteil"],
+    ["lyric_section_outro", "尾奏", "Outro", "尾奏", "アウトロ", "아웃트로", "Cierre", "Outro", "Outro"],
     ["lyric_clear", "清空歌词", "Clear lyrics", "清空歌詞", "歌詞を消去", "가사 지우기", "Borrar letra"],
     // 图 3 工作台工具条
     ["workspace_breadcrumb", "工作区 › 我的工作区", "Workspaces › My Workspace", "工作區 › 我的工作區", "ワークスペース › マイワークスペース", "워크스페이스 › 내 워크스페이스", "Espacios › Mi espacio"],

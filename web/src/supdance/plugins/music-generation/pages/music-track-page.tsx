@@ -147,6 +147,7 @@ function MusicTrackContent({ userId, taskId, outputIndex, dock }: { userId: stri
                 task={task}
                 output={output}
                 refreshing={query.isFetching}
+                trackActions={queue.actions}
                 onExpand={() => setLyricsExpanded(true)}
                 onRefresh={() => {
                     refreshAudio.current = taskId;

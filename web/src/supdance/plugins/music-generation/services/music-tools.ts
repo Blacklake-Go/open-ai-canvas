@@ -10,12 +10,16 @@ export function musicTime(seconds: number) {
     return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
 }
 
+export function isInstrumentalStem(output: MusicOutput) {
+    return /^(instrumental|accompaniment)$/i.test(output.stemName?.trim() || "");
+}
+
 export function musicOutputLabel(output: MusicOutput, t: (key: string, params?: Record<string, string | number>) => string) {
     const stem = output.stemName?.trim();
     if (!stem) return t("music.track_number", { number: output.outputIndex + 1 });
     const normalized = stem.toLowerCase();
     if (["vocals", "vocal"].includes(normalized)) return t("music.adv_stem_vocals");
-    if (["instrumental", "accompaniment"].includes(normalized)) return t("music.adv_stem_instrumental");
+    if (isInstrumentalStem(output)) return t("music.adv_stem_instrumental");
     return stem;
 }
 export type VoicePersona = { name: string; source: MusicSource; style: string };
@@ -30,12 +34,19 @@ export function resourceSource(resource: RemoteResource, title: string, owner: s
     if (resource.kind !== "audio" || resource.status !== "ready" || resource.userId !== owner) throw new Error("music.adv_no_source");
     return { id: resource.id, title, durationMs: resource.durationMs, mimeType: resource.mimeType, size: resource.size };
 }
-export function musicToolInputError(op: MusicOperation, source: MusicSource | undefined, prompt: string, lyrics: string, start: number, end: number): string {
+export function musicToolSourceError(op: MusicOperation, source: Pick<MusicSource, "mimeType" | "size" | "durationMs"> | undefined): string {
     if (!source) return "music.adv_no_source";
     const mime = source.mimeType?.split(";")[0].toLowerCase();
-    if (!mime || !["audio/mpeg", "audio/mp3", "audio/mp4", "audio/x-m4a", "audio/m4a"].includes(mime) || (source.size ?? 0) > 10_000_000) return "music.adv_source_format";
+    if (!mime || !["audio/mpeg", "audio/mp3", "audio/mp4", "audio/x-m4a", "audio/m4a"].includes(mime) || (source.size !== undefined && (source.size <= 0 || source.size > 10_000_000))) return "music.adv_source_format";
     const duration = source.durationMs ?? 0;
-    if ((op === "persona" && duration < 15000) || (op === "reference" && duration < 30000) || (op === "remix" && (duration < 10000 || duration > 480000)) || (op === "region" && duration <= 0)) return "music.adv_source_duration";
+    if ((op === "persona" && duration < 15000) || (op === "reference" && duration < 30000) || (op === "remix" && (duration < 10000 || duration > 480000)) || (op === "region" && duration < 3000)) return "music.adv_source_duration";
+    return "";
+}
+
+export function musicToolInputError(op: MusicOperation, source: MusicSource | undefined, prompt: string, lyrics: string, start: number, end: number): string {
+    const sourceError = musicToolSourceError(op, source);
+    if (sourceError) return sourceError;
+    const duration = source?.durationMs ?? 0;
     if (op === "region" && (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end > duration || end - start < 3000)) return "music.adv_region_range";
     if (op !== "stems" && (!lyrics.trim() || [...lyrics].length > (op === "region" ? 3000 : 5000))) return "music.adv_lyrics";
     if ((op === "remix" && !prompt.trim()) || ((op === "remix" || op === "persona") && [...prompt].length > 1024)) return "music.adv_prompt";

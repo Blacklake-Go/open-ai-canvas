@@ -5,6 +5,7 @@ import { IconButton } from "@/components/ui/base/buttons";
 import { AppModal } from "@/components/ui/product/app-modal";
 import { useI18n } from "@/supdance/plugins/i18n";
 import type { MusicOutput, MusicTask } from "../services/music-api";
+import { isInstrumentalStem } from "../services/music-tools";
 import { useMusicCover } from "./music-cover-controls";
 import { MusicLyricsDisplay } from "./music-lyrics-display";
 import { WaveformPlayer, type MusicPlayerQueue } from "./waveform-player";
@@ -16,7 +17,7 @@ export function MusicExpandedPlayer({ task, output, open, onClose, queue, favori
     const titleId = useId();
     const title = task.title || t("music.default_track_title");
     const cover = useMusicCover(task.userId, task.taskId, open && Boolean(task.coverSupported), task.cover);
-    const instrumental = task.instrumental || /^(instrumental|accompaniment)$/i.test(output.stemName?.trim() || "");
+    const instrumental = task.instrumental || isInstrumentalStem(output);
     const fallback = <Disc3 size={48} aria-hidden />;
     return (
         <AppModal

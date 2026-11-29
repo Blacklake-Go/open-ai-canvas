@@ -2,7 +2,7 @@
 // 不直连供应商、不自建协议；计费、取消与任务记录都在既有后端任务内完成。
 import { runBackendGenerationTask, isGenerationTaskCancelled } from "@/services/api/generation-task";
 import { cancelGenerationTask } from "@/services/api/task-center";
-import { buildLyricPrompt, type LyricAIActionId } from "../components/lyrics-tools";
+import { buildLyricPrompt } from "../components/lyrics-tools";
 import type { LyricAIRequest } from "../components/lyrics-editor";
 import { modelCapabilityConfigFor } from "@/lib/model-capabilities";
 import { resolveGenerationWorkflowExecution } from "@/lib/generation-workflow-execution";
@@ -48,8 +48,9 @@ export function isLyricsAIRuntimeConfigured(config: AiConfig): boolean {
 
 export type LyricsAIOptions = {
     config: AiConfig;
-    signal?: AbortSignal;
 };
+
+export class EmptyLyricsResultError extends Error {}
 
 /**
  * 生成/续写/改写/押韵歌词。返回最终歌词文本（不含解释）。
@@ -57,15 +58,17 @@ export type LyricsAIOptions = {
  * - 用户中止只停止本地监听，后端任务可能继续计费，因此捕获 taskId 后补取消。
  */
 export async function generateLyrics(request: LyricAIRequest, options: LyricsAIOptions): Promise<string> {
-    const { config, signal } = options;
+    const { config } = options;
+    const { signal } = request;
     const textConfig = resolveLyricsTextConfig(config);
-    if (!textConfig) throw new Error("未配置可用的文本模型协议");
+    if (!textConfig) throw new Error("No lyrics text model is configured");
     const prompt = buildLyricPrompt({
-        action: request.action as LyricAIActionId,
+        action: request.action,
         topic: request.topic,
         lyrics: request.lyrics,
         selection: request.selection,
         language: request.language,
+        fallbackLanguage: request.fallbackLanguage,
     });
     let taskId = "";
     try {
@@ -85,7 +88,7 @@ export async function generateLyrics(request: LyricAIRequest, options: LyricsAIO
             },
         });
         const text = (result.text || "").trim();
-        if (!text) throw new Error("歌词生成结果为空");
+        if (!text) throw new EmptyLyricsResultError();
         return text;
     } catch (error) {
         // 中止后端任务仍在运行会继续计费：补一次取消，尽力而为，取消失败不掩盖原始中止。

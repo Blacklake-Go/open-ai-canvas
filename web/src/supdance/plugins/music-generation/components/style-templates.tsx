@@ -7,77 +7,89 @@ import { AdminModal } from "@/pages/admin/ui/overlays";
 import { Select } from "@/components/ui/base/select";
 import { useI18n } from "@/supdance/plugins/i18n";
 import { useMusicStore } from "../stores/use-music-store";
+import { musicTime } from "../services/music-tools";
 import { styleTemplates, type StyleTemplate } from "./composer-patterns";
-import { playTemplateSketch } from "./template-sketch";
 
 type DialogProps = { onClose: () => void; onApply: (style: string) => boolean; admin?: boolean };
 const genres = [...new Set(styleTemplates.map((p) => p.genre))];
 const uses = [...new Set(styleTemplates.map((p) => p.use))];
 
-export function StyleTemplates({ onClose, onApply, admin = false }: DialogProps) {
+export function StyleTemplates({ onClose, onApply, current, admin = false }: DialogProps & { current: string }) {
     const Modal = admin ? AdminModal : AppModal;
-    const { t } = useI18n();
+    const { t, locale } = useI18n();
     const [query, setQuery] = useState("");
     const [genre, setGenre] = useState("");
     const [use, setUse] = useState("");
-    const [playing, setPlaying] = useState("");
+    const [playing, setPlaying] = useState<{ id: string; time: number; duration: number }>();
     const [error, setError] = useState("");
-    const context = useRef<AudioContext | null>(null);
-    const output = useRef<GainNode | null>(null);
-    const stop = useCallback(() => {
-        const ctx = context.current;
-        context.current = null;
-        output.current = null;
-        if (ctx && ctx.state !== "closed") void ctx.close().catch(() => {});
-        setPlaying("");
+    const previewAudio = useRef<HTMLAudioElement | null>(null);
+    const stop = useCallback((updateUI = true) => {
+        const audio = previewAudio.current;
+        previewAudio.current = null;
+        if (audio) {
+            audio.onended = audio.onerror = audio.ontimeupdate = audio.onloadedmetadata = null;
+            audio.pause();
+            audio.removeAttribute("src");
+            audio.load();
+        }
+        if (updateUI) setPlaying(undefined);
     }, []);
 
     useEffect(() => {
         const hidden = () => {
             if (document.hidden) stop();
         };
+        const pageHide = () => stop();
         document.addEventListener("visibilitychange", hidden);
-        window.addEventListener("pagehide", stop);
+        window.addEventListener("pagehide", pageHide);
         const unsubscribe = useMusicStore.subscribe((state, previous) => {
-            if (context.current && ((state.isPlaying && !previous.isPlaying) || (state.buffering && state.audioElement !== previous.audioElement))) stop();
-            if (output.current && (state.isMuted !== previous.isMuted || state.volume !== previous.volume)) {
-                output.current.gain.setTargetAtTime(state.isMuted ? 0 : state.volume, output.current.context.currentTime, 0.01);
+            if (previewAudio.current && ((state.isPlaying && !previous.isPlaying) || (state.buffering && state.audioElement !== previous.audioElement))) stop();
+            if (previewAudio.current && (state.isMuted !== previous.isMuted || state.volume !== previous.volume)) {
+                previewAudio.current.muted = state.isMuted;
+                previewAudio.current.volume = state.volume;
             }
         });
         return () => {
             unsubscribe();
             document.removeEventListener("visibilitychange", hidden);
-            window.removeEventListener("pagehide", stop);
-            stop();
+            window.removeEventListener("pagehide", pageHide);
+            stop(false);
         };
     }, [stop]);
 
     async function preview(preset: StyleTemplate) {
         stop();
         setError("");
-        if (playing === preset.id) return;
-        let ctx: AudioContext | undefined;
-        try {
-            ctx = new AudioContext();
-            context.current = ctx;
-            setPlaying(preset.id);
-            if (ctx.state !== "running") await ctx.resume();
-            if (context.current !== ctx) return;
-            output.current = playTemplateSketch(ctx, preset, () => {
-                if (context.current === ctx) stop();
-            });
-            const playback = useMusicStore.getState();
-            output.current.gain.value = playback.isMuted ? 0 : playback.volume;
-            playback.pauseAudio();
-        } catch {
-            if (ctx && context.current !== ctx) return;
+        if (playing?.id === preset.id) return;
+        const audio = new Audio(new URL(`../assets/style-previews/${preset.id}.mp3`, import.meta.url).href);
+        const playback = useMusicStore.getState();
+        previewAudio.current = audio;
+        audio.muted = playback.isMuted;
+        audio.volume = playback.volume;
+        const update = () => {
+            if (previewAudio.current === audio) setPlaying({ id: preset.id, time: audio.currentTime, duration: Number.isFinite(audio.duration) ? audio.duration : 0 });
+        };
+        const fail = () => {
+            if (previewAudio.current !== audio) return;
             stop();
             setError(t("music.pattern_audio_error"));
+        };
+        audio.onended = () => {
+            if (previewAudio.current === audio) stop();
+        };
+        audio.onerror = fail;
+        audio.ontimeupdate = audio.onloadedmetadata = update;
+        update();
+        playback.pauseAudio();
+        try {
+            await audio.play();
+        } catch {
+            fail();
         }
     }
-    const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const terms = query.trim().toLocaleLowerCase(locale).split(/\s+/).filter(Boolean);
     const visible = styleTemplates.filter((p) => {
-        const text = [t("music.pattern_" + p.id), t("music.pattern_" + p.id + "_style"), t("music.genre_" + p.genre), t("music.use_" + p.use), p.bpm].join(" ").toLocaleLowerCase();
+        const text = [t("music.pattern_" + p.id), t("music.pattern_" + p.id + "_style"), t("music.genre_" + p.genre), t("music.use_" + p.use), p.bpm].join(" ").toLocaleLowerCase(locale);
         return (!genre || genre === p.genre) && (!use || use === p.use) && terms.every((term) => text.includes(term));
     });
     return (
@@ -90,7 +102,7 @@ export function StyleTemplates({ onClose, onApply, admin = false }: DialogProps)
                         <input
                             type="search"
                             aria-label={t("music.patterns_search")}
-                            placeholder={t("music.patterns_search")}
+                            placeholder={t("common.search")}
                             value={query}
                             onChange={(e) => {
                                 stop();
@@ -126,7 +138,11 @@ export function StyleTemplates({ onClose, onApply, admin = false }: DialogProps)
                     {visible.map((p) => {
                         const title = t("music.pattern_" + p.id);
                         const style = t("music.pattern_" + p.id + "_style");
-                        const active = p.id === playing;
+                        const genreTitle = t("music.genre_" + p.genre);
+                        const stylePrompt = `${genreTitle} · ${p.bpm} BPM\n${style}`;
+                        const applied = current.includes(stylePrompt) || current.includes(`${style} · ${p.bpm} BPM`);
+                        const applyLabel = t(applied ? "music.pattern_in_draft" : "music.pattern_apply");
+                        const active = playing?.id === p.id ? playing : undefined;
                         return (
                             <article key={p.id} className="music-pattern-card">
                                 <header>
@@ -134,18 +150,28 @@ export function StyleTemplates({ onClose, onApply, admin = false }: DialogProps)
                                         <Disc3 />
                                     </div>
                                     <div>
+                                        <h3>{genreTitle}</h3>
                                         <small>
-                                            {t("music.genre_" + p.genre)} · {p.bpm} BPM
+                                            {title} · {p.bpm} BPM
                                         </small>
-                                        <h3>{title}</h3>
                                     </div>
                                 </header>
                                 <p>{style}</p>
+                                <div className="music-pattern-playback">
+                                    {active && active.duration > 0 && (
+                                        <>
+                                            <progress aria-label={t("music.player_progress") + " · " + title} value={active.time} max={active.duration} />
+                                            <small>
+                                                {musicTime(active.time)} / {musicTime(active.duration)}
+                                            </small>
+                                        </>
+                                    )}
+                                </div>
                                 <footer>
                                     <Button
                                         htmlType="button"
                                         type="text"
-                                        aria-pressed={active}
+                                        aria-pressed={Boolean(active)}
                                         aria-label={t(active ? "music.pattern_stop" : "music.pattern_preview") + " · " + title}
                                         onClick={() => void preview(p)}
                                         icon={active ? <Square size={14} /> : <Play size={14} />}
@@ -154,14 +180,16 @@ export function StyleTemplates({ onClose, onApply, admin = false }: DialogProps)
                                     </Button>
                                     <Button
                                         htmlType="button"
-                                        aria-label={t("music.pattern_apply") + " · " + title}
+                                        type={applied ? "text" : "primary"}
+                                        disabled={applied}
+                                        aria-label={applyLabel + " · " + title}
                                         onClick={() => {
-                                            if (onApply(style + " · " + p.bpm + " BPM")) onClose();
+                                            if (onApply(stylePrompt)) onClose();
                                             else setError(t("music.pattern_limit"));
                                         }}
-                                        icon={<Plus size={14} />}
+                                        icon={applied ? <Check size={14} /> : <Plus size={14} />}
                                     >
-                                        {t("music.pattern_apply")}
+                                        {applyLabel}
                                     </Button>
                                 </footer>
                             </article>
@@ -189,26 +217,54 @@ export function StyleTemplates({ onClose, onApply, admin = false }: DialogProps)
 
 const promptLibrary = localforage.createInstance({ name: "supdance_music_drafts", storeName: "saved_prompts" });
 
-const builderFields = ["scene", "sound", "rhythm", "vocals", "exclude"] as const;
+const builderFields = ["genre", "scene", "sound", "rhythm", "vocals", "exclude"] as const;
+type BuilderFields = Partial<Record<(typeof builderFields)[number], string>>;
+const builderPresets = styleTemplates.filter(({ id }) => id === "lamp" || id === "wind" || id === "rain" || id === "signal");
+type BuilderPreset = (typeof builderPresets)[number]["id"] | "custom";
 
 export function PromptBuilder({ onClose, onApply, admin = false }: DialogProps) {
     const Modal = admin ? AdminModal : AppModal;
     const { t } = useI18n();
-    const [fields, setFields] = useState<Record<string, string>>({});
+    const [presetId, setPresetId] = useState<BuilderPreset>("custom");
+    const [edits, setEdits] = useState<Partial<Record<BuilderPreset, BuilderFields>>>({});
     const [limit, setLimit] = useState(false);
+    const preset = builderPresets.find(({ id }) => id === presetId);
+    const defaults: BuilderFields = preset ? { genre: t("music.genre_" + preset.genre), scene: t("music.pattern_" + preset.id + "_style"), rhythm: `${preset.bpm} BPM` } : {};
+    const fields = { ...defaults, ...edits[presetId] };
     const text = builderFields.flatMap((field) => (fields[field]?.trim() ? [t("music.builder_" + field) + " · " + fields[field].trim()] : [])).join("\n");
     return (
         <Modal rootClassName={`plugin-music-generation${admin ? " music-admin" : ""}`} open centered width={640} title={t("music.prompt_builder")} onCancel={onClose} footer={null}>
             <section className="music-pattern-dialog">
                 <p className="text-sm text-muted-foreground">{t("music.builder_hint")}</p>
+                <fieldset className="music-builder-presets">
+                    <legend>{t("music.builder_presets")}</legend>
+                    <div>
+                        {(["custom", ...builderPresets.map(({ id }) => id)] as const).map((id) => (
+                            <button
+                                key={id}
+                                type="button"
+                                aria-pressed={presetId === id}
+                                onClick={() => {
+                                    setPresetId(id);
+                                    setLimit(false);
+                                }}
+                            >
+                                {t(id === "custom" ? "music.builder_custom" : "music.pattern_" + id)}
+                            </button>
+                        ))}
+                    </div>
+                    <small>{t("music.builder_edit_hint")}</small>
+                </fieldset>
                 <div className="music-builder-fields">
                     {builderFields.map((field) => (
                         <label key={field}>
                             {t("music.builder_" + field)}
-                            <input
+                            <textarea
+                                rows={field === "scene" ? 2 : 1}
                                 value={fields[field] || ""}
                                 onChange={(e) => {
-                                    setFields({ ...fields, [field]: e.target.value });
+                                    const value = e.target.value;
+                                    setEdits((current) => ({ ...current, [presetId]: { ...current[presetId], [field]: value } }));
                                     setLimit(false);
                                 }}
                             />

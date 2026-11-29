@@ -39,6 +39,7 @@ func musicProtocolProfile(protocol, upstream string) (music.ModelCapabilities, s
 		profile.InstrumentalSupported = true
 		profile.LyricsSupported = true
 		profile.StyleSupported = true
+		profile.StyleSharesPromptLimit = true
 		return profile, "runninghub-standard-audio-minimax-music", true
 	default:
 		return profile, "", false
@@ -258,18 +259,16 @@ func (s *Service) submitSiteMusicTask(ctx context.Context, userID string, req mu
 	if strings.TrimSpace(prompt) == "" {
 		prompt = req.Lyrics
 	}
-	// MiniMax Music 上游没有独立 style 字段（见 runninghub-standard 接口文档），风格与语言偏好
-	// 只能并入 prompt 描述；否则用户在风格栏填写的内容会被协议模板静默丢弃。
-	storedSelected, err := s.SystemChannelModel(selected.ChannelID, selected.ModelKey)
-	if err != nil {
-		return nil, err
-	}
-	if _, protocolID, wired := musicProtocolProfile(string(storedSelected.Protocol), firstNonEmpty(storedSelected.ProviderModelKey, storedSelected.ModelKey)); wired && protocolID == "runninghub-standard-audio-minimax-music" {
+	taskPrompt := prompt
+	// MiniMax 的 prompt 用于音乐描述，歌词由协议适配器单独映射。
+	if selected.StyleSharesPromptLimit {
 		style := strings.TrimSpace(req.Tags)
 		if language := strings.TrimSpace(req.SongLanguage); language != "" {
 			style = strings.TrimSpace(style + "\nSong language preference: " + language)
 		}
-		if style != "" {
+		if req.Mode == "custom" {
+			prompt = style
+		} else if style != "" {
 			prompt = strings.TrimSpace(prompt + "\n" + style)
 		}
 		if utf8.RuneCountInString(prompt) > selected.MaxPromptChars {
@@ -287,9 +286,10 @@ func (s *Service) submitSiteMusicTask(ctx context.Context, userID string, req mu
 		if strings.TrimSpace(prompt) == "" {
 			prompt = req.Operation
 		}
+		taskPrompt = prompt
 	}
 	input["prompt"] = prompt
-	task, err := s.CreateTask(userID, CreateTaskRequest{Type: "canvas_audio", Operation: "audio", Model: selected.ModelKey, Prompt: prompt,
+	task, err := s.CreateTask(userID, CreateTaskRequest{Type: "canvas_audio", Operation: "audio", Model: selected.ModelKey, Prompt: taskPrompt,
 		admission: &taskAdmission{ID: id, MaxCharge: *req.QuotedMicrocredits, MusicOperation: req.Operation,
 			MusicCoverSelection: req.Cover, ConnectPlatform: connectorigin.Platform(ctx)},
 		Input: input,

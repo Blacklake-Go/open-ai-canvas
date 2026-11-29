@@ -36,6 +36,7 @@ export type CreationMusicCardProps = {
     coverStorageKey?: string;
     metadata?: string[];
     children?: ReactNode;
+    hidePlaybackControls?: boolean;
 };
 
 function formatClock(seconds: number): string {
@@ -87,6 +88,7 @@ function CreationMusicTrackRow({
     targetDurationSeconds,
     onRefreshResult,
     refreshingResult,
+    hidePlaybackControls,
 }: {
     trackId: string;
     track: CreationMusicTrackEntry;
@@ -96,6 +98,7 @@ function CreationMusicTrackRow({
     targetDurationSeconds?: number;
     onRefreshResult?: () => void;
     refreshingResult?: boolean;
+    hidePlaybackControls?: boolean;
 }) {
     const { t } = useI18n();
     const isCurrentTrack = useMusicStore((s) => s.playingTaskId === trackId);
@@ -313,20 +316,22 @@ function CreationMusicTrackRow({
             ) : null}
 
             <div className="creation-music-track-controls">
-                <button
-                    type="button"
-                    className="creation-music-play-btn"
-                    disabled={!track.url}
-                    onClick={() => {
-                        if (!track.url) return;
-                        if (isPlaying) pauseAudio();
-                        else if (playbackError) playAudio(trackId, track.url);
-                        else togglePlayback(trackId, track.url);
-                    }}
-                    aria-label={t(isPlaying ? "music.player_pause" : "music.player_play", undefined, isPlaying ? "暂停播放" : "开始播放")}
-                >
-                    {isBuffering ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : isPlaying ? <Pause className="size-4 fill-current" aria-hidden="true" /> : <Play className="ml-0.5 size-4 fill-current" aria-hidden="true" />}
-                </button>
+                {!hidePlaybackControls && (
+                    <button
+                        type="button"
+                        className="creation-music-play-btn"
+                        disabled={!track.url}
+                        onClick={() => {
+                            if (!track.url) return;
+                            if (isPlaying) pauseAudio();
+                            else if (playbackError) playAudio(trackId, track.url);
+                            else togglePlayback(trackId, track.url);
+                        }}
+                        aria-label={t(isPlaying ? "music.player_pause" : "music.player_play", undefined, isPlaying ? "暂停播放" : "开始播放")}
+                    >
+                        {isBuffering ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : isPlaying ? <Pause className="size-4 fill-current" aria-hidden="true" /> : <Play className="ml-0.5 size-4 fill-current" aria-hidden="true" />}
+                    </button>
+                )}
 
                 <div
                     ref={waveformRef}
@@ -364,17 +369,21 @@ function CreationMusicTrackRow({
                         </span>
                     )}
 
-                    <Tooltip title={t("music.loop_one", undefined, "单曲循环")}>
-                        <button type="button" className="creation-music-util-btn" aria-pressed={isLoop} aria-label={t("music.loop_one", undefined, "单曲循环")} onClick={toggleAudioLoop}>
-                            <Repeat1 className="size-3.5" aria-hidden="true" />
-                        </button>
-                    </Tooltip>
+                    {!hidePlaybackControls && (
+                        <>
+                            <Tooltip title={t("music.loop_one", undefined, "单曲循环")}>
+                                <button type="button" className="creation-music-util-btn" aria-pressed={isLoop} aria-label={t("music.loop_one", undefined, "单曲循环")} onClick={toggleAudioLoop}>
+                                    <Repeat1 className="size-3.5" aria-hidden="true" />
+                                </button>
+                            </Tooltip>
 
-                    <Tooltip title={t(isMuted ? "music.player_unmute" : "music.player_mute", undefined, isMuted ? "取消静音" : "静音")}>
-                        <button type="button" className="creation-music-util-btn" aria-pressed={isMuted} aria-label={t(isMuted ? "music.player_unmute" : "music.player_mute", undefined, isMuted ? "取消静音" : "静音")} onClick={toggleAudioMute}>
-                            {isMuted ? <VolumeX className="size-3.5" aria-hidden="true" /> : <Volume2 className="size-3.5" aria-hidden="true" />}
-                        </button>
-                    </Tooltip>
+                            <Tooltip title={t(isMuted ? "music.player_unmute" : "music.player_mute", undefined, isMuted ? "取消静音" : "静音")}>
+                                <button type="button" className="creation-music-util-btn" aria-pressed={isMuted} aria-label={t(isMuted ? "music.player_unmute" : "music.player_mute", undefined, isMuted ? "取消静音" : "静音")} onClick={toggleAudioMute}>
+                                    {isMuted ? <VolumeX className="size-3.5" aria-hidden="true" /> : <Volume2 className="size-3.5" aria-hidden="true" />}
+                                </button>
+                            </Tooltip>
+                        </>
+                    )}
                 </div>
             </div>
 
@@ -392,7 +401,22 @@ function CreationMusicTrackRow({
     );
 }
 
-export function CreationMusicCard({ messageId, taskIds, title, modelLabel, targetDurationSeconds, instrumental, tracks, onRefreshResult, refreshingResult, pageTitle, coverStorageKey, metadata = [], children }: CreationMusicCardProps) {
+export function CreationMusicCard({
+    messageId,
+    taskIds,
+    title,
+    modelLabel,
+    targetDurationSeconds,
+    instrumental,
+    tracks,
+    onRefreshResult,
+    refreshingResult,
+    pageTitle,
+    coverStorageKey,
+    metadata = [],
+    children,
+    hidePlaybackControls,
+}: CreationMusicCardProps) {
     const { t } = useI18n();
     const playingTaskId = useMusicStore((s) => (s.isPlaying ? s.playingTaskId : null));
     const trackIds = tracks.map(({ identity, key }, index) => (identity ? `${identity.taskId}:${identity.outputIndex}` : resolveInlineTrackId(messageId, taskIds?.[index] || taskIds?.[0], key, index)));
@@ -455,6 +479,7 @@ export function CreationMusicCard({ messageId, taskIds, title, modelLabel, targe
                         targetDurationSeconds={targetDurationSeconds}
                         onRefreshResult={onRefreshResult}
                         refreshingResult={refreshingResult}
+                        hidePlaybackControls={hidePlaybackControls}
                     />
                 ))}
             </div>

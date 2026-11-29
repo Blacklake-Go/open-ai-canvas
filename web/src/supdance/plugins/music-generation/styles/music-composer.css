@@ -49,7 +49,8 @@
     display: grid;
     flex: 1;
     min-height: 0;
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, max-content) auto;
+    align-content: start;
     gap: 0;
 }
 
@@ -58,7 +59,7 @@
     gap: var(--space-3);
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: var(--space-1) var(--space-1) var(--space-3);
+    padding: var(--space-1) var(--space-1) var(--space-2);
     margin-inline: calc(-1 * var(--space-1));
     scroll-padding-block: var(--space-2);
 }
@@ -69,17 +70,40 @@
     gap: var(--space-2);
 }
 
-.music-composer > .plugin-music-form .music-composer-panel {
-    padding: var(--space-3);
+.music-workbench-page .music-composer > .plugin-music-form :is(.music-composer-panel, .music-composer-setting, .music-composer-options, .music-lyrics-island) {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
     box-shadow: none;
 }
 
 .music-composer > .plugin-music-form .music-composer-tools {
-    gap: var(--space-2);
+    gap: var(--space-1);
+}
+
+.plugin-music-form .music-composer-tools .music-template-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-block-size: 44px;
+    block-size: auto;
+    max-inline-size: 100%;
+    padding-inline: var(--space-2);
+    font-size: var(--fs-ui);
+    line-height: var(--lh-body);
+    white-space: normal;
+    text-align: start;
+}
+
+.music-template-trigger > span,
+.music-create-button > span {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
 }
 
 .music-composer > .plugin-music-form textarea {
-    margin-block: var(--space-2);
+    margin-block: var(--space-1);
     padding: var(--space-2) var(--space-3);
     font-size: var(--fs-body);
     line-height: var(--lh-body);
@@ -88,12 +112,16 @@
 
 .music-composer > .plugin-music-form :is(.music-composer-panel label, .music-composer-setting label, .music-composer-options summary) {
     font-size: var(--fs-ui);
-    line-height: var(--lh-body);
+    line-height: var(--lh-heading);
+}
+
+.music-workbench-page .music-composer > .plugin-music-form :is(.music-composer-setting, .music-composer-options summary) {
+    min-block-size: 44px;
 }
 
 .music-composer > .plugin-music-form :is(.music-composer-heading span, .music-quote-line) {
     font-size: var(--fs-caption);
-    line-height: var(--lh-body);
+    line-height: var(--lh-heading);
 }
 
 .music-composer > .plugin-music-form .music-composer-heading span {
@@ -174,7 +202,7 @@
     gap: 6px;
 }
 
-.plugin-music-form .music-composer-tools .ant-btn,
+.plugin-music-form .music-composer-tools .ant-btn:not(.music-template-trigger),
 .music-pattern-card .ant-btn {
     font-size: var(--font-size-xs, 0.75rem);
     border-radius: var(--music-radius-sm, var(--radius));
@@ -248,7 +276,20 @@
 .music-composer > .plugin-music-form .music-create-footer {
     position: static;
     gap: var(--space-2);
-    padding-block: var(--space-3) 0;
+    background: transparent;
+    padding-block: var(--space-2) 0;
+}
+
+.music-create-cover-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    line-height: var(--lh-body);
+    overflow-wrap: anywhere;
+}
+
+.music-create-cover-label svg {
+    flex: none;
 }
 
 @media (max-height: 680px) {
@@ -301,6 +342,16 @@
     border: none;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
     transition: opacity var(--music-motion-fast, 150ms) ease;
+}
+
+.music-composer > .plugin-music-form .music-create-button {
+    height: auto;
+    padding-block: var(--space-2);
+    font-size: var(--fs-ui);
+    line-height: var(--lh-body);
+    letter-spacing: normal;
+    white-space: normal;
+    box-shadow: none;
 }
 
 .plugin-music-form .music-create-button:hover:not(:disabled) {
@@ -376,6 +427,104 @@
     color: var(--music-text-secondary, var(--muted-foreground));
 }
 
+.music-lyrics-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    min-inline-size: 0;
+}
+
+.music-lyrics-card-actions:empty {
+    display: none;
+}
+
+.music-lyrics-card-actions .music-lyrics-expand-editor.ant-btn {
+    block-size: auto;
+    min-block-size: 44px;
+    max-inline-size: 100%;
+    white-space: normal;
+    text-align: start;
+    font-size: var(--fs-caption);
+}
+
+.music-lyrics-workspace-scroll {
+    max-block-size: min(70dvh, 44rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+.music-lyrics-workspace-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: var(--space-4);
+}
+
+.plugin-music-form.music-lyrics-workspace-settings {
+    min-inline-size: 0;
+    gap: var(--space-4);
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+    border-inline-start: 1px solid var(--music-border-subtle);
+}
+
+.music-lyrics-workspace-settings :is(.music-composer-panel, .music-composer-options, .music-composer-setting) {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.music-lyrics-workspace-settings .music-composer-heading span {
+    flex-shrink: 0;
+}
+
+.music-lyrics-workspace-settings .music-lyrics-workspace-preferences {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.music-lyrics-workspace-settings .music-lyrics-workspace-preferences input {
+    min-inline-size: 0;
+    min-block-size: 44px;
+}
+
+.music-lyrics-workspace-settings .music-lyrics-workspace-preferences small {
+    color: var(--music-text-secondary);
+}
+
+@media (max-width: 720px) {
+    .music-lyrics-workspace-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .plugin-music-form.music-lyrics-workspace-settings {
+        padding: var(--space-4) var(--space-1) var(--space-1);
+        border-inline-start: 0;
+        border-block-start: 1px solid var(--music-border-subtle);
+    }
+}
+
+.plugin-music-generation .music-lyrics-workspace-scroll :is(.music-lyrics-island, .music-lyrics-card) {
+    background: transparent;
+    border: 0;
+    padding: var(--space-1);
+}
+
+.plugin-music-generation .music-lyrics-workspace-scroll .music-lyrics-card textarea {
+    min-block-size: clamp(11rem, 37dvh, 24rem);
+    padding: var(--space-3);
+    border: 1px solid var(--music-border-control);
+    border-radius: var(--music-radius-md);
+    background: var(--music-bg-canvas);
+}
+
+.plugin-music-generation .music-lyrics-workspace-scroll .music-lyrics-card textarea:focus-visible {
+    outline: 2px solid var(--music-ring);
+    outline-offset: 2px;
+}
+
 .plugin-music-generation .music-lyrics-magic {
     display: grid;
     place-items: center;
@@ -415,10 +564,6 @@
 .plugin-music-generation .music-lyrics-card textarea:focus-visible {
     outline: none;
     box-shadow: none;
-}
-
-.music-composer .music-lyrics-island {
-    background: var(--music-bg-surface-raised);
 }
 
 .music-composer .music-lyrics-island .music-lyrics-card {
@@ -472,6 +617,18 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
+}
+
+.music-composer .music-lyrics-tools .app-unified-select {
+    flex: 1 1 8rem;
+    max-inline-size: 100%;
+}
+
+.music-composer .music-lyrics-tools .ant-btn {
+    max-inline-size: 100%;
+    block-size: auto;
+    white-space: normal;
+    text-align: start;
 }
 
 .plugin-music-generation .music-lyrics-ai {
@@ -687,6 +844,33 @@
     gap: 6px;
 }
 
+.music-pattern-dialog .music-pattern-card footer .ant-btn {
+    max-inline-size: 100%;
+    block-size: auto;
+    white-space: normal;
+    text-align: start;
+}
+
+.music-pattern-playback {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-variant-numeric: tabular-nums;
+    min-block-size: var(--space-4);
+}
+
+.music-pattern-playback progress {
+    flex: 1;
+    min-inline-size: 0;
+    block-size: var(--space-1);
+    accent-color: var(--music-primary, var(--foreground));
+}
+
+.music-pattern-playback small {
+    line-height: var(--lh-heading);
+    white-space: nowrap;
+}
+
 .music-pattern-dialog .music-pattern-art {
     flex: 0 0 2.75rem;
     height: 2.75rem;
@@ -718,6 +902,78 @@
 }
 
 /* Prompt Builder Fields */
+.music-pattern-dialog .music-builder-presets {
+    min-inline-size: 0;
+    display: grid;
+    gap: var(--space-2);
+    padding: 0;
+    border: 0;
+}
+
+.music-builder-presets legend {
+    padding: 0;
+    margin-block-end: var(--space-2);
+    font-size: var(--fs-ui);
+    font-weight: 600;
+}
+
+.music-builder-presets > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.music-builder-presets button {
+    min-block-size: 44px;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--music-radius-full);
+    border: 1px solid var(--music-border-control);
+    color: var(--music-text-secondary);
+    font-size: var(--fs-ui);
+}
+
+.music-builder-presets button:hover {
+    background: var(--music-bg-hover);
+    color: var(--music-text-primary);
+}
+
+.music-builder-presets button[aria-pressed="true"] {
+    background: var(--music-primary);
+    color: var(--music-primary-fg);
+    border-color: var(--music-primary);
+}
+
+.music-builder-presets small {
+    color: var(--music-text-secondary);
+    font-size: var(--fs-caption);
+}
+
+.music-lyrics-card-actions .music-lyrics-guide-trigger.ant-btn {
+    min-block-size: 44px;
+    block-size: auto;
+    max-inline-size: 100%;
+    text-align: start;
+    white-space: normal;
+}
+
+.music-lyrics-guide-steps {
+    display: grid;
+    gap: var(--space-4);
+    padding-inline-start: var(--space-5);
+    list-style: decimal;
+}
+
+.music-lyrics-guide-steps h3 {
+    font-weight: 600;
+    margin-block-end: var(--space-1);
+}
+
+.music-lyrics-guide-steps p {
+    color: var(--music-text-secondary);
+}
+
 .music-pattern-dialog .music-builder-fields {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
@@ -731,9 +987,10 @@
     color: var(--music-text-primary, var(--foreground));
 }
 
-.music-pattern-dialog .music-builder-fields input {
+.music-pattern-dialog .music-builder-fields textarea {
     width: 100%;
-    min-height: 40px;
+    min-height: 44px;
+    resize: vertical;
     padding: 8px 12px;
     border: 1px solid var(--music-border-control, var(--border));
     color: var(--music-text-primary, var(--foreground));
@@ -742,7 +999,8 @@
     transition: border-color var(--music-motion-fast, 150ms) ease;
 }
 
-.music-pattern-dialog .music-builder-fields input:focus-visible {
+.music-pattern-dialog .music-builder-fields textarea:focus-visible,
+.music-builder-presets button:focus-visible {
     outline: 2px solid var(--music-ring, var(--ring));
     outline-offset: 2px;
     border-color: var(--music-primary, var(--primary));
@@ -793,11 +1051,20 @@
         flex-basis: 100%;
     }
     .music-pattern-dialog .music-pattern-filters .app-unified-select {
-        flex: 1;
+        flex: 1 1 7.5rem;
         min-width: 0;
+    }
+    .music-pattern-dialog .music-pattern-filters .app-unified-select + .app-unified-select {
+        flex: 1.25 1 9rem;
     }
     .music-pattern-dialog .music-pattern-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 440px) {
+    .music-pattern-dialog .music-pattern-filters > .app-unified-select {
+        flex-basis: 100%;
     }
 }
 

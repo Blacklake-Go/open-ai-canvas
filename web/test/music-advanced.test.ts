@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { advancedSubmission, musicToolInputError, trackSource, resourceSource, type MusicSource } from "@/supdance/plugins/music-generation/services/music-tools";
+import { advancedSubmission, musicToolInputError, musicToolSourceError, trackSource, resourceSource, type MusicSource } from "@/supdance/plugins/music-generation/services/music-tools";
 import type { MusicTask, MusicOutput } from "@/supdance/plugins/music-generation/services/music-api";
 import type { RemoteResource } from "@/services/api/resources";
 
@@ -15,6 +15,9 @@ test("tool constraints match individual operations and reference metadata", () =
     expect(musicToolInputError("region", audio, "", "new verse", 2000, 4999)).toBe("music.adv_region_range");
     expect(musicToolInputError("region", audio, "", "new verse", 2000, 5000)).toBe("");
     expect(musicToolInputError("region", audio, "", "new verse", NaN, 5000)).toBe("music.adv_region_range");
+    expect(musicToolSourceError("region", { ...audio, durationMs: 2999 })).toBe("music.adv_source_duration");
+    expect(musicToolSourceError("region", { ...audio, durationMs: 3000 })).toBe("");
+    expect(musicToolSourceError("stems", { ...audio, size: 0 })).toBe("music.adv_source_format");
     expect(musicToolInputError("stems", { ...audio, durationMs: undefined }, "", "", 0, 0)).toBe("");
     expect(musicToolInputError("stems", { ...audio, size: 10000001 }, "", "", 0, 0)).toBe("music.adv_source_format");
     expect(musicToolInputError("stems", { ...audio, mimeType: "image/png" }, "", "", 0, 0)).toBe("music.adv_source_format");

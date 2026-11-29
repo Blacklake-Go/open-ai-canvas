@@ -39,3 +39,17 @@ test("searches style and lyrics; date order changes without reordering task outp
     expect(ids("all", "", true)).toEqual(["old", "new"]);
     expect(first.outputs?.[1].id).toBe("old:1");
 });
+
+test("shows only matching tracks from a mixed output when filtering by instrumental or favorites", () => {
+    const task = music("mixed", "2026-11-03", {
+        outputs: [
+            { id: "song", outputIndex: 0 },
+            { id: "stem", outputIndex: 1, stemName: " Accompaniment " },
+        ],
+    });
+    const favorites = new Set(["song"]);
+    const outputIds = (filter: string) => [...groupMusicHistory([task], "", filter, false, favorites, "en-US").values()].flat().flatMap((work) => work.outputs?.map((output) => output.id));
+    expect(outputIds("instrumental")).toEqual(["stem"]);
+    expect(outputIds("favorites")).toEqual(["song"]);
+    expect(outputIds("all")).toEqual(["song", "stem"]);
+});

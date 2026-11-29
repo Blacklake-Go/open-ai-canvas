@@ -13,7 +13,6 @@ import { MusicTrackActions } from "./music-track-actions";
 type Props = {
     task: MusicTask;
     favorites: ReadonlySet<string>;
-    onlyFavorites: boolean;
     selectedOutputId?: string;
     onSelect: (output: MusicOutput) => void;
     onFavorite: (output: MusicOutput) => void;
@@ -23,7 +22,7 @@ type Props = {
     onAsset: (output: MusicOutput) => Promise<void>;
 };
 
-export function TrackList({ task, favorites, onlyFavorites, selectedOutputId, onSelect, onFavorite, onDetails, onTrim, onAsset, onAdvanced }: Props) {
+export function TrackList({ task, favorites, selectedOutputId, onSelect, onFavorite, onDetails, onTrim, onAsset, onAdvanced }: Props) {
     const { t } = useI18n();
     const currentlyPlaying = useMusicStore((s) => (s.isPlaying ? s.playingTaskId : null));
     const toggle = useMusicStore((s) => s.togglePlayback);
@@ -48,51 +47,49 @@ export function TrackList({ task, favorites, onlyFavorites, selectedOutputId, on
     };
     return (
         <div className="music-record-group">
-            {task.outputs
-                .filter((output) => !onlyFavorites || favorites.has(output.id))
-                .map((output) => {
-                    const variant = musicOutputLabel(output, t);
-                    const active = currentlyPlaying === output.id;
-                    return (
-                        <article key={output.id} aria-label={title + " · " + variant} data-output-id={output.id} className={"music-record" + (selectedOutputId === output.id ? " is-selected" : "")}>
-                            <button
-                                className="music-cover"
-                                type="button"
-                                aria-label={t(active ? "music.player_pause" : "music.player_play") + " · " + variant}
-                                data-has-art={coverKey ? true : undefined}
-                                data-playing={active ? true : undefined}
-                                disabled={!output.audioUrl}
-                                onClick={() => {
-                                    if (output.audioUrl) {
-                                        onSelect(output);
-                                        toggle(output.id, output.audioUrl);
-                                    }
-                                }}
-                            >
-                                {coverKey ? (
-                                    <CachedResourceImage storageKey={coverKey} variant="thumbnail" alt="" className="absolute inset-0 size-full object-cover" fallback={<Disc3 size={20} className="music-disc" aria-hidden />} />
-                                ) : (
-                                    <Disc3 size={20} className="music-disc" aria-hidden />
-                                )}
-                                <span className="music-cover-control">{active ? <Pause size={16} /> : <Play size={16} />}</span>
-                            </button>
-                            <button type="button" className="music-record-title" aria-current={selectedOutputId === output.id ? "true" : undefined} onClick={() => onSelect(output)}>
-                                <strong>{title}</strong>
-                                <span>{[variant, output.durationMs ? musicTime(output.durationMs / 1000) : "", model].filter(Boolean).join(" · ")}</span>
-                            </button>
-                            <MusicTrackActions
-                                task={task}
-                                output={output}
-                                favorite={favorites.has(output.id)}
-                                onFavorite={() => onFavorite(output)}
-                                onDetails={() => onDetails(output)}
-                                onTrim={() => onTrim(output)}
-                                onAsset={() => onAsset(output)}
-                                onAdvanced={onAdvanced && (() => onAdvanced(output))}
-                            />
-                        </article>
-                    );
-                })}
+            {task.outputs.map((output) => {
+                const variant = musicOutputLabel(output, t);
+                const active = currentlyPlaying === output.id;
+                return (
+                    <article key={output.id} aria-label={title + " · " + variant} data-output-id={output.id} className={"music-record" + (selectedOutputId === output.id ? " is-selected" : "")}>
+                        <button
+                            className="music-cover"
+                            type="button"
+                            aria-label={t(active ? "music.player_pause" : "music.player_play") + " · " + variant}
+                            data-has-art={coverKey ? true : undefined}
+                            data-playing={active ? true : undefined}
+                            disabled={!output.audioUrl}
+                            onClick={() => {
+                                if (output.audioUrl) {
+                                    onSelect(output);
+                                    toggle(output.id, output.audioUrl);
+                                }
+                            }}
+                        >
+                            {coverKey ? (
+                                <CachedResourceImage storageKey={coverKey} variant="thumbnail" alt="" className="absolute inset-0 size-full object-cover" fallback={<Disc3 size={20} className="music-disc" aria-hidden />} />
+                            ) : (
+                                <Disc3 size={20} className="music-disc" aria-hidden />
+                            )}
+                            <span className="music-cover-control">{active ? <Pause size={16} /> : <Play size={16} />}</span>
+                        </button>
+                        <button type="button" className="music-record-title" aria-current={selectedOutputId === output.id ? "true" : undefined} onClick={() => onSelect(output)}>
+                            <strong>{title}</strong>
+                            <span>{[variant, output.durationMs ? musicTime(output.durationMs / 1000) : "", model].filter(Boolean).join(" · ")}</span>
+                        </button>
+                        <MusicTrackActions
+                            task={task}
+                            output={output}
+                            favorite={favorites.has(output.id)}
+                            onFavorite={() => onFavorite(output)}
+                            onDetails={() => onDetails(output)}
+                            onTrim={() => onTrim(output)}
+                            onAsset={() => onAsset(output)}
+                            onAdvanced={onAdvanced && (() => onAdvanced(output))}
+                        />
+                    </article>
+                );
+            })}
             {task.canRecoverMedia && (
                 <button type="button" disabled={busy} className="music-asset-link" onClick={() => void recover()}>
                     {t("music.retry_archive")}

@@ -61,12 +61,20 @@ for (const dark of [false, true]) {
                 expect(Boolean(dialog?.closest(".music-admin"))).toBe(admin);
                 expect(Boolean(dialog?.closest(".admin-modal-root"))).toBe(admin);
 
-                const input = dialog?.querySelector("input");
-                expect(input).not.toBeNull();
+                const fields = dialog?.querySelector(".music-builder-fields");
+                const presets = dialog?.querySelectorAll<HTMLButtonElement>(".music-builder-presets button");
+                expect(presets).toHaveLength(5);
+                const field = fields?.querySelector("textarea");
+                expect(field).not.toBeNull();
+                await act(async () => presets?.[1]?.click());
+                expect(presets?.[1]?.getAttribute("aria-pressed")).toBe("true");
+                expect(field?.value.trim().length).toBeGreaterThan(0);
+                await act(async () => presets?.[0]?.click());
+                expect(field?.value).toBe("");
                 await act(async () => {
-                    const setter = Object.getOwnPropertyDescriptor(dom.HTMLInputElement.prototype, "value")?.set;
-                    setter?.call(input, "Original 用户内容 🌙");
-                    input?.dispatchEvent(new dom.Event("input", { bubbles: true }));
+                    const setter = Object.getOwnPropertyDescriptor(dom.HTMLTextAreaElement.prototype, "value")?.set;
+                    setter?.call(field, "Original 用户内容 🌙");
+                    field?.dispatchEvent(new dom.Event("input", { bubbles: true }));
                 });
                 const apply = dialog?.querySelector<HTMLButtonElement>(".music-builder-output + button");
                 expect(apply).not.toBeNull();

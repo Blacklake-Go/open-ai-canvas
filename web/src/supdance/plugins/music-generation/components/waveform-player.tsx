@@ -1,5 +1,6 @@
-import { Play, Pause, Volume2, VolumeX, SkipBack, SkipForward, Repeat1, Maximize2, Minimize2, ArrowRight, Disc3, Heart, ListMusic } from "lucide-react";
+import { Play, Pause, Volume2, VolumeX, SkipBack, SkipForward, Repeat1, Maximize2, Minimize2, ArrowRight, Disc3, Heart, ListMusic, LoaderCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Dropdown } from "antd";
 import { CachedResourceImage } from "@/components/cached-resource-image";
 import { useI18n } from "@/supdance/plugins/i18n";
 import { useMusicStore } from "../stores/use-music-store";
@@ -17,6 +18,39 @@ export type MusicPlayerQueue = {
     next?: () => void;
 };
 
+const playbackRates = [0.75, 1, 1.25, 1.5, 2];
+
+function MusicPlaybackRate({ trackId, audio }: { trackId: string; audio: HTMLAudioElement | null }) {
+    const { t, locale } = useI18n();
+    const [selection, setSelection] = useState({ trackId, rate: 1 });
+    if (selection.trackId !== trackId) setSelection({ trackId, rate: 1 });
+    const { rate } = selection;
+    useEffect(() => {
+        if (!audio) return;
+        audio.playbackRate = rate;
+        return () => {
+            audio.playbackRate = 1;
+        };
+    }, [audio, rate]);
+    const format = new Intl.NumberFormat(locale);
+    const label = t("music.track_rate");
+    return (
+        <Dropdown
+            trigger={["click"]}
+            placement="topRight"
+            menu={{
+                selectable: true,
+                selectedKeys: [String(rate)],
+                items: playbackRates.map((speed) => ({ key: String(speed), label: `${format.format(speed)}×`, onClick: () => setSelection({ trackId, rate: speed }) })),
+            }}
+        >
+            <button type="button" className="music-playback-rate" title={label} aria-label={`${label} ${format.format(rate)}×`} aria-haspopup="menu">
+                {format.format(rate)}×
+            </button>
+        </Dropdown>
+    );
+}
+
 export function WaveformPlayer({
     taskId,
     audioUrl,
@@ -28,6 +62,7 @@ export function WaveformPlayer({
     coverKey,
     docked = true,
     onToggleLyrics,
+    showPlaybackRate = false,
 }: {
     taskId: string;
     audioUrl?: string;
@@ -39,6 +74,7 @@ export function WaveformPlayer({
     coverKey?: string;
     docked?: boolean;
     onToggleLyrics?: () => void;
+    showPlaybackRate?: boolean;
 }) {
     const { t } = useI18n();
     const lyricsLabel = docked ? t("music.track_expand_lyrics", undefined, "Expand lyrics") : t("common.close");
@@ -114,8 +150,8 @@ export function WaveformPlayer({
                     <button type="button" disabled={!previous} onClick={previous} aria-label={t("music.previous_track", undefined, "Previous track")}>
                         <SkipBack size={18} />
                     </button>
-                    <button type="button" className="music-main-play" disabled={!audioUrl} onClick={() => audioUrl && toggle(taskId, audioUrl)} aria-label={t(playing ? "music.player_pause" : "music.player_play")}>
-                        {playing ? <Pause size={20} /> : <Play size={20} />}
+                    <button type="button" className="music-main-play" disabled={!audioUrl} onClick={() => audioUrl && toggle(taskId, audioUrl)} aria-label={t(playing ? "music.player_pause" : "music.player_play")} aria-busy={buffering || undefined}>
+                        {buffering ? <LoaderCircle size={20} className="animate-spin motion-reduce:animate-none" aria-hidden /> : playing ? <Pause size={20} /> : <Play size={20} />}
                     </button>
                     <button type="button" disabled={!next} onClick={next} aria-label={t("music.next_track", undefined, "Next track")}>
                         <SkipForward size={18} />
@@ -125,6 +161,7 @@ export function WaveformPlayer({
                     </button>
                 </div>
                 <div className="music-player-controls music-player-utility">
+                    {showPlaybackRate && <MusicPlaybackRate trackId={taskId} audio={audio} />}
                     <button type="button" className="music-volume-inline" onClick={mute} aria-label={t(muted ? "music.player_unmute" : "music.player_mute")}>
                         {volumeIcon}
                     </button>
@@ -163,7 +200,9 @@ export function WaveformPlayer({
                 </div>
             </div>
             <MusicSeekControl trackId={taskId} audioUrl={audioUrl} current={current} duration={duration} label={t("music.player_progress")} />
-            {buffering && <p role="status">{t("music.buffering", undefined, "Buffering audio…")}</p>}
+            <span role="status" className="sr-only">
+                {buffering ? t("music.buffering", undefined, "Buffering audio…") : ""}
+            </span>
             {downloadError && <p role="alert">{downloadError}</p>}
             {error && (
                 <div role="alert">

@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ListMusic, Trash2, WandSparkles } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { BookOpen, ChevronDown, ListMusic, Maximize2, Trash2, WandSparkles } from "lucide-react";
 import { Button } from "antd";
 import { Select } from "@/components/ui/base/select";
+import { AppModal } from "@/components/ui/product/app-modal";
 import { useI18n } from "@/supdance/plugins/i18n";
 import { insertLyricSection, lyricSections, songOutline } from "./composer-patterns";
-import { insertLyricSkeleton, lyricAIActions, lyricTopics, songSkeletons, validateLyricStructure, buildTopicStarter, type LyricAIActionId, type LyricTopicId } from "./lyrics-tools";
+import { applyLyricAIResult, insertLyricSkeleton, lyricAIActions, lyricTopics, songSkeletons, validateLyricStructure, buildTopicStarter, type LyricAIActionId } from "./lyrics-tools";
+import { EmptyLyricsResultError } from "../services/lyrics-ai";
 import "../styles/music-composer.css";
 
 /** AI 动作请求：由工作台 / 创作岛注入 service，组件本身不碰网络。 */
@@ -14,6 +16,7 @@ export type LyricAIRequest = {
     lyrics: string;
     selection: string;
     language?: string;
+    fallbackLanguage?: string;
     signal?: AbortSignal;
 };
 
@@ -32,6 +35,7 @@ export type LyricsIslandProps = {
     onAIAction?: (request: LyricAIRequest) => Promise<string>;
     /** 图 2 Continue 的语义回调：不传时按钮不渲染（工作台由底部 Create 负责提交）。 */
     onContinue?: () => void;
+    headerAction?: ReactNode;
     className?: string;
 };
 
@@ -40,9 +44,13 @@ export type LyricsIslandProps = {
  * 整曲骨架 + AI 动作条 + 结构校验 + 橙粉渐变 Continue。
  * 工作台 lyrics 模式与 /create 创作岛弹窗共用同一个实现，避免两套歌词交互。
  */
-export function LyricsIsland({ value, onChange, maxChars, disabled, showHeading = true, instrumental, language, onAIAction, onContinue, className = "" }: LyricsIslandProps) {
-    const { t } = useI18n();
+const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
+const guideSteps = ["start", "lyrics", "style"] as const;
+
+export function LyricsIsland({ value, onChange, maxChars, disabled, showHeading = true, instrumental, language, onAIAction, onContinue, headerAction, className = "" }: LyricsIslandProps) {
+    const { t, locale } = useI18n();
     const textarea = useRef<HTMLTextAreaElement>(null);
+    const textareaId = useId();
     const [confirmingClear, setConfirmingClear] = useState(false);
     const [limitHit, setLimitHit] = useState(false);
     const [aiRunning, setAiRunning] = useState<LyricAIActionId | null>(null);
@@ -50,7 +58,11 @@ export function LyricsIsland({ value, onChange, maxChars, disabled, showHeading 
     const [aiTopic, setAiTopic] = useState("");
     const [pendingAI, setPendingAI] = useState<string | null>(null);
     const abortRef = useRef<AbortController | null>(null);
+    const [guideOpen, setGuideOpen] = useState(false);
+    const [guideLimit, setGuideLimit] = useState(false);
+    const guideCaret = useRef<number>(null);
     const structure = validateLyricStructure(value, maxChars);
+    const lyricExample = buildTopicStarter(t("music.lyric_starter_love"));
 
     useEffect(() => {
         if (!confirmingClear) return;
@@ -59,6 +71,9 @@ export function LyricsIsland({ value, onChange, maxChars, disabled, showHeading 
     }, [confirmingClear]);
 
     useEffect(() => () => abortRef.current?.abort(), []);
+    useEffect(() => {
+        if (disabled || instrumental) abortRef.current?.abort();
+    }, [disabled, instrumental]);
 
     function applyInsert(next: { lyrics: string; caret: number } | null) {
         setLimitHit(!next);
@@ -75,48 +90,48 @@ export function LyricsIsland({ value, onChange, maxChars, disabled, showHeading 
 
     function insert(text: string) {
         const field = textarea.current;
-        if (!field || disabled) return;
-        applyInsert(insertLyricSection(value, field.selectionStart, field.selectionEnd, text, maxChars));
+        if (!field || disabled) return false;
+        abortRef.current?.abort();
+        const next = insertLyricSection(value, field.selectionStart, field.selectionEnd, text, maxChars);
+        applyInsert(next);
+        return Boolean(next);
     }
 
     function insertOutline(outline: string) {
         const field = textarea.current;
         if (!field || disabled) return;
+        abortRef.current?.abort();
         applyInsert(insertLyricSkeleton(value, field.selectionStart, field.selectionEnd, outline, maxChars));
     }
 
     async function runAI(action: LyricAIActionId, topic = "") {
-        if (!onAIAction || disabled || aiRunning) return;
+        if (!onAIAction || disabled || instrumental || abortRef.current) return;
         const field = textarea.current;
-        const selection = field ? value.slice(field.selectionStart, field.selectionEnd) : "";
+        if (!field) return;
+        const { selectionStart, selectionEnd } = field;
         const meta = lyricAIActions.find((item) => item.id === action);
+        const selection = meta?.needsSelection ? value.slice(selectionStart, selectionEnd) : "";
         if (meta?.needsSelection && !selection.trim()) {
             setAiError(t("music.lyric_ai_need_selection"));
             return;
         }
         setAiError("");
         setPendingAI(null);
+        setLimitHit(false);
         setAiRunning(action);
         const controller = new AbortController();
         abortRef.current = controller;
         try {
-            const text = (await onAIAction({ action, topic, lyrics: value, selection, language, signal: controller.signal })).trim();
-            if (!text) throw new Error(t("music.lyric_ai_failed"));
-            // 选中行的动作替换选中范围；生成/无选中则作为独立段落插到光标处。
-            if (selection.trim() && meta?.needsSelection && field) {
-                const updated = value.slice(0, field.selectionStart) + text + value.slice(field.selectionEnd);
-                if (Array.from(updated).length > maxChars) setLimitHit(true);
-                else {
-                    onChange(updated);
-                    setPendingAI(t("music.lyric_ai_replaced"));
-                }
-            } else {
-                insert(text);
-                setPendingAI(t("music.lyric_ai_inserted"));
-            }
+            const fallbackLanguage = locale === "zh-TW" ? "Traditional Chinese" : locale === "zh-CN" ? "Simplified Chinese" : languageNames.of(locale);
+            const text = (await onAIAction({ action, topic, lyrics: value, selection, language, fallbackLanguage, signal: controller.signal })).trim();
+            if (controller.signal.aborted) return;
+            if (!text) throw new EmptyLyricsResultError();
+            const next = applyLyricAIResult(action, value, selectionStart, selectionEnd, text, maxChars);
+            applyInsert(next);
+            if (next) setPendingAI(t(meta?.needsSelection ? "music.lyric_ai_replaced" : "music.lyric_ai_inserted"));
         } catch (cause) {
             if (controller.signal.aborted) return;
-            setAiError(cause instanceof Error ? cause.message : t("music.lyric_ai_failed"));
+            setAiError(t(cause instanceof EmptyLyricsResultError ? "music.lyric_ai_empty" : "music.lyric_ai_failed"));
         } finally {
             if (abortRef.current === controller) abortRef.current = null;
             setAiRunning(null);
@@ -135,24 +150,42 @@ export function LyricsIsland({ value, onChange, maxChars, disabled, showHeading 
             )}
             <div className="music-lyrics-card">
                 <div className="music-lyrics-card-head">
-                    <span className="music-lyrics-card-label">
+                    <label htmlFor={textareaId} className="music-lyrics-card-label">
                         <ChevronDown size={14} aria-hidden />
                         {t("music.lyric_island_label")}
-                    </span>
-                    {onAIAction && (
-                        <button type="button" className="music-lyrics-magic" aria-label={t("music.lyric_ai")} title={t("music.lyric_ai")} disabled={disabled || !!aiRunning} onClick={() => void runAI("generate", aiTopic || lyricTopics[0].seed)}>
-                            <WandSparkles size={16} />
-                        </button>
-                    )}
+                    </label>
+                    <div className="music-lyrics-card-actions">
+                        {onAIAction && !instrumental && (
+                            <button type="button" className="music-lyrics-magic" aria-label={t("music.lyric_ai")} title={t("music.lyric_ai")} disabled={disabled || !!aiRunning} onClick={() => void runAI("generate", aiTopic || t(lyricTopics[0].labelKey))}>
+                                <WandSparkles size={16} />
+                            </button>
+                        )}
+                        <Button
+                            htmlType="button"
+                            type="text"
+                            className="music-lyrics-guide-trigger"
+                            icon={<BookOpen size={15} aria-hidden />}
+                            aria-haspopup="dialog"
+                            disabled={disabled}
+                            onClick={() => {
+                                setGuideLimit(false);
+                                setGuideOpen(true);
+                            }}
+                        >
+                            {t("music.lyric_guide")}
+                        </Button>
+                        {headerAction}
+                    </div>
                 </div>
                 <textarea
-                    id="music-lyrics"
+                    id={textareaId}
                     ref={textarea}
                     rows={6}
                     value={value}
                     disabled={disabled}
                     aria-invalid={structure.charCount > maxChars}
                     onChange={(e) => {
+                        abortRef.current?.abort();
                         onChange(e.target.value);
                         setConfirmingClear(false);
                         setLimitHit(false);
@@ -166,14 +199,14 @@ export function LyricsIsland({ value, onChange, maxChars, disabled, showHeading 
                         <button
                             key={topic.id}
                             type="button"
-                            disabled={disabled || !!aiRunning}
+                            disabled={disabled || !!aiRunning || instrumental}
                             title={onAIAction ? undefined : t("music.lyric_island_hint")}
                             onClick={() => {
                                 // 无 AI 时话题退化为本地起手稿（越过空白页）；有 AI 时直接生成。
-                                if (onAIAction) void runAI("generate", topic.seed);
+                                if (onAIAction) void runAI("generate", t(topic.labelKey));
                                 else {
-                                    insert(buildTopicStarter(topic.id));
-                                    setPendingAI(t("music.lyric_ai_inserted"));
+                                    setPendingAI(null);
+                                    if (insert(buildTopicStarter(t("music.lyric_starter_" + topic.id)))) setPendingAI(t("music.lyric_ai_inserted"));
                                 }
                             }}
                         >
@@ -190,10 +223,10 @@ export function LyricsIsland({ value, onChange, maxChars, disabled, showHeading 
                     value={null}
                     disabled={disabled}
                     onChange={(key) => insert("[" + key + "]\n")}
-                    options={lyricSections.map((key) => ({ value: key, label: "[" + key + "]" }))}
+                    options={lyricSections.map((key) => ({ value: key, label: t("music.lyric_section_" + key.toLowerCase().replaceAll(/[ -]/g, "_")) }))}
                 />
                 <Select
-                    ariaLabel={t("music.lyric_outline")}
+                    ariaLabel={t("music.lyric_skeletons")}
                     placeholder={t("music.lyric_skeletons")}
                     value={null}
                     disabled={disabled}
@@ -213,6 +246,7 @@ export function LyricsIsland({ value, onChange, maxChars, disabled, showHeading 
                     icon={<Trash2 size={15} />}
                     onClick={() => {
                         if (confirmingClear) {
+                            abortRef.current?.abort();
                             onChange("");
                             setConfirmingClear(false);
                         } else setConfirmingClear(true);
@@ -222,7 +256,7 @@ export function LyricsIsland({ value, onChange, maxChars, disabled, showHeading 
                 </Button>
             </div>
 
-            {onAIAction && (
+            {onAIAction && !instrumental && (
                 <div className="music-lyrics-ai">
                     <div className="music-lyrics-ai-row">
                         <input
@@ -245,9 +279,9 @@ export function LyricsIsland({ value, onChange, maxChars, disabled, showHeading 
                     </div>
                     <div className="music-lyrics-ai-actions" role="group" aria-label={t("music.lyric_ai")}>
                         {lyricAIActions
-                            .filter((action) => action.needsSelection)
+                            .filter((action) => action.id !== "generate")
                             .map((action) => (
-                                <Button key={action.id} htmlType="button" loading={aiRunning === action.id} disabled={disabled || !!aiRunning} onClick={() => void runAI(action.id)}>
+                                <Button key={action.id} htmlType="button" loading={aiRunning === action.id} disabled={disabled || !!aiRunning || (action.id === "continue" && !value.trim())} onClick={() => void runAI(action.id)}>
                                     {t(action.labelKey)}
                                 </Button>
                             ))}
@@ -288,27 +322,123 @@ export function LyricsIsland({ value, onChange, maxChars, disabled, showHeading 
                     {t("music.lyric_island_continue")}
                 </button>
             )}
+            <AppModal
+                rootClassName="plugin-music-generation"
+                open={guideOpen}
+                centered
+                width={640}
+                title={t("music.lyric_guide")}
+                onCancel={() => setGuideOpen(false)}
+                afterOpenChange={(open) => {
+                    if (open || guideCaret.current === null) return;
+                    const caret = guideCaret.current;
+                    guideCaret.current = null;
+                    textarea.current?.focus({ preventScroll: true });
+                    textarea.current?.setSelectionRange(caret, caret);
+                }}
+                footer={
+                    <Button
+                        htmlType="button"
+                        type="primary"
+                        disabled={disabled || !!aiRunning || instrumental}
+                        onClick={() => {
+                            const next = insertLyricSection(value, value.length, value.length, lyricExample, maxChars);
+                            setGuideLimit(!next);
+                            if (!next) return;
+                            onChange(next.lyrics);
+                            guideCaret.current = next.caret;
+                            setPendingAI(t("music.lyric_ai_inserted"));
+                            setGuideOpen(false);
+                        }}
+                    >
+                        {t("music.lyric_guide_insert")}
+                    </Button>
+                }
+            >
+                <section className="music-pattern-dialog" data-i18n-ignore="true">
+                    <ol className="music-lyrics-guide-steps">
+                        {guideSteps.map((step) => (
+                            <li key={step}>
+                                <h3>{t("music.lyric_guide_" + step)}</h3>
+                                <p>{t("music.lyric_guide_" + step + "_body")}</p>
+                            </li>
+                        ))}
+                    </ol>
+                    <div className="music-builder-output">
+                        <p>{lyricExample}</p>
+                    </div>
+                    {guideLimit && (
+                        <p role="alert" className="text-xs text-destructive">
+                            {t("music.limit_hint")}
+                        </p>
+                    )}
+                </section>
+            </AppModal>
         </section>
     );
 }
 
-/** 兼容旧调用面：music-form.tsx 仍 import { LyricsEditor }。 */
-export function LyricsEditor({
-    value,
-    onChange,
-    maxChars,
-    disabled,
-    instrumental,
-    language,
-    onAIAction,
-}: {
-    value: string;
-    onChange: (lyrics: string) => void;
-    maxChars: number;
-    disabled?: boolean;
-    instrumental?: boolean;
-    language?: string;
-    onAIAction?: (request: LyricAIRequest) => Promise<string>;
-}) {
-    return <LyricsIsland value={value} onChange={onChange} maxChars={maxChars} disabled={disabled} instrumental={instrumental} language={language} onAIAction={onAIAction} />;
+type LyricsEditorProps = Pick<LyricsIslandProps, "value" | "onChange" | "maxChars" | "disabled" | "instrumental" | "language" | "onAIAction"> & {
+    settings?: ReactNode;
+    toolDialog?: ReactNode;
+    onClose?: () => void;
+};
+
+export function LyricsEditor({ settings, toolDialog, onClose, ...props }: LyricsEditorProps) {
+    const { t } = useI18n();
+    const [expanded, setExpanded] = useState(false);
+    const opener = useRef<HTMLElement | null>(null);
+    const editor = useRef<HTMLDivElement>(null);
+    const close = () => {
+        onClose?.();
+        setExpanded(false);
+    };
+    return (
+        <>
+            <LyricsIsland
+                {...props}
+                disabled={props.disabled || expanded}
+                headerAction={
+                    <Button
+                        htmlType="button"
+                        type="text"
+                        className="music-lyrics-expand-editor"
+                        icon={<Maximize2 size={15} />}
+                        aria-haspopup="dialog"
+                        disabled={props.disabled}
+                        onClick={(event) => {
+                            opener.current = event.currentTarget;
+                            setExpanded(true);
+                        }}
+                    >
+                        {t("music.lyric_workspace_open")}
+                    </Button>
+                }
+            />
+            <AppModal
+                rootClassName="plugin-music-generation music-lyrics-workspace-modal"
+                open={expanded}
+                title={t("music.lyric_workspace_title")}
+                centered
+                width={960}
+                mask={{ closable: false }}
+                onCancel={close}
+                afterOpenChange={(open) => {
+                    if (open) editor.current?.querySelector("textarea")?.focus({ preventScroll: true });
+                    else opener.current?.focus({ preventScroll: true });
+                }}
+                footer={
+                    <Button htmlType="button" type="primary" onClick={close}>
+                        {t("music.lyric_workspace_done")}
+                    </Button>
+                }
+            >
+                <div ref={editor} className={`music-lyrics-workspace-scroll${settings ? " music-lyrics-workspace-columns" : ""}`} data-i18n-ignore="true">
+                    <LyricsIsland {...props} disabled={props.disabled || !expanded} showHeading={false} />
+                    {settings}
+                </div>
+                {expanded && toolDialog}
+            </AppModal>
+        </>
+    );
 }

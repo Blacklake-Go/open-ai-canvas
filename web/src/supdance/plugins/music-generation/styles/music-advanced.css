@@ -90,6 +90,39 @@
     white-space: normal;
 }
 
+.music-tool-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.music-advanced .music-tool-pills .ant-btn {
+    min-block-size: var(--space-8);
+    max-inline-size: 100%;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--surface-secondary, var(--muted));
+    font-size: var(--fs-caption);
+    line-height: var(--lh-heading);
+}
+
+.music-advanced .music-tool-pills .ant-btn:not(:disabled):hover {
+    background: var(--surface-hover, var(--accent));
+}
+
+.music-advanced .music-tool-pills .ant-btn[aria-pressed="true"] {
+    background: var(--control-selected-bg);
+    color: var(--control-selected-fg);
+    font-weight: 600;
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+    .music-advanced .music-tool-pills .ant-btn {
+        min-block-size: 44px;
+    }
+}
+
 .music-tool-range {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

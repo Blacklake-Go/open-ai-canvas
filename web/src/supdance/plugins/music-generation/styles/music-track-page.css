@@ -13,7 +13,10 @@
     display: none;
 }
 
-.music-track-dock > .music-player {
+.plugin-music-track-page .music-track-dock > .music-player {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
     padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
 }
 
@@ -33,9 +36,12 @@
     grid-column: 1 / -1;
 }
 
-.plugin-music-track-shell .creation-music-card {
+.plugin-music-track-shell > .creation-music-card {
     width: 100%;
     align-self: start;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
 }
 
 .plugin-music-track-shell .creation-music-card-title,
@@ -52,14 +58,19 @@
     line-height: var(--lh-body);
 }
 
-.plugin-music-track-shell :is(.creation-music-play-btn, .creation-music-util-btn) {
-    flex-basis: 44px;
-    width: 44px;
+:is(.plugin-music-track-shell, .music-stage) .creation-music-waveform {
     height: 44px;
+    border: 0;
+    background: transparent;
 }
 
-.plugin-music-track-shell .creation-music-waveform {
-    height: 44px;
+:is(.plugin-music-track-shell, .music-stage) .creation-music-track-controls {
+    flex-wrap: nowrap;
+}
+
+:is(.plugin-music-track-shell, .music-stage) .creation-music-track-right {
+    width: auto;
+    flex-shrink: 0;
 }
 
 .plugin-music-track-toolbar {
@@ -76,6 +87,10 @@
     font-size: var(--fs-ui);
     line-height: var(--lh-body);
     white-space: normal;
+}
+
+.plugin-music-track-actions {
+    gap: var(--space-1) var(--space-2);
 }
 
 .music-cover-dialog {
@@ -121,24 +136,5 @@
 @media (max-width: 767px) {
     .plugin-music-track-shell {
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    .plugin-music-track-shell .creation-music-track-controls {
-        flex-wrap: nowrap;
-    }
-
-    .plugin-music-track-shell .creation-music-track-right {
-        width: auto;
-    }
-}
-
-@media (max-width: 480px) {
-    .plugin-music-track-shell .creation-music-track-controls {
-        display: grid;
-        grid-template-columns: 44px minmax(0, 1fr);
-    }
-
-    .plugin-music-track-shell .creation-music-track-right {
-        grid-column: 1 / -1;
     }
 }

@@ -261,12 +261,12 @@ const routes: RouteObject[] = [
             {
                 path: "/toolbox/music",
                 element: <RequireAuth>{deferred(<MusicWorkbenchPage />)}</RequireAuth>,
-                handle: { hideFloatingAgent: true },
+                handle: { hideFloatingAgent: true, defaultSidebarCollapsed: true },
             },
             {
                 path: musicTrackRoute,
                 element: <RequireAuth>{deferred(<MusicTrackPage />)}</RequireAuth>,
-                handle: { focusedPlayback: true },
+                handle: { focusedPlayback: true, defaultSidebarCollapsed: true },
             },
             {
                 path: "/tasks",

@@ -12,7 +12,6 @@ import { useConfigStore } from "@/stores/use-config-store";
 import { Switch } from "@/components/ui/base/switch";
 import { useI18n } from "@/supdance/plugins/i18n";
 import { useWalletBalance } from "@/hooks/use-wallet-balance";
-import { currentLocale } from "@/i18n";
 import { ApiError } from "@/services/api/request";
 import { useUserStore } from "@/stores/use-user-store";
 import type { LogicalModelQuote } from "@/services/api/logical-models";
@@ -20,7 +19,7 @@ import { useMusicStore } from "../stores/use-music-store";
 import { siteMusicQuote } from "../services/music-site-api";
 import { LyricsEditor, type LyricAIRequest } from "./lyrics-editor";
 import { PromptBuilder, SavedPrompts, StyleTemplates } from "./style-templates";
-import { appendStyle } from "./composer-patterns";
+import { appendStyle, sharedMusicPromptLength } from "./composer-patterns";
 import { generateLyrics, isLyricsAIRuntimeConfigured } from "../services/lyrics-ai";
 import { useMusicCoverOptions } from "./music-cover-controls";
 import "../styles/music-composer.css";
@@ -28,6 +27,12 @@ import "../styles/music-composer.css";
 export function musicCreationAllowed(quote: LogicalModelQuote | null, available: number | null | undefined) {
     return Boolean(quote && available != null && available >= quote.amountMicrocredits);
 }
+
+const styleTools = [
+    { kind: "templates", label: "music.pattern_library", icon: LibraryBig },
+    { kind: "builder", label: "music.prompt_builder", icon: WandSparkles },
+    { kind: "saved", label: "music.saved_styles", icon: BookMarked },
+] as const;
 
 export function MusicForm({ userId, onSubmitted, admin = false }: { userId: string; onSubmitted?: (taskId: string) => void; admin?: boolean }) {
     const ModeSelector = admin ? AdminSegmented : SegmentedControl;
@@ -44,9 +49,9 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
     const selected = capabilities.find((cap) => cap.id === draft.model);
     const [pricing, setPricing] = useState<{ model: string; user: string; quote: LogicalModelQuote } | null>(null);
     const quote = pricing?.model === selected?.id && pricing?.user === userId ? pricing.quote : null;
-    const [panel, setPanel] = useState<"templates" | "saved" | "builder" | null>(null);
-    const opener = useRef<HTMLButtonElement | null>(null);
-    const [notice, setNotice] = useState("");
+    const [panel, setPanel] = useState<{ kind: (typeof styleTools)[number]["kind"]; workspace: boolean } | null>(null);
+    const opener = useRef<HTMLElement | null>(null);
+    const [styleAdded, setStyleAdded] = useState(false);
     const [quoteError, setQuoteError] = useState("");
     const [error, setError] = useState("");
     const [quoteRevision, setQuoteRevision] = useState(0);
@@ -60,7 +65,7 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
     const coverModel = availableCover?.models.find((item) => item.id === coverModelId) ?? availableCover?.models.find((item) => item.id === availableCover.defaultModel);
     const coverSelection = includeCover && coverModel ? { model: coverModel.id, quotedMicrocredits: coverModel.quoteMicrocredits } : undefined;
     const total = quote ? quote.amountMicrocredits + (coverSelection?.quotedMicrocredits ?? 0) : undefined;
-    const formatCredits = (microcredits?: number) => (microcredits === undefined ? "—" : new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format(microcredits / 1_000_000));
+    const formatCredits = (microcredits?: number, maximumFractionDigits = 6) => (microcredits === undefined ? "—" : new Intl.NumberFormat(locale, { maximumFractionDigits }).format(microcredits / 1_000_000));
     // AI 歌词助手只在文本模型协议真正配置时启用；否则话题 pill 降级为本地起手稿，不渲染必然报错的按钮。
     const lyricsAIEnabled = isLyricsAIRuntimeConfigured(config);
     const runLyricsAI = async (request: LyricAIRequest) => {
@@ -86,30 +91,39 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
 
     const enough = (!includeCover || Boolean(coverSelection)) && total !== undefined && (!creditsEnabled || (wallet.availableMicrocredits != null && wallet.availableMicrocredits >= total));
     const mainField = draft.mode === "simple" ? "prompt" : "tags";
+    const styleField = draft.mode === "simple" ? "simpleTags" : "tags";
+    const styleLength = Array.from(draft[styleField]).length;
+    const combinedTooLong = Boolean(selected?.styleSharesPromptLimit && sharedMusicPromptLength(draft.mode === "simple" ? draft.prompt : "", draft[styleField], draft.songLanguage) > selected.maxPromptChars);
     const input = draft.mode === "simple" ? draft.prompt : draft.lyrics;
     const limit = draft.mode === "simple" ? selected?.maxPromptChars : selected?.maxLyricsChars;
-    const valid = selected?.available && selected.modes.includes(draft.mode) && input.trim() && Array.from(input).length <= (limit ?? 0) && (!selected.styleSupported || Array.from(draft.tags).length <= selected.maxPromptChars);
+    const valid = selected?.available && selected.modes.includes(draft.mode) && input.trim() && Array.from(input).length <= (limit ?? 0) && (!selected.styleSupported || styleLength <= selected.maxPromptChars) && !combinedTooLong;
     const canUseStyles = Boolean(selected?.available && (draft.mode === "simple" || selected.styleSupported));
     function addStyle(style: string) {
-        if (!selected || !canUseStyles) return false;
-        const updated = appendStyle(draft[mainField], style, selected.maxPromptChars);
+        const { draft: current, capabilities: models } = useMusicStore.getState();
+        const model = models.find((cap) => cap.id === current.model);
+        if (!model?.available || !model.modes.includes(current.mode) || (current.mode === "custom" && !model.styleSupported)) return false;
+        const field = current.mode === "simple" ? "prompt" : "tags";
+        const updated = appendStyle(current[field], style, model.maxPromptChars);
         if (updated === null) return false;
-        setField(mainField, updated, userId);
-        setNotice(t("music.pattern_applied"));
+        if (model.styleSharesPromptLimit && sharedMusicPromptLength(field === "prompt" ? updated : "", field === "tags" ? updated : current.simpleTags, current.songLanguage) > model.maxPromptChars) return false;
+        setField(field, updated, userId);
+        setStyleAdded(true);
         return true;
     }
     function changeMode(mode: "simple" | "custom") {
         const model = selected?.available && selected.modes.includes(mode) ? selected : capabilities.find((c) => c.available && c.modes.includes(mode));
         if (!model) return;
-        setNotice("");
+        setStyleAdded(false);
         setError("");
         if (selected?.id !== model.id) setModel(model.id, userId);
         setField("mode", mode, userId);
     }
     function closePanel() {
+        const button = opener.current;
         setPanel(null);
+        opener.current = null;
         requestAnimationFrame(() => {
-            if (opener.current?.isConnected) opener.current.focus({ preventScroll: true });
+            if (!opener.current && button?.isConnected) button.focus({ preventScroll: true });
         });
     }
     async function submitSong() {
@@ -143,69 +157,98 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
             </dd>
         </dl>
     );
-    const styleActions = (
-        <div className="music-composer-tools">
-            <IconButton
-                icon={WandSparkles}
-                className="size-11"
-                aria-label={t("music.prompt_builder")}
-                title={t("music.prompt_builder")}
-                disabled={!canUseStyles}
-                onClick={(e) => {
-                    opener.current = e.currentTarget as HTMLButtonElement;
-                    setPanel("builder");
-                }}
-            />
-            <IconButton
-                icon={LibraryBig}
-                className="size-11"
-                aria-label={t("music.pattern_library")}
-                title={t("music.pattern_library")}
-                disabled={!canUseStyles}
-                onClick={(e) => {
-                    opener.current = e.currentTarget as HTMLButtonElement;
-                    setPanel("templates");
-                }}
-            />
-            <IconButton
-                icon={BookMarked}
-                className="size-11"
-                aria-label={t("music.saved_styles")}
-                title={t("music.saved_styles")}
-                disabled={!canUseStyles}
-                onClick={(e) => {
-                    opener.current = e.currentTarget as HTMLButtonElement;
-                    setPanel("saved");
-                }}
-            />
-        </div>
-    );
-    const styleEditor = selected?.styleSupported && (
-        <section className="music-composer-panel">
-            <div className="music-composer-heading">
-                <label htmlFor="music-style-field">{t("music.style_field")}</label>
-                <span>
-                    {Array.from(draft.tags).length} / {selected.maxPromptChars}
-                </span>
+    function renderStyleActions(workspace = false) {
+        return (
+            <div className="music-composer-tools">
+                {styleTools.map(({ kind, label, icon: Icon }) => {
+                    const name = t(label);
+                    const open = (button: HTMLElement) => {
+                        opener.current = button;
+                        setStyleAdded(false);
+                        setPanel({ kind, workspace });
+                    };
+                    return workspace || kind === "templates" ? (
+                        <Button key={kind} htmlType="button" type="text" className="music-template-trigger" icon={<Icon size={16} aria-hidden />} aria-haspopup="dialog" disabled={!canUseStyles || submitting} onClick={(e) => open(e.currentTarget)}>
+                            {name}
+                        </Button>
+                    ) : (
+                        <IconButton key={kind} icon={Icon} className="size-11" aria-label={name} aria-haspopup="dialog" title={name} disabled={!canUseStyles || submitting} onClick={(e) => open(e.currentTarget)} />
+                    );
+                })}
             </div>
-            <textarea
-                id="music-style-field"
-                rows={3}
-                value={draft.tags}
-                aria-invalid={Array.from(draft.tags).length > selected.maxPromptChars}
-                onChange={(e) => {
-                    setField("tags", e.target.value, userId);
-                    setNotice("");
-                }}
-                placeholder={t("music.style_hint")}
-            />
-            {Array.from(draft.tags).length > selected.maxPromptChars && (
-                <p role="alert" className="text-xs text-destructive">
-                    {t("music.limit_hint")}
-                </p>
+        );
+    }
+    const styleFeedback = styleAdded && (
+        <p role="status" className="text-xs text-muted-foreground">
+            {t("music.pattern_applied")}
+        </p>
+    );
+    function renderStyleEditor(workspace = false) {
+        if (!selected?.styleSupported) return null;
+        const fieldId = workspace ? "music-workspace-style-field" : "music-style-field";
+        return (
+            <section className="music-composer-panel">
+                <div className="music-composer-heading">
+                    <label htmlFor={fieldId}>{t("music.style_field")}</label>
+                    <span>
+                        {styleLength} / {selected.maxPromptChars}
+                    </span>
+                </div>
+                <textarea
+                    id={fieldId}
+                    rows={3}
+                    value={draft[styleField]}
+                    disabled={submitting}
+                    aria-invalid={styleLength > selected.maxPromptChars || combinedTooLong}
+                    onChange={(e) => {
+                        setField(styleField, e.target.value, userId);
+                        if (draft.mode === "custom") setStyleAdded(false);
+                    }}
+                    placeholder={t("music.style_hint")}
+                />
+                {(styleLength > selected.maxPromptChars || (draft.mode === "custom" && combinedTooLong)) && (
+                    <p role="alert" className="text-xs text-destructive">
+                        {t("music.limit_hint")}
+                    </p>
+                )}
+                {draft.mode === "custom" && renderStyleActions(workspace)}
+                {draft.mode === "custom" && styleFeedback}
+            </section>
+        );
+    }
+    function renderInstrumentalSetting(workspace = false) {
+        if (!selected?.instrumentalSupported) return null;
+        const fieldId = workspace ? "music-workspace-instrumental" : "music-instrumental";
+        return (
+            <div className="music-composer-setting">
+                <label htmlFor={fieldId}>{t("music.instrumental_label")}</label>
+                <InstrumentalSwitch id={fieldId} checked={draft.instrumental} disabled={submitting} onChange={(value) => setField("instrumental", value, userId)} />
+            </div>
+        );
+    }
+    const songPreferences = (
+        <>
+            {selected?.titleSupported && (
+                <label>
+                    {t("music.song_title")}
+                    <input value={draft.title} maxLength={200} disabled={submitting} onChange={(e) => setField("title", e.target.value, userId)} />
+                </label>
             )}
-            {draft.mode === "custom" && styleActions}
-        </section>
+            {selected?.styleSupported && (
+                <label>
+                    {t("music.song_language")}
+                    <input maxLength={80} value={draft.songLanguage} disabled={submitting} onChange={(e) => setField("songLanguage", e.target.value, userId)} />
+                    <small>{t("music.language_preference_hint")}</small>
+                </label>
+            )}
+        </>
+    );
+    const styleDialog = (
+        <>
+            {panel?.kind === "templates" && <StyleTemplates admin={admin} current={draft[mainField]} onClose={closePanel} onApply={addStyle} />}
+            {panel?.kind === "builder" && <PromptBuilder admin={admin} onClose={closePanel} onApply={addStyle} />}
+            {panel?.kind === "saved" && <SavedPrompts admin={admin} key={userId} userId={userId} current={draft[mainField]} onClose={closePanel} onApply={addStyle} />}
+        </>
     );
 
     return (
@@ -260,7 +303,7 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
                             }}
                             onChange={(v) => {
                                 if (loading || submitting || !capabilities.some((cap) => cap.id === v && cap.available)) return;
-                                setNotice("");
+                                setStyleAdded(false);
                                 setError("");
                                 setModel(v, userId);
                             }}
@@ -279,21 +322,22 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
                         </div>
                         <textarea
                             id="music-song-description"
-                            rows={admin ? 5 : 4}
+                            rows={admin ? 5 : 3}
                             value={draft.prompt}
-                            aria-invalid={!!selected && Array.from(draft.prompt).length > selected.maxPromptChars}
+                            aria-invalid={!!selected && (Array.from(draft.prompt).length > selected.maxPromptChars || combinedTooLong)}
                             onChange={(e) => {
                                 setField("prompt", e.target.value, userId);
-                                setNotice("");
+                                setStyleAdded(false);
                             }}
                             placeholder={t("music.description_hint")}
                         />
-                        {selected && Array.from(draft.prompt).length > selected.maxPromptChars && (
+                        {selected && (Array.from(draft.prompt).length > selected.maxPromptChars || combinedTooLong) && (
                             <p role="alert" className="text-xs text-destructive">
                                 {t("music.limit_hint")}
                             </p>
                         )}
-                        {styleActions}
+                        {renderStyleActions()}
+                        {styleFeedback}
                     </section>
                 )}
                 {draft.mode === "custom" && selected?.lyricsSupported && (
@@ -301,23 +345,30 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
                         value={draft.lyrics}
                         onChange={(value) => setField("lyrics", value, userId)}
                         maxChars={selected.maxLyricsChars}
+                        disabled={submitting}
                         instrumental={selected.instrumentalSupported && draft.instrumental}
                         language={draft.songLanguage}
                         onAIAction={lyricsAIEnabled ? runLyricsAI : undefined}
+                        settings={
+                            (selected.styleSupported || selected.titleSupported || selected.instrumentalSupported) && (
+                                <section className="plugin-music-form music-lyrics-workspace-settings">
+                                    {renderStyleEditor(true)}
+                                    {(selected.titleSupported || selected.styleSupported) && <div className="music-composer-options music-lyrics-workspace-preferences">{songPreferences}</div>}
+                                    {renderInstrumentalSetting(true)}
+                                </section>
+                            )
+                        }
+                        toolDialog={panel?.workspace ? styleDialog : null}
+                        onClose={() => {
+                            if (panel?.workspace) {
+                                opener.current = null;
+                                setPanel(null);
+                            }
+                        }}
                     />
                 )}
-                {(admin || draft.mode === "custom") && styleEditor}
-                {notice && (
-                    <p role="status" className="text-xs text-muted-foreground">
-                        {notice}
-                    </p>
-                )}
-                {selected?.instrumentalSupported && (
-                    <div className="music-composer-setting">
-                        <label htmlFor="music-instrumental">{t("music.instrumental_label")}</label>
-                        <InstrumentalSwitch id="music-instrumental" checked={draft.instrumental} onChange={(v) => setField("instrumental", v, userId)} />
-                    </div>
-                )}
+                {(admin || draft.mode === "custom") && renderStyleEditor()}
+                {renderInstrumentalSetting()}
                 <details className="music-composer-options">
                     <summary>
                         <SlidersHorizontal size={16} />
@@ -325,26 +376,12 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
                         <ChevronDown size={15} />
                     </summary>
                     <div>
-                        {!admin && draft.mode === "simple" && styleEditor}
-                        {selected?.titleSupported && (
-                            <label>
-                                {t("music.song_title")}
-                                <input value={draft.title} maxLength={200} onChange={(e) => setField("title", e.target.value, userId)} />
-                            </label>
-                        )}
-                        {selected?.styleSupported && (
-                            <label>
-                                {t("music.song_language")}
-                                <input maxLength={80} value={draft.songLanguage} onChange={(e) => setField("songLanguage", e.target.value, userId)} />
-                                <small>{t("music.language_preference_hint")}</small>
-                            </label>
-                        )}
+                        {!admin && draft.mode === "simple" && renderStyleEditor()}
+                        {songPreferences}
                         <p className="text-xs text-muted-foreground">{t("music.native_output_hint")}</p>
                     </div>
                 </details>
-                {panel === "templates" && <StyleTemplates admin={admin} onClose={closePanel} onApply={addStyle} />}
-                {panel === "builder" && <PromptBuilder admin={admin} onClose={closePanel} onApply={addStyle} />}
-                {panel === "saved" && <SavedPrompts admin={admin} key={userId} userId={userId} current={draft[mainField]} onClose={closePanel} onApply={addStyle} />}
+                {panel && !panel.workspace && styleDialog}
                 {quoteError && (
                     <p role="alert" className="text-sm text-destructive">
                         {quoteError}
@@ -377,7 +414,7 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
                 {(availableCover || includeCover) && (
                     <section className="flex flex-col gap-2">
                         <Checkbox className="min-h-11" checked={includeCover} onChange={(event) => setIncludeCover(event.target.checked)} disabled={submitting}>
-                            <span className="inline-flex items-center gap-2">
+                            <span className="music-create-cover-label">
                                 <ImagePlus size={16} aria-hidden />
                                 {t("music.cover_include")}
                             </span>
@@ -403,12 +440,12 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
                 <div className="music-quote-line">
                     {!includeCover && (
                         <span>
-                            {t("music.estimated_credits")} <strong>{quote ? (quote.amountMicrocredits / 1_000_000).toLocaleString(undefined, { maximumFractionDigits: 6 }) : "—"}</strong>
+                            {t("music.estimated_credits")} <strong>{formatCredits(quote?.amountMicrocredits)}</strong>
                         </span>
                     )}
                     {creditsEnabled && (
                         <span>
-                            {t("music.available_balance")} {wallet.availableMicrocredits === null ? "—" : (wallet.availableMicrocredits / 1_000_000).toLocaleString(currentLocale(), { maximumFractionDigits: 2 })}
+                            {t("music.available_balance")} {formatCredits(wallet.availableMicrocredits ?? undefined, 2)}
                         </span>
                     )}
                 </div>
@@ -427,7 +464,7 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
                 </Button>
                 <p className="text-xs text-muted-foreground music-save-to">
                     {t("music.site_billing_tip")}
-                    {quote ? ` · ${t("music.billing_" + quote.billingMode)} × ${quote.quantity}` : ""}
+                    {quote ? ` · ${t("music.billing_" + quote.billingMode)} × ${new Intl.NumberFormat(locale).format(quote.quantity)}` : ""}
                 </p>
             </div>
             {confirmCover && (

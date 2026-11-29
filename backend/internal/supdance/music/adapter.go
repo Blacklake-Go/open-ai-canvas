@@ -90,6 +90,7 @@ type ModelCapabilities struct {
 	InstrumentalSupported     bool     `json:"instrumentalSupported"`
 	TitleSupported            bool     `json:"titleSupported"`
 	StyleSupported            bool     `json:"styleSupported"`
+	StyleSharesPromptLimit    bool     `json:"styleSharesPromptLimit,omitempty"`
 	DurationSupported         bool     `json:"durationSupported"`
 	OutputCount               int      `json:"outputCount"`
 	BillingMode               string   `json:"billingMode,omitempty"`

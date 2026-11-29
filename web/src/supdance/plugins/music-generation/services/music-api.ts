@@ -15,6 +15,7 @@ export type ModelCapabilities = {
     instrumentalSupported?: boolean;
     titleSupported?: boolean;
     styleSupported?: boolean;
+    styleSharesPromptLimit?: boolean;
     durationSupported?: boolean;
     outputCount?: number;
     billingMode?: string;

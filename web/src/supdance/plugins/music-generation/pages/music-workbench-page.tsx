@@ -48,7 +48,7 @@ function MusicStudio({ userId }: { userId?: string }) {
         setOldestFirst(false);
         setMobile("library");
     }
-    const [trim, setTrim] = useState<{ task: MusicTask; output: MusicOutput } | null>(null);
+    const [trim, setTrim] = useState<{ task: MusicTask; output: MusicOutput; opener?: HTMLButtonElement | null } | null>(null);
     const [savedHref, setSavedHref] = useState("");
     const openDetails = (task: MusicTask, output?: MusicOutput) => {
         setLyricsExpanded(false);
@@ -64,7 +64,7 @@ function MusicStudio({ userId }: { userId?: string }) {
         setLyricsExpanded(false);
         setDetailId(null);
         setSavedHref("");
-        setTrim({ task, output });
+        setTrim({ task, output, opener: studio.current?.querySelector<HTMLButtonElement>(".plugin-music-track-actions > button:focus") });
     };
     const enabled = usePluginStore(musicEnabled);
     const tasks = useMusicStore((s) => s.tasks);
@@ -131,7 +131,7 @@ function MusicStudio({ userId }: { userId?: string }) {
         store.setDraftField("prompt", detail.prompt, userId);
         store.setDraftField("lyrics", detail.lyrics || "", userId);
         store.setDraftField("title", detail.title || "", userId);
-        store.setDraftField("tags", detail.tags || "", userId);
+        store.setDraftField(detail.mode === "simple" ? "simpleTags" : "tags", detail.tags || "", userId);
         store.setDraftField("songLanguage", detail.songLanguage || "", userId);
         store.setDraftField("instrumental", detail.instrumental, userId);
         setMobile("create");
@@ -154,7 +154,7 @@ function MusicStudio({ userId }: { userId?: string }) {
                             {userId && (
                                 <div className="flex items-center gap-1">
                                     <IconButton icon={Bot} className="size-11" aria-label={translate("shell.palette.agent")} title={translate("shell.palette.agent")} onClick={() => useGlobalAgentStore.getState().openAgent()} />
-                                    {enabled && <IconButton icon={SlidersHorizontal} className="size-11" aria-label={t("music.adv_tools")} title={t("music.adv_tools")} onClick={() => setAdvanced({})} />}
+                                    {enabled && !track && <IconButton icon={SlidersHorizontal} className="size-11" aria-label={t("music.adv_tools")} title={t("music.adv_tools")} onClick={() => setAdvanced({})} />}
                                 </div>
                             )}
                         </div>
@@ -162,7 +162,16 @@ function MusicStudio({ userId }: { userId?: string }) {
                     </section>
                     <section className={`music-stage ${mobile === "player" ? "is-mobile-active" : ""}`} aria-label={t("music.track_playing_panel")}>
                         {track ? (
-                            <MusicTrackPlayer key={track.output.id} studio task={track.task} output={track.output} refreshing={loading} onRefresh={() => void loadTasks()} onExpand={() => setLyricsExpanded(true)} />
+                            <MusicTrackPlayer
+                                studio
+                                task={track.task}
+                                output={track.output}
+                                refreshing={loading}
+                                trackActions={trackQueue.actions}
+                                onOpenGeneralTools={trackQueue.actions.advanced ? () => setAdvanced({}) : undefined}
+                                onRefresh={() => void loadTasks()}
+                                onExpand={() => setLyricsExpanded(true)}
+                            />
                         ) : (
                             <div className="music-stage-empty" role="status">
                                 <AudioLines size={32} aria-hidden />
@@ -172,46 +181,48 @@ function MusicStudio({ userId }: { userId?: string }) {
                         )}
                     </section>
                     <section className={`music-library ${mobile === "library" ? "is-mobile-active" : ""}`} aria-label={t("music.my_works")}>
-                        <div className="music-library-header">
-                            <div className="music-library-heading">
+                        <div className="music-library-toolbar">
+                            <div className="music-library-header">
                                 <h2>{t("music.my_works")}</h2>
+                                <div className="music-header-actions">
+                                    <IconButton icon={FolderOpen} className="size-11" aria-label={t("music.assets_heading")} title={t("music.assets_heading")} onClick={() => void navigate("/assets")} />
+                                    <IconButton icon={RefreshCw} className="size-11" title={t("music.refresh_works")} aria-label={t("music.refresh_works")} aria-busy={loading} onClick={() => void loadTasks()} disabled={loading} />
+                                </div>
                             </div>
-                            <div className="music-header-actions">
-                                <IconButton icon={FolderOpen} className="size-11" aria-label={t("music.assets_heading")} title={t("music.assets_heading")} onClick={() => void navigate("/assets")} />
-                                <IconButton icon={RefreshCw} className="size-11" title={t("music.refresh_works")} aria-label={t("music.refresh_works")} onClick={() => void loadTasks()} disabled={loading} />
+                            <div className="music-tools">
+                                <label className="music-search">
+                                    <Search size={16} aria-hidden />
+                                    <input type="search" aria-label={t("music.search_works")} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("music.search_works")} />
+                                </label>
+                                <IconButton
+                                    icon={SlidersHorizontal}
+                                    className="size-11 music-filter-toggle"
+                                    aria-expanded={showFilters}
+                                    aria-controls={showFilters ? "music-work-filters" : undefined}
+                                    data-filtered={filter !== "all"}
+                                    title={t("music.workspace_filters")}
+                                    aria-label={t("music.workspace_filters")}
+                                    onClick={() => setShowFilters((open) => !open)}
+                                />
+                                <IconButton
+                                    icon={ArrowDownUp}
+                                    className="size-11 music-order-toggle"
+                                    aria-pressed={oldestFirst}
+                                    title={t(oldestFirst ? "music.order_old" : "music.order_new")}
+                                    aria-label={t(oldestFirst ? "music.order_old" : "music.order_new")}
+                                    onClick={() => setOldestFirst((oldest) => !oldest)}
+                                />
                             </div>
+                            {showFilters && (
+                                <div className="music-filters" id="music-work-filters" role="group" aria-label={t("music.filter_works")}>
+                                    {["all", "favorites", "instrumental", "generating", "completed", "failed"].map((status) => (
+                                        <button type="button" key={status} aria-pressed={filter === status} onClick={() => setFilter(status)}>
+                                            {t("music.filter_" + status)}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                         </div>
-                        <div className="music-tools">
-                            <label className="music-search">
-                                <Search size={16} aria-hidden />
-                                <input type="search" aria-label={t("music.search_works")} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("music.search_works")} />
-                            </label>
-                            <IconButton
-                                icon={SlidersHorizontal}
-                                className="size-11"
-                                aria-pressed={showFilters || filter !== "all"}
-                                title={t("music.workspace_filters")}
-                                aria-label={t("music.workspace_filters")}
-                                onClick={() => setShowFilters(!showFilters)}
-                            />
-                            <IconButton
-                                icon={ArrowDownUp}
-                                className="size-11"
-                                aria-pressed={oldestFirst}
-                                title={t(oldestFirst ? "music.order_old" : "music.order_new")}
-                                aria-label={t(oldestFirst ? "music.order_old" : "music.order_new")}
-                                onClick={() => setOldestFirst(!oldestFirst)}
-                            />
-                        </div>
-                        {showFilters && (
-                            <div className="music-filters" role="group" aria-label={t("music.filter_works")}>
-                                {["all", "favorites", "instrumental", "generating", "completed", "failed"].map((status) => (
-                                    <button type="button" key={status} aria-pressed={filter === status} onClick={() => setFilter(status)}>
-                                        {t("music.filter_" + status)}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
                         {savedHref && (
                             <div className="music-saved-clip" role="status">
                                 <Check size={16} />
@@ -236,7 +247,6 @@ function MusicStudio({ userId }: { userId?: string }) {
                                                 key={task.taskId}
                                                 task={task}
                                                 favorites={favorites.ids}
-                                                onlyFavorites={filter === "favorites"}
                                                 selectedOutputId={track?.output.id}
                                                 onSelect={chooseTrack}
                                                 onFavorite={(output) => favorites.toggle(output.id)}
@@ -275,6 +285,7 @@ function MusicStudio({ userId }: { userId?: string }) {
                         title={track.task.title}
                         durationSeconds={(track.output.durationMs || 0) / 1000}
                         output={track.output}
+                        showPlaybackRate
                         coverKey={track.task.cover?.storageKey}
                         queue={trackQueue}
                         favorites={favorites}
@@ -310,7 +321,7 @@ function MusicStudio({ userId }: { userId?: string }) {
                 )}
                 {trim && (
                     <MusicTrimDialog
-                        returnFocusTo={studio.current?.querySelector<HTMLButtonElement>('[data-output-id="' + CSS.escape(trim.output.id) + '"] .music-track-actions-trigger')}
+                        returnFocusTo={trim.opener ?? studio.current?.querySelector<HTMLButtonElement>('[data-output-id="' + CSS.escape(trim.output.id) + '"] .music-track-actions-trigger')}
                         url={trim.output.audioUrl || ""}
                         storageKey={trim.output.storageKey}
                         title={[trim.task.title || t("music.default_track_title"), musicOutputLabel(trim.output, t)].join(" · ")}

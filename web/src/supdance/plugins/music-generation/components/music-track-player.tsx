@@ -1,39 +1,49 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
-import { FastForward, Rewind } from "lucide-react";
+import { useEffect, useMemo } from "react";
+import { Info, Scissors, SlidersHorizontal } from "lucide-react";
 import { Button } from "antd";
-import { IconButton } from "@/components/ui/base/buttons";
-import { Select } from "@/components/ui/base/select";
 import { useI18n } from "@/supdance/plugins/i18n";
 import type { MusicOutput, MusicTask } from "../services/music-api";
-import { musicOutputLabel } from "../services/music-tools";
+import { canLocateMusicAsset } from "../services/music-assets";
+import { isInstrumentalStem, musicOutputLabel } from "../services/music-tools";
 import { useMusicStore } from "../stores/use-music-store";
 import { CreationMusicCard } from "./creation-music-card";
 import { MusicCoverControls, useMusicCover } from "./music-cover-controls";
 import { MusicLyricsDisplay } from "./music-lyrics-display";
-import { MusicDownloadButton } from "./music-download-button";
+import type { MusicQueueActions } from "./music-playback-queue";
 
-const playbackRates = [0.75, 1, 1.25, 1.5, 2];
-
-export function MusicTrackPlayer({ task, output, onRefresh, refreshing, studio = false, onExpand }: { task: MusicTask; output: MusicOutput; onRefresh: () => void; refreshing: boolean; studio?: boolean; onExpand?: () => void }) {
+export function MusicTrackPlayer({
+    task,
+    output,
+    onRefresh,
+    refreshing,
+    studio = false,
+    onExpand,
+    trackActions,
+    onOpenGeneralTools,
+}: {
+    task: MusicTask;
+    output: MusicOutput;
+    onRefresh: () => void;
+    refreshing: boolean;
+    studio?: boolean;
+    onExpand?: () => void;
+    trackActions: Pick<MusicQueueActions, "advanced" | "trim" | "details">;
+    onOpenGeneralTools?: () => void;
+}) {
     const { t, locale } = useI18n();
     const outputId = output.id;
     const cover = useMusicCover(task.userId, task.taskId, Boolean(task.coverSupported), task.cover);
     const queryClient = useQueryClient();
     const title = task.title || t("music.default_track_title");
-    const audio = useMusicStore((s) => (s.playingTaskId === outputId ? s.audioElement : null));
-    const measuredDuration = useMusicStore((s) => (s.playingTaskId === outputId && Number.isFinite(s.duration) ? s.duration : 0));
-    const [rate, setRate] = useState("1");
-    const instrumental = task.instrumental || /^(instrumental|accompaniment)$/i.test(output.stemName?.trim() || "");
+    const instrumental = task.instrumental || isInstrumentalStem(output);
     const lyrics = instrumental ? "" : task.lyrics?.trim() || "";
     const created = useMemo(() => {
         const date = new Date(task.createdAt);
         return Number.isFinite(date.valueOf()) ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date) : "";
     }, [locale, task.createdAt]);
-    const rateOptions = useMemo(() => {
-        const format = new Intl.NumberFormat(locale);
-        return playbackRates.map((option) => ({ value: String(option), label: `${format.format(option)}×` }));
-    }, [locale]);
+    const item = { task, output };
+    const advanced = canLocateMusicAsset(output) && trackActions.advanced ? () => trackActions.advanced?.(item) : onOpenGeneralTools;
 
     useEffect(() => {
         const playback = useMusicStore.getState();
@@ -42,25 +52,16 @@ export function MusicTrackPlayer({ task, output, onRefresh, refreshing, studio =
             const playback = useMusicStore.getState();
             if (playback.playingTaskId !== outputId) return;
             if (!studio) playback.pauseAudio();
-            if (playback.audioElement) playback.audioElement.playbackRate = 1;
         };
     }, [outputId, studio]);
 
-    useEffect(() => {
-        if (audio) audio.playbackRate = Number(rate);
-    }, [audio, rate]);
-
-    const seekBy = (delta: number) => {
-        const playback = useMusicStore.getState();
-        const current = playback.audioElement?.currentTime ?? playback.currentTime;
-        playback.seekAudio(Math.max(0, Math.min(measuredDuration, current + delta)));
-    };
     return (
         <>
             <CreationMusicCard
                 messageId={task.taskId}
                 title={title}
                 pageTitle
+                hidePlaybackControls
                 coverStorageKey={cover.data?.storageKey}
                 instrumental={instrumental}
                 metadata={[(task.outputs?.length || 0) > 1 ? musicOutputLabel(output, t) : "", created, output.format?.toUpperCase() || ""]}
@@ -68,12 +69,19 @@ export function MusicTrackPlayer({ task, output, onRefresh, refreshing, studio =
                 onRefreshResult={onRefresh}
                 refreshingResult={refreshing}
             >
-                <div className="plugin-music-track-toolbar">
-                    <IconButton icon={Rewind} disabled={!measuredDuration} className="size-11" aria-label={t("music.track_rewind")} title={t("music.track_rewind")} onClick={() => seekBy(-15)} />
-                    <IconButton icon={FastForward} disabled={!measuredDuration} className="size-11" aria-label={t("music.track_forward")} title={t("music.track_forward")} onClick={() => seekBy(15)} />
-                    <Select<string> ariaLabel={t("music.track_rate")} options={rateOptions} value={rate} onChange={setRate} className="min-h-11" />
-                    {cover.data && <MusicCoverControls key={task.taskId} userId={task.userId} taskId={task.taskId} cover={cover.data} onChange={(view) => queryClient.setQueryData(["music-cover", task.userId, task.taskId], view)} />}
-                    {!studio && <MusicDownloadButton output={output} title={(task.outputs?.length || 0) > 1 ? `${title}-${output.outputIndex + 1}` : title} className="ms-auto size-11" />}
+                <div className="plugin-music-track-toolbar plugin-music-track-actions" role="group" aria-label={t("music.track_actions")}>
+                    {cover.data && <MusicCoverControls key={task.taskId} userId={task.userId} taskId={task.taskId} cover={cover.data} showLabel onChange={(view) => queryClient.setQueryData(["music-cover", task.userId, task.taskId], view)} />}
+                    {(trackActions.advanced || onOpenGeneralTools) && (
+                        <Button type="text" icon={<SlidersHorizontal size={16} aria-hidden />} disabled={!advanced} aria-haspopup="dialog" onClick={advanced}>
+                            {t("music.adv_tools")}
+                        </Button>
+                    )}
+                    <Button type="text" icon={<Scissors size={16} aria-hidden />} disabled={!output.audioUrl && !output.storageKey} aria-haspopup="dialog" onClick={() => trackActions.trim(item)}>
+                        {t("music.trim_track")}
+                    </Button>
+                    <Button type="text" icon={<Info size={16} aria-hidden />} aria-haspopup="dialog" onClick={() => trackActions.details(item)}>
+                        {t("music.track_details")}
+                    </Button>
                 </div>
                 {!output.audioUrl && (
                     <div className="creation-music-track-error" role="alert">
@@ -84,7 +92,7 @@ export function MusicTrackPlayer({ task, output, onRefresh, refreshing, studio =
                     </div>
                 )}
             </CreationMusicCard>
-            <MusicLyricsDisplay lyrics={lyrics} instrumental={instrumental} userId={task.userId} taskId={task.taskId} output={output} onExpand={onExpand} />
+            <MusicLyricsDisplay key={output.id} lyrics={lyrics} instrumental={instrumental} userId={task.userId} taskId={task.taskId} output={output} onExpand={onExpand} />
         </>
     );
 }

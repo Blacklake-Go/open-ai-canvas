@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { appendStyle, insertLyricSection, songOutline, styleTemplates } from "../src/supdance/plugins/music-generation/components/composer-patterns";
+import { statSync } from "node:fs";
+import { appendStyle, insertLyricSection, sharedMusicPromptLength, songOutline, styleTemplates } from "../src/supdance/plugins/music-generation/components/composer-patterns";
 import { composerDefinitions } from "../src/supdance/plugins/i18n/locales/music-composer";
 
 describe("music composer", () => {
@@ -17,11 +18,18 @@ describe("music composer", () => {
         expect(insertLyricSection("line\n", 5, 5, songOutline, 100)?.lyrics).toBe("line\n" + songOutline);
     });
 
-    test("each original sketch has a localized title, prompt and two searchable category labels across all six languages", () => {
+    test("counts the shared model description, style, and language budget with provider separators", () => {
+        expect(sharedMusicPromptLength(" 🌙 ", " 钢琴 ", " 中文 ")).toBe(Array.from("🌙\n钢琴\nSong language preference: 中文").length);
+        expect(sharedMusicPromptLength("", "风格", " ")).toBe(2);
+    });
+
+    test("each template ships an audio file and has localized composer metadata", () => {
         expect(styleTemplates.length).toBeGreaterThanOrEqual(12);
         expect(new Set(styleTemplates.map((p) => p.id)).size).toBe(styleTemplates.length);
         const entries = new Map(composerDefinitions.map(([key, ...translations]) => [key, translations]));
         for (const p of styleTemplates) {
+            const preview = new URL(`../src/supdance/plugins/music-generation/assets/style-previews/${p.id}.mp3`, import.meta.url);
+            expect(statSync(preview).size).toBeGreaterThan(0);
             for (const key of ["pattern_" + p.id, "pattern_" + p.id + "_style", "genre_" + p.genre, "use_" + p.use]) {
                 expect(entries.get(key)?.filter(Boolean)).toHaveLength(6);
             }

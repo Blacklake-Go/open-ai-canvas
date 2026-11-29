@@ -21,6 +21,11 @@ export function appendStyle(current: string, style: string, limit: number): stri
     return Array.from(next).length > limit ? null : next;
 }
 
+export function sharedMusicPromptLength(prompt: string, style: string, songLanguage: string) {
+    const language = songLanguage.trim();
+    return Array.from([prompt.trim(), style.trim(), language ? "Song language preference: " + language : ""].filter(Boolean).join("\n")).length;
+}
+
 export const lyricSections = ["Intro", "Verse 1", "Pre-Chorus", "Chorus", "Verse 2", "Bridge", "Instrumental", "Outro"];
 export const songOutline = "[Verse 1]\n\n[Chorus]\n\n[Verse 2]\n\n[Bridge]\n\n[Chorus]\n\n[Outro]\n";
 

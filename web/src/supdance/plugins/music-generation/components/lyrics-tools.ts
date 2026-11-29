@@ -2,16 +2,15 @@
 // 组件负责把 labelKey 交给 useI18n().t()，把 prompt 交给 AI service。
 import { insertLyricSection, lyricSections } from "./composer-patterns";
 
-/** 话题 pill：点击后作为「一句话生成歌词」的主题种子，labelKey 指向 6 语言词条。 */
 export type LyricTopicId = "love" | "anthem" | "birthday" | "faith" | "struggle";
-export type LyricTopic = { id: LyricTopicId; labelKey: string; seed: string };
+export type LyricTopic = { id: LyricTopicId; labelKey: string };
 
 export const lyricTopics: readonly LyricTopic[] = [
-    { id: "love", labelKey: "music.lyric_topic_love", seed: "关于相遇、心动与陪伴的温柔情歌" },
-    { id: "anthem", labelKey: "music.lyric_topic_anthem", seed: "为自己打气的个人宣言，副歌要有齐唱感" },
-    { id: "birthday", labelKey: "music.lyric_topic_birthday", seed: "生日庆祝，轻快、明亮、带祝福口吻" },
-    { id: "faith", labelKey: "music.lyric_topic_faith", seed: "在低谷里守住信念，克制而有力量" },
-    { id: "struggle", labelKey: "music.lyric_topic_struggle", seed: "与现实拉扯、深夜独白，最后留一点出口" },
+    { id: "love", labelKey: "music.lyric_topic_love" },
+    { id: "anthem", labelKey: "music.lyric_topic_anthem" },
+    { id: "birthday", labelKey: "music.lyric_topic_birthday" },
+    { id: "faith", labelKey: "music.lyric_topic_faith" },
+    { id: "struggle", labelKey: "music.lyric_topic_struggle" },
 ];
 
 /** 整曲骨架：点击后把带结构标签的框架插到光标处，仍是本地操作。 */
@@ -31,7 +30,7 @@ export type LyricAIAction = { id: LyricAIActionId; labelKey: string; needsSelect
 
 export const lyricAIActions: readonly LyricAIAction[] = [
     { id: "generate", labelKey: "music.lyric_ai_generate", needsSelection: false },
-    { id: "continue", labelKey: "music.lyric_ai_continue", needsSelection: true },
+    { id: "continue", labelKey: "music.lyric_ai_continue", needsSelection: false },
     { id: "rewrite", labelKey: "music.lyric_ai_rewrite", needsSelection: true },
     { id: "rhyme", labelKey: "music.lyric_ai_rhyme", needsSelection: true },
 ];
@@ -46,6 +45,7 @@ export type LyricPromptContext = {
     selection?: string;
     /** 演唱语言，跟随 draft.songLanguage；为空时不强加。 */
     language?: string;
+    fallbackLanguage?: string;
 };
 
 const OUTPUT_RULES = [
@@ -57,9 +57,9 @@ const OUTPUT_RULES = [
 
 /** 组装喂给文本模型的歌词指令。纯函数，便于单测与重试。 */
 export function buildLyricPrompt(context: LyricPromptContext): string {
-    const { action, topic = "", lyrics = "", selection = "", language = "" } = context;
+    const { action, topic = "", lyrics = "", selection = "", language = "", fallbackLanguage = "Simplified Chinese" } = context;
     const lang = language.trim();
-    const langRule = lang ? `使用 ${lang} 写词；结构标签仍用英文方括号。` : "若现有歌词或主题没有明确语言，默认使用简体中文；结构标签仍用英文方括号。";
+    const langRule = lang ? `使用 ${lang} 写词；结构标签仍用英文方括号。` : `沿用现有歌词或主题的语言，无法判断时使用 ${fallbackLanguage}；结构标签仍用英文方括号。`;
     const instruction: Record<LyricAIActionId, string> = {
         generate: `根据主题写一首完整的结构化歌词。主题：${topic.trim() || "一首关于此刻心情的歌"}。必须包含至少一个 [Chorus]。`,
         continue: `在不重复已有内容的前提下，顺着情绪、人称和韵脚续写歌词，只输出新增的段落与行，不要重写已有歌词。`,
@@ -99,13 +99,16 @@ export function insertLyricSkeleton(value: string, start: number, end: number, o
  * 无 AI 时的本地话题起手稿：每个话题给两段可直接续写的骨架行。
  * 这不是生成的歌词，只是帮助创作者越过「空白页」的起手式，可自由改写。
  */
-export function buildTopicStarter(topicId: LyricTopicId): string {
-    const starters: Record<LyricTopicId, string> = {
-        love: "[Verse 1]\n第一次遇见你的那条街\n路灯还亮着昨天的温热\n\n[Chorus]\n我想把心动写进这首歌\n让每一个字都替我说\n",
-        anthem: "[Verse 1]\n走过的弯路都是我的勋章\n没人能替我决定方向\n\n[Chorus]\n这一次我为自己唱\n声音再小也要响亮\n",
-        birthday: "[Verse 1]\n蜡烛点亮了这个房间\n笑声比蛋糕还要甜\n\n[Chorus]\n祝你生日快乐 愿望都实现\n明年今天我们再见面\n",
-        faith: "[Verse 1]\n风很大的夜里我不问结果\n只问自己有没有走过\n\n[Chorus]\n守住心里那盏不灭的光\n慢一点也没关系 别慌\n",
-        struggle: "[Verse 1]\n深夜的地铁载着没说的话\n明天的班表排不开回答\n\n[Chorus]\n就算被生活反复敲打\n我仍想留一扇回家的窗\n",
-    };
-    return starters[topicId];
+export function buildTopicStarter(verseAndChorus: string): string {
+    const [verse, chorus] = verseAndChorus.split("\n\n");
+    return `[Verse 1]\n${verse}\n\n[Chorus]\n${chorus}\n`;
+}
+
+export function applyLyricAIResult(action: LyricAIActionId, value: string, start: number, end: number, result: string, limit: number) {
+    if (action === "rewrite" || action === "rhyme") {
+        const lyrics = value.slice(0, start) + result + value.slice(end);
+        return Array.from(lyrics).length > limit ? null : { lyrics, caret: start + result.length };
+    }
+    const insertAt = action === "continue" ? value.length : end;
+    return insertLyricSection(value, insertAt, insertAt, result + "\n", limit);
 }

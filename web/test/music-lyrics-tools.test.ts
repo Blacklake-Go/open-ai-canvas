@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { buildLyricPrompt, buildTopicStarter, insertLyricSkeleton, lyricAIActions, lyricTopics, songSkeletons, validateLyricStructure } from "../src/supdance/plugins/music-generation/components/lyrics-tools";
+import { applyLyricAIResult, buildLyricPrompt, buildTopicStarter, insertLyricSkeleton, lyricAIActions, lyricTopics, songSkeletons, validateLyricStructure } from "../src/supdance/plugins/music-generation/components/lyrics-tools";
 import { isLyricsAIRuntimeConfigured, resolveLyricsTextConfig } from "../src/supdance/plugins/music-generation/services/lyrics-ai";
 import { composerDefinitions } from "../src/supdance/plugins/i18n/locales/music-composer";
 import { MUSIC_SITE_I18N_ENTRIES } from "../src/supdance/plugins/i18n/locales/music-site";
@@ -16,11 +16,14 @@ describe("lyric tools data layer", () => {
 
     test("local topic starters always produce a usable structured draft", () => {
         for (const topic of lyricTopics) {
-            const starter = buildTopicStarter(topic.id);
-            expect(starter.startsWith("[Verse")).toBe(true);
-            expect(starter).toContain("[Chorus]");
-            expect(validateLyricStructure(starter, 5000).issues).not.toContain("missing_chorus");
-            expect(validateLyricStructure(starter, 5000).issues).not.toContain("unknown_section");
+            const entry = MUSIC_SITE_I18N_ENTRIES.find((item) => item.key === "music.lyric_starter_" + topic.id);
+            for (const locale of SUPPORTED_LOCALE_CODES) {
+                const sample = entry?.translations[locale] ?? "";
+                expect(sample.split("\n\n")).toHaveLength(2);
+                const starter = buildTopicStarter(sample);
+                expect(starter).not.toContain("undefined");
+                expect(validateLyricStructure(starter, 5000).issues).toEqual([]);
+            }
         }
     });
 
@@ -48,7 +51,7 @@ describe("lyric tools data layer", () => {
 
     test("AI actions that need selection are not generate", () => {
         expect(lyricAIActions.find((item) => item.id === "generate")?.needsSelection).toBe(false);
-        expect(lyricAIActions.filter((item) => item.needsSelection).map((item) => item.id)).toEqual(["continue", "rewrite", "rhyme"]);
+        expect(lyricAIActions.filter((item) => item.needsSelection).map((item) => item.id)).toEqual(["rewrite", "rhyme"]);
     });
 
     test("buildLyricPrompt includes selection and language only for relevant actions", () => {
@@ -60,6 +63,15 @@ describe("lyric tools data layer", () => {
         expect(rewrite).toContain("【选中的行】\n旧歌词");
         expect(rewrite).toContain("只输出改写后的这些行");
         expect(rewrite).not.toContain("雨夜 City Pop");
+        expect(buildLyricPrompt({ action: "continue", lyrics: "Bonjour", fallbackLanguage: "French" })).toContain("French");
+    });
+
+    test("continuation appends while rewrite replaces only the submitted selection", () => {
+        const value = "🌙 first line\nsecond line";
+        expect(applyLyricAIResult("continue", value, 3, 8, "another line", 200)?.lyrics).toBe(value + "\nanother line\n");
+        expect(applyLyricAIResult("rewrite", value, 3, 8, "new", 200)?.lyrics).toBe("🌙 new line\nsecond line");
+        expect(applyLyricAIResult("generate", value, 3, 13, "new", 200)?.lyrics).toContain("first line");
+        expect(applyLyricAIResult("continue", value, 3, 8, "another line", 12)).toBeNull();
     });
 
     test("validateLyricStructure reports long text, missing chorus and unknown sections without blocking", () => {

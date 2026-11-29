@@ -109,12 +109,33 @@
 }
 
 .plugin-music-generation .music-studio-columns {
+    --music-composer-width: clamp(16rem, 22cqi, 23rem);
+    --music-library-width: clamp(16rem, 24cqi, 26rem);
+    position: relative;
     display: grid;
-    grid-template-columns: clamp(17rem, 24%, 21rem) minmax(0, 1fr) clamp(16rem, 23%, 22rem);
+    grid-template-columns: var(--music-composer-width) minmax(0, 1fr) var(--music-library-width);
     flex: 1;
     gap: var(--space-4);
     min-height: 0;
     min-width: 0;
+}
+
+.plugin-music-generation .music-studio-columns::before,
+.plugin-music-generation .music-studio-columns::after {
+    content: "";
+    position: absolute;
+    inset-block-start: var(--space-5);
+    block-size: var(--space-16);
+    border-inline-start: 1px solid var(--music-border-subtle);
+    pointer-events: none;
+}
+
+.plugin-music-generation .music-studio-columns::before {
+    inset-inline-start: calc(var(--music-composer-width) + var(--space-2));
+}
+
+.plugin-music-generation .music-studio-columns::after {
+    inset-inline-end: calc(var(--music-library-width) + var(--space-2));
 }
 
 /* Panels: Composer and Library */
@@ -123,10 +144,6 @@
 .plugin-music-generation .music-stage {
     min-width: 0;
     min-height: 0;
-    border: 1px solid var(--music-border-subtle);
-    border-radius: var(--music-radius-lg);
-    background: var(--music-bg-surface);
-    box-shadow: var(--music-elevation-card);
     padding: var(--space-5);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -143,6 +160,9 @@
 
 .plugin-music-generation .music-composer h1 {
     font-size: var(--fs-heading);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    letter-spacing: normal;
 }
 
 .plugin-music-generation .music-library h2 {
@@ -154,8 +174,8 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
-    margin-bottom: var(--space-3);
+    gap: var(--space-2);
+    margin-block-end: var(--space-1);
 }
 
 .plugin-music-generation .music-composer {
@@ -167,7 +187,7 @@
 .plugin-music-generation .music-library {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-2);
     overflow: hidden;
 }
 
@@ -179,6 +199,9 @@
 
 .music-stage > .creation-music-card {
     width: 100%;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
 }
 
 .music-stage > .creation-music-card:not(.music-lyrics-display) {
@@ -191,15 +214,8 @@
     overflow-wrap: anywhere;
 }
 
-.music-stage .creation-music-waveform {
-    height: 52px;
-}
-
 .music-stage .music-lyrics-display {
     flex: 1 0 15rem;
-    background: transparent;
-    border: 0;
-    box-shadow: none;
     padding: var(--space-4) var(--space-2);
 }
 
@@ -229,46 +245,65 @@
     margin: 0;
 }
 
+.plugin-music-generation .music-library-toolbar {
+    display: grid;
+    flex: none;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    padding-block-end: var(--space-3);
+    border-block-end: 1px solid var(--music-border-subtle);
+}
+
 .plugin-music-generation .music-library-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-2);
+}
+
+.plugin-music-generation .music-library-header h2 {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
 }
 
 .plugin-music-generation .music-header-actions {
     display: flex;
+    flex: none;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-1);
+}
+
+.music-workbench-page .music-library .music-header-actions button {
+    border: 0;
 }
 
 /* Tools Bar: Search and Sort */
 .plugin-music-generation .music-tools {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-1);
 }
 
 .plugin-music-generation .music-search {
     position: relative;
     display: flex;
     align-items: center;
-    flex: 1;
     min-width: 0;
 }
 
 .plugin-music-generation .music-search svg {
     position: absolute;
-    left: 12px;
+    inset-inline-start: var(--space-3);
     color: var(--music-text-secondary);
     pointer-events: none;
 }
 
 .plugin-music-generation .music-search input {
     width: 100%;
-    min-height: 40px;
-    padding-left: 38px;
-    padding-right: 12px;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    padding-inline: var(--space-10) var(--space-3);
     border: 1px solid var(--music-border-control);
     border-radius: var(--music-radius-md);
     background: var(--music-bg-canvas);
@@ -321,24 +356,88 @@
 
 /* Filter Chips */
 .plugin-music-generation .music-filters {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
 }
 
 .plugin-music-generation .music-filters button {
     min-height: 32px;
-    padding: 4px 12px;
+    min-inline-size: 0;
+    padding: var(--space-1) var(--space-2);
+    overflow-wrap: anywhere;
     border-radius: var(--music-radius-full);
     border: 1px solid var(--music-border-subtle);
     background: var(--music-bg-surface-raised);
     color: var(--music-text-secondary);
     font-size: var(--font-size-xs, 0.75rem);
+    line-height: var(--lh-heading);
     font-weight: 500;
     transition:
         background-color var(--music-motion-fast) var(--music-ease-standard),
         color var(--music-motion-fast) var(--music-ease-standard),
         border-color var(--music-motion-fast) var(--music-ease-standard);
+}
+
+.plugin-music-generation .music-library-toolbar :is(.music-header-actions, .music-tools, .music-filters) button:not(:disabled):active {
+    transform: scale(0.96);
+}
+
+.plugin-music-generation .music-tools :is(button[aria-expanded="true"], button[data-filtered="true"], button[aria-pressed="true"]) {
+    background: var(--music-bg-active);
+    color: var(--music-text-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .plugin-music-generation .music-library-toolbar .music-filters {
+        animation: music-library-filters-enter var(--music-motion-normal) var(--music-ease-standard) both;
+    }
+
+    .plugin-music-generation .music-library-toolbar button {
+        transition-property: background-color, color, border-color, transform;
+        transition-duration: var(--music-motion-fast);
+    }
+
+    .plugin-music-generation .music-library-toolbar .music-order-toggle svg {
+        transition: transform var(--music-motion-fast) var(--music-ease-standard);
+    }
+
+    .plugin-music-generation .music-library-toolbar .music-order-toggle[aria-pressed="true"] svg {
+        transform: rotate(180deg);
+    }
+
+    .plugin-music-generation .music-library-toolbar button[aria-busy="true"] svg {
+        animation: music-library-refresh calc(var(--music-motion-normal) * 4) linear infinite;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plugin-music-generation .music-library-toolbar :is(.music-header-actions, .music-tools, .music-filters) button:not(:disabled):active {
+        transform: none;
+    }
+}
+
+@media (pointer: coarse) {
+    .plugin-music-generation .music-library-toolbar .music-filters button {
+        min-block-size: 44px;
+    }
+}
+
+@keyframes music-library-filters-enter {
+    from {
+        opacity: 0;
+        transform: translateY(calc(-1 * var(--space-1)));
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes music-library-refresh {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 .plugin-music-generation .music-filters button:hover {
@@ -386,6 +485,10 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--music-text-muted);
+}
+
+.plugin-music-generation .music-work-list > .music-day:first-child h3 {
+    margin-block-start: var(--space-1);
 }
 
 .plugin-music-generation .music-record-group {
@@ -870,7 +973,16 @@
 }
 
 .music-studio-shell > .music-player {
-    box-shadow: var(--music-elevation-card);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.music-player-controls .music-playback-rate {
+    padding-inline: var(--space-1);
+    font-size: var(--fs-caption);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .music-studio-shell .music-player-controls button {
@@ -986,17 +1098,13 @@
     display: none;
 }
 
-/* 图 3：面包屑 + 工具条 + 作品描述副行 */
-.plugin-music-generation .music-library-heading {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-}
-
 @container music-studio (width < 944px) {
     .plugin-music-generation .music-studio-columns {
         grid-template-columns: minmax(0, 1fr);
+    }
+    .plugin-music-generation .music-studio-columns::before,
+    .plugin-music-generation .music-studio-columns::after {
+        content: none;
     }
     .plugin-music-generation .music-mobile-tabs {
         display: flex;

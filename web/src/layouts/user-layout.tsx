@@ -21,9 +21,10 @@ const GlobalAgentPanel = lazy(() => import("@/components/canvas/canvas-cloud-age
 
 export default function UserLayout({ children }: { children: ReactNode }) {
     const { pathname, search, key } = useLocation();
-    const handles = useMatches().map(({ handle }) => handle as { focusedPlayback?: boolean; hideFloatingAgent?: boolean } | undefined);
+    const handles = useMatches().map(({ handle }) => handle as { focusedPlayback?: boolean; hideFloatingAgent?: boolean; defaultSidebarCollapsed?: boolean } | undefined);
     const focusedPlayback = handles.some((handle) => handle?.focusedPlayback);
     const hideFloatingAgent = focusedPlayback || handles.some((handle) => handle?.hideFloatingAgent);
+    const defaultSidebarCollapsed = handles.some((handle) => handle?.defaultSidebarCollapsed);
     const adminWorkspace = pathname === "/admin" || pathname.startsWith("/admin/");
     const teamWorkspace = pathname.startsWith("/teams/");
     const spatialWorkbench = isSpatialWorkbenchPath(pathname);
@@ -105,7 +106,9 @@ export default function UserLayout({ children }: { children: ReactNode }) {
                 style={agentDocked ? { paddingRight: agentDock.width } : undefined}
                 data-agent-docked={agentDocked || undefined}
             >
-                <AppWorkspaceShell hideModelSetupGuide={focusedPlayback}>{children}</AppWorkspaceShell>
+                <AppWorkspaceShell hideModelSetupGuide={focusedPlayback} defaultSidebarCollapsed={defaultSidebarCollapsed}>
+                    {children}
+                </AppWorkspaceShell>
             </div>
             {globalAgent}
             {userId && teamsEnabled ? (

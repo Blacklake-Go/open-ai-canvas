@@ -294,11 +294,15 @@ func TestMusicMiniMaxStyleMergesIntoPrompt(t *testing.T) {
 	if err != nil || len(caps) != 1 {
 		t.Fatalf("catalog = %+v, %v", caps, err)
 	}
+	if !caps[0].StyleSharesPromptLimit {
+		t.Fatal("MiniMax must advertise its shared prompt character limit")
+	}
 	quote, err := s.QuoteMusicTask(userID, caps[0].ID)
 	if err != nil {
 		t.Fatal(err)
 	}
-	request := music.MusicGenerationRequest{Model: caps[0].ID, Mode: "custom", Lyrics: "[Verse]\nWalking in the rain", Tags: "dreamy synthpop", SongLanguage: "Mandarin", IdempotencyNonce: "minimax-style-merge", QuotedMicrocredits: &quote.AmountMicrocredits}
+	lyrics := "[Verse]\n" + strings.Repeat("Walking in the rain\n", 100)
+	request := music.MusicGenerationRequest{Model: caps[0].ID, Mode: "custom", Lyrics: lyrics, Tags: "dreamy synthpop", SongLanguage: "Mandarin", IdempotencyNonce: "minimax-style-merge", QuotedMicrocredits: &quote.AmountMicrocredits}
 	receipt, err := s.SubmitMusicTask(context.Background(), userID, request)
 	if err != nil {
 		t.Fatal(err)
@@ -308,16 +312,21 @@ func TestMusicMiniMaxStyleMergesIntoPrompt(t *testing.T) {
 		t.Fatal(err)
 	}
 	var input struct {
-		Prompt string `json:"prompt"`
+		Prompt   string `json:"prompt"`
+		Metadata struct {
+			Music struct {
+				Lyrics string `json:"lyrics"`
+			} `json:"music"`
+		} `json:"metadata"`
 	}
 	if err := json.Unmarshal([]byte(task.InputJSON), &input); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(input.Prompt, "dreamy synthpop") || !strings.Contains(input.Prompt, "Song language preference: Mandarin") {
+	if input.Prompt != "dreamy synthpop\nSong language preference: Mandarin" {
 		t.Fatalf("style and language preference lost before protocol dispatch: %q", input.Prompt)
 	}
-	if !strings.Contains(input.Prompt, "Walking in the rain") {
-		t.Fatalf("lyrics fallback prompt lost: %q", input.Prompt)
+	if input.Metadata.Music.Lyrics != lyrics || task.Prompt != strings.TrimSpace(lyrics) {
+		t.Fatal("lyrics must remain in the protocol metadata and task history")
 	}
 	// 超出模型 prompt 上限时强校验拒绝，不得静默截断。
 	overlong := request

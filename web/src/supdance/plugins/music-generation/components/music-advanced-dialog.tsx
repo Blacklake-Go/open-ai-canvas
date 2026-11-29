@@ -13,7 +13,7 @@ import { useI18n } from "@/supdance/plugins/i18n";
 import { useUserStore } from "@/stores/use-user-store";
 import { submitMusicTask, type SubmitMusicTaskPayload } from "../services/music-api";
 import { siteMusicQuote } from "../services/music-site-api";
-import { advancedSubmission, musicOperations, musicToolInputError, resourceSource, type MusicOperation, type MusicSource, type VoicePersona } from "../services/music-tools";
+import { advancedSubmission, musicOperations, musicToolInputError, musicToolSourceError, resourceSource, type MusicOperation, type MusicSource, type VoicePersona } from "../services/music-tools";
 import { useMusicStore } from "../stores/use-music-store";
 import { MusicTrimDialog } from "./music-trim-dialog";
 import "../styles/music-advanced.css";
@@ -42,9 +42,9 @@ export function MusicAdvancedDialog({
     onClose: () => void;
     onSubmitted: () => void;
 }) {
-    const { t } = useI18n();
+    const { t, locale } = useI18n();
     const caps = useMusicStore((s) => s.capabilities);
-    const [op, setOp] = useState<MusicOperation>(initialOp || "reference");
+    const [op, setOp] = useState<MusicOperation>(initialOp ?? "reference");
     const [source, setSource] = useState(initialSource);
     const [modelId, setModelId] = useState("");
     const [lyrics, setLyrics] = useState(initialLyrics || "");
@@ -90,6 +90,7 @@ export function MusicAdvancedDialog({
         setMessage("");
     }
     function changeOp(next: MusicOperation) {
+        if (next === op) return;
         setOp(next);
         setModelId("");
         setMessage("");
@@ -120,7 +121,8 @@ export function MusicAdvancedDialog({
         try {
             const durationMs = await probeMediaDurationMs(file);
             if (!current()) return;
-            if (!durationMs && op !== "stems") throw new Error(t("music.adv_source_duration"));
+            const sourceError = musicToolSourceError(op, { durationMs, size: file.size, mimeType: file.type || (/\.m4a$/i.test(file.name) ? "audio/mp4" : "audio/mpeg") });
+            if (sourceError) throw new Error(t(sourceError));
             const resource = await uploadResourceFile(file, "audio", { fileName: file.name, durationMs, idempotencyKey: crypto.randomUUID() });
             if (current()) chooseSource(resourceSource(resource, file.name, userId));
         } catch (e) {
@@ -189,8 +191,16 @@ export function MusicAdvancedDialog({
             >
                 <section className="music-advanced" translate="no" data-i18n-ignore="true">
                     <fieldset disabled={disabled}>
-                        <Select value={op} ariaLabel={t("music.adv_tools")} options={musicOperations.map((value) => ({ value, label: t("music.adv_" + value) }))} onChange={(v) => changeOp(v as MusicOperation)} disabled={disabled} />
-                        <p className="music-tool-help">{t("music.adv_" + op + "_help")}</p>
+                        <div className="music-tool-pills" role="group" aria-label={t("music.adv_tools")}>
+                            {musicOperations.map((operation) => (
+                                <Button key={operation} htmlType="button" type="text" aria-pressed={operation === op} onClick={() => changeOp(operation)} disabled={disabled}>
+                                    {t("music.adv_" + operation)}
+                                </Button>
+                            ))}
+                        </div>
+                        <p className="music-tool-help" role="status">
+                            {t("music.adv_" + op + "_help")}
+                        </p>
                         {model ? (
                             <label>
                                 {t("music.adv_model")}
@@ -266,7 +276,7 @@ export function MusicAdvancedDialog({
                                     {t("music.adv_end")}
                                     <input type="number" min="3" max={(source?.durationMs || 0) / 1000 || undefined} step="0.001" value={end} onChange={(e) => setEnd(e.target.value)} />
                                 </label>
-                                <Button disabled={!source || !model} onClick={() => setToolsPanel("range")}>
+                                <Button disabled={!model || Boolean(musicToolSourceError(op, source))} onClick={() => setToolsPanel("range")}>
                                     {t("music.adv_clip_preview")}
                                 </Button>
                             </div>
@@ -317,7 +327,7 @@ export function MusicAdvancedDialog({
                     {model && (
                         <div className="music-tool-footer">
                             <span>
-                                {t("music.adv_quote")} <b>{price === undefined || quote.isFetching || quote.isError ? "—" : (price / 1_000_000).toLocaleString()}</b>
+                                {t("music.adv_quote")} <b>{price === undefined || quote.isFetching || quote.isError ? "—" : (price / 1_000_000).toLocaleString(locale)}</b>
                             </span>
                             {price !== undefined && !enough && <small>{t("music.adv_quota")}</small>}
                             <Button type="primary" loading={busy === "submit"} disabled={disabled || !!inputError || !rights || !enough || quote.isFetching || quote.isError} onClick={() => void submit()}>

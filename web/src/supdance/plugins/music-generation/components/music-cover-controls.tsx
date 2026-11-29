@@ -50,7 +50,7 @@ export function useMusicCoverOptions(userId: string, enabled = true) {
     });
 }
 
-export function MusicCoverControls({ userId, taskId, cover, onChange }: { userId: string; taskId: string; cover: MusicCoverView; onChange: (cover: MusicCoverView) => void }) {
+export function MusicCoverControls({ userId, taskId, cover, onChange, showLabel = false }: { userId: string; taskId: string; cover: MusicCoverView; onChange: (cover: MusicCoverView) => void; showLabel?: boolean }) {
     const { t, locale } = useI18n();
     const optionsQuery = useMusicCoverOptions(userId);
     const options = optionsQuery.data;
@@ -134,15 +134,17 @@ export function MusicCoverControls({ userId, taskId, cover, onChange }: { userId
         setError("");
     };
 
+    const CoverIcon = cover.status === "failed" ? ImageOff : cover.storageKey ? Image : ImagePlus;
+    const hint = t(cover.status === "failed" ? "music.cover_failed" : pending ? "music.cover_pending" : "music.cover_settings");
     return (
         <>
-            <IconButton
-                className="size-11"
-                icon={cover.status === "failed" ? ImageOff : cover.storageKey ? Image : ImagePlus}
-                aria-label={t("music.cover_settings")}
-                title={t(cover.status === "failed" ? "music.cover_failed" : pending ? "music.cover_pending" : "music.cover_settings")}
-                onClick={() => setOpen(true)}
-            />
+            {showLabel ? (
+                <Button type="text" icon={<CoverIcon size={16} aria-hidden />} title={hint} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+                    {t("music.cover_settings")}
+                </Button>
+            ) : (
+                <IconButton className="size-11" icon={CoverIcon} aria-label={t("music.cover_settings")} title={hint} onClick={() => setOpen(true)} />
+            )}
             {open && (
                 <AppModal open centered title={t("music.cover_settings")} onCancel={close} closable={!busy} keyboard={!busy} maskClosable={false} footer={null}>
                     <div className="music-cover-dialog">

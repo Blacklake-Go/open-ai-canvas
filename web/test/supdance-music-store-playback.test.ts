@@ -158,7 +158,7 @@ describe("SupDance Music Plugin — Real Store & Controller Integration Suite", 
         }
     });
 
-    test("All music.* i18n keys are translated across all 6 supported locales", () => {
+    test("All music.* i18n keys are translated across the supported locales", () => {
         const musicEntries = BUILTIN_SUPDANCE_I18N_ENTRIES.filter((item) => item.namespace === "music");
         expect(musicEntries.length).toBeGreaterThanOrEqual(40);
 
