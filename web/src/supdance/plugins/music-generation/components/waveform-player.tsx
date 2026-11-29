@@ -6,12 +6,13 @@ import { useMusicStore } from "../stores/use-music-store";
 import type { MusicOutput } from "../services/music-api";
 import { downloadMusicOutput } from "../services/music-site-api";
 import { MusicSeekControl } from "./music-seek-control";
-import { MusicPlaybackQueue, type MusicFavorites, type MusicQueueItem } from "./music-playback-queue";
+import { MusicPlaybackQueue, type MusicFavorites, type MusicQueueActions, type MusicQueueItem } from "./music-playback-queue";
 import { musicTime } from "../services/music-tools";
 
 export type MusicPlayerQueue = {
     items: MusicQueueItem[];
     play: (item: MusicQueueItem) => void;
+    actions: MusicQueueActions;
     previous?: () => void;
     next?: () => void;
 };
@@ -188,7 +189,7 @@ export function WaveformPlayer({
                     </button>
                 </div>
             )}
-            {queue && favorites && <MusicPlaybackQueue open={queueOpen} onClose={() => setQueueOpen(false)} items={queue.items} onPlay={queue.play} selectedId={taskId} favorites={favorites} />}
+            {queue && favorites && <MusicPlaybackQueue open={queueOpen} onClose={() => setQueueOpen(false)} items={queue.items} onPlay={queue.play} selectedId={taskId} favorites={favorites} actions={queue.actions} />}
         </div>
     );
 }

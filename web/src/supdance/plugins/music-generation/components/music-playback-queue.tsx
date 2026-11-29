@@ -1,17 +1,22 @@
 import { useState } from "react";
-import { Dropdown } from "antd";
-import { Disc3, Download, Heart, MoreHorizontal, Pause, Play } from "lucide-react";
+import { Disc3, Pause, Play } from "lucide-react";
 import { CachedResourceImage } from "@/components/cached-resource-image";
-import { IconButton } from "@/components/ui/base/buttons";
 import { AppDrawer } from "@/components/ui/product/app-drawer";
 import { useI18n } from "@/supdance/plugins/i18n";
 import type { MusicOutput, MusicTask } from "../services/music-api";
-import { downloadMusicOutput } from "../services/music-site-api";
 import { musicOutputLabel, musicTime } from "../services/music-tools";
 import { useMusicStore } from "../stores/use-music-store";
+import { MusicTrackActions } from "./music-track-actions";
 
 export type MusicQueueItem = { task: MusicTask; output: MusicOutput };
 export type MusicFavorites = { ids: ReadonlySet<string>; toggle: (id: string) => void };
+export type MusicQueueActions = {
+    details: (item: MusicQueueItem) => void;
+    trim: (item: MusicQueueItem) => void;
+    asset: (item: MusicQueueItem) => Promise<void>;
+    advanced?: (item: MusicQueueItem) => void;
+    openPage?: () => void;
+};
 
 export function useMusicFavorites(userId?: string): MusicFavorites {
     const key = "supdance:music:favorites:" + userId;
@@ -37,24 +42,32 @@ export function useMusicFavorites(userId?: string): MusicFavorites {
     return { ids, toggle };
 }
 
-export function MusicPlaybackQueue({ open, onClose, items, selectedId, onPlay, favorites }: { open: boolean; onClose: () => void; items: MusicQueueItem[]; selectedId: string; onPlay: (item: MusicQueueItem) => void; favorites: MusicFavorites }) {
+export function MusicPlaybackQueue({
+    open,
+    onClose,
+    items,
+    selectedId,
+    onPlay,
+    favorites,
+    actions,
+}: {
+    open: boolean;
+    onClose: () => void;
+    items: MusicQueueItem[];
+    selectedId: string;
+    onPlay: (item: MusicQueueItem) => void;
+    favorites: MusicFavorites;
+    actions: MusicQueueActions;
+}) {
     const { t } = useI18n();
     const playingId = useMusicStore((state) => (state.isPlaying ? state.playingTaskId : null));
-    const [downloadError, setDownloadError] = useState(false);
     const [menuId, setMenuId] = useState<string | null>(null);
+    const close = () => {
+        setMenuId(null);
+        onClose();
+    };
     return (
-        <AppDrawer
-            rootClassName="plugin-music-generation music-queue-drawer"
-            title={t("music.track_queue")}
-            open={open}
-            keyboard={menuId === null}
-            onClose={() => {
-                setMenuId(null);
-                onClose();
-            }}
-            width="min(100vw, 26rem)"
-        >
-            {downloadError && <p role="alert">{t("music.download_failed")}</p>}
+        <AppDrawer rootClassName="plugin-music-generation music-queue-drawer" title={t("music.track_queue")} open={open} keyboard={menuId === null} onClose={close} width="min(100vw, 26rem)">
             {items.length === 0 ? (
                 <p>{t("music.track_playing_empty")}</p>
             ) : (
@@ -65,6 +78,7 @@ export function MusicPlaybackQueue({ open, onClose, items, selectedId, onPlay, f
                         const current = selectedId === output.id;
                         const playing = playingId === output.id;
                         const favorite = favorites.ids.has(output.id);
+                        const coverKey = task.cover?.storageKey;
                         const disc = <Disc3 size={20} className="music-disc" aria-hidden />;
                         const play = () => {
                             if (playing) useMusicStore.getState().pauseAudio();
@@ -72,41 +86,49 @@ export function MusicPlaybackQueue({ open, onClose, items, selectedId, onPlay, f
                         };
                         return (
                             <li key={output.id} className={`music-record${current ? " is-selected" : ""}`}>
-                                <button type="button" className="music-cover" aria-label={`${t(playing ? "music.player_pause" : "music.player_play")} · ${title}`} onClick={play} data-playing={playing || undefined}>
-                                    {task.cover?.storageKey ? <CachedResourceImage storageKey={task.cover.storageKey} variant="thumbnail" alt="" className="absolute inset-0 size-full object-cover" fallback={disc} /> : disc}
+                                <button
+                                    type="button"
+                                    className="music-cover"
+                                    aria-label={`${t(playing ? "music.player_pause" : "music.player_play")} · ${title}`}
+                                    onClick={play}
+                                    data-playing={playing || undefined}
+                                    data-has-art={Boolean(coverKey) || undefined}
+                                >
+                                    {coverKey ? <CachedResourceImage storageKey={coverKey} variant="thumbnail" alt="" className="absolute inset-0 size-full object-cover" fallback={disc} /> : disc}
                                     <span className="music-cover-control">{playing ? <Pause size={16} /> : <Play size={16} />}</span>
                                 </button>
                                 <button type="button" className="music-record-title" aria-current={current || undefined} onClick={play}>
                                     <strong>{title}</strong>
-                                    <span>{[task.outputs && task.outputs.length > 1 ? musicOutputLabel(output, t) : task.model, output.durationMs ? musicTime(output.durationMs / 1000) : ""].filter(Boolean).join(" · ")}</span>
+                                    <span>{[musicOutputLabel(output, t), output.durationMs ? musicTime(output.durationMs / 1000) : "", task.model.split("::").at(-1)].filter(Boolean).join(" · ")}</span>
                                 </button>
-                                <Dropdown
-                                    trigger={["click"]}
-                                    open={menuId === output.id}
-                                    onOpenChange={(visible) => setMenuId((currentMenu) => (visible ? output.id : currentMenu === output.id ? null : currentMenu))}
-                                    menu={{
-                                        onClick: () => setMenuId(null),
-                                        onKeyDown: (event) => {
-                                            if (event.key !== "Escape") return;
-                                            event.stopPropagation();
-                                            setMenuId(null);
-                                        },
-                                        items: [
-                                            { key: "favorite", icon: <Heart size={16} />, label: t(favorite ? "music.track_unfavorite" : "music.favorite_local"), onClick: () => favorites.toggle(output.id) },
-                                            {
-                                                key: "download",
-                                                icon: <Download size={16} />,
-                                                label: t("music.original_download"),
-                                                onClick: () => {
-                                                    setDownloadError(false);
-                                                    void downloadMusicOutput(output, title).catch(() => setDownloadError(true));
-                                                },
-                                            },
-                                        ],
+                                <MusicTrackActions
+                                    task={task}
+                                    output={output}
+                                    favorite={favorite}
+                                    label={`${t("music.track_actions")} · ${title}`}
+                                    onFavorite={() => favorites.toggle(output.id)}
+                                    onMenuOpenChange={(visible) => setMenuId((currentMenu) => (visible ? output.id : currentMenu === output.id ? null : currentMenu))}
+                                    onOpenPage={() => {
+                                        close();
+                                        actions.openPage?.();
                                     }}
-                                >
-                                    <IconButton icon={MoreHorizontal} className="size-11" aria-label={`${t("music.track_actions")} · ${title}`} />
-                                </Dropdown>
+                                    onDetails={() => {
+                                        close();
+                                        actions.details(item);
+                                    }}
+                                    onTrim={() => {
+                                        close();
+                                        actions.trim(item);
+                                    }}
+                                    onAsset={() => actions.asset(item)}
+                                    onAdvanced={
+                                        actions.advanced &&
+                                        (() => {
+                                            close();
+                                            actions.advanced?.(item);
+                                        })
+                                    }
+                                />
                             </li>
                         );
                     })}

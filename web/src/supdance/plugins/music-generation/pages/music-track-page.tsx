@@ -1,26 +1,35 @@
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Bot, ChevronRight, Disc3 } from "lucide-react";
+import { ArrowLeft, Bot, ChevronRight, Disc3, FolderOpen } from "lucide-react";
 import { Button } from "antd";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { WorkspacePage } from "@/components/layout/workspace-page";
 import { WorkspaceErrorState, WorkspaceLoadingState, WorkspaceState } from "@/components/layout/workspace-state";
 import { IconButton } from "@/components/ui/base/buttons";
+import { AppDrawer } from "@/components/ui/product/app-drawer";
 import { translate } from "@/i18n";
 import { ApiError } from "@/services/api/request";
 import { useGlobalAgentStore } from "@/stores/use-global-agent-store";
 import { useUserStore } from "@/stores/use-user-store";
+import { selectPluginEffectivelyEnabled, usePluginStore } from "@/stores/use-plugin-store";
 import { useI18n } from "@/supdance/plugins/i18n";
 import { MusicTrackPlayer } from "../components/music-track-player";
 import { MusicExpandedPlayer } from "../components/music-expanded-player";
+import { MusicAdvancedDialog } from "../components/music-advanced-dialog";
+import { MusicTaskDetails } from "../components/music-task-details";
+import { MusicTrimDialog } from "../components/music-trim-dialog";
 import { useMusicFavorites, type MusicQueueItem } from "../components/music-playback-queue";
-import { WaveformPlayer } from "../components/waveform-player";
+import { WaveformPlayer, type MusicPlayerQueue } from "../components/waveform-player";
 import { listSiteMusicTasks, querySiteMusicTask } from "../services/music-site-api";
 import { useMusicStore } from "../stores/use-music-store";
-import { musicOutputLabel } from "../services/music-tools";
+import { getMusicAssetHref, saveMusicClip } from "../services/music-assets";
+import { musicOutputLabel, trackSource } from "../services/music-tools";
 import { musicLibraryPath, musicTrackHref, parseMusicOutputIndex } from "../services/music-track-route";
+import { SUPDANCE_MUSIC_PLUGIN_ID } from "../types";
 import "../styles/music-track-page.css";
+
+const musicEnabled = selectPluginEffectivelyEnabled(SUPDANCE_MUSIC_PLUGIN_ID);
 
 export default function MusicTrackPage() {
     const { taskId, outputIndex: rawIndex } = useParams();
@@ -60,6 +69,9 @@ function MusicTrackContent({ userId, taskId, outputIndex, dock }: { userId: stri
     const navigate = useNavigate();
     const refreshAudio = useRef<string | null>(null);
     const [lyricsExpanded, setLyricsExpanded] = useState(false);
+    const [action, setAction] = useState<{ type: "details" | "trim" | "advanced"; item: MusicQueueItem } | null>(null);
+    const [savedHref, setSavedHref] = useState("");
+    const enabled = usePluginStore(musicEnabled);
     const favorites = useMusicFavorites(userId);
     const history = useQuery({ queryKey: ["music-playback-queue", userId], queryFn: () => listSiteMusicTasks(1, 20), staleTime: 60_000 });
     const query = useQuery({
@@ -93,9 +105,32 @@ function MusicTrackContent({ userId, taskId, outputIndex, dock }: { userId: stri
         useMusicStore.getState().togglePlayback(take.id, take.audioUrl);
         if (take.id !== output.id) void navigate(musicTrackHref({ taskId: work.taskId, outputIndex: take.outputIndex }), { replace: true, state });
     };
-    const queue = {
+    const openAction = (type: "details" | "trim" | "advanced", item: MusicQueueItem) => {
+        setLyricsExpanded(false);
+        setSavedHref("");
+        setAction({ type, item });
+    };
+    const manageAsset = async ({ task: work, output: take }: MusicQueueItem) => {
+        void navigate(await getMusicAssetHref(work, take));
+    };
+    const queue: MusicPlayerQueue = {
         items,
         play,
+        actions: {
+            details: (item) => openAction("details", item),
+            trim: (item) => {
+                useMusicStore.getState().pauseAudio();
+                openAction("trim", item);
+            },
+            asset: manageAsset,
+            advanced: enabled
+                ? (item) => {
+                      void useMusicStore.getState().loadCapabilities();
+                      openAction("advanced", item);
+                  }
+                : undefined,
+            openPage: () => setLyricsExpanded(false),
+        },
         previous: currentIndex > 0 ? () => play(items[currentIndex - 1]) : undefined,
         next: currentIndex >= 0 && currentIndex + 1 < items.length ? () => play(items[currentIndex + 1]) : undefined,
     };
@@ -134,6 +169,45 @@ function MusicTrackContent({ userId, taskId, outputIndex, dock }: { userId: stri
                     dock,
                 )}
             <MusicExpandedPlayer task={task} output={output} open={lyricsExpanded} onClose={() => setLyricsExpanded(false)} queue={queue} favorites={favorites} />
+            {savedHref && (
+                <div className="music-saved-clip" role="status">
+                    {t("music.clip_saved")}
+                    <IconButton icon={FolderOpen} className="size-11" aria-label={t("music.manage_in_assets")} onClick={() => void navigate(savedHref)} />
+                </div>
+            )}
+            {action?.type === "details" && (
+                <AppDrawer rootClassName="plugin-music-generation" title={action.item.task.title || t("music.default_track_title")} open onClose={() => setAction(null)}>
+                    <MusicTaskDetails
+                        task={action.item.task}
+                        selectedOutputId={action.item.output.id}
+                        onTrim={(take) => queue.actions.trim({ task: action.item.task, output: take })}
+                        onAsset={(take) => manageAsset({ task: action.item.task, output: take })}
+                    />
+                </AppDrawer>
+            )}
+            {action?.type === "advanced" && enabled && (
+                <MusicAdvancedDialog
+                    userId={userId}
+                    initialSource={trackSource(action.item.task, action.item.output, musicOutputLabel(action.item.output, t))}
+                    initialOp="remix"
+                    initialLyrics={action.item.task.lyrics}
+                    onClose={() => setAction(null)}
+                    onSubmitted={() => void navigate(musicLibraryPath)}
+                />
+            )}
+            {action?.type === "trim" && (
+                <MusicTrimDialog
+                    url={action.item.output.audioUrl || ""}
+                    storageKey={action.item.output.storageKey}
+                    title={[action.item.task.title || t("music.default_track_title"), musicOutputLabel(action.item.output, t)].join(" · ")}
+                    onClose={() => setAction(null)}
+                    onPreviewStart={() => useMusicStore.getState().pauseAudio()}
+                    onSave={async ({ blob, start, end }) => {
+                        const asset = await saveMusicClip(action.item.task, action.item.output, blob, { start, end });
+                        setSavedHref(asset.href);
+                    }}
+                />
+            )}
             {otherOutputs.length > 1 && (
                 <section className="creation-music-card plugin-music-track-versions" aria-labelledby="music-track-versions-heading">
                     <h2 id="music-track-versions-heading" className="creation-music-card-title">

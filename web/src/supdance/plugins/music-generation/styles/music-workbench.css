@@ -504,10 +504,16 @@
     line-height: var(--lh-body);
 }
 
-.plugin-music-generation .music-copy-status {
-    padding: 8px 14px;
+.plugin-music-generation .music-track-action-feedback {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-inline: var(--space-2);
     color: var(--music-text-secondary);
     font-size: var(--fs-caption);
+}
+
+.plugin-music-generation .music-track-action-feedback[role="alert"] {
+    color: var(--music-color-error);
 }
 
 /* Card Mode (Uncompleted or Fallback) */
@@ -583,8 +589,7 @@
     flex: 1;
 }
 
-.plugin-music-generation .music-output-row button,
-.plugin-music-generation .music-player-controls :is(button, summary) {
+.plugin-music-generation .music-output-row button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -598,8 +603,7 @@
     transition: background-color var(--music-motion-fast) var(--music-ease-standard);
 }
 
-.plugin-music-generation .music-output-row button:hover,
-.plugin-music-generation .music-player-controls :is(button, summary):hover {
+.plugin-music-generation .music-output-row button:hover {
     background: var(--music-bg-hover);
 }
 
@@ -696,8 +700,20 @@
 }
 
 .plugin-music-generation .music-player-controls :is(button, summary) {
+    display: grid;
+    place-items: center;
     min-block-size: 44px;
     min-inline-size: 44px;
+    border: 0;
+    border-radius: var(--music-radius-md);
+    background: transparent;
+    color: var(--music-text-primary);
+    cursor: pointer;
+    transition: background-color var(--music-motion-fast) var(--music-ease-standard);
+}
+
+.plugin-music-generation .music-player-controls :is(button:not(:disabled), summary):hover {
+    background: var(--music-bg-hover);
 }
 
 .plugin-music-generation .music-player-controls button:disabled {
@@ -716,16 +732,31 @@
     border-radius: 50%;
     background: var(--music-primary);
     color: var(--music-primary-fg);
-    border: none;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-    transition:
-        transform var(--music-motion-fast) var(--music-ease-standard),
-        opacity var(--music-motion-fast) var(--music-ease-standard);
+    transition: opacity var(--music-motion-fast) var(--music-ease-standard);
 }
 
-.plugin-music-generation .music-player-controls .music-main-play:hover {
-    transform: scale(1.04);
+.plugin-music-generation .music-player-controls .music-main-play:hover:not(:disabled) {
+    background: var(--music-primary);
     opacity: 0.92;
+}
+
+.plugin-music-generation :is(.music-player-controls, .plugin-music-track-toolbar, .music-expanded-top) :is(button, summary) > svg,
+.plugin-music-generation :is(.creation-music-play-btn, .creation-music-util-btn, .music-track-actions-trigger) > svg {
+    transition: transform var(--music-motion-instant) var(--music-ease-standard);
+}
+
+.plugin-music-generation :is(.music-player-controls, .plugin-music-track-toolbar, .music-expanded-top) :is(button:not(:disabled), summary):active > svg,
+.plugin-music-generation :is(.creation-music-play-btn, .creation-music-util-btn, .music-track-actions-trigger):not(:disabled):active > svg {
+    transform: scale(0.86);
+}
+
+.plugin-music-generation .music-player-controls :is(button:not(:disabled), summary):active {
+    background: var(--surface-active, var(--music-bg-active));
+}
+
+.plugin-music-generation .music-player-controls .music-main-play:active:not(:disabled) {
+    background: var(--music-primary);
+    opacity: 0.8;
 }
 
 .plugin-music-generation .music-player-controls input[type="range"] {
@@ -851,10 +882,6 @@
 .music-studio-shell .music-player-controls button:disabled {
     opacity: 0.5;
     cursor: default;
-}
-
-.music-studio-shell .music-player-controls .music-main-play {
-    box-shadow: none;
 }
 
 .music-cover-quote {
@@ -1022,7 +1049,9 @@
     .plugin-music-generation .music-sort,
     .plugin-music-generation .music-cover,
     .plugin-music-generation .music-main-play,
-    .plugin-music-generation .music-record {
+    .plugin-music-generation .music-record,
+    .plugin-music-generation :is(.music-player-controls, .plugin-music-track-toolbar, .music-expanded-top) :is(button, summary) > svg,
+    .plugin-music-generation :is(.creation-music-play-btn, .creation-music-util-btn, .music-track-actions-trigger) > svg {
         transition: none !important;
         transform: none !important;
     }

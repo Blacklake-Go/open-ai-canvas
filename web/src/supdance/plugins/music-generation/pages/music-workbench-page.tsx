@@ -23,7 +23,7 @@ import { MusicTrackPlayer } from "../components/music-track-player";
 import { MusicExpandedPlayer } from "../components/music-expanded-player";
 import { useMusicFavorites } from "../components/music-playback-queue";
 import { MusicTaskDetails } from "../components/music-task-details";
-import { WaveformPlayer } from "../components/waveform-player";
+import { WaveformPlayer, type MusicPlayerQueue } from "../components/waveform-player";
 import "../styles/music-workbench.css";
 import "../styles/music-track-page.css";
 
@@ -50,8 +50,18 @@ function MusicStudio({ userId }: { userId?: string }) {
     }
     const [trim, setTrim] = useState<{ task: MusicTask; output: MusicOutput } | null>(null);
     const [savedHref, setSavedHref] = useState("");
+    const openDetails = (task: MusicTask, output?: MusicOutput) => {
+        setLyricsExpanded(false);
+        setDetailId(task.taskId);
+        setDetailOutput(output?.id);
+    };
+    const openAdvanced = (task: MusicTask, output: MusicOutput) => {
+        setLyricsExpanded(false);
+        setAdvanced({ source: trackSource(task, output, musicOutputLabel(output, t)), lyrics: task.lyrics });
+    };
     const openTrim = (task: MusicTask, output: MusicOutput) => {
         useMusicStore.getState().pauseAudio();
+        setLyricsExpanded(false);
         setDetailId(null);
         setSavedHref("");
         setTrim({ task, output });
@@ -97,9 +107,17 @@ function MusicStudio({ userId }: { userId?: string }) {
         setSelectedOutputId(output.id);
         if (output.audioUrl) useMusicStore.getState().togglePlayback(output.id, output.audioUrl);
     };
-    const trackQueue = {
+    const trackQueue: MusicPlayerQueue = {
         items: playable,
-        play: ({ output }: { output: MusicOutput }) => playTrack(output),
+        play: ({ output }) => playTrack(output),
+        actions: {
+            details: ({ task, output }) => openDetails(task, output),
+            trim: ({ task, output }) => openTrim(task, output),
+            asset: async ({ task, output }) => {
+                void navigate(await getMusicAssetHref(task, output));
+            },
+            advanced: enabled && userId ? ({ task, output }) => openAdvanced(task, output) : undefined,
+        },
         previous: trackIndex > 0 ? () => playTrack(playable[trackIndex - 1].output) : undefined,
         next: trackIndex >= 0 && trackIndex + 1 < playable.length ? () => playTrack(playable[trackIndex + 1].output) : undefined,
     };
@@ -222,11 +240,8 @@ function MusicStudio({ userId }: { userId?: string }) {
                                                 selectedOutputId={track?.output.id}
                                                 onSelect={chooseTrack}
                                                 onFavorite={(output) => favorites.toggle(output.id)}
-                                                onDetails={(output) => {
-                                                    setDetailId(task.taskId);
-                                                    setDetailOutput(output?.id);
-                                                }}
-                                                onAdvanced={enabled && userId ? (output) => setAdvanced({ source: trackSource(task, output, musicOutputLabel(output, t)), lyrics: task.lyrics }) : undefined}
+                                                onDetails={(output) => openDetails(task, output)}
+                                                onAdvanced={enabled && userId ? (output) => openAdvanced(task, output) : undefined}
                                                 onTrim={(output) => openTrim(task, output)}
                                                 onAsset={async (output) => {
                                                     void navigate(await getMusicAssetHref(task, output));
