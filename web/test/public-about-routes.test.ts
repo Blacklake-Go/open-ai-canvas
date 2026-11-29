@@ -24,8 +24,19 @@ test("release guard rejects stale HTML, missing assets and incomplete build mani
         writeFileSync(join(root, "assets/index-fresh.js"), "export {};");
         expect(verify().exitCode).toBe(0);
         const manifest = join(root, "assets.sha256");
-        writeFileSync(manifest, "abc  assets/index-stale.js\n");
+        const hash = "a".repeat(64);
+        writeFileSync(manifest, `${hash}  assets/index-stale.js\n`);
         expect(verify(root, manifest).stderr.toString()).toContain("asset not in build manifest");
+        const chunk = "vendor-antd~application~user-layout-A1b2.js";
+        writeFileSync(join(root, "assets", chunk), "export {};");
+        const withVendor = `${index}\n<link rel="modulepreload" crossorigin href="/assets/${chunk}">`;
+        writeFileSync(join(root, "index.html"), withVendor);
+        writeFileSync(about, renderAboutEntry(withVendor));
+        const validManifest = `${hash}  assets/index-fresh.js\n${hash}  assets/${chunk}\n`;
+        writeFileSync(manifest, validManifest);
+        expect(verify(root, manifest).exitCode).toBe(0);
+        writeFileSync(manifest, `${validManifest}${hash}  assets/../index.html\n`);
+        expect(verify(root, manifest).stderr.toString()).toContain("invalid build asset manifest");
     } finally {
         rmSync(root, { recursive: true, force: true });
     }

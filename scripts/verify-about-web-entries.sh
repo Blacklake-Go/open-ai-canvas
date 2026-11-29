@@ -11,6 +11,13 @@ canonical=https://www.supdance.com/about
 fail() { echo "About release check: $*" >&2; exit 1; }
 
 test -s "$index" && test -s "$about" || fail 'both index.html and _about-entry.html are required'
+if test -n "$manifest"; then
+    test -s "$manifest" || fail 'missing build asset manifest'
+    if grep -Eqv '^[0-9a-f]{64}  assets/([a-zA-Z0-9_.~-]+/)*[a-zA-Z0-9_.~-]+$' "$manifest" ||
+       grep -Eq '  assets/(.*/)?\.\.?(/|$)' "$manifest"; then
+        fail 'invalid build asset manifest'
+    fi
+fi
 test "$(grep -c '<link rel="canonical" href="' "$index")" = 1 || fail 'expected one canonical tag in index.html'
 test "$(grep -c '<meta property="og:url" content="' "$index")" = 1 || fail 'expected one Open Graph URL in index.html'
 expected=$(mktemp)
@@ -34,7 +41,7 @@ refs=$(awk '{
 }' "$index")
 printf '%s\n' "$refs" | while IFS= read -r asset; do
     case "$asset" in
-        /assets/*..*|*[!a-zA-Z0-9_./-]*) fail "invalid asset reference: $asset" ;;
+        /assets/*..*|*[!a-zA-Z0-9_./~-]*) fail "invalid asset reference: $asset" ;;
         /assets/*)
             test -s "$asset_root$asset" || fail "missing asset: $asset"
             if test -n "$manifest"; then
