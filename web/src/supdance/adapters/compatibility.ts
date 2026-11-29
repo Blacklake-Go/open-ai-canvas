@@ -1064,6 +1064,15 @@ export const SUPDANCE_UPSTREAM_PATCH_REGISTRY: readonly UpstreamPatchRecord[] = 
         upgradeRisk: "LOW",
     },
     {
+        id: "supdance-public-about",
+        upstreamBaseline: "v1.8.7.2",
+        feature: "官网关于页唯一入口、历史路由重定向和内嵌交互",
+        coupledUpstreamFiles: ["nginx.conf", "web/src/router.tsx", "web/vite.config.ts"],
+        files: ["nginx.conf", "web/build/about-entry.ts", "web/src/router.tsx", "web/src/supdance/pages/html-viewer/about-document.ts", "web/vite.config.ts"],
+        reason: "在通用 HTML 页面之前处理关于页历史入口，并在静态文件和 SPA 路由之间统一规范地址。关于页的按钮与导航规则由 SupDance 页面适配器维护。",
+        upgradeRisk: "LOW",
+    },
+    {
         id: "supdance-public-pricing",
         upstreamBaseline: "main@8de0a239",
         feature: "公开定价表入口和法律页共享导航",

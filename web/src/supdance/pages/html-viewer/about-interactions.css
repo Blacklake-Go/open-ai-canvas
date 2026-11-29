@@ -1,0 +1,94 @@
+/* The iframe has its own document, so it uses the public motion values locally. */
+:root {
+    --motion-fast: 160ms;
+    --motion-normal: 200ms;
+    scroll-padding-top: 64px;
+}
+
+:is(
+    .brand-link,
+    .header-nav a,
+    .header-cta,
+    .language-menu-auth-trigger,
+    .language-menu-option,
+    .mobile-menu-btn,
+    .mobile-drawer a,
+    .btn-hero-primary,
+    .btn-hero-secondary,
+    .hero-scroll,
+    .suite-tab,
+    .text-arrow-link,
+    .engine-cell,
+    .btn-primary-pill,
+    .closing-sublinks a,
+    footer a
+) {
+    transition-property: background-color, border-color, box-shadow, color, opacity, transform, translate, scale;
+    transition-duration: var(--motion-fast);
+    transition-timing-function: var(--ease-out-expo, ease-out);
+}
+
+:is(
+    .brand-link,
+    .header-nav a,
+    .header-cta,
+    .language-menu-auth-trigger,
+    .language-menu-option,
+    .mobile-menu-btn,
+    .mobile-drawer a,
+    .btn-hero-primary,
+    .btn-hero-secondary,
+    .hero-scroll,
+    .suite-tab,
+    .text-arrow-link,
+    .engine-cell,
+    .btn-primary-pill,
+    .closing-sublinks a,
+    footer a
+):active {
+    scale: 0.97;
+}
+
+:is(.header-nav a, .brand-link, .engine-cell, footer a):focus-visible {
+    outline-offset: -2px;
+}
+
+:is(.mobile-menu-btn, .mobile-drawer-links a, .hero-scroll):hover {
+    color: var(--ink-on-dark);
+    background-color: var(--line-dark);
+}
+
+.site-header.is-scrolled .mobile-menu-btn:hover {
+    color: var(--ink-primary);
+    background-color: var(--line-light);
+}
+
+.mobile-drawer.is-open {
+    animation: menuFadeIn var(--motion-normal) var(--ease-out-expo, ease-out);
+}
+
+.suite-panel.is-active {
+    animation-duration: var(--motion-normal);
+}
+
+@media (pointer: coarse), (max-width: 900px) {
+    :is(.mobile-menu-btn, .language-menu-auth-trigger, .language-menu-option, .suite-tab, .hero-scroll, .social-icon-btn) {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    :is(a, button):active {
+        scale: none !important;
+    }
+}

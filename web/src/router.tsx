@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { createBrowserRouter, Navigate, Outlet, redirectDocument, useLocation, useParams, type RouteObject } from "react-router";
 import { PageManagementRedirect } from "@/supdance/plugins/compact-model-picker/page-redirect";
 import { lazyAdminPage } from "@/pages/admin/admin-page-loader";
@@ -17,6 +17,7 @@ import { AuthScene } from "@/pages/auth/auth-scene";
 import RouteErrorPage from "@/pages/route-error";
 import { isGuestWorkspacePath } from "@/lib/guest-workspace";
 import { SupDanceRouteHosts } from "@/supdance/adapters/router-hosts";
+import { ABOUT_LEGACY_PATHS, ABOUT_PATH } from "@/supdance/pages/public-copy/routes";
 // 仅引入常量模块，不触发插件运行时注册；插件 id 必须与清单 id 一致，后端准入判定同样以该 id 为准。
 import { teamIdFromPath } from "@/lib/team-query-keys";
 import { workspacePagePath, workspaceTeamId } from "@/lib/workspace-routes";
@@ -188,6 +189,12 @@ function devRoutes() {
     ];
 }
 
+function AboutAlias() {
+    const { search, hash } = useLocation();
+    useEffect(() => window.location.replace(ABOUT_PATH + search + hash), [search, hash]);
+    return null;
+}
+
 const routes: RouteObject[] = [
     {
         element: <AuthScene />,
@@ -205,9 +212,8 @@ const routes: RouteObject[] = [
     { path: "/acceptable-use", element: <Navigate to="/aup" replace /> },
     { path: "/legal", element: fullScreenDeferred(<LegalHubPage />), errorElement: <RouteErrorPage /> },
     { path: "/mcp", element: fullScreenDeferred(<McpPage />), errorElement: <RouteErrorPage /> },
-    { path: "/about", element: fullScreenDeferred(<PublicHtmlViewerPage defaultSlug="about" />), errorElement: <RouteErrorPage /> },
-    { path: "/html/about", element: <Navigate to="/about" replace /> },
-    { path: "/p/about", element: <Navigate to="/about" replace /> },
+    { path: ABOUT_PATH, element: fullScreenDeferred(<PublicHtmlViewerPage defaultSlug="about" />), errorElement: <RouteErrorPage /> },
+    ...ABOUT_LEGACY_PATHS.map((path) => ({ path, element: <AboutAlias /> })),
     { path: "/inspirations", element: <Navigate to="/create" replace /> },
     { path: "/p/:slug", element: fullScreenDeferred(<PublicHtmlViewerPage />), errorElement: <RouteErrorPage /> },
     { path: "/html/:slug", element: fullScreenDeferred(<PublicHtmlViewerPage />), errorElement: <RouteErrorPage /> },
