@@ -4,7 +4,13 @@
 
 官网对 `/about` 提供同一份 SPA 的独立 HTML 入口，用于在首个响应声明关于页的规范地址。构建会生成 `_about-entry.html`。主站只覆盖部分静态文件时，使用与 `index.html` 同一构建的产物或调用 `web/build/about-entry.ts` 中的 `renderAboutEntry`，将两个入口文件随同一批次更新。网关只允许从 `/about` 访问该文件，并将 `/html/about`、`/p/about`、`/about.html` 和 `/about/` 永久重定向到 `/about`。
 
-发布前校验两个入口引用同一份构建产物，发布后从 MCP 和法务页的共享页脚实际点击「关于我们」。这些入口由浏览器的站内路由处理，直接请求旧地址得到 308 只能验证网关。
+构建镜像和镜像启动发布都会运行 `sh scripts/verify-about-web-entries.sh DIST`。校验要求两个 HTML 仅在 canonical 和 Open Graph URL 上有差别，且 HTML 引用的构建资源全部存在。缺少专用入口时网关返回 404。
+
+主站独立发布时，先将候选构建的新增静态资源放进主站 `assets/`，有同名文件时校验哈希。候选目录应包含同一构建的 `index.html`、`_about-entry.html` 和相对路径为 `assets/…` 的 `assets.sha256`（在构建产物目录运行 `find assets -type f -exec sha256sum {} + > assets.sha256`）。生产使用 `bash /opt/y-supdance-canvas/bin/promote-www-about-entries.sh CANDIDATE_ENTRY_DIR` 一起发布两个入口。脚本校验资源哈希，备份旧入口，从公网读回首页、MCP、法律中心和关于页，读回失败恢复旧入口。
+
+用同一命令加 `--verify-live` 核对当前线上发布。指定文件与活动发布不匹配时命令失败，保持当前线上入口。
+
+CI 用实际构建和仓库的 Nginx 规则运行 `cd web && bun run test:about:e2e`，覆盖 15 个入口的鼠标点击与 4 条旧地址。主站发布后运行同一个测试，把目标设为 `ABOUT_TEST_ORIGIN=https://www.supdance.com`，验证线上 308、查询参数、语言和锚点定位。
 
 主站独立发布的游客注册浮窗脚本通过 `isExcludedPath` 排除 `/about`。同步该脚本后，在未登录的桌面和移动视口检查语言按钮、菜单和页脚点击。此次前端、网关及浮窗脚本的发布前原件保存在 `www-about-20261129` 备份中。
 
