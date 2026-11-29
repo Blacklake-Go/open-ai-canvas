@@ -26,4 +26,6 @@
 
 无需数据库迁移，SystemSetting JSON 结构不变。回退可恢复插件前端和保存校验代码，已有页面与页脚数据继续可读。
 
+独立运行的 `signup-promo-service.mjs` 使用 [配置读取补丁](../../tools/supdance/patches/signup-promo-settings-read.patch) 处理 PostgreSQL 的 Base64 折行。应用补丁时先备份服务文件，在暂存副本上检查语法，再切换文件并重启浮窗服务。验收时应保存并刷新读取一项可恢复的配置，再恢复原值。回退只需恢复服务文件并重启。
+
 生产发布与实际验收见 [生产发布记录](HTML_PAGE_MANAGER_RELEASE.md)。

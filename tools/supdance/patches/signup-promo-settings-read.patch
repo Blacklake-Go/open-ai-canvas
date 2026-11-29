@@ -1,0 +1,8 @@
+diff --git a/signup-promo-service.mjs b/signup-promo-service.mjs
+--- a/signup-promo-service.mjs
++++ b/signup-promo-service.mjs
+@@ -219,3 +219,3 @@
+ async function readSettingsMap() {
+-  const sql = `SELECT key, encode(convert_to(COALESCE(value_json,''), 'UTF8'), 'base64') FROM system_settings WHERE key IN ('${SETTING_KEY}', '${CREDIT_POLICY_KEY}', '${I18N_CONFIG_KEY}');`;
++  const sql = `SELECT key, replace(encode(convert_to(COALESCE(value_json,''), 'UTF8'), 'base64'), chr(10), '') FROM system_settings WHERE key IN ('${SETTING_KEY}', '${CREDIT_POLICY_KEY}', '${I18N_CONFIG_KEY}');`;
+   const out = await runPsql(sql);
