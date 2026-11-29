@@ -33,7 +33,7 @@ export function IntegrationGuide({ platform, guide, showWorkBuddyToken }: { plat
             {platform.status === "candidate" && <p>{label("setup.availability", setup.availability)}</p>}
             {showWorkBuddyToken && (
                 <section aria-labelledby="workbuddy-token-heading">
-                    <h2 id="workbuddy-token-heading">{label("setup.workbuddyToken.title", setup.workbuddyToken.title)}</h2>
+                    <h2 id="workbuddy-token-heading">{t("public.integrations.setup.workbuddyToken.title")}</h2>
                     <ol className="supdance-integration-steps">
                         <li>{label("setup.workbuddyToken.prepare", setup.workbuddyToken.prepare)}</li>
                         <li>
