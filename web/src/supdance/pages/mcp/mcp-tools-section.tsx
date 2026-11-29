@@ -1,10 +1,12 @@
 import { Check, Code2, Copy, Terminal } from "lucide-react";
 import copy from "copy-to-clipboard";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { interfaceText } from "@/i18n/interface-text";
 import { OFFICIAL_MCP_TOOLS, type McpToolItem } from "./mcp-plugin-list";
 
 export function McpToolsSection() {
+    useTranslation();
     const [selectedTool, setSelectedTool] = useState<McpToolItem>(OFFICIAL_MCP_TOOLS[0]);
     const [copiedPrompt, setCopiedPrompt] = useState(false);
 
