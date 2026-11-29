@@ -1,22 +1,46 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
-import { ArrowLeft, ExternalLink, FileCode, RefreshCw } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useParams } from "react-router";
+import { ArrowLeft, FileCode, RefreshCw } from "lucide-react";
 
 import { fetchPublicHtmlPageBySlug } from "@/supdance/plugins/html-page-manager/api";
 import type { ManagedHtmlPage } from "@/supdance/plugins/html-page-manager/types";
 import { useLocaleStore } from "@/stores/use-locale-store";
 import { publicChrome, usePublicTitle } from "../public-copy/public-page";
+import { ABOUT_PATH } from "../public-copy/routes";
+import { bindAboutInteractions, prepareAboutDocument, scrollAboutSection, useAboutCanonical } from "./about-document";
+import { bindManagedAboutLinks } from "./managed-about-links";
 
 export default function PublicHtmlViewerPage({ fixedSlug }: { fixedSlug?: string }) {
     const params = useParams<{ slug: string }>();
     const slug = fixedSlug ?? params.slug;
+    const isAbout = fixedSlug === "about";
+    const location = useLocation();
     const locale = useLocaleStore((state) => state.locale);
     const [page, setPage] = useState<ManagedHtmlPage | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [frameTitle, setFrameTitle] = useState<string>();
+    const [aboutDocument, setAboutDocument] = useState<Document>();
     const frameRef = useRef<HTMLIFrameElement>(null);
     usePublicTitle(frameTitle?.replace(/ · SupDance$/, ""));
+    useAboutCanonical(isAbout);
+
+    const html = useMemo(() => (page && isAbout ? prepareAboutDocument(page.html, window.location.origin) : page?.html), [isAbout, page]);
+
+    useEffect(() => {
+        if (!isAbout || location.pathname === ABOUT_PATH) return;
+        window.location.replace(ABOUT_PATH + location.search + location.hash);
+    }, [isAbout, location.pathname, location.search, location.hash]);
+
+    useEffect(() => {
+        if (!isAbout || !aboutDocument) return;
+        return bindAboutInteractions(aboutDocument);
+    }, [isAbout, aboutDocument]);
+
+    useEffect(() => {
+        if (!isAbout || !aboutDocument) return;
+        scrollAboutSection(aboutDocument, location.hash);
+    }, [isAbout, aboutDocument, location.hash]);
 
     useEffect(() => {
         const updateTitle = () => setFrameTitle(frameRef.current?.contentDocument?.title);
@@ -24,23 +48,25 @@ export default function PublicHtmlViewerPage({ fixedSlug }: { fixedSlug?: string
         return () => window.removeEventListener("supdance:managed-title", updateTitle);
     }, []);
 
-    const loadPage = async () => {
+    useEffect(() => {
         if (!slug) return;
+        const controller = new AbortController();
         setFrameTitle(undefined);
+        setAboutDocument(undefined);
+        setPage(null);
         setLoading(true);
         setError(null);
-        try {
-            const data = await fetchPublicHtmlPageBySlug(slug);
-            setPage(data);
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "页面不存在或未公开");
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        void loadPage();
+        void fetchPublicHtmlPageBySlug(slug, controller.signal)
+            .then((data) => {
+                if (!controller.signal.aborted) setPage(data);
+            })
+            .catch((err: unknown) => {
+                if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "页面不存在或未公开");
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setLoading(false);
+            });
+        return () => controller.abort();
     }, [slug]);
 
     if (loading) {
@@ -93,9 +119,15 @@ export default function PublicHtmlViewerPage({ fixedSlug }: { fixedSlug?: string
             <iframe
                 ref={frameRef}
                 title={frameTitle ?? page.title}
-                srcDoc={page.html}
-                onLoad={({ currentTarget }) => setFrameTitle(currentTarget.contentDocument?.title)}
-                sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                srcDoc={html}
+                onLoad={({ currentTarget }) => {
+                    const frameDocument = currentTarget.contentDocument;
+                    setFrameTitle(frameDocument?.title);
+                    if (frameDocument?.URL !== "about:srcdoc") return;
+                    if (isAbout) setAboutDocument(frameDocument);
+                    else bindManagedAboutLinks(frameDocument, (href) => window.location.assign(href));
+                }}
+                sandbox={isAbout ? "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" : "allow-scripts allow-same-origin allow-popups allow-forms"}
                 className="h-full w-full border-0 bg-transparent block"
                 style={{ width: "100%", height: "100%", border: "none" }}
             />

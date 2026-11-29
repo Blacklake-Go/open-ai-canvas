@@ -20,7 +20,7 @@ import { SupDanceRouteHosts } from "@/supdance/adapters/router-hosts";
 // 仅引入常量模块，不触发插件运行时注册；插件 id 必须与清单 id 一致，后端准入判定同样以该 id 为准。
 import { teamIdFromPath } from "@/lib/team-query-keys";
 import { workspacePagePath, workspaceTeamId } from "@/lib/workspace-routes";
-import { PUBLIC_PAGE_ALIASES } from "@/supdance/pages/public-copy/routes";
+import { ABOUT_PATH, PUBLIC_PAGE_ALIASES } from "@/supdance/pages/public-copy/routes";
 import { musicTrackRoute } from "@/supdance/plugins/music-generation/services/music-track-route";
 
 const AdminPage = preloadableLazy(() => import("@/pages/admin"));
@@ -226,7 +226,7 @@ const routes: RouteObject[] = [
     { path: "/mcp", element: fullScreenDeferred(<McpPage />), errorElement: <RouteErrorPage /> },
     { path: "/integrations", element: fullScreenDeferred(<IntegrationsPage />), errorElement: <RouteErrorPage /> },
     { path: "/inspirations", element: <Navigate to="/create" replace /> },
-    { path: "/about", element: fullScreenDeferred(<PublicHtmlViewerPage fixedSlug="about" />), errorElement: <RouteErrorPage /> },
+    { path: ABOUT_PATH, element: fullScreenDeferred(<PublicHtmlViewerPage fixedSlug="about" />), errorElement: <RouteErrorPage /> },
     { path: "/p/:slug", element: fullScreenDeferred(<PublicHtmlViewerPage />), errorElement: <RouteErrorPage /> },
     { path: "/html/:slug", element: fullScreenDeferred(<PublicHtmlViewerPage />), errorElement: <RouteErrorPage /> },
     { path: "/share/canvas/:token", element: fullScreenDeferred(<SharedCanvasPage />), errorElement: <RouteErrorPage /> },

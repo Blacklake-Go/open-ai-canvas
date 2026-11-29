@@ -6,6 +6,7 @@ import { interfaceText } from "@/i18n/interface-text";
 import { formatReferralRate, getPublicReferralConfig, type ReferralPublicConfig } from "@/services/api/referral";
 import { useLocaleStore } from "@/stores/use-locale-store";
 import { selectPluginEffectivelyEnabled, usePluginStore } from "@/stores/use-plugin-store";
+import { canonicalizeAboutHref } from "@/supdance/pages/public-copy/routes";
 import { DEFAULT_HTML_SIDEBAR_DOCK_CONFIG, DEFAULT_HTML_SITE_FOOTER_CONFIG, fetchPublicHtmlSidebarDockConfig, fetchPublicHtmlSiteFooterConfig, SIDEBAR_DOCK_UPDATED_EVENT } from "../api";
 import { SUPDANCE_HTML_PAGE_MANAGER_PLUGIN_ID, type HtmlSidebarDockCard, type HtmlSidebarDockConfig, type HtmlSidebarDockSocial, type HtmlSiteFooterConfig } from "../types";
 import { ShareIncentiveModal } from "./share-incentive-modal";
@@ -165,7 +166,7 @@ export function useSidebarDockState(): {
 }
 
 function DockCardLink({ card, label, onNavigate }: { card: HtmlSidebarDockCard; label: string; onNavigate?: () => void }) {
-    const href = safeHref(card.href);
+    const href = safeHref(canonicalizeAboutHref(card.href));
     if (!href) return null;
 
     const inner: ReactNode = (

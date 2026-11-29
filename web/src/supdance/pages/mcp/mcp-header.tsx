@@ -3,6 +3,7 @@ import { useEffect, useState, type MouseEvent } from "react";
 import { Link } from "react-router";
 import { useLocaleStore } from "@/stores/use-locale-store";
 import { useUserStore } from "@/stores/use-user-store";
+import { ABOUT_PATH } from "@/supdance/pages/public-copy/routes";
 import { TopbarLanguageSwitcher } from "@/supdance/plugins/i18n";
 
 const HEADER_NAV_COPY: Record<string, Record<string, string>> = {
@@ -122,7 +123,7 @@ export function McpHeader() {
                     <a href="#mcp-roadmap" onClick={(e) => handleAnchorClick(e, "#mcp-roadmap")}>
                         {pickNav(locale, "roadmap")}
                     </a>
-                    <a href="/html/about">{pickNav(locale, "about")}</a>
+                    <a href={ABOUT_PATH}>{pickNav(locale, "about")}</a>
                 </nav>
 
                 <div className="mcp-header-actions">

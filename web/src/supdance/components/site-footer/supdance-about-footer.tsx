@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useLocaleStore } from "@/stores/use-locale-store";
+import { ABOUT_PATH } from "@/supdance/pages/public-copy/routes";
 import { useI18n } from "@/supdance/plugins/i18n";
 import "./site-footer.css";
 
@@ -65,7 +66,7 @@ function getSocialHoverClass(id: string): string {
 }
 
 function SmartLink({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
-    if (href.startsWith("/") && !href.endsWith(".html")) {
+    if (href !== ABOUT_PATH && href.startsWith("/") && !href.endsWith(".html")) {
         return (
             <Link to={href} className={className}>
                 {children}
@@ -110,7 +111,7 @@ export function SupdanceAboutFooter({ pagePath, configOverride, forceShow = fals
                 { label: t("nav.tools.create"), href: "/create" },
                 { label: t("nav.sidebar.ecommerce"), href: "/ecommerce" },
                 { label: t("nav.tools.tasks"), href: "/tasks" },
-                { label: aboutLabels[locale] || "About Us", href: "/html/about" },
+                { label: aboutLabels[locale] || "About Us", href: ABOUT_PATH },
             ],
         },
     ];
