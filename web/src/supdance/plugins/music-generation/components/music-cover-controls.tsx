@@ -146,7 +146,7 @@ export function MusicCoverControls({ userId, taskId, cover, onChange, showLabel 
                 <IconButton className="size-11" icon={CoverIcon} aria-label={t("music.cover_settings")} title={hint} onClick={() => setOpen(true)} />
             )}
             {open && (
-                <AppModal open centered title={t("music.cover_settings")} onCancel={close} closable={!busy} keyboard={!busy} maskClosable={false} footer={null}>
+                <AppModal open centered title={t("music.cover_settings")} onCancel={close} closable={busy ? false : { "aria-label": t("common.close") }} keyboard={!busy} maskClosable={false} footer={null}>
                     <div className="music-cover-dialog">
                         {preview ? (
                             <img

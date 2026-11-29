@@ -67,7 +67,7 @@ export function MusicPlaybackQueue({
         onClose();
     };
     return (
-        <AppDrawer rootClassName="plugin-music-generation music-queue-drawer" title={t("music.track_queue")} open={open} keyboard={menuId === null} onClose={close} width="min(100vw, 26rem)">
+        <AppDrawer rootClassName="plugin-music-generation music-queue-drawer" title={t("music.track_queue")} closable={{ "aria-label": t("common.close") }} open={open} keyboard={menuId === null} onClose={close} width="min(100vw, 26rem)">
             {items.length === 0 ? (
                 <p>{t("music.track_playing_empty")}</p>
             ) : (

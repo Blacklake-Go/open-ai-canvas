@@ -93,7 +93,7 @@ export function StyleTemplates({ onClose, onApply, current, admin = false }: Dia
         return (!genre || genre === p.genre) && (!use || use === p.use) && terms.every((term) => text.includes(term));
     });
     return (
-        <Modal rootClassName={`plugin-music-generation${admin ? " music-admin" : ""}`} open centered width={848} title={t("music.pattern_library")} onCancel={onClose} footer={null}>
+        <Modal rootClassName={`plugin-music-generation${admin ? " music-admin" : ""}`} open centered width={848} title={t("music.pattern_library")} closable={{ "aria-label": t("common.close") }} onCancel={onClose} footer={null}>
             <section className="music-pattern-dialog" aria-label={t("music.pattern_library")}>
                 <p className="text-sm text-muted-foreground">{t("music.pattern_intro")}</p>
                 <div className="music-pattern-filters">
@@ -233,7 +233,7 @@ export function PromptBuilder({ onClose, onApply, admin = false }: DialogProps) 
     const fields = { ...defaults, ...edits[presetId] };
     const text = builderFields.flatMap((field) => (fields[field]?.trim() ? [t("music.builder_" + field) + " · " + fields[field].trim()] : [])).join("\n");
     return (
-        <Modal rootClassName={`plugin-music-generation${admin ? " music-admin" : ""}`} open centered width={640} title={t("music.prompt_builder")} onCancel={onClose} footer={null}>
+        <Modal rootClassName={`plugin-music-generation${admin ? " music-admin" : ""}`} open centered width={640} title={t("music.prompt_builder")} closable={{ "aria-label": t("common.close") }} onCancel={onClose} footer={null}>
             <section className="music-pattern-dialog">
                 <p className="text-sm text-muted-foreground">{t("music.builder_hint")}</p>
                 <fieldset className="music-builder-presets">
@@ -340,7 +340,7 @@ export function SavedPrompts({ userId, current, onClose, onApply, admin = false 
     }
     const value = current.trim();
     return (
-        <Modal rootClassName={`plugin-music-generation${admin ? " music-admin" : ""}`} open centered width={640} title={t("music.saved_styles")} onCancel={onClose} footer={null}>
+        <Modal rootClassName={`plugin-music-generation${admin ? " music-admin" : ""}`} open centered width={640} title={t("music.saved_styles")} closable={{ "aria-label": t("common.close") }} onCancel={onClose} footer={null}>
             <section className="music-pattern-dialog">
                 <p className="text-sm text-muted-foreground">{t("music.saved_device")}</p>
                 <Button htmlType="button" className="self-start" icon={items.includes(value) ? <Check size={16} /> : <BookmarkPlus size={16} />} disabled={!ready || busy || !value || items.includes(value)} onClick={() => void persist([value, ...items])}>

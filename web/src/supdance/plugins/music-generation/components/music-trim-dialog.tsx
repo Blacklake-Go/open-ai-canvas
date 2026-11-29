@@ -248,7 +248,7 @@ export function MusicTrimDialog({ url, storageKey, title, initialRangeMs, return
             okButtonProps={{ disabled: !buffer || (onSelectRange ? range[1] - range[0] < 3 * rate : range[0] === 0 && range[1] === length) }}
             cancelButtonProps={{ disabled: saving }}
             keyboard={!saving}
-            closable={!saving}
+            closable={saving ? false : { "aria-label": t("common.close") }}
             mask={{ closable: false }}
         >
             <div className="music-trim-editor" translate="no" data-i18n-ignore="true">

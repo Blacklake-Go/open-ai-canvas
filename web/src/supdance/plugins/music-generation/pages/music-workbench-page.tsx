@@ -293,7 +293,7 @@ function MusicStudio({ userId }: { userId?: string }) {
                     />
                 )}
                 {track && <MusicExpandedPlayer task={track.task} output={track.output} open={lyricsExpanded} onClose={() => setLyricsExpanded(false)} queue={trackQueue} favorites={favorites} />}
-                <AppDrawer rootClassName="plugin-music-generation" open={Boolean(detail)} onClose={() => setDetailId(null)} title={detail?.title || t("music.default_track_title")}>
+                <AppDrawer rootClassName="plugin-music-generation" open={Boolean(detail)} onClose={() => setDetailId(null)} title={detail?.title || t("music.default_track_title")} closable={{ "aria-label": t("common.close") }}>
                     {detail && (
                         <MusicTaskDetails
                             task={detail}

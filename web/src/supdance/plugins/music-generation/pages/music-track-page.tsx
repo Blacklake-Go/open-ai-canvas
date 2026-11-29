@@ -177,7 +177,7 @@ function MusicTrackContent({ userId, taskId, outputIndex, dock }: { userId: stri
                 </div>
             )}
             {action?.type === "details" && (
-                <AppDrawer rootClassName="plugin-music-generation" title={action.item.task.title || t("music.default_track_title")} open onClose={() => setAction(null)}>
+                <AppDrawer rootClassName="plugin-music-generation" title={action.item.task.title || t("music.default_track_title")} closable={{ "aria-label": t("common.close") }} open onClose={() => setAction(null)}>
                     <MusicTaskDetails
                         task={action.item.task}
                         selectedOutputId={action.item.output.id}

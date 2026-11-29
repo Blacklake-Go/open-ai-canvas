@@ -465,7 +465,16 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
                 </p>
             </div>
             {confirmCover && (
-                <AppModal open centered title={t("music.cover_include")} onCancel={() => setConfirmCover(false)} onOk={() => void submitSong()} okText={t("music.create_music")} okButtonProps={{ disabled: !enough }}>
+                <AppModal
+                    open
+                    centered
+                    title={t("music.cover_include")}
+                    closable={{ "aria-label": t("common.close") }}
+                    onCancel={() => setConfirmCover(false)}
+                    onOk={() => void submitSong()}
+                    okText={t("music.create_music")}
+                    okButtonProps={{ disabled: !enough }}
+                >
                     <p className="mb-3 text-sm text-muted-foreground">{t("music.cover_after_audio")}</p>
                     {coverBreakdown}
                 </AppModal>

@@ -185,7 +185,7 @@ export function MusicAdvancedDialog({
                     if (!lock.current) onClose();
                 }}
                 keyboard={!disabled}
-                closable={!disabled}
+                closable={disabled ? false : { "aria-label": t("common.close") }}
                 mask={{ closable: false }}
                 footer={null}
             >

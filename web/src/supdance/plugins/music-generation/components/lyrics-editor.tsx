@@ -372,6 +372,7 @@ function LyricsIslandFields({ value, onChange, maxChars, disabled, showHeading =
                 centered
                 width={640}
                 title={t("music.lyric_guide")}
+                closable={{ "aria-label": t("common.close") }}
                 onCancel={() => setGuideOpen(false)}
                 afterOpenChange={(open) => {
                     if (open || guideCaret.current === null) return;
@@ -465,6 +466,7 @@ export function LyricsEditor({ settings, toolDialog, onClose, ...props }: Lyrics
                 rootClassName="plugin-music-generation music-lyrics-workspace-modal"
                 open={expanded}
                 title={t("music.lyric_workspace_title")}
+                closable={{ "aria-label": t("common.close") }}
                 centered
                 width={960}
                 mask={{ closable: false }}
