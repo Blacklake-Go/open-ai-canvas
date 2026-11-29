@@ -623,6 +623,7 @@
 
 /* Bottom Player Bar */
 .plugin-music-generation .music-player {
+    container: music-player / inline-size;
     flex-shrink: 0;
     border: 1px solid var(--music-border-subtle);
     border-radius: var(--music-radius-lg);
@@ -631,13 +632,34 @@
     padding: var(--space-3) var(--space-4);
 }
 
+.plugin-music-generation .music-player-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-4);
+}
+
 .plugin-music-generation .music-player-title {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: var(--space-3);
     min-width: 0;
-    margin-bottom: var(--space-2);
+}
+
+.plugin-music-generation .music-player-meta {
+    display: grid;
+    min-width: 0;
+    gap: var(--space-1);
+}
+
+.plugin-music-generation .music-player-primary {
+    justify-content: center;
+}
+
+.plugin-music-generation .music-player-utility {
+    justify-content: flex-end;
+    min-width: 0;
 }
 
 .plugin-music-generation .music-player-thumbnail {
@@ -670,7 +692,6 @@
 .plugin-music-generation .music-player-controls {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
     gap: var(--space-2);
 }
 
@@ -719,6 +740,26 @@
     flex: 0 1 96px;
 }
 
+.plugin-music-generation .music-player-controls button.music-volume-compact {
+    display: none;
+}
+
+.music-volume-options {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.music-volume-options button {
+    display: grid;
+    place-items: center;
+}
+
+.music-volume-options input {
+    min-block-size: 44px;
+    accent-color: var(--primary);
+}
+
 .plugin-music-generation .music-seek-range {
     display: block;
     inline-size: 100%;
@@ -742,10 +783,41 @@
     list-style: none;
 }
 
-@media (max-width: 767px) {
-    .plugin-music-generation .music-player-controls {
-        justify-content: space-between;
+@container music-player (max-width: 49rem) {
+    .plugin-music-generation .music-player-layout {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "song tools" "transport transport";
+        column-gap: var(--space-2);
+        row-gap: var(--space-2);
+    }
+
+    .plugin-music-generation .music-player-title {
+        grid-area: song;
+        gap: var(--space-2);
+    }
+
+    .plugin-music-generation .music-player-primary {
+        grid-area: transport;
+        gap: var(--space-3);
+    }
+
+    .plugin-music-generation .music-player-utility {
+        grid-area: tools;
         gap: var(--space-1);
+    }
+
+    .plugin-music-generation .music-player-utility :is(.music-volume, button.music-volume-inline) {
+        display: none;
+    }
+
+    .plugin-music-generation .music-player-utility button.music-volume-compact {
+        display: inline-flex;
+    }
+}
+
+@container music-player (max-width: 21rem) {
+    .plugin-music-generation .music-player-utility {
+        gap: 0;
     }
 }
 
@@ -909,32 +981,6 @@
         width: 100%;
         max-width: 36rem;
         margin-inline: auto;
-    }
-    .music-studio-shell .music-player-controls {
-        flex-wrap: wrap;
-        gap: var(--space-1);
-        justify-content: space-between;
-    }
-    .music-studio-shell .music-player-controls input.music-volume {
-        display: none;
-    }
-    .music-studio-shell .music-player-controls input[type="range"]:not(.music-volume) {
-        flex-basis: 100%;
-        min-height: 24px;
-        order: -1;
-    }
-}
-
-@media (max-width: 1023px) {
-    .plugin-music-generation .music-player-controls {
-        flex-wrap: wrap;
-        gap: 6px;
-    }
-    .plugin-music-generation .music-player-controls input.music-volume {
-        display: none;
-    }
-    .plugin-music-generation .music-player-controls input[type="range"] {
-        flex-basis: 30%;
     }
 }
 

@@ -1,5 +1,6 @@
 import { Play, Pause, Volume2, VolumeX, SkipBack, SkipForward, Download, Repeat1, Maximize2, Minimize2, ArrowRight, Disc3, Heart, ListMusic } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Popover } from "antd";
 import { CachedResourceImage } from "@/components/cached-resource-image";
 import { useI18n } from "@/supdance/plugins/i18n";
 import { useMusicStore } from "../stores/use-music-store";
@@ -81,6 +82,8 @@ export function WaveformPlayer({
     const next = queue ? queue.next : legacyIndex >= 0 && legacyIndex + 1 < legacyQueue.length ? () => moveLegacy(legacyIndex + 1) : undefined;
     const favorite = favorites?.ids.has(taskId) ?? false;
     const placeholder = <Disc3 size={20} aria-hidden />;
+    const volumeIcon = muted ? <VolumeX size={18} /> : <Volume2 size={18} />;
+    const volumeSlider = (className?: string) => <input className={className} type="range" min={0} max={1} step={0.05} value={muted ? 0 : volume} onChange={(event) => setVolume(Number(event.target.value))} aria-label={t("music.player_volume")} />;
     useEffect(() => {
         if (!queue || !docked || !audio || !next) return;
         const advance = () => {
@@ -92,62 +95,84 @@ export function WaveformPlayer({
     }, [audio, docked, next, queue]);
     return (
         <div ref={playerRef} data-workspace-bottom-bar={docked ? "" : undefined} className="music-player" role="region" translate="no" data-i18n-ignore="true" aria-label={t("music.player_title", undefined, "Music player")}>
-            <div className="music-player-title">
-                <div className="music-player-thumbnail">{coverKey ? <CachedResourceImage storageKey={coverKey} variant="thumbnail" alt="" className="size-full object-cover" fallback={placeholder} /> : placeholder}</div>
-                <strong>{title || t("music.default_track_title")}</strong>
-                <span>
-                    {musicTime(preview ?? current)} / {duration > 0 ? musicTime(duration) : "—"}
-                </span>
-            </div>
-            <div className="music-player-controls">
-                {favorites && (
-                    <button type="button" aria-label={t(favorite ? "music.track_unfavorite" : "music.favorite_local")} aria-pressed={favorite} onClick={() => favorites.toggle(taskId)}>
-                        <Heart size={18} fill={favorite ? "currentColor" : "none"} />
+            <div className="music-player-layout">
+                <div className="music-player-title">
+                    <div className="music-player-thumbnail">{coverKey ? <CachedResourceImage storageKey={coverKey} variant="thumbnail" alt="" className="size-full object-cover" fallback={placeholder} /> : placeholder}</div>
+                    <div className="music-player-meta">
+                        <strong>{title || t("music.default_track_title")}</strong>
+                        <span>
+                            {musicTime(preview ?? current)} / {duration > 0 ? musicTime(duration) : "—"}
+                        </span>
+                    </div>
+                </div>
+                <div className="music-player-controls music-player-primary">
+                    {favorites && (
+                        <button type="button" aria-label={t(favorite ? "music.track_unfavorite" : "music.favorite_local")} aria-pressed={favorite} onClick={() => favorites.toggle(taskId)}>
+                            <Heart size={18} fill={favorite ? "currentColor" : "none"} />
+                        </button>
+                    )}
+                    <button type="button" disabled={!previous} onClick={previous} aria-label={t("music.previous_track", undefined, "Previous track")}>
+                        <SkipBack size={18} />
                     </button>
-                )}
-                <button type="button" disabled={!previous} onClick={previous} aria-label={t("music.previous_track", undefined, "Previous track")}>
-                    <SkipBack size={18} />
-                </button>
-                <button type="button" className="music-main-play" disabled={!audioUrl} onClick={() => audioUrl && toggle(taskId, audioUrl)} aria-label={t(playing ? "music.player_pause" : "music.player_play")}>
-                    {playing ? <Pause size={20} /> : <Play size={20} />}
-                </button>
-                <button type="button" disabled={!next} onClick={next} aria-label={t("music.next_track", undefined, "Next track")}>
-                    <SkipForward size={18} />
-                </button>
-                <button type="button" aria-pressed={loop} onClick={() => useMusicStore.getState().toggleAudioLoop()} title={t("music.loop_one")} aria-label={t("music.loop_one")}>
-                    {loop ? <Repeat1 size={17} /> : <ArrowRight size={18} />}
-                </button>
-                <button type="button" onClick={mute} aria-label={t(muted ? "music.player_unmute" : "music.player_mute")}>
-                    {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-                </button>
-                <input className="music-volume" type="range" min={0} max={1} step={0.05} value={muted ? 0 : volume} onChange={(event) => setVolume(Number(event.target.value))} aria-label={t("music.player_volume")} />
-                {output && (
-                    <button
-                        type="button"
-                        disabled={!output.audioUrl && !output.storageKey}
-                        onClick={async () => {
-                            setDownloadError(false);
-                            try {
-                                await downloadMusicOutput(output, title || taskId);
-                            } catch {
-                                setDownloadError(true);
-                            }
-                        }}
-                        aria-label={t("music.original_download")}
+                    <button type="button" className="music-main-play" disabled={!audioUrl} onClick={() => audioUrl && toggle(taskId, audioUrl)} aria-label={t(playing ? "music.player_pause" : "music.player_play")}>
+                        {playing ? <Pause size={20} /> : <Play size={20} />}
+                    </button>
+                    <button type="button" disabled={!next} onClick={next} aria-label={t("music.next_track", undefined, "Next track")}>
+                        <SkipForward size={18} />
+                    </button>
+                    <button type="button" aria-pressed={loop} onClick={() => useMusicStore.getState().toggleAudioLoop()} title={t("music.loop_one")} aria-label={t("music.loop_one")}>
+                        {loop ? <Repeat1 size={17} /> : <ArrowRight size={18} />}
+                    </button>
+                </div>
+                <div className="music-player-controls music-player-utility">
+                    <button type="button" className="music-volume-inline" onClick={mute} aria-label={t(muted ? "music.player_unmute" : "music.player_mute")}>
+                        {volumeIcon}
+                    </button>
+                    {volumeSlider("music-volume")}
+                    <Popover
+                        trigger="click"
+                        placement="top"
+                        content={
+                            <div className="music-volume-options">
+                                <button type="button" className="size-11 rounded-md hover:bg-accent" onClick={mute} aria-label={t(muted ? "music.player_unmute" : "music.player_mute")}>
+                                    {volumeIcon}
+                                </button>
+                                {volumeSlider()}
+                            </div>
+                        }
                     >
-                        <Download size={18} />
-                    </button>
-                )}
-                {onToggleLyrics && (
-                    <button type="button" aria-haspopup={docked ? "dialog" : undefined} onClick={onToggleLyrics} title={lyricsLabel} aria-label={lyricsLabel}>
-                        {docked ? <Maximize2 size={18} /> : <Minimize2 size={18} />}
-                    </button>
-                )}
-                {queue && favorites && (
-                    <button type="button" aria-label={t("music.track_queue")} aria-haspopup="dialog" aria-expanded={queueOpen} onClick={() => setQueueOpen(!queueOpen)}>
-                        <ListMusic size={18} />
-                    </button>
-                )}
+                        <button type="button" className="music-volume-compact" aria-label={t("music.player_volume")}>
+                            {volumeIcon}
+                        </button>
+                    </Popover>
+                    {output && (
+                        <button
+                            type="button"
+                            disabled={!output.audioUrl && !output.storageKey}
+                            onClick={async () => {
+                                setDownloadError(false);
+                                try {
+                                    await downloadMusicOutput(output, title || taskId);
+                                } catch {
+                                    setDownloadError(true);
+                                }
+                            }}
+                            aria-label={t("music.original_download")}
+                        >
+                            <Download size={18} />
+                        </button>
+                    )}
+                    {onToggleLyrics && (
+                        <button type="button" aria-haspopup={docked ? "dialog" : undefined} onClick={onToggleLyrics} title={lyricsLabel} aria-label={lyricsLabel}>
+                            {docked ? <Maximize2 size={18} /> : <Minimize2 size={18} />}
+                        </button>
+                    )}
+                    {queue && favorites && (
+                        <button type="button" aria-label={t("music.track_queue")} aria-haspopup="dialog" aria-expanded={queueOpen} onClick={() => setQueueOpen(!queueOpen)}>
+                            <ListMusic size={18} />
+                        </button>
+                    )}
+                </div>
             </div>
             <MusicSeekControl trackId={taskId} audioUrl={audioUrl} current={current} duration={duration} />
             {buffering && <p role="status">{t("music.buffering", undefined, "Buffering audio…")}</p>}

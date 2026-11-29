@@ -283,15 +283,4 @@ button.music-lyric-row:focus-visible {
     .music-lyrics-expanded .music-lyric-line {
         font-size: var(--fs-heading);
     }
-
-    .music-expanded-shell .music-player-controls {
-        gap: var(--space-1);
-        justify-content: space-between;
-    }
-
-    .music-expanded-shell .music-player-controls button {
-        flex-shrink: 0;
-        min-width: 44px;
-        min-height: 44px;
-    }
 }
