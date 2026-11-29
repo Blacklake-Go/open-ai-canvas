@@ -202,9 +202,11 @@ func alignLyricTranscript(lyrics string, transcript whisperLyrics, durationMs in
 	var cues []LyricCue
 	offset, total := 0, 0
 	for line, end := range ends {
+		start := offset
+		offset = end
 		first, last, count := -1, -1, 0
-		for index, match := range matches[offset:end] {
-			if match < 0 || lyricScore(written[offset+index], heard[match]) <= 0 {
+		for index, match := range matches[start:end] {
+			if match < 0 || lyricScore(written[start+index], heard[match]) <= 0 {
 				continue
 			}
 			if first < 0 {
@@ -212,20 +214,21 @@ func alignLyricTranscript(lyrics string, transcript whisperLyrics, durationMs in
 			}
 			last, count = match, count+1
 		}
-		if count == 0 || count*2 < end-offset || last-first+1 > 2*(end-offset)+4 {
-			return nil, fmt.Errorf("insufficient vocal match on lyric line %d", line+1)
+		if count == 0 || count*2 < end-start || last-first+1 > 2*(end-start)+4 {
+			continue
 		}
 		total += count
-		if lead := matches[offset]; lead >= 0 && heard[first].start-heard[lead].start <= 500 {
+		if lead := matches[start]; lead >= 0 && heard[first].start-heard[lead].start <= 500 {
 			first = lead
 		}
 		if tail := matches[end-1]; tail >= 0 && heard[tail].start-heard[last].start <= 500 {
 			last = tail
 		}
 		cues = append(cues, LyricCue{Text: lines[line], StartMs: heard[first].start, EndMs: heard[last].end})
-		offset = end
 	}
-	if total*100 < len(written)*65 {
+	// Generated songs can change or drop a line. Publish only evidenced cues
+	// when both the line coverage and the written-syllable coverage are high.
+	if len(cues)*4 < len(lines)*3 || total*100 < len(written)*65 {
 		return nil, errors.New("insufficient overall vocal match")
 	}
 	return boundedLyricCues(cues, durationMs)

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { activeMusicLyricIndex, musicLyricTimeline, readMusicLyricCues } from "../src/supdance/plugins/music-generation/services/music-lyric-timeline";
+import { activeMusicLyricIndex, countDraftLyricLines, musicLyricTimeline, readMusicLyricCues } from "../src/supdance/plugins/music-generation/services/music-lyric-timeline";
 
 test("uses the recorded vocal cue intervals and clears highlighting during instrumental gaps", () => {
     const cues = readMusicLyricCues([
@@ -22,6 +22,17 @@ test("rejects invalid or overlapping cue intervals without silently dropping ind
     expect(readMusicLyricCues([{ ...first, text: " " }])).toBeUndefined();
     expect(readMusicLyricCues([{ ...first, endMs: "200" }])).toBeUndefined();
     expect(readMusicLyricCues([null])).toBeUndefined();
+});
+
+test("counts sung draft lines for partial alignment feedback without assigning an estimated time", () => {
+    const lyrics = "[Verse]\r\n雪来\r\n[Chorus] 灯亮\r\n[00:09.20] [Outro] 飞鸟\r\n…";
+    const cues = readMusicLyricCues([
+        { text: "雪来", startMs: 2400, endMs: 4100 },
+        { text: "灯亮", startMs: 7200, endMs: 9000 },
+    ]);
+    expect(countDraftLyricLines(lyrics)).toBe(3);
+    expect(countDraftLyricLines("[Instrumental]\n…")).toBe(0);
+    expect(musicLyricTimeline(lyrics, 14, cues).map(({ text }) => text)).toEqual(["雪来", "灯亮"]);
 });
 
 test("keeps source timestamps and sorts repeated LRC cues", () => {

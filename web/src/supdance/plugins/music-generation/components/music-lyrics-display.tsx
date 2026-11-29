@@ -3,7 +3,7 @@ import { LocateFixed, Maximize2 } from "lucide-react";
 import { Button } from "antd";
 import { IconButton } from "@/components/ui/base/buttons";
 import { useI18n } from "@/supdance/plugins/i18n";
-import { activeMusicLyricIndex, musicLyricTimeline } from "../services/music-lyric-timeline";
+import { activeMusicLyricIndex, countDraftLyricLines, musicLyricTimeline } from "../services/music-lyric-timeline";
 import type { MusicOutput } from "../services/music-api";
 import { useMusicLyricAlignment } from "../services/use-music-lyric-alignment";
 import { useMusicStore } from "../stores/use-music-store";
@@ -34,6 +34,7 @@ export function MusicLyricsDisplay({ lyrics, instrumental, userId, taskId, outpu
     const alignment = useMusicLyricAlignment(userId, taskId, output, !instrumental);
     const cues = instrumental ? undefined : alignment.cues;
     const timeline = useMemo(() => musicLyricTimeline(lyrics, duration, cues), [lyrics, duration, cues]);
+    const draftLineCount = useMemo(() => countDraftLyricLines(lyrics), [lyrics]);
     const hasLyrics = timeline.some((row) => !row.section);
     const previewIndex = preview === undefined ? -1 : activeMusicLyricIndex(timeline, preview);
 
@@ -129,6 +130,11 @@ export function MusicLyricsDisplay({ lyrics, instrumental, userId, taskId, outpu
                 <div>
                     <h2 id={headingId}>{t("music.track_lyrics")}</h2>
                     {timeline.some((row) => row.start !== null && !row.timestamped) && <p className="creation-music-card-meta">{t("music.track_estimated_lyrics")}</p>}
+                    {!!cues?.length && cues.length < draftLineCount && (
+                        <p className="creation-music-card-meta" role="status">
+                            {t("music.track_lyrics_partial_alignment", { aligned: cues.length, total: draftLineCount })}
+                        </p>
+                    )}
                     {alignment.aligning && (
                         <p className="creation-music-card-meta" role="status">
                             {t("music.track_lyrics_aligning")}

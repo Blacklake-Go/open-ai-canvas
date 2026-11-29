@@ -21,6 +21,17 @@ export const musicTrackDefinitions = [
         "Liedtext wird mit dem Gesang synchronisiert…",
     ],
     [
+        "track_lyrics_partial_alignment",
+        "已按人声对齐 {aligned}/{total} 句，播放时显示已确认的唱词。",
+        "Aligned {aligned} of {total} lines to the vocals. Playback shows the confirmed lines.",
+        "已依人聲對齊 {aligned}/{total} 句，播放時顯示已確認的歌詞。",
+        "全 {total} 行のうち {aligned} 行を歌声に同期しました。再生時は確認済みの行が表示されます。",
+        "전체 {total}줄 중 {aligned}줄을 보컬에 맞췄어요. 재생 중에는 확인된 가사만 표시돼요.",
+        "Se sincronizaron {aligned} de {total} líneas con la voz. Durante la reproducción se muestran las líneas confirmadas.",
+        "{aligned} lignes sur {total} ont été synchronisées avec la voix. Les lignes confirmées s’affichent pendant la lecture.",
+        "{aligned} von {total} Zeilen wurden mit dem Gesang synchronisiert. Bei der Wiedergabe erscheinen die bestätigten Zeilen.",
+    ],
+    [
         "track_lyrics_alignment_failed",
         "暂时无法将歌词对齐到人声，可重试。",
         "Could not align the lyrics to the vocals. You can retry.",

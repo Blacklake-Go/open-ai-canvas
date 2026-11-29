@@ -4,6 +4,18 @@ type LyricLine = { text: string; start: number | null; end?: number; section: bo
 
 export type MusicLyricCue = { text: string; startMs: number; endMs: number };
 
+export function countDraftLyricLines(lyrics: string) {
+    return lyrics.split("\n").filter((source) => {
+        let text = source.trim();
+        while (text.startsWith("[")) {
+            const end = text.indexOf("]");
+            if (end < 0) break;
+            text = text.slice(end + 1).trimStart();
+        }
+        return /\p{L}/u.test(text);
+    }).length;
+}
+
 export function readMusicLyricCues(value: unknown): MusicLyricCue[] | undefined {
     if (!Array.isArray(value) || value.length === 0) return undefined;
     const cues: MusicLyricCue[] = [];
