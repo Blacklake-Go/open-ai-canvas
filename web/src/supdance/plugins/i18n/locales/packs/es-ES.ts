@@ -7,6 +7,7 @@ import { MUSIC_SITE_I18N_ENTRIES } from "../music-site";
 import { MARKETING_I18N_ENTRIES } from "@/supdance/marketing/translations";
 
 const pack: Record<string, string> = {
+    "public.integrations.setup.workbuddyToken.title": "Obtener un token de acceso para WorkBuddy",
     ...Object.fromEntries(HTML_ADMIN_I18N_ENTRIES.map((entry) => [entry.key, entry.translations["es-ES"]])),
     ...Object.fromEntries([...EMAIL_CENTER_I18N_ENTRIES, ...PAGE_MANAGEMENT_ENTRIES].map((entry) => [entry.key, entry.translations["es-ES"]])),
     ...PAYMENT_RECONCILIATION_CATALOGS["es-ES"],

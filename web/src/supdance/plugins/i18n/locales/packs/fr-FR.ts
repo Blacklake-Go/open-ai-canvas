@@ -6,6 +6,7 @@ import { PAYMENT_RECONCILIATION_CATALOGS } from "../payment-reconciliation";
 import { MUSIC_SITE_I18N_ENTRIES } from "../music-site";
 
 export default {
+    "public.integrations.setup.workbuddyToken.title": "Obtenir un jeton d’accès pour WorkBuddy",
     ...Object.fromEntries(HTML_ADMIN_I18N_ENTRIES.map((entry) => [entry.key, entry.translations["fr-FR"]])),
     ...Object.fromEntries([...EMAIL_CENTER_I18N_ENTRIES, ...PAGE_MANAGEMENT_ENTRIES].map((entry) => [entry.key, entry.translations["fr-FR"]])),
     ...PAYMENT_RECONCILIATION_CATALOGS["fr-FR"],
