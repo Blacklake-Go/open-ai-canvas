@@ -8,7 +8,7 @@ export function canonicalizeAboutPath(pathname: string): string {
 }
 
 export function canonicalizeAboutHref(href: string): string {
-    const match = /^(?:https?:\/\/(?:www\.)?supdance\.com)?(\/[^?#]*)(.*)$/i.exec(href);
+    const match = /^(?:(?:https?:)?\/\/(?:www\.)?supdance\.com)?(\/(?!\/)[^?#]*)(.*)$/i.exec(href.trim());
     if (!match || canonicalizeAboutPath(match[1]) !== ABOUT_PATH) return href;
     return ABOUT_PATH + match[2];
 }

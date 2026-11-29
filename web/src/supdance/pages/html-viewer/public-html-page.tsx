@@ -6,6 +6,7 @@ import { fetchPublicHtmlPageBySlug } from "@/supdance/plugins/html-page-manager/
 import type { ManagedHtmlPage } from "@/supdance/plugins/html-page-manager/types";
 import { ABOUT_PATH } from "../public-copy/routes";
 import { bindAboutInteractions, prepareAboutDocument, scrollAboutSection, useAboutCanonical } from "./about-document";
+import { bindManagedAboutLinks } from "./managed-about-links";
 
 interface PublicHtmlViewerPageProps {
     defaultSlug?: string;
@@ -129,10 +130,11 @@ export default function PublicHtmlViewerPage({ defaultSlug }: PublicHtmlViewerPa
                 srcDoc={html}
                 onLoad={({ currentTarget }) => {
                     const frameDocument = currentTarget.contentDocument;
-                    if (isAbout && frameDocument?.URL === "about:srcdoc") {
+                    if (frameDocument?.URL !== "about:srcdoc") return;
+                    if (isAbout) {
                         setAboutTitle(frameDocument.title || undefined);
                         setAboutDocument(frameDocument);
-                    }
+                    } else bindManagedAboutLinks(frameDocument, (href) => window.location.assign(href));
                 }}
                 sandbox={isAbout ? "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" : "allow-scripts allow-same-origin allow-popups allow-forms"}
                 className="h-full w-full border-0 bg-transparent block"

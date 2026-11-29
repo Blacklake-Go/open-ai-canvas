@@ -1,4 +1,5 @@
 import { http } from "@/services/api/request";
+import { ABOUT_PATH } from "@/supdance/pages/public-copy/routes";
 import type { HtmlPagesAdminOverview, HtmlSidebarDockConfig, HtmlSiteFooterConfig, ManagedHtmlPage } from "./types";
 
 const BASE_PUBLIC = "/plugins/supdance-html-page-manager";
@@ -137,7 +138,7 @@ export const DEFAULT_HTML_SIDEBAR_DOCK_CONFIG: HtmlSidebarDockConfig = {
         {
             id: "about",
             icon: "about",
-            href: "/about",
+            href: ABOUT_PATH,
             target: "_top",
             visible: true,
             order: 1,

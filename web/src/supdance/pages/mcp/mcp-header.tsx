@@ -3,6 +3,7 @@ import { useEffect, useState, type MouseEvent } from "react";
 import { Link } from "react-router";
 import { useLocaleStore } from "@/stores/use-locale-store";
 import { useUserStore } from "@/stores/use-user-store";
+import { ABOUT_PATH } from "@/supdance/pages/public-copy/routes";
 import { TopbarLanguageSwitcher } from "@/supdance/plugins/i18n";
 import { LegalThemeToggler } from "../legal/legal-theme-toggler";
 
@@ -85,7 +86,7 @@ export function McpHeader() {
                     <a href="#tools-schema" onClick={(e) => handleAnchorClick(e, "#tools-schema")}>{pickNav(locale, "tools")}</a>
                     <a href="#config-spec" onClick={(e) => handleAnchorClick(e, "#config-spec")}>{pickNav(locale, "config")}</a>
                     <a href="#mcp-roadmap" onClick={(e) => handleAnchorClick(e, "#mcp-roadmap")}>{pickNav(locale, "roadmap")}</a>
-                    <a href="/about">{pickNav(locale, "about")}</a>
+                    <a href={ABOUT_PATH}>{pickNav(locale, "about")}</a>
                 </nav>
 
                 <div className="mcp-header-actions flex items-center gap-3">
