@@ -1,8 +1,35 @@
 import { expect, test } from "bun:test";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { Window } from "happy-dom";
 import { bindManagedAboutLinks } from "@/supdance/pages/html-viewer/managed-about-links";
 import { ABOUT_LEGACY_PATHS, ABOUT_PATH, canonicalizeAboutHref, canonicalizeAboutPath } from "@/supdance/pages/public-copy/routes";
 import { renderAboutEntry } from "../build/about-entry";
+
+test("release guard rejects stale HTML, missing assets and incomplete build manifests", () => {
+    const root = mkdtempSync(join(tmpdir(), "about-entry-guard-"));
+    const index = '<link rel="canonical" href="https://www.supdance.com/">\n<meta property="og:url" content="https://www.supdance.com/">\n<script type="module" crossorigin src="/assets/index-fresh.js"></script>';
+    const verifyScript = new URL("../../scripts/verify-about-web-entries.sh", import.meta.url).pathname;
+    const verify = (...args: string[]) => Bun.spawnSync(["sh", verifyScript, root, ...args]);
+    try {
+        writeFileSync(join(root, "index.html"), index);
+        const about = join(root, "_about-entry.html");
+        expect(verify().exitCode).toBe(1);
+        writeFileSync(about, renderAboutEntry(index).replace("index-fresh.js", "index-stale.js"));
+        expect(verify().stderr.toString()).toContain("entries must differ only");
+        writeFileSync(about, renderAboutEntry(index));
+        expect(verify().stderr.toString()).toContain("missing asset");
+        mkdirSync(join(root, "assets"));
+        writeFileSync(join(root, "assets/index-fresh.js"), "export {};");
+        expect(verify().exitCode).toBe(0);
+        const manifest = join(root, "assets.sha256");
+        writeFileSync(manifest, "abc  assets/index-stale.js\n");
+        expect(verify(root, manifest).stderr.toString()).toContain("asset not in build manifest");
+    } finally {
+        rmSync(root, { recursive: true, force: true });
+    }
+});
 
 test("all old public About routes point to the same page", () => {
     expect(ABOUT_LEGACY_PATHS).toEqual(["/html/about", "/p/about", "/about.html"]);

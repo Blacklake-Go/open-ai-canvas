@@ -18,10 +18,11 @@ trap 'exit 1' HUP INT TERM
 stage=$(mktemp -d "$html_dir/.canvas-stage.XXXXXX")
 cp -R "$release_dir/." "$stage/"
 test -d "$stage/assets"
+sh /usr/local/bin/verify-about-web-entries "$stage"
 (cd "$stage" && find assets -type f | LC_ALL=C sort) > "$stage/.canvas-assets"
 
 # Publish complete files by rename on the same filesystem. HTML is switched last.
-find "$stage" -type f ! -path "$stage/index.html" ! -path "$stage/.canvas-assets" | while IFS= read -r file; do
+find "$stage" -type f ! -path "$stage/index.html" ! -path "$stage/_about-entry.html" ! -path "$stage/.canvas-assets" | while IFS= read -r file; do
     relative=${file#"$stage/"}
     mkdir -p "$html_dir/$(dirname "$relative")"
     if test -f "$html_dir/$relative" && cmp -s "$file" "$html_dir/$relative"; then
@@ -35,6 +36,7 @@ if test -f "$html_dir/.canvas-assets-current" && ! cmp -s "$stage/.canvas-assets
     cp "$html_dir/.canvas-assets-current" "$html_dir/.canvas-assets-previous"
 fi
 mv -f "$stage/index.html" "$html_dir/index.html"
+mv -f "$stage/_about-entry.html" "$html_dir/_about-entry.html"
 mv -f "$stage/.canvas-assets" "$html_dir/.canvas-assets-current"
 
 # Retain current + previous builds unconditionally, and older chunks for 7 days.
