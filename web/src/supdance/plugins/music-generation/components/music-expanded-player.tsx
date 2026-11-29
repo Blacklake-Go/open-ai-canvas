@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { ChevronDown, Disc3 } from "lucide-react";
 import { CachedResourceImage } from "@/components/cached-resource-image";
 import { IconButton } from "@/components/ui/base/buttons";
@@ -14,7 +13,6 @@ import "../styles/music-workbench.css";
 
 export function MusicExpandedPlayer({ task, output, open, onClose, queue, favorites }: { task: MusicTask; output: MusicOutput; open: boolean; onClose: () => void; queue: MusicPlayerQueue; favorites: MusicFavorites }) {
     const { t } = useI18n();
-    const titleId = useId();
     const title = task.title || t("music.default_track_title");
     const cover = useMusicCover(task.userId, task.taskId, open && Boolean(task.coverSupported), task.cover);
     const instrumental = task.instrumental || isInstrumentalStem(output);
@@ -23,7 +21,7 @@ export function MusicExpandedPlayer({ task, output, open, onClose, queue, favori
         <AppModal
             open={open}
             onCancel={onClose}
-            aria-labelledby={titleId}
+            title={title}
             closable={false}
             footer={null}
             maskClosable={false}
@@ -31,7 +29,7 @@ export function MusicExpandedPlayer({ task, output, open, onClose, queue, favori
             flush
             width="100%"
             rootClassName="plugin-music-generation music-expanded-modal"
-            classNames={{ wrapper: "music-expanded-wrap", container: "music-expanded-container" }}
+            classNames={{ wrapper: "music-expanded-wrap", container: "music-expanded-container", header: "sr-only" }}
             style={{ top: 0, maxWidth: "100%", margin: 0, padding: 0 }}
         >
             <div className="music-expanded-shell" data-i18n-ignore="true">
@@ -41,7 +39,7 @@ export function MusicExpandedPlayer({ task, output, open, onClose, queue, favori
                 <div className="music-expanded-content">
                     <div className="music-expanded-art">{cover.data?.storageKey ? <CachedResourceImage storageKey={cover.data.storageKey} alt="" className="size-full object-cover" fallback={fallback} /> : fallback}</div>
                     <header className="music-expanded-track">
-                        <h1 id={titleId}>{title}</h1>
+                        <h1>{title}</h1>
                         {task.model && <p>{task.model}</p>}
                     </header>
                     <MusicLyricsDisplay key={output.id} expanded userId={task.userId} taskId={task.taskId} lyrics={instrumental ? "" : task.lyrics?.trim() || ""} instrumental={instrumental} output={output} />
