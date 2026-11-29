@@ -48,6 +48,13 @@ export function prepareAboutDocument(html: string, origin: string): string {
     const styles = document.createElement("style");
     styles.textContent = interactionStyles;
     document.head.append(styles);
+    if (document.querySelector(".site-footer")) {
+        const footerScript = document.createElement("script");
+        footerScript.src = "/supdance-footer-static.js";
+        footerScript.dataset.page = ABOUT_PATH;
+        footerScript.defer = true;
+        document.head.append(footerScript);
+    }
     return "<!doctype html>\n" + document.documentElement.outerHTML;
 }
 

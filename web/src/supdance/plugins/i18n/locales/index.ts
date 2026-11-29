@@ -1,5 +1,6 @@
 import { PAGE_MANAGEMENT_ENTRIES } from "@/supdance/plugins/compact-model-picker/page-messages";
 import { HTML_ADMIN_I18N_ENTRIES } from "./html-admin";
+import { SIGNUP_PROMO_I18N_ENTRIES } from "./signup-promo";
 import { EMAIL_CENTER_I18N_ENTRIES } from "@/supdance/plugins/email-marketing/messages";
 import { FEDERATION_I18N_ENTRIES } from "./federation";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@/i18n/locales";
@@ -92,6 +93,7 @@ export const BUILTIN_SUPDANCE_I18N_ENTRIES: readonly SupDanceI18nEntry[] = [
     ...MARKETING_I18N_ENTRIES,
     ...MUSIC_SITE_I18N_ENTRIES,
     ...HTML_ADMIN_I18N_ENTRIES,
+    ...SIGNUP_PROMO_I18N_ENTRIES,
     e("admin.visual_motion.enable", "admin", "启用全站过渡动效"),
     e("admin.visual_motion.description", "admin", "默认关闭。关闭后仅保留上游的 Logo、三点与页面加载提示，跳过额外恢复动画；页面规则不能覆盖总开关。开启后恢复现有动效，不新增上游没有的路由动画。"),
     e("admin.i18n_workflow.stale", "admin", "源文已变化，请复核人工覆盖译文", "源文变化提醒"),

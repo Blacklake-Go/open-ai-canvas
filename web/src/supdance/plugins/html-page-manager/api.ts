@@ -10,6 +10,7 @@ const additionalSocialLinks = [
     { id: "threads", name: "Threads", handle: "@supdance_ai", href: "https://www.threads.com/@supdance_ai" },
     { id: "discord", name: "Discord", handle: "SupDance", href: "https://discord.gg/dBDAqa5HAG" },
     { id: "reddit", name: "Reddit", handle: "r/Supdance_ai", href: "https://www.reddit.com/r/Supdance_ai/" },
+    { id: "wechat-channels", name: "微信视频号", handle: "", href: "" },
 ];
 
 function withSocialLinkFields(overview: HtmlPagesAdminOverview): HtmlPagesAdminOverview {
