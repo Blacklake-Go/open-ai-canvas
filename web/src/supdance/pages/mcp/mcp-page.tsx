@@ -6,6 +6,7 @@ import type { AppLocale } from "@/i18n/locales";
 import { useLocaleStore } from "@/stores/use-locale-store";
 import { useUserStore } from "@/stores/use-user-store";
 import { SupdanceAboutFooter } from "@/supdance/components/site-footer/supdance-about-footer";
+import { ABOUT_PATH } from "@/supdance/pages/public-copy/routes";
 import { McpCliSection } from "./mcp-cli-section";
 import { McpFaqSection } from "./mcp-faq-section";
 import { McpHeader } from "./mcp-header";
@@ -488,7 +489,7 @@ export default function McpPage() {
                                 <span>开始创作</span>
                                 <ArrowUpRight className="size-4" strokeWidth={1.8} aria-hidden="true" />
                             </Link>
-                            <a href="/html/about" className="mcp-btn-pill-dark-outline">
+                            <a href={ABOUT_PATH} className="mcp-btn-pill-dark-outline">
                                 <span>了解 SupDance</span>
                             </a>
                         </div>
