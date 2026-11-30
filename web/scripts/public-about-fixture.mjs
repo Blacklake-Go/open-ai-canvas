@@ -4,7 +4,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { once } from "node:events";
-import { DEFAULT_HTML_SIDEBAR_DOCK_CONFIG } from "../src/supdance/plugins/html-page-manager/api";
+import { DEFAULT_HTML_SIDEBAR_DOCK_CONFIG, DEFAULT_HTML_SITE_FOOTER_CONFIG } from "../src/supdance/plugins/html-page-manager/api";
 
 const plugin = "/api/plugins/supdance-html-page-manager";
 const knownPages = new Set(["about", "refund", "last-bus"]);
@@ -15,7 +15,7 @@ const aboutFooter = `
       .footer-nav-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
     </style>
     <footer class="site-footer"><div class="footer-top">
-      <div class="footer-brand">SupDance</div>
+      <div class="footer-brand">SupDance<p class="footer-tagline notranslate" translate="no">Blacklake Global LLC</p></div>
       <div class="footer-nav-groups">
         <div class="footer-nav-group"><h3>Studio</h3><ul><li><a href="/projects">Drehbuch und Produktion</a></li></ul></div>
         <div class="footer-nav-group"><h3>Ecosystem</h3><ul><li><a href="/mcp">MCP-Protokollzentrum</a></li></ul></div>
@@ -29,8 +29,8 @@ function managedHtml(slug) {
             ? `<main style="height:200vh"><h1>SupDance</h1></main><section id="suite" style="height:110vh"><h2>Creative Suite</h2></section>
            <script>const lang = new URLSearchParams(parent.location.search).get("lang");
            if (lang === "de-DE") { document.documentElement.lang = lang; document.querySelector("h2").textContent = "Kreativ-Suite"; }</script>${aboutFooter}`
-            : `<main><h1>${slug}</h1></main><footer>${storedAboutLink}</footer>`;
-    return `<!doctype html><html lang="en-US"><head><title>${slug}</title></head><body>${body}</body></html>`;
+            : `<main><h1>${slug}</h1>${slug === "refund" ? '<img src="/supdance-footer-slow-fixture.png" width="1" height="1" alt="">' : ""}</main><footer class="sd-unified-footer">${storedAboutLink}</footer>`;
+    return `<!doctype html><html lang="en-US"><head><title>${slug}</title><style>body{margin:0}</style></head><body>${body}</body></html>`;
 }
 
 function fixtureResponse(request) {
@@ -44,6 +44,7 @@ function fixtureResponse(request) {
         const config = DEFAULT_HTML_SIDEBAR_DOCK_CONFIG;
         return ok({ sidebarDock: { ...config, cards: config.cards.map((card) => (card.id === "about" ? { ...card, href: "/html/about" } : card)) } });
     }
+    if (pathname === plugin + "/site-footer") return ok({ siteFooter: DEFAULT_HTML_SITE_FOOTER_CONFIG });
     if (pathname === "/api/plugins/supdance/status") return ok({ "supdance-html-page-manager": true });
     if (pathname === "/api/auth/session") return ok({ user: null, features: {}, runtimeLimits: {}, drawingEngine: {}, referralAvailable: false });
     return Response.json({ code: 404, msg: "Not in the About fixture" }, { status: 404 });

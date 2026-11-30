@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { ArrowLeft, FileCode, RefreshCw } from "lucide-react";
 
@@ -7,6 +7,7 @@ import type { ManagedHtmlPage } from "@/supdance/plugins/html-page-manager/types
 import { ABOUT_PATH } from "../public-copy/routes";
 import { bindAboutInteractions, prepareAboutDocument, scrollAboutSection, useAboutCanonical } from "./about-document";
 import { bindManagedAboutLinks } from "./managed-about-links";
+import { bindManagedSiteFooter, prepareManagedSiteFooter } from "./managed-site-footer";
 
 interface PublicHtmlViewerPageProps {
     defaultSlug?: string;
@@ -25,7 +26,14 @@ export default function PublicHtmlViewerPage({ defaultSlug }: PublicHtmlViewerPa
     const frameRef = useRef<HTMLIFrameElement>(null);
     useAboutCanonical(isAbout);
 
-    const html = useMemo(() => (page && isAbout ? prepareAboutDocument(page.html, window.location.origin) : page?.html), [isAbout, page]);
+    const html = useMemo(() => {
+        if (!page) return undefined;
+        return isAbout ? prepareAboutDocument(page.html, window.location.origin) : prepareManagedSiteFooter(page.html, page.slug);
+    }, [isAbout, page]);
+
+    useLayoutEffect(() => {
+        if (!isAbout && html && frameRef.current) return bindManagedSiteFooter(frameRef.current);
+    }, [isAbout, html, loading]);
 
     useEffect(() => {
         if (isAbout && pathname !== ABOUT_PATH) window.location.replace(ABOUT_PATH + search + hash);

@@ -1,22 +1,26 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+import footerContent from "../public/supdance-footer-content.json";
+
+const publicFooter = "footer[data-public-site-footer]";
+const footerLink = publicFooter + " a";
 
 const entries = [
     ["home sidebar", "/", "a.sd-dock-card"],
     ["create sidebar", "/create", "a.sd-dock-card"],
     ["MCP header", "/mcp", ".mcp-header-nav a"],
     ["MCP body", "/mcp", "a.mcp-btn-pill-dark-outline"],
-    ["MCP footer", "/mcp", "footer a"],
-    ["legal footer", "/legal", "footer a"],
-    ["terms footer", "/terms", "footer a"],
-    ["privacy footer", "/privacy", "footer a"],
-    ["AUP footer", "/aup", "footer a"],
-    ["pricing footer", "/pricing.html", "footer a"],
-    ["credits footer", "/welcome/credits.html", "footer a"],
-    ["refund footer", "/html/refund", 'a[data-uf-i18n="about"]', true],
-    ["last-bus footer", "/html/last-bus", 'a[data-uf-i18n="about"]', true],
-    ["refund alternate URL footer", "/p/refund", 'a[data-uf-i18n="about"]', true],
-    ["last-bus alternate URL footer", "/p/last-bus", 'a[data-uf-i18n="about"]', true],
+    ["MCP footer", "/mcp", footerLink],
+    ["legal footer", "/legal", footerLink],
+    ["terms footer", "/terms", footerLink],
+    ["privacy footer", "/privacy", footerLink],
+    ["AUP footer", "/aup", footerLink],
+    ["pricing footer", "/pricing.html", footerLink],
+    ["credits footer", "/welcome/credits.html", footerLink],
+    ["refund footer", "/html/refund", footerLink, true],
+    ["last-bus footer", "/html/last-bus", footerLink, true],
+    ["refund alternate URL footer", "/p/refund", footerLink, true],
+    ["last-bus alternate URL footer", "/p/last-bus", footerLink, true],
 ];
 const aliases = ["/html/about", "/p/about", "/about.html", "/about/"];
 const canonicalUrl = "https://www.supdance.com/about";
@@ -40,7 +44,7 @@ async function verifyFooter(page, origin, fixture) {
     for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(origin + "/about?lang=de-DE", { waitUntil: "domcontentloaded" });
-        const footer = page.frameLocator("iframe[srcdoc]").locator("footer.site-footer");
+        const footer = page.frameLocator("iframe[srcdoc]").locator(publicFooter);
         await footer.locator("[data-footer-discovery=models]").waitFor();
         await page.waitForFunction(() => {
             const document = window.document.querySelector("iframe[srcdoc]")?.contentDocument;
@@ -82,6 +86,90 @@ async function verifyFooter(page, origin, fixture) {
         if (fixture) assert.equal(await page.locator("#sdSignupPromoRoot").isVisible(), true);
         await Promise.all([page.waitForURL(origin + "/privacy"), privacy.click()]);
         console.log(`PASS About and legal footer at ${width}px: link hit targets and promo visibility`);
+    }
+}
+
+async function verifyUnifiedFooters(page, origin, fixture) {
+    const frame = page.frameLocator("iframe[srcdoc]");
+    const routes = [["About", "/about", footerLink, true], ...entries.filter(([, , selector]) => selector === footerLink)];
+    await page.addInitScript(() => localStorage.setItem("yingce:locale", JSON.stringify({ state: { locale: "de-DE" }, version: 0 })));
+    for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        let expected;
+        for (const [name, path, , embedded] of routes) {
+            await page.goto(origin + path + "?lang=de-DE", { waitUntil: "domcontentloaded" });
+            const footer = (embedded ? frame : page).locator(publicFooter);
+            await footer.locator('a[href="/about"]').filter({ hasText: "Über uns" }).waitFor();
+            assert.equal(await footer.count(), 1, name);
+            const state = await footer.evaluate((node) => ({
+                sections: [...node.querySelectorAll("[data-footer-section] > h2")].map((element) => element.textContent),
+                links: [...node.querySelectorAll("a[href]")].map((element) => [element.getAttribute("href"), element.textContent]),
+                socials: [...node.querySelectorAll("[data-social]")].map((element) => element.getAttribute("data-social")),
+                background: getComputedStyle(node).backgroundColor,
+                grid: getComputedStyle(node.querySelector(".supdance-footer-grid")).gridTemplateColumns.split(" ").length,
+                width: Math.round(node.getBoundingClientRect().width),
+            }));
+            expected ??= state;
+            assert.deepEqual(state, expected, name + " at " + width + "px");
+            if (name === "About") {
+                assert.equal(await footer.locator(".supdance-footer-company").textContent(), "Blacklake Global LLC");
+            }
+            const details = footer.locator("[data-model-category=image] > details");
+            await details.locator("summary").click();
+            assert.notEqual(await details.getAttribute("open"), null, name);
+            await details.locator("summary").click();
+            assert.equal(await details.getAttribute("open"), null, name);
+            const destination = path === "/legal" ? "/privacy" : "/legal";
+            await Promise.all([page.waitForURL(origin + destination), footer.locator(`a[href="${destination}"]`).click()]);
+            console.log(`PASS ${name}: shared footer at ${width}px, model disclosure and direct ${destination} link`);
+        }
+    }
+
+    for (const [locale, copy] of Object.entries(footerContent.copy)) {
+        await page.goto(origin + "/pricing.html?lang=" + locale, { waitUntil: "domcontentloaded" });
+        const footer = page.locator(publicFooter);
+        await footer.getByRole("heading", { name: copy.support, exact: true }).waitFor();
+        assert.equal(await footer.locator('a[href="/about"]').textContent(), footerContent.navigationLabels[locale].production.at(-1));
+        console.log(`PASS ${locale}: localized shared footer headings and About link`);
+    }
+
+    if (fixture) {
+        let releaseResource;
+        const heldResource = new Promise((resolve) => (releaseResource = resolve));
+        const slowResource = "**/supdance-footer-slow-fixture.png";
+        const holdRequest = async (route) => {
+            await heldResource;
+            await route.abort().catch(() => undefined);
+        };
+        await page.route(slowResource, holdRequest);
+        try {
+            await page.goto(origin + "/html/refund", { waitUntil: "domcontentloaded" });
+            const earlyLink = frame.locator(`${footerLink}[href="/legal"]`);
+            await earlyLink.waitFor();
+            assert.equal(await earlyLink.evaluate((node) => node.ownerDocument.readyState), "interactive");
+            await Promise.all([page.waitForURL(origin + "/legal", { waitUntil: "domcontentloaded" }), earlyLink.click()]);
+            console.log("PASS managed footer navigation before iframe resources finish loading");
+        } finally {
+            releaseResource();
+            await page.unroute(slowResource, holdRequest);
+        }
+
+        await page.route("**/api/plugins/supdance-html-page-manager/site-footer", async (route) => {
+            await route.fulfill({ json: { code: 0, data: { siteFooter: { enabled: false } } } });
+        });
+        for (const path of ["/pricing.html", "/mcp", "/html/refund", "/about"]) {
+            await page.goto(origin + path, { waitUntil: "networkidle" });
+            const document = path.startsWith("/html/") || path === "/about" ? frame : page;
+            assert.equal(
+                await document
+                    .locator("footer:visible")
+                    .filter({ has: document.locator('a[href="/about"]') })
+                    .count(),
+                0,
+                path,
+            );
+        }
+        console.log("PASS disabled footer configuration on all rendering paths");
     }
 }
 
@@ -145,9 +233,10 @@ try {
     const executablePath = process.env.CHROME_BIN;
     browser = await chromium.launch(executablePath ? { executablePath } : { channel: "chrome" });
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });
-    page.setDefaultTimeout(20_000);
+    page.setDefaultTimeout(45_000);
     await run(page, origin);
     await verifyFooter(page, origin, fixture);
+    await verifyUnifiedFooters(page, origin, fixture);
     if (fixture) {
         await fixture.hideAboutEntry();
         const response = await page.request.get(origin + "/about");
