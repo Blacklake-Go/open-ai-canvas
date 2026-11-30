@@ -36,6 +36,15 @@
         const embedded = window !== window.parent;
         const managed = page.startsWith("/html/");
         const company = page === "/about" ? footer.querySelector(".footer-tagline.notranslate[translate=no]")?.textContent?.trim() : "";
+        if (embedded && managed) {
+            footer.addEventListener("click", (event) => {
+                if (!event.isTrusted || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                const anchor = event.target.closest?.('a[target="_top"]');
+                if (!anchor) return;
+                event.preventDefault();
+                parent.postMessage({ type: "supdance:managed-footer-navigation", href: anchor.getAttribute("href") }, window.origin);
+            });
+        }
         function render() {
             let locale = document.documentElement.lang;
             if (managed && embedded) {
