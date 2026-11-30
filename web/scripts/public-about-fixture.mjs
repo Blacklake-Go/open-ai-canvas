@@ -29,7 +29,7 @@ function managedHtml(slug) {
             ? `<main style="height:200vh"><h1>SupDance</h1></main><section id="suite" style="height:110vh"><h2>Creative Suite</h2></section>
            <script>const lang = new URLSearchParams(parent.location.search).get("lang");
            if (lang === "de-DE") { document.documentElement.lang = lang; document.querySelector("h2").textContent = "Kreativ-Suite"; }</script>${aboutFooter}`
-            : `<main><h1>${slug}</h1></main><footer class="sd-unified-footer">${storedAboutLink}</footer>`;
+            : `<main><h1>${slug}</h1>${slug === "refund" ? '<img src="/supdance-footer-slow-fixture.png" width="1" height="1" alt="">' : ""}</main><footer class="sd-unified-footer">${storedAboutLink}</footer>`;
     return `<!doctype html><html lang="en-US"><head><title>${slug}</title><style>body{margin:0}</style></head><body>${body}</body></html>`;
 }
 

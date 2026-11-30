@@ -14,16 +14,23 @@ export function prepareManagedSiteFooter(html: string, slug: string): string {
     return "<!doctype html>\n" + document.documentElement.outerHTML;
 }
 
-export function bindManagedSiteFooter(document: Document, navigate: (href: string) => void): void {
-    document.addEventListener("click", (event) => {
-        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>('footer[data-public-site-footer] a[target="_top"]');
-        const href = anchor?.getAttribute("href") ?? "";
-        // Let the shared footer navigate without granting the author document top-navigation.
-        const origin = window.location.origin;
-        const internal = href.startsWith("/") && URL.canParse(href, origin) && new URL(href, origin).origin === origin;
-        if (!internal && !/^mailto:[^\s]+@[^\s]+$/.test(href)) return;
-        event.preventDefault();
-        navigate(href);
-    });
+export function bindManagedSiteFooter(frame: HTMLIFrameElement): () => void {
+    const origin = window.location.origin;
+    const receive = (event: MessageEvent) => {
+        if (event.origin !== origin || event.source !== frame.contentWindow || event.data?.type !== "supdance:managed-footer-navigation") return;
+        const href: unknown = event.data.href;
+        if (typeof href !== "string") return;
+        const footer = frame.contentDocument?.querySelector("footer[data-public-site-footer]");
+        const link = footer && Array.from(footer.querySelectorAll('a[target="_top"]')).find((anchor) => anchor.getAttribute("href") === href);
+        if (!link) return;
+        // Only allow links from the shared footer, including before the iframe load event.
+        try {
+            const url = new URL(href, origin);
+            if ((href.startsWith("/") && url.origin === origin) || (url.protocol === "mailto:" && /^mailto:[^\s]+@[^\s]+$/.test(href))) window.location.assign(url.href);
+        } catch {
+            // Ignore malformed destinations.
+        }
+    };
+    window.addEventListener("message", receive);
+    return () => window.removeEventListener("message", receive);
 }

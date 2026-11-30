@@ -134,6 +134,26 @@ async function verifyUnifiedFooters(page, origin, fixture) {
     }
 
     if (fixture) {
+        let releaseResource;
+        const heldResource = new Promise((resolve) => (releaseResource = resolve));
+        const slowResource = "**/supdance-footer-slow-fixture.png";
+        const holdRequest = async (route) => {
+            await heldResource;
+            await route.abort().catch(() => undefined);
+        };
+        await page.route(slowResource, holdRequest);
+        try {
+            await page.goto(origin + "/html/refund", { waitUntil: "domcontentloaded" });
+            const earlyLink = frame.locator(`${footerLink}[href="/legal"]`);
+            await earlyLink.waitFor();
+            assert.equal(await earlyLink.evaluate((node) => node.ownerDocument.readyState), "interactive");
+            await Promise.all([page.waitForURL(origin + "/legal", { waitUntil: "domcontentloaded" }), earlyLink.click()]);
+            console.log("PASS managed footer navigation before iframe resources finish loading");
+        } finally {
+            releaseResource();
+            await page.unroute(slowResource, holdRequest);
+        }
+
         await page.route("**/api/plugins/supdance-html-page-manager/site-footer", async (route) => {
             await route.fulfill({ json: { code: 0, data: { siteFooter: { enabled: false } } } });
         });
