@@ -89,7 +89,10 @@ export function renderPublicFooter(footer, content, config, locale, { embedded =
     if (!socialLinks.has("wechat-channels")) {
         socialLinks.set("wechat-channels", { name: copy.wechatChannels, handle: "", href: "" });
     }
-    const icons = new Set(["x", "youtube", "instagram", "xiaohongshu", "qq", "threads", "discord", "reddit", "wechat-channels"]);
+    if (!cfg.socialLinks.some(({ id }) => id.toLowerCase() === "tiktok")) {
+        socialLinks.set("tiktok", content.tiktok);
+    }
+    const icons = new Set(["x", "youtube", "instagram", "xiaohongshu", "qq", "threads", "discord", "reddit", "tiktok", "wechat-channels"]);
     for (const [id, item] of [...socialLinks].sort(([a], [b]) => rank(a) - rank(b))) {
         const href = safeExternalHref(item.href);
         const label = id === "wechat-channels" ? copy.wechatChannels : (item.handle ? `${item.name} (${item.handle})` : item.name).replace("QQ 交流群", copy.qqGroup).replace("SupDance 官方群", copy.qqOfficial).replace("小红书 (RED)", copy.red);

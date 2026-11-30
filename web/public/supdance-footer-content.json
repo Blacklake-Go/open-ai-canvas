@@ -244,6 +244,7 @@
             "red": "샤오홍슈 (RED)"
         }
     },
+    "tiktok": { "name": "TikTok", "handle": "@supdance_ai", "href": "https://www.tiktok.com/@supdance_ai" },
     "socialOrder": ["x", "youtube", "instagram", "threads", "xiaohongshu", "wechat-channels", "tiktok", "reddit"],
     "chatOrder": ["discord", "qq", "wechat", "line", "telegram", "whatsapp"],
     "socialAliases": {
