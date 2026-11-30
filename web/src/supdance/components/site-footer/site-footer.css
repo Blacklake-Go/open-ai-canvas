@@ -1,5 +1,9 @@
 @import "/supdance-footer-links.css";
 
+body:has(.supdance-site-footer[data-footer-in-view]) #sdSignupPromoRoot {
+    display: none !important;
+}
+
 .supdance-site-footer {
     --footer-ink: #f7f7f5;
     --footer-muted: #8e8e8a;

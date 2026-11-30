@@ -36,6 +36,55 @@ async function verifyEntries(request, origin) {
     assert.equal(normalEntry(index), about, "the two HTML entries must share the same frontend build");
 }
 
+async function verifyFooter(page, origin, fixture) {
+    for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(origin + "/about?lang=de-DE", { waitUntil: "domcontentloaded" });
+        const footer = page.frameLocator("iframe[srcdoc]").locator("footer.site-footer");
+        await footer.locator("[data-footer-discovery=models]").waitFor();
+        await page.waitForFunction(() => {
+            const document = window.document.querySelector("iframe[srcdoc]")?.contentDocument;
+            return document && Array.from(document.styleSheets).some(({ href }) => href?.endsWith("/supdance-footer-static.css"));
+        });
+        const links = footer.locator("[data-footer-link-section] a[href], [data-footer-link-section] summary");
+        await footer.locator("[data-footer-link-section] a[href]").first().waitFor();
+        const overlaps = await links.evaluateAll((items) =>
+            items.flatMap((link, index) => {
+                const box = link.getBoundingClientRect();
+                return items.slice(index + 1).flatMap((other) => {
+                    const next = other.getBoundingClientRect();
+                    const overlap = Math.min(box.right, next.right) - Math.max(box.left, next.left) > 1 && Math.min(box.bottom, next.bottom) - Math.max(box.top, next.top) > 1;
+                    return overlap ? [[link.textContent, other.textContent]] : [];
+                });
+            }),
+        );
+        assert.deepEqual(overlaps, [], `About footer at ${width}px has overlapping controls`);
+        await Promise.all([page.waitForURL(origin + "/legal"), footer.locator('a[href="/legal"]').click()]);
+
+        const shared = page.locator("footer.supdance-site-footer");
+        const privacy = shared.locator('a[href="/privacy"]');
+        const inView = page.locator("footer.supdance-site-footer[data-footer-in-view]");
+        await privacy.waitFor();
+        if (fixture) {
+            await page.evaluate(() => {
+                const promo = document.createElement("div");
+                promo.id = "sdSignupPromoRoot";
+                promo.style.cssText = "position:fixed;inset:0;z-index:10000;";
+                document.body.append(promo);
+            });
+            assert.equal(await page.locator("#sdSignupPromoRoot").isVisible(), true);
+        }
+        await privacy.scrollIntoViewIfNeeded();
+        await inView.waitFor();
+        assert.equal(await page.locator("#sdSignupPromoRoot").isVisible(), false);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await inView.waitFor({ state: "detached" });
+        if (fixture) assert.equal(await page.locator("#sdSignupPromoRoot").isVisible(), true);
+        await Promise.all([page.waitForURL(origin + "/privacy"), privacy.click()]);
+        console.log(`PASS About and legal footer at ${width}px: link hit targets and promo visibility`);
+    }
+}
+
 async function run(page, origin) {
     const frame = page.frameLocator("iframe[srcdoc]");
     const go = (path) => page.goto(origin + path, { waitUntil: "domcontentloaded" });
@@ -98,6 +147,7 @@ try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });
     page.setDefaultTimeout(20_000);
     await run(page, origin);
+    await verifyFooter(page, origin, fixture);
     if (fixture) {
         await fixture.hideAboutEntry();
         const response = await page.request.get(origin + "/about");
