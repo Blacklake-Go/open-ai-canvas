@@ -9,6 +9,7 @@ import { publicChrome, usePublicTitle } from "../public-copy/public-page";
 import { ABOUT_PATH } from "../public-copy/routes";
 import { bindAboutInteractions, prepareAboutDocument, scrollAboutSection, useAboutCanonical } from "./about-document";
 import { bindManagedAboutLinks } from "./managed-about-links";
+import { bindManagedSiteFooter, prepareManagedSiteFooter } from "./managed-site-footer";
 
 export default function PublicHtmlViewerPage({ fixedSlug }: { fixedSlug?: string }) {
     const params = useParams<{ slug: string }>();
@@ -25,7 +26,10 @@ export default function PublicHtmlViewerPage({ fixedSlug }: { fixedSlug?: string
     usePublicTitle(frameTitle?.replace(/ · SupDance$/, ""));
     useAboutCanonical(isAbout);
 
-    const html = useMemo(() => (page && isAbout ? prepareAboutDocument(page.html, window.location.origin) : page?.html), [isAbout, page]);
+    const html = useMemo(() => {
+        if (!page) return undefined;
+        return isAbout ? prepareAboutDocument(page.html, window.location.origin) : prepareManagedSiteFooter(page.html, page.slug);
+    }, [isAbout, page]);
 
     useEffect(() => {
         if (!isAbout || location.pathname === ABOUT_PATH) return;
@@ -125,7 +129,11 @@ export default function PublicHtmlViewerPage({ fixedSlug }: { fixedSlug?: string
                     setFrameTitle(frameDocument?.title);
                     if (frameDocument?.URL !== "about:srcdoc") return;
                     if (isAbout) setAboutDocument(frameDocument);
-                    else bindManagedAboutLinks(frameDocument, (href) => window.location.assign(href));
+                    else {
+                        const navigate = (href: string) => window.location.assign(href);
+                        bindManagedAboutLinks(frameDocument, navigate);
+                        bindManagedSiteFooter(frameDocument, navigate);
+                    }
                 }}
                 sandbox={isAbout ? "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" : "allow-scripts allow-same-origin allow-popups allow-forms"}
                 className="h-full w-full border-0 bg-transparent block"

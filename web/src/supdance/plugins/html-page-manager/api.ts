@@ -1,17 +1,13 @@
 import { http } from "@/services/api/request";
 import { ABOUT_PATH } from "@/supdance/pages/public-copy/routes";
 import type { HtmlPagesAdminOverview, HtmlSidebarDockConfig, HtmlSiteFooterConfig, ManagedHtmlPage } from "./types";
+import footerContent from "../../../../public/supdance-footer-content.json";
 
 const BASE_PUBLIC = "/plugins/supdance-html-page-manager";
 const BASE_ADMIN = "/admin/plugins/supdance-html-page-manager";
 export const SIDEBAR_DOCK_UPDATED_EVENT = "supdance:sidebar-dock:updated";
 
-const additionalSocialLinks = [
-    { id: "threads", name: "Threads", handle: "@supdance_ai", href: "https://www.threads.com/@supdance_ai" },
-    { id: "discord", name: "Discord", handle: "SupDance", href: "https://discord.gg/dBDAqa5HAG" },
-    { id: "reddit", name: "Reddit", handle: "r/Supdance_ai", href: "https://www.reddit.com/r/Supdance_ai/" },
-    { id: "wechat-channels", name: "微信视频号", handle: "", href: "" },
-];
+const additionalSocialLinks = footerContent.defaults.socialLinks.filter(({ id }) => ["threads", "discord", "reddit", "wechat-channels"].includes(id));
 
 function withSocialLinkFields(overview: HtmlPagesAdminOverview): HtmlPagesAdminOverview {
     const { siteFooter } = overview;
@@ -21,20 +17,11 @@ function withSocialLinkFields(overview: HtmlPagesAdminOverview): HtmlPagesAdminO
 }
 
 export const DEFAULT_HTML_SITE_FOOTER_CONFIG: HtmlSiteFooterConfig = {
+    ...footerContent.defaults,
     enabled: true,
-    brandName: "supdance",
-    brandSlogan: "AI 创意工作室",
-    brandVision: "面向创作者、独立工作室与团队的专业生成式 AI 创作工作台与模型接入层，支持模型发现、生成与工作流协作。",
-    supportEmail: "support@supdance.com",
-    officialChannelsText: "官方社交媒体与社区",
-    socialLinks: [
-        { id: "x", name: "X (Twitter)", handle: "@supdance_ai", href: "https://x.com/supdance_ai" },
-        { id: "youtube", name: "YouTube", handle: "SupDance AI", href: "https://www.youtube.com/channel/UCOoro6d-vr6M-1UIpP5POew" },
-        { id: "instagram", name: "Instagram", handle: "@supdance_ai", href: "https://www.instagram.com/supdance_ai/" },
-        { id: "xiaohongshu", name: "小红书 (RED)", handle: "SupDance", href: "https://www.xiaohongshu.com/user/profile/678ada5f000000000d0084c9" },
-        { id: "qq", name: "QQ 交流群", handle: "SupDance 官方群", href: "https://qm.qq.com/q/e8alJlLDuE" },
-        ...additionalSocialLinks,
-    ],
+    brandSlogan: footerContent.legacy.slogan,
+    brandVision: footerContent.legacy.vision,
+    officialChannelsText: footerContent.legacy.channels,
     columns: [
         {
             title: "创意工作台",
@@ -69,8 +56,6 @@ export const DEFAULT_HTML_SITE_FOOTER_CONFIG: HtmlSiteFooterConfig = {
         { label: "内容安全", href: "/legal" },
     ],
     copyrightText: "© 2026 supdance (supdance.com). 保留所有权利。",
-    icpNumber: "备案编号：沪ICP备2026050086号",
-    icpHref: "https://beian.miit.gov.cn/",
     operatingSystemText: "新一代生成式 AI 创意工作系统",
     statusPrimaryText: "高精创作画布内核",
     statusSecondaryText: "模型网关中枢",
