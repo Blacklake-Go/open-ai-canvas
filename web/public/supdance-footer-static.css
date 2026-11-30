@@ -18,8 +18,8 @@
     }
 }
 
-[data-footer-grid] > div[class] {
-    min-width: 0;
+[data-footer-grid] > .footer-nav-groups {
+    display: contents;
 }
 
 [data-footer-grid] > :is(.footer-brand, .sd-col-brand, .sd-uf-brand-col) {

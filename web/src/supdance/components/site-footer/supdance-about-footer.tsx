@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useLocaleStore } from "@/stores/use-locale-store";
 import { ABOUT_PATH } from "@/supdance/pages/public-copy/routes";
@@ -99,6 +99,7 @@ interface SupdanceAboutFooterProps {
 }
 
 export function SupdanceAboutFooter({ pagePath, configOverride, forceShow = false }: SupdanceAboutFooterProps) {
+    const footerRef = useRef<HTMLElement>(null);
     const { t } = useI18n();
     const locale = useLocaleStore((state) => state.locale);
     const labels = footerLabels[locale];
@@ -139,6 +140,18 @@ export function SupdanceAboutFooter({ pagePath, configOverride, forceShow = fals
     }, [configOverride]);
 
     const cfg = configOverride || remoteConfig;
+    const pageConfig = pagePath && Array.isArray(cfg.sitePages) ? cfg.sitePages.find((page) => page.path === pagePath) : undefined;
+    const showFooter = forceShow || (cfg.enabled && (!pageConfig || pageConfig.showFooter));
+
+    useEffect(() => {
+        const footer = footerRef.current;
+        const Observer = footer?.ownerDocument.defaultView?.IntersectionObserver;
+        if (!showFooter || !footer || !Observer) return;
+        const observer = new Observer(([entry]) => footer.toggleAttribute("data-footer-in-view", entry.isIntersecting));
+        observer.observe(footer);
+        return () => observer.disconnect();
+    }, [showFooter]);
+
     const socialLinks = [...cfg.socialLinks];
     if (!socialLinks.some(({ id }) => id.toLowerCase() === "wechat-channels")) {
         socialLinks.push({ id: "wechat-channels", name: copy.wechatChannels, href: "", handle: "" });
@@ -146,18 +159,10 @@ export function SupdanceAboutFooter({ pagePath, configOverride, forceShow = fals
     socialLinks.sort((a, b) => channelRank(a.id) - channelRank(b.id));
     const copyText = (field: keyof typeof content.legacy, saved: string) => (!saved || saved === content.legacy[field] ? copy[field] : t(saved));
 
-    if (!forceShow) {
-        if (!cfg.enabled) return null;
-        if (pagePath && Array.isArray(cfg.sitePages)) {
-            const matched = cfg.sitePages.find((p) => p.path === pagePath);
-            if (matched && !matched.showFooter) {
-                return null;
-            }
-        }
-    }
+    if (!showFooter) return null;
 
     return (
-        <footer className="supdance-site-footer relative mt-20 border-t border-white/10 bg-[#0a0a09] pt-16 pb-12 overflow-hidden text-[#f7f7f5]">
+        <footer ref={footerRef} className="supdance-site-footer relative mt-20 border-t border-white/10 bg-[#0a0a09] pt-16 pb-12 overflow-hidden text-[#f7f7f5]">
             <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 relative z-10">
                 {/* TIER 3: 产品体系、开发者生态、合规政策与技术订阅 */}
                 <div className="supdance-footer-grid pb-12 border-b border-white/10">

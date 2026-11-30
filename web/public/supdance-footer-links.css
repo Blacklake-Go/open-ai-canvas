@@ -2,7 +2,13 @@
     --footer-link-font: var(--fs-body, 0.875rem);
     --footer-link-row: var(--space-8, 2rem);
     --footer-link-target: var(--footer-link-row);
+    min-inline-size: 0;
     overflow-wrap: anywhere;
+}
+
+:is(.supdance-footer-grid, [data-footer-grid]) > *,
+[data-footer-model-column] {
+    min-inline-size: 0;
 }
 
 [data-footer-link-section],
@@ -32,6 +38,7 @@
 
 :is(.supdance-site-footer, [data-footer-grid]) [data-footer-link-section] li > a {
     box-sizing: border-box;
+    max-inline-size: 100%;
     display: inline-flex;
     align-items: center;
     min-height: var(--footer-link-target);
@@ -48,6 +55,7 @@
     display: flex;
     align-items: center;
     min-height: var(--footer-link-row);
+    max-inline-size: 100%;
 }
 
 [data-footer-link-section] [data-model-brand] + [data-model-brand] {
