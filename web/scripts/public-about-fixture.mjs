@@ -7,7 +7,7 @@ import { once } from "node:events";
 import { DEFAULT_HTML_SIDEBAR_DOCK_CONFIG, DEFAULT_HTML_SITE_FOOTER_CONFIG } from "../src/supdance/plugins/html-page-manager/api";
 
 const plugin = "/api/plugins/supdance-html-page-manager";
-const knownPages = new Set(["about", "refund", "last-bus"]);
+const knownPages = new Set(["about", "refund", "last-bus", "custom-support"]);
 const storedAboutLink = '<a href="https://www.supdance.com/html/about" data-uf-i18n="about" target="_top">关于我们</a>';
 const aboutFooter = `
     <style>
@@ -26,10 +26,12 @@ const aboutFooter = `
 function managedHtml(slug) {
     const body =
         slug === "about"
-            ? `<main style="height:200vh"><h1>SupDance</h1></main><section id="suite" style="height:110vh"><h2>Creative Suite</h2></section>
+            ? `<header class="site-header"><nav><a href="#suite">Creative Suite</a></nav></header><main style="height:200vh"><h1>SupDance</h1></main><section id="suite" style="height:110vh"><h2>Creative Suite</h2></section>
            <script>const lang = new URLSearchParams(parent.location.search).get("lang");
            if (lang === "de-DE") { document.documentElement.lang = lang; document.querySelector("h2").textContent = "Kreativ-Suite"; }</script>${aboutFooter}`
-            : `<main><h1>${slug}</h1>${slug === "refund" ? '<img src="/supdance-footer-slow-fixture.png" width="1" height="1" alt="">' : ""}</main><footer class="sd-unified-footer">${storedAboutLink}</footer>`;
+            : slug === "custom-support"
+              ? "<main><article><header><h1>Custom support article</h1></header><p>Original help content</p><footer>Article notes</footer></article></main>"
+              : `<main><h1>${slug}</h1>${slug === "refund" ? '<img src="/supdance-footer-slow-fixture.png" width="1" height="1" alt="">' : ""}</main><footer class="sd-unified-footer">${storedAboutLink}</footer>`;
     return `<!doctype html><html lang="en-US"><head><title>${slug}</title><style>body{margin:0}</style></head><body>${body}</body></html>`;
 }
 

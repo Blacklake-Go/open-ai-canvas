@@ -27,7 +27,8 @@ export interface HtmlManagedSitePage {
     path: string;
     title: string;
     description: string;
-    pageType: "spa" | "static-html" | string;
+    pageType: "spa" | "static-html" | "managed-html" | string;
+    showHeader?: boolean;
     showFooter: boolean;
 }
 
@@ -48,7 +49,13 @@ export interface HtmlFooterLinkColumn {
     links: HtmlFooterLinkItem[];
 }
 
+export interface HtmlSiteHeaderConfig {
+    enabled: boolean;
+    links: HtmlFooterLinkItem[] | null;
+}
+
 export interface HtmlSiteFooterConfig {
+    header?: HtmlSiteHeaderConfig;
     enabled: boolean;
     brandName: string;
     brandSlogan: string;

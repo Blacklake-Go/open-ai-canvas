@@ -4,10 +4,11 @@ import { Link, useLocation } from "react-router";
 import { useLocaleStore } from "@/stores/use-locale-store";
 import { useUserStore } from "@/stores/use-user-store";
 import { SupdanceAboutFooter } from "@/supdance/components/site-footer/supdance-about-footer";
+import { PublicSiteHeader } from "@/supdance/components/site-footer/public-site-header";
 import { ABOUT_PATH } from "@/supdance/pages/public-copy/routes";
 import { McpCliSection } from "./mcp-cli-section";
 import { McpFaqSection } from "./mcp-faq-section";
-import { McpHeader } from "./mcp-header";
+import { McpSectionNav } from "./mcp-header";
 import { McpToolsSection } from "./mcp-tools-section";
 import "./mcp-page.css";
 
@@ -281,7 +282,8 @@ export default function McpPage() {
 
     return (
         <div className="mcp-editorial-root">
-            <McpHeader />
+            <PublicSiteHeader pagePath="/mcp" />
+            <McpSectionNav />
 
             {/* Band 1: 暗黑序幕 Hero（承袭关于页等高线纹理与极简排版） */}
             <section className="mcp-hero">

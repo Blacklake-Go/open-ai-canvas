@@ -67,6 +67,9 @@ func TestHtmlPageManagerPersistenceAndAuthorization(t *testing.T) {
 	}
 	footer := overview.SiteFooter
 	footer.BrandName = "HTML manager integration"
+	hideHeader := false
+	footer.Header = &HtmlSiteHeaderConfig{Enabled: true, Links: []HtmlFooterLinkItem{{Label: "Support", Href: "/html/html-test#support"}}}
+	footer.SitePages = append(footer.SitePages, HtmlManagedSitePage{Path: "/html/html-test", ShowHeader: &hideHeader, ShowFooter: true})
 	if _, err := svc.AdminSaveHtmlSiteFooter(normal, footer); err == nil {
 		t.Fatal("ordinary user must not save footer")
 	}
@@ -79,6 +82,23 @@ func TestHtmlPageManagerPersistenceAndAuthorization(t *testing.T) {
 	}
 	if overview.SiteFooter.BrandName != footer.BrandName || overview.Pages[0].HTML != page.HTML {
 		t.Fatal("footer save must preserve pages")
+	}
+	public, err := svc.PublicHtmlSiteFooterConfig()
+	if err != nil || public.Header == nil || len(public.Header.Links) != 1 || public.Header.Links[0] != footer.Header.Links[0] {
+		t.Fatalf("public header after admin save: %v, %v", public, err)
+	}
+	if override := public.SitePages[len(public.SitePages)-1]; override.ShowHeader == nil || *override.ShowHeader || !override.ShowFooter {
+		t.Fatalf("unexpected independent chrome visibility: %+v", override)
+	}
+	legacy := overview.SiteFooter
+	legacy.Header = nil
+	legacy.SitePages[len(legacy.SitePages)-1].ShowHeader = nil
+	if _, err := svc.AdminSaveHtmlSiteFooter(admin, legacy); err != nil {
+		t.Fatal(err)
+	}
+	public, err = svc.PublicHtmlSiteFooterConfig()
+	if err != nil || len(public.Header.Links) != 1 || public.SitePages[len(public.SitePages)-1].ShowHeader == nil {
+		t.Fatalf("legacy footer save replaced existing header settings: %v, %v", public, err)
 	}
 	if _, err := svc.AdminResetHtmlPages(admin); err != nil {
 		t.Fatal(err)
@@ -96,5 +116,22 @@ func TestHtmlPageManagerPersistenceAndAuthorization(t *testing.T) {
 	overview, err = svc.AdminHtmlPagesOverview(admin)
 	if err != nil || overview.SiteFooter.BrandName != DefaultHtmlSiteFooterConfig().BrandName {
 		t.Fatalf("footer reset: %v", err)
+	}
+}
+
+func TestHtmlSiteHeaderRejectsInvalidNavigation(t *testing.T) {
+	svc, _, _, admin := newAppearanceTestService(t)
+	cfg := DefaultHtmlSiteFooterConfig()
+	cfg.Header.Links = []HtmlFooterLinkItem{{Label: "Invalid", Href: "javascript:alert(1)"}}
+	if _, err := svc.AdminSaveHtmlSiteFooter(admin, cfg); err == nil {
+		t.Fatal("unsafe navigation must be rejected")
+	}
+	cfg.Header.Links = []HtmlFooterLinkItem{}
+	if _, err := svc.AdminSaveHtmlSiteFooter(admin, cfg); err != nil {
+		t.Fatal(err)
+	}
+	public, err := svc.PublicHtmlSiteFooterConfig()
+	if err != nil || public.Header == nil || public.Header.Links == nil || len(public.Header.Links) != 0 {
+		t.Fatalf("intentional empty navigation must survive readback: %v, %v", public, err)
 	}
 }
