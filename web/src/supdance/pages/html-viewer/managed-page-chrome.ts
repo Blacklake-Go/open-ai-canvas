@@ -11,6 +11,7 @@ export function appendPublicChromeScript(document: Document, pagePath: string, o
     const script = document.createElement("script");
     script.src = new URL("/supdance-footer-static.js", origin).href;
     script.dataset.page = pagePath;
+    script.dataset.publicChrome = "";
     script.defer = true;
     document.head.append(script);
 }

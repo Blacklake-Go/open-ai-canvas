@@ -1,6 +1,10 @@
 (() => {
-    const page = document.currentScript.dataset.page || location.pathname;
-    const origin = new URL(document.currentScript.src).origin;
+    const script = document.currentScript;
+    const page = script.dataset.page || location.pathname;
+    const origin = new URL(script.src).origin;
+    const embedded = window !== window.parent;
+    // A tab opened before deployment may still load this script with the old footer-only bridge.
+    const legacyManaged = embedded && !!script.dataset.page && !script.hasAttribute("data-public-chrome");
     const root = document.documentElement;
     if (document.documentElement.hasAttribute("data-public-chrome-loading")) return;
     document.documentElement.setAttribute("data-public-chrome-loading", "");
@@ -30,29 +34,28 @@
         ]);
         if (!content) return;
         const config = response?.data?.siteFooter || {};
-        const showHeader = headerView.isPublicHeaderVisible(config, page);
+        const showHeader = !legacyManaged && headerView.isPublicHeaderVisible(config, page);
         const showFooter = footerView.isPublicFooterVisible(config, page);
-        await Promise.all([(showHeader || page === "/about") && stylesheet("/supdance-header.css"), showFooter && stylesheet("/supdance-footer-static.css")]);
+        await Promise.all([(showHeader || (!legacyManaged && page === "/about")) && stylesheet("/supdance-header.css"), showFooter && stylesheet("/supdance-footer-static.css")]);
 
-        const embedded = window !== window.parent;
         const { header: previousHeader, footer: previousFooter, aboutDrawer } = headerView.findAuthoredPageChrome(document, page);
         const company = page === "/about" ? previousFooter?.querySelector(".footer-tagline.notranslate[translate=no]")?.textContent?.trim() : "";
         const header = document.createElement("header");
         header.className = "sd-public-header";
         const footer = previousFooter || document.createElement("footer");
-        const sectionLinks = page === "/about" ? [...(previousHeader?.querySelectorAll("a[data-about-section]") || [])].filter((link) => link.textContent.trim()) : [];
+        const sectionLinks = !legacyManaged && page === "/about" ? [...(previousHeader?.querySelectorAll("a[data-about-section]") || [])].filter((link) => link.textContent.trim()) : [];
         const sectionNav = document.createElement("nav");
         sectionNav.className = "sd-public-section-nav";
 
         const sendToParent = (type, data) => parent.postMessage({ type, ...data }, window.origin);
-        if (embedded) {
+        if (embedded && (!legacyManaged || page.startsWith("/html/"))) {
             for (const chrome of [header, footer]) {
                 chrome.addEventListener("click", (event) => {
                     if (!event.isTrusted || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                     const anchor = event.target.closest?.('a[target="_top"]');
                     if (!anchor || !chrome.matches("[data-public-site-header], [data-public-site-footer]")) return;
                     event.preventDefault();
-                    sendToParent("supdance:managed-chrome-navigation", { href: anchor.getAttribute("href") });
+                    sendToParent(legacyManaged ? "supdance:managed-footer-navigation" : "supdance:managed-chrome-navigation", { href: anchor.getAttribute("href") });
                 });
             }
         }
@@ -125,8 +128,10 @@
         }
 
         render();
-        headerView.hideAuthoredElement(previousHeader);
-        headerView.hideAuthoredElement(aboutDrawer);
+        if (!legacyManaged) {
+            headerView.hideAuthoredElement(previousHeader);
+            headerView.hideAuthoredElement(aboutDrawer);
+        }
         if (sectionLinks.length) document.body.prepend(sectionNav);
         if (showHeader) document.body.prepend(header);
         if (showFooter && !previousFooter) document.body.append(footer);
