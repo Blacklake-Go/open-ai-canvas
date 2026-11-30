@@ -4,7 +4,8 @@
     const origin = new URL(script.src).origin;
     const embedded = window !== window.parent;
     // A tab opened before deployment may still load this script with the old footer-only bridge.
-    const legacyManaged = embedded && !!script.dataset.page && !script.hasAttribute("data-public-chrome");
+    const usesChromeBridge = script.hasAttribute("data-supdance-chrome-bridge") || script.hasAttribute("data-public-chrome");
+    const legacyManaged = embedded && !!script.dataset.page && !usesChromeBridge;
     const root = document.documentElement;
     if (document.documentElement.hasAttribute("data-public-chrome-loading")) return;
     document.documentElement.setAttribute("data-public-chrome-loading", "");
