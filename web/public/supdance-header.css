@@ -140,3 +140,17 @@ header.sd-public-header {
         order: -2;
     }
 }
+
+.sd-public-section-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 var(--space-4, 1rem);
+}
+
+.sd-public-section-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+}

@@ -26,7 +26,7 @@ const aboutFooter = `
 function managedHtml(slug) {
     const body =
         slug === "about"
-            ? `<main style="height:200vh"><h1>SupDance</h1></main><section id="suite" style="height:110vh"><h2>Creative Suite</h2></section>
+            ? `<header class="site-header"><nav><a href="#suite">Creative Suite</a></nav></header><main style="height:200vh"><h1>SupDance</h1></main><section id="suite" style="height:110vh"><h2>Creative Suite</h2></section>
            <script>const lang = new URLSearchParams(parent.location.search).get("lang");
            if (lang === "de-DE") { document.documentElement.lang = lang; document.querySelector("h2").textContent = "Kreativ-Suite"; }</script>${aboutFooter}`
             : slug === "custom-support"

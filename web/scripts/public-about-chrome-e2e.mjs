@@ -120,6 +120,7 @@ async function verifyUnifiedFooters(page, origin, fixture) {
             assert.deepEqual(state, expected, name + " at " + width + "px");
             if (name === "About") {
                 assert.equal(await footer.locator(".supdance-footer-company").textContent(), "Blacklake Global LLC");
+                await Promise.all([page.waitForURL(origin + "/about?lang=de-DE#suite"), frame.locator('.sd-public-section-nav a[href="/about#suite"]').click()]);
             }
             const details = footer.locator("[data-model-category=image] > details");
             await details.locator("summary").click();
