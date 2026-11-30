@@ -24,6 +24,15 @@ const aboutFooter = `
     </div></footer>`;
 
 function managedHtml(slug) {
+    const refundMarkup =
+        slug === "refund"
+            ? `<img src="/supdance-footer-slow-fixture.png" width="1" height="1" alt="">
+               <p data-public-chrome="support">Support</p>
+               <script>
+                   const publicChrome = { support: ["Refund support"] };
+                   for (const node of document.querySelectorAll("[data-public-chrome]")) node.textContent = publicChrome[node.dataset.publicChrome][0];
+               </script>`
+            : "";
     const body =
         slug === "about"
             ? `<header class="site-header"><nav><a href="#suite">Creative Suite</a></nav></header><main style="height:200vh"><h1>SupDance</h1></main><section id="suite" style="height:110vh"><h2>Creative Suite</h2></section>
@@ -31,7 +40,7 @@ function managedHtml(slug) {
            if (lang === "de-DE") { document.documentElement.lang = lang; document.querySelector("h2").textContent = "Kreativ-Suite"; }</script>${aboutFooter}`
             : slug === "custom-support"
               ? "<main><article><header><h1>Custom support article</h1></header><p>Original help content</p><footer>Article notes</footer></article></main>"
-              : `<main><h1>${slug}</h1>${slug === "refund" ? '<img src="/supdance-footer-slow-fixture.png" width="1" height="1" alt="">' : ""}</main><footer class="sd-unified-footer">${storedAboutLink}</footer>`;
+              : `<main><h1>${slug}</h1>${refundMarkup}</main><footer class="sd-unified-footer">${storedAboutLink}</footer>`;
     return `<!doctype html><html lang="en-US"><head><title>${slug}</title><style>body{margin:0}</style></head><body>${body}</body></html>`;
 }
 
