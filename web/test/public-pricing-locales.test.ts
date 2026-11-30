@@ -5,10 +5,10 @@ import { Window } from "happy-dom";
 import { SUPPORTED_LOCALES } from "../src/i18n/locales";
 import { HTML_ADMIN_I18N_ENTRIES } from "../src/supdance/plugins/i18n/locales/html-admin";
 import footerContent from "../public/supdance-footer-content.json";
+import { renderPublicFooter } from "../public/supdance-footer-view.js";
 
 const html = readFileSync(new URL("../public/pricing.html", import.meta.url), "utf8");
 const script = readFileSync(new URL("../public/pricing-i18n.js", import.meta.url), "utf8");
-const footerEnhancement = readFileSync(new URL("../public/supdance-footer-static.js", import.meta.url), "utf8");
 
 test("the unified footer adds localized discovery links and shows video channels before chat", async () => {
     const window = new Window({ url: "https://example.com/pricing.html?lang=ja-JP" });
@@ -16,43 +16,20 @@ test("the unified footer adds localized discovery links and shows video channels
         window.document.write(html);
         window.document.documentElement.lang = "ja-JP";
         const footer = window.document.getElementById("supdance-about-footer")!;
-        const { promise, resolve } = Promise.withResolvers<void>();
-        const observer = new window.MutationObserver(() => {
-            if (footer.querySelector('[data-footer-discovery="mcp"]')) {
-                observer.disconnect();
-                resolve();
-            }
-        });
-        observer.observe(footer, { childList: true, subtree: true });
-        Object.defineProperty(window.document, "currentScript", { value: window.document.querySelector('script[src="/supdance-footer-static.js"]') });
-        runInNewContext(footerEnhancement, {
-            document: window.document,
-            location: window.location,
-            MutationObserver: window.MutationObserver,
-            URL,
-            fetch: async (url: string) => ({
-                ok: true,
-                json: async () =>
-                    url.endsWith(".json")
-                        ? footerContent
-                        : {
-                              data: {
-                                  siteFooter: {
-                                      brandSlogan: "Custom brand",
-                                      socialLinks: [
-                                          { id: "qq", name: "QQ", href: "https://qm.qq.com/q/example" },
-                                          { id: "x", name: "X", href: "https://x.com/example" },
-                                      ],
-                                  },
-                              },
-                          },
-            }),
-        });
-        await promise;
-        expect(footer.querySelector("#sd-ft-brand-slogan")?.textContent).toBe("Custom brand");
+        const config = {
+            brandSlogan: "Custom brand",
+            socialLinks: [
+                { id: "qq", name: "QQ", href: "https://qm.qq.com/q/example" },
+                { id: "x", name: "X", href: "https://x.com/example" },
+                { id: "bad", name: "Unsafe link", href: "javascript:alert(1)" },
+            ],
+        };
+        renderPublicFooter(footer, footerContent, config, "ja-JP");
+        expect(footer.querySelector(".supdance-footer-slogan")?.textContent).toBe("Custom brand");
         expect(footer.querySelectorAll("[data-footer-link-section]")).toHaveLength(8);
-        expect(footer.querySelector("#sd-ft-social-list")?.closest("[data-footer-link-section]")).toBeNull();
-        expect([...footer.querySelectorAll(".sd-col-heading")].map((heading) => heading.textContent)).toEqual([footerContent.copy["ja-JP"].studio, footerContent.copy["ja-JP"].production, footerContent.copy["ja-JP"].support]);
+        expect(footer.querySelector(".supdance-footer-social-list")?.closest("[data-footer-link-section]")).toBeNull();
+        const sections = ["studio", "production", "support"] as const;
+        expect(sections.map((kind) => footer.querySelector(`[data-footer-section="${kind}"] h2`)?.textContent)).toEqual(sections.map((kind) => footerContent.copy["ja-JP"][kind]));
         const catalogue = footer.querySelector('[data-footer-discovery="models"]')!;
         expect(catalogue.querySelector(":scope > h2")).toBeNull();
         const featuredColumns = [...catalogue.querySelectorAll("[data-footer-model-column]")];
@@ -72,10 +49,16 @@ test("the unified footer adds localized discovery links and shows video channels
             expect(brand.querySelectorAll("ul > li").length).toBeLessThanOrEqual(5);
         }
         expect(catalogue.querySelector('[data-model-category="music"] details')?.textContent).toContain("MiniMax Music 2.5");
-        expect([...footer.querySelectorAll("#sd-ft-social-list [data-social]")].map((item) => item.getAttribute("data-social"))).toEqual(["x", "wechat-channels", "qq"]);
+        expect([...footer.querySelectorAll(".supdance-footer-social-list [data-social]")].map((item) => item.getAttribute("data-social"))).toEqual(["x", "wechat-channels", "qq"]);
         expect(footer.querySelector('[data-social="wechat-channels"]')?.tagName).toBe("SPAN");
         expect(footer.querySelectorAll('[data-footer-discovery="mcp"] a')).toHaveLength(9);
         expect(footer.querySelector('[data-footer-discovery="mcp"] h3')).toBeNull();
+        const firstModel = catalogue.querySelector("details")!;
+        firstModel.setAttribute("open", "");
+        renderPublicFooter(footer, footerContent, config, "de-DE", { embedded: true });
+        expect(footer.querySelector("[data-model-category] details")?.hasAttribute("open")).toBe(true);
+        expect(footer.querySelector('a[href="/about"]')?.getAttribute("target")).toBe("_top");
+        expect(footer.querySelector('a[data-social="x"]')?.getAttribute("rel")).toBe("noopener noreferrer");
     } finally {
         await window.happyDOM.close();
     }

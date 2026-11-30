@@ -7,6 +7,7 @@ import type { ManagedHtmlPage } from "@/supdance/plugins/html-page-manager/types
 import { ABOUT_PATH } from "../public-copy/routes";
 import { bindAboutInteractions, prepareAboutDocument, scrollAboutSection, useAboutCanonical } from "./about-document";
 import { bindManagedAboutLinks } from "./managed-about-links";
+import { bindManagedSiteFooter, prepareManagedSiteFooter } from "./managed-site-footer";
 
 interface PublicHtmlViewerPageProps {
     defaultSlug?: string;
@@ -25,7 +26,10 @@ export default function PublicHtmlViewerPage({ defaultSlug }: PublicHtmlViewerPa
     const frameRef = useRef<HTMLIFrameElement>(null);
     useAboutCanonical(isAbout);
 
-    const html = useMemo(() => (page && isAbout ? prepareAboutDocument(page.html, window.location.origin) : page?.html), [isAbout, page]);
+    const html = useMemo(() => {
+        if (!page) return undefined;
+        return isAbout ? prepareAboutDocument(page.html, window.location.origin) : prepareManagedSiteFooter(page.html, page.slug);
+    }, [isAbout, page]);
 
     useEffect(() => {
         if (isAbout && pathname !== ABOUT_PATH) window.location.replace(ABOUT_PATH + search + hash);
@@ -134,7 +138,11 @@ export default function PublicHtmlViewerPage({ defaultSlug }: PublicHtmlViewerPa
                     if (isAbout) {
                         setAboutTitle(frameDocument.title || undefined);
                         setAboutDocument(frameDocument);
-                    } else bindManagedAboutLinks(frameDocument, (href) => window.location.assign(href));
+                    } else {
+                        const navigate = (href: string) => window.location.assign(href);
+                        bindManagedAboutLinks(frameDocument, navigate);
+                        bindManagedSiteFooter(frameDocument, navigate);
+                    }
                 }}
                 sandbox={isAbout ? "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" : "allow-scripts allow-same-origin allow-popups allow-forms"}
                 className="h-full w-full border-0 bg-transparent block"

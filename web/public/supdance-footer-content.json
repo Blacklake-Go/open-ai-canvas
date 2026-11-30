@@ -1,4 +1,79 @@
 {
+    "defaults": {
+        "brandName": "supdance",
+        "supportEmail": "support@supdance.com",
+        "icpNumber": "备案编号：沪ICP备2026050086号",
+        "icpHref": "https://beian.miit.gov.cn/",
+        "socialLinks": [
+            { "id": "x", "name": "X (Twitter)", "handle": "@supdance_ai", "href": "https://x.com/supdance_ai" },
+            { "id": "youtube", "name": "YouTube", "handle": "SupDance AI", "href": "https://www.youtube.com/channel/UCOoro6d-vr6M-1UIpP5POew" },
+            { "id": "instagram", "name": "Instagram", "handle": "@supdance_ai", "href": "https://www.instagram.com/supdance_ai/" },
+            { "id": "xiaohongshu", "name": "小红书 (RED)", "handle": "SupDance", "href": "https://www.xiaohongshu.com/user/profile/678ada5f000000000d0084c9" },
+            { "id": "qq", "name": "QQ 交流群", "handle": "SupDance 官方群", "href": "https://qm.qq.com/q/e8alJlLDuE" },
+            { "id": "threads", "name": "Threads", "handle": "@supdance_ai", "href": "https://www.threads.com/@supdance_ai" },
+            { "id": "discord", "name": "Discord", "handle": "SupDance", "href": "https://discord.gg/dBDAqa5HAG" },
+            { "id": "reddit", "name": "Reddit", "handle": "r/Supdance_ai", "href": "https://www.reddit.com/r/Supdance_ai/" },
+            { "id": "wechat-channels", "name": "微信视频号", "handle": "", "href": "" }
+        ]
+    },
+    "navigationLabels": {
+        "en-US": {
+            "studio": ["Image generation", "Video generation", "Music generation", "Assets", "Skills", "Plugins"],
+            "production": ["Canvas", "Projects", "Create", "E-commerce Agent", "Tasks", "About Us"],
+            "support": ["Terms of Service", "Privacy Policy", "Acceptable Use Policy", "Legal Center", "Pricing", "MCP", "Refund Policy"],
+            "contact": "Contact us",
+            "safety": "Report a safety issue"
+        },
+        "zh-CN": {
+            "studio": ["图片生成", "视频生成", "音乐生成", "素材管理", "技能中心", "插件市场"],
+            "production": ["自由画布", "项目管理", "创作首页", "电商 Agent", "任务中心", "关于我们"],
+            "support": ["服务条款", "隐私政策", "可接受使用政策", "法律中心", "定价", "MCP", "退款政策"],
+            "contact": "联系我们",
+            "safety": "安全举报"
+        },
+        "zh-TW": {
+            "studio": ["圖片生成", "影片生成", "音樂生成", "素材管理", "技能中心", "外掛市集"],
+            "production": ["自由畫布", "專案管理", "創作首頁", "電商 Agent", "任務中心", "關於我們"],
+            "support": ["服務條款", "隱私權政策", "可接受使用政策", "法律中心", "定價", "MCP", "退款政策"],
+            "contact": "聯絡我們",
+            "safety": "安全檢舉"
+        },
+        "es-ES": {
+            "studio": ["Generación de imágenes", "Generación de vídeo", "Generación de música", "Recursos", "Habilidades", "Complementos"],
+            "production": ["Lienzo", "Proyectos", "Crear", "Agente de comercio electrónico", "Tareas", "Sobre nosotros"],
+            "support": ["Términos del servicio", "Política de privacidad", "Política de uso aceptable", "Centro legal", "Precios", "MCP", "Política de reembolso"],
+            "contact": "Contactar",
+            "safety": "Denunciar un problema de seguridad"
+        },
+        "fr-FR": {
+            "studio": ["Génération d’images", "Génération vidéo", "Génération musicale", "Ressources", "Compétences", "Extensions"],
+            "production": ["Canevas", "Projets", "Créer", "Agent e-commerce", "Tâches", "À propos"],
+            "support": ["Conditions d’utilisation", "Politique de confidentialité", "Politique d’utilisation acceptable", "Centre juridique", "Tarifs", "MCP", "Politique de remboursement"],
+            "contact": "Nous contacter",
+            "safety": "Signaler un problème de sécurité"
+        },
+        "de-DE": {
+            "studio": ["Bildgenerierung", "Videogenerierung", "Musikgenerierung", "Medien", "Skills", "Plugins"],
+            "production": ["Canvas", "Projekte", "Erstellen", "E-Commerce-Agent", "Aufgaben", "Über uns"],
+            "support": ["Nutzungsbedingungen", "Datenschutzerklärung", "Richtlinie zur zulässigen Nutzung", "Rechtliche Informationen", "Preise", "MCP", "Erstattungsrichtlinie"],
+            "contact": "Kontakt",
+            "safety": "Sicherheitsproblem melden"
+        },
+        "ja-JP": {
+            "studio": ["画像生成", "動画生成", "音楽生成", "素材管理", "スキル", "プラグイン"],
+            "production": ["キャンバス", "プロジェクト", "作成", "ECエージェント", "タスク", "会社概要"],
+            "support": ["利用規約", "プライバシーポリシー", "適正利用ポリシー", "法務情報", "料金", "MCP", "返金ポリシー"],
+            "contact": "お問い合わせ",
+            "safety": "安全上の問題を報告"
+        },
+        "ko-KR": {
+            "studio": ["이미지 생성", "동영상 생성", "음악 생성", "에셋", "스킬", "플러그인"],
+            "production": ["캔버스", "프로젝트", "만들기", "이커머스 에이전트", "작업", "회사 소개"],
+            "support": ["서비스 약관", "개인정보 처리방침", "허용 사용 정책", "법률 정보", "요금", "MCP", "환불 정책"],
+            "contact": "문의하기",
+            "safety": "안전 문제 신고"
+        }
+    },
     "copy": {
         "en-US": {
             "slogan": "AI Creative Workspace",
