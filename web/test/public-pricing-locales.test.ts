@@ -49,7 +49,8 @@ test("the unified footer adds localized discovery links and shows video channels
             expect(brand.querySelectorAll("ul > li").length).toBeLessThanOrEqual(5);
         }
         expect(catalogue.querySelector('[data-model-category="music"] details')?.textContent).toContain("MiniMax Music 2.5");
-        expect([...footer.querySelectorAll(".supdance-footer-social-list [data-social]")].map((item) => item.getAttribute("data-social"))).toEqual(["x", "wechat-channels", "qq"]);
+        expect([...footer.querySelectorAll(".supdance-footer-social-list [data-social]")].map((item) => item.getAttribute("data-social"))).toEqual(["x", "wechat-channels", "tiktok", "qq"]);
+        expect(footer.querySelector('a[data-social="tiktok"]')?.getAttribute("href")).toBe(footerContent.tiktok.href);
         expect(footer.querySelector('[data-social="wechat-channels"]')?.tagName).toBe("SPAN");
         expect(footer.querySelectorAll('[data-footer-discovery="mcp"] a')).toHaveLength(9);
         expect(footer.querySelector('[data-footer-discovery="mcp"] h3')).toBeNull();

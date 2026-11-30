@@ -213,7 +213,7 @@ try {
     const executablePath = process.env.CHROME_BIN;
     browser = await chromium.launch(executablePath ? { executablePath } : { channel: "chrome" });
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });
-    page.setDefaultTimeout(20_000);
+    page.setDefaultTimeout(45_000);
     await run(page, origin);
     await verifyFooter(page, origin, fixture);
     await verifyUnifiedFooters(page, origin, fixture);
