@@ -16,7 +16,7 @@ export function isPublicFooterVisible(config, pagePath) {
     return config.enabled !== false && !config.sitePages?.some((page) => page.path === pagePath && page.showFooter === false);
 }
 
-export function renderPublicFooter(footer, content, config, locale, { embedded = false, company = "" } = {}) {
+export function renderPublicFooter(footer, content, config, locale, { embedded = false, company = "", assetOrigin = "" } = {}) {
     const document = footer.ownerDocument;
     const language = Object.hasOwn(content.copy, locale) ? locale : "en-US";
     const copy = content.copy[language];
@@ -64,11 +64,12 @@ export function renderPublicFooter(footer, content, config, locale, { embedded =
     const home = link("", "/", "supdance-footer-home");
     home.setAttribute("aria-label", `${cfg.brandName} · ${copy.home}`);
     const logo = element("img", "", "supdance-footer-logo");
-    logo.src = "/supdance-footer-logo.png";
+    logo.src = assetOrigin + "/supdance-footer-logo.png";
     logo.alt = cfg.brandName;
     logo.width = 1000;
     logo.height = 220;
-    home.append(logo, element("span", configuredCopy("slogan", cfg.brandSlogan), "supdance-footer-slogan"));
+    const brandMark = cfg.brandName.toLowerCase() === "supdance" ? logo : element("strong", cfg.brandName);
+    home.append(brandMark, element("span", configuredCopy("slogan", cfg.brandSlogan), "supdance-footer-slogan"));
     brand.append(home, element("p", configuredCopy("vision", cfg.brandVision), "supdance-footer-vision"));
     if (company) {
         const name = element("p", company, "supdance-footer-company notranslate");
@@ -110,7 +111,7 @@ export function renderPublicFooter(footer, content, config, locale, { embedded =
             svg.setAttribute("height", "17");
             svg.setAttribute("aria-hidden", "true");
             svg.setAttribute("fill", "currentColor");
-            use.setAttribute("href", "/supdance-social-icons.svg#" + id);
+            use.setAttribute("href", assetOrigin + "/supdance-social-icons.svg#" + id);
             svg.append(use);
             node.append(svg);
         } else {
@@ -184,7 +185,9 @@ export function renderPublicFooter(footer, content, config, locale, { embedded =
     const grid = element("div", "", "supdance-footer-grid");
     grid.append(brand, navigationSection("studio"), navigationSection("production"), models, integrations, navigationSection("support"));
     const bottom = element("div", "", "supdance-footer-bottom");
-    bottom.append(element("span", `© ${new Date().getFullYear()} SupDance`));
+    const copyright = cfg.copyrightText?.trim();
+    const defaultCopyright = /^© \d{4} supdance \(supdance\.com\)\. 保留所有权利。$/i;
+    bottom.append(element("span", copyright && !defaultCopyright.test(copyright) ? copyright : `© ${new Date().getFullYear()} SupDance`));
     if (cfg.icpNumber) {
         const icp = cfg.icpNumber.replace(/^备案编号[：:]\s*/, copy.icp + " · ");
         bottom.append(link(icp, safeExternalHref(cfg.icpHref) || "https://beian.miit.gov.cn/"));

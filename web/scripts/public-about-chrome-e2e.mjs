@@ -8,7 +8,7 @@ const footerLink = publicFooter + " a";
 const entries = [
     ["home sidebar", "/", "a.sd-dock-card"],
     ["create sidebar", "/create", "a.sd-dock-card"],
-    ["MCP header", "/mcp", ".mcp-header-nav a"],
+    ["MCP header", "/mcp", "[data-public-site-header] nav a"],
     ["MCP body", "/mcp", "a.mcp-btn-pill-dark-outline"],
     ["MCP footer", "/mcp", footerLink],
     ["legal footer", "/legal", footerLink],
@@ -92,6 +92,7 @@ async function verifyFooter(page, origin, fixture) {
 async function verifyUnifiedFooters(page, origin, fixture) {
     const frame = page.frameLocator("iframe[srcdoc]");
     const routes = [["About", "/about", footerLink, true], ...entries.filter(([, , selector]) => selector === footerLink)];
+    if (fixture) routes.push(["Custom support without authored chrome", "/html/custom-support", footerLink, true]);
     await page.addInitScript(() => localStorage.setItem("yingce:locale", JSON.stringify({ state: { locale: "de-DE" }, version: 0 })));
     for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 900 });
@@ -99,7 +100,13 @@ async function verifyUnifiedFooters(page, origin, fixture) {
         for (const [name, path, , embedded] of routes) {
             await page.goto(origin + path + "?lang=de-DE", { waitUntil: "domcontentloaded" });
             const footer = (embedded ? frame : page).locator(publicFooter);
+            const header = (embedded ? frame : page).locator("header[data-public-site-header]");
             await footer.locator('a[href="/about"]').filter({ hasText: "Über uns" }).waitFor();
+            await header.locator(".sd-public-header-language").waitFor();
+            assert.equal(await header.count(), 1, name);
+            assert.equal(await header.locator(".sd-public-header-language").inputValue(), "de-DE", name);
+            if (width === 390) await header.locator(".sd-public-header-menu").click();
+            assert.equal(await header.locator('nav a[href="/about"]').textContent(), "Über uns", name);
             assert.equal(await footer.count(), 1, name);
             const state = await footer.evaluate((node) => ({
                 sections: [...node.querySelectorAll("[data-footer-section] > h2")].map((element) => element.textContent),
@@ -134,6 +141,38 @@ async function verifyUnifiedFooters(page, origin, fixture) {
     }
 
     if (fixture) {
+        const configPath = "**/api/plugins/supdance-html-page-manager/site-footer";
+        const overrides = async (route) => {
+            await route.fulfill({
+                json: {
+                    code: 0,
+                    data: {
+                        siteFooter: {
+                            enabled: true,
+                            header: { enabled: true, links: [{ label: "Support index", href: "/legal" }] },
+                            sitePages: [
+                                { path: "/html/custom-support", showHeader: false, showFooter: true },
+                                { path: "/welcome/credits.html", showHeader: true, showFooter: false },
+                            ],
+                        },
+                    },
+                },
+            });
+        };
+        await page.route(configPath, overrides);
+        await page.goto(origin + "/p/custom-support", { waitUntil: "domcontentloaded" });
+        await frame.locator(publicFooter).waitFor();
+        assert.equal(await frame.locator("header[data-public-site-header]").count(), 0);
+        assert.equal(await frame.locator("article header h1").textContent(), "Custom support article");
+        assert.equal(await frame.locator("article > footer").textContent(), "Article notes");
+        await page.goto(origin + "/welcome/credits.html", { waitUntil: "domcontentloaded" });
+        const staticHeader = page.locator("header[data-public-site-header]");
+        await staticHeader.locator(".sd-public-header-menu").click();
+        await staticHeader.getByRole("link", { name: "Support index" }).waitFor();
+        assert.equal(await page.locator("footer:visible").count(), 0);
+        await page.unroute(configPath, overrides);
+        console.log("PASS saved navigation and independent overrides on custom, alias and static pages");
+
         let releaseResource;
         const heldResource = new Promise((resolve) => (releaseResource = resolve));
         const slowResource = "**/supdance-footer-slow-fixture.png";
