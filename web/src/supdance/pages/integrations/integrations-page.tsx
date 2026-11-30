@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "antd";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { SupdanceAboutFooter } from "@/supdance/components/site-footer/supdance-about-footer";
-import { TopbarLanguageSwitcher, useI18n } from "@/supdance/plugins/i18n";
+import { PublicSiteHeader } from "@/supdance/components/site-footer/public-site-header";
+import { useI18n } from "@/supdance/plugins/i18n";
 import { integrationDestination, loadIntegrations } from "./integrations-api";
 import { integrationsCopy } from "./integrations-copy";
 import { IntegrationGuide } from "./integration-guide";
@@ -25,13 +26,7 @@ export default function IntegrationsPage() {
     const selected = guide && catalog.data?.platforms.find((platform) => platform.id === guide);
     return (
         <div className="supdance-integrations">
-            <header className="supdance-integrations-header">
-                <Link to="/" className="supdance-integrations-brand">
-                    <img src="/supdance-mark.png" width={28} height={28} alt="" />
-                    SupDance
-                </Link>
-                <TopbarLanguageSwitcher />
-            </header>
+            <PublicSiteHeader pagePath="/integrations" />
             <main className="supdance-integrations-main">
                 {selected && guide ? (
                     <IntegrationGuide platform={selected} guide={guide} showWorkBuddyToken={guide === "workbuddy" && search.get("mode") === "token"} />
@@ -70,7 +65,7 @@ export default function IntegrationsPage() {
                     </ul>
                 )}
             </main>
-            <SupdanceAboutFooter />
+            <SupdanceAboutFooter pagePath="/integrations" />
         </div>
     );
 }

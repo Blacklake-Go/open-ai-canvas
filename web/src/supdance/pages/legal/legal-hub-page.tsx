@@ -1,13 +1,11 @@
-import { TopbarLanguageSwitcher, useI18n } from "@/supdance/plugins/i18n";
+import { useI18n } from "@/supdance/plugins/i18n";
 import { interfaceText } from "@/i18n/interface-text";
 import { ArrowRight, FileText, Shield } from "lucide-react";
 import { useEffect } from "react";
 import { Link } from "react-router";
 
 import { LEGAL_OPERATOR_CONFIG } from "./legal-i18n-content";
-import { LegalThemeToggler } from "./legal-theme-toggler";
-import { LegalBrand } from "./legal-brand";
-import { LegalHeaderNav } from "./legal-header-nav";
+import { PublicSiteHeader } from "@/supdance/components/site-footer/public-site-header";
 import { SupdanceAboutFooter } from "@/supdance/components/site-footer/supdance-about-footer";
 import { usePublicTitle } from "../public-copy/public-page";
 import { REFUND_COPY } from "../public-copy/refund";
@@ -57,16 +55,7 @@ export default function LegalHubPage() {
 
     return (
         <div className="legal-public-page bg-background font-sans text-foreground transition-colors duration-200">
-            {/* 顶栏 */}
-            <header className="legal-public-header flex h-16 w-full items-center justify-between px-6 sm:px-12 transition-colors">
-                <LegalBrand />
-                <LegalHeaderNav currentPath="/legal" />
-
-                <div className="flex items-center gap-4">
-                    <TopbarLanguageSwitcher surface="legal" className="min-h-11 min-w-11 rounded-full border border-border px-3 text-foreground" />
-                    <LegalThemeToggler />
-                </div>
-            </header>
+            <PublicSiteHeader pagePath="/legal" />
 
             {/* 展台区 */}
             <main className="mx-auto max-w-[840px] px-6 pt-24 pb-16 sm:pt-28 sm:pb-24">

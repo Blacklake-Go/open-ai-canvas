@@ -1,10 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
-import { useEffect, useState, type MouseEvent } from "react";
-import { Link } from "react-router";
 import { useLocaleStore } from "@/stores/use-locale-store";
-import { useUserStore } from "@/stores/use-user-store";
-import { ABOUT_PATH } from "@/supdance/pages/public-copy/routes";
-import { TopbarLanguageSwitcher } from "@/supdance/plugins/i18n";
 
 const HEADER_NAV_COPY: Record<string, Record<string, string>> = {
     arch: {
@@ -47,26 +41,6 @@ const HEADER_NAV_COPY: Record<string, Record<string, string>> = {
         "fr-FR": "Feuille de route",
         "de-DE": "Roadmap",
     },
-    about: {
-        "zh-CN": "关于我们",
-        "zh-TW": "關於我們",
-        "en-US": "About",
-        "ja-JP": "私たちについて",
-        "ko-KR": "회사 소개",
-        "es-ES": "Acerca de",
-        "fr-FR": "À propos",
-        "de-DE": "Über uns",
-    },
-    enterWorkspace: {
-        "zh-CN": "进入工作台",
-        "zh-TW": "進入工作台",
-        "en-US": "Workspace",
-        "ja-JP": "ワークスペース",
-        "ko-KR": "워크스페이스",
-        "es-ES": "Espacio de trabajo",
-        "fr-FR": "Espace de travail",
-        "de-DE": "Workspace",
-    },
 };
 
 function pickNav(locale: string, key: keyof typeof HEADER_NAV_COPY): string {
@@ -74,66 +48,15 @@ function pickNav(locale: string, key: keyof typeof HEADER_NAV_COPY): string {
     return item[locale] || item["en-US"] || item["zh-CN"];
 }
 
-export function McpHeader() {
-    const user = useUserStore((s) => s.user);
+export function McpSectionNav() {
     const locale = useLocaleStore((s) => s.locale);
-    const [scrolled, setScrolled] = useState(false);
-
-    useEffect(() => {
-        const onScroll = () => {
-            const y = window.scrollY || document.documentElement.scrollTop;
-            setScrolled(y > 30);
-        };
-        onScroll();
-        window.addEventListener("scroll", onScroll, { passive: true });
-        return () => window.removeEventListener("scroll", onScroll);
-    }, []);
-
-    const handleAnchorClick = (e: MouseEvent<HTMLAnchorElement>, selector: string) => {
-        e.preventDefault();
-        const target = document.querySelector(selector);
-        if (target) {
-            target.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-    };
 
     return (
-        <header className={`mcp-header${scrolled ? " is-scrolled" : ""}`}>
-            <div className="mcp-header-inner">
-                <div className="mcp-brand-wrap">
-                    <Link to="/" className="mcp-brand-link" aria-label="SupDance Home">
-                        <span className="mcp-brand-mark-box">
-                            <img src="/supdance-mark.png" alt="SupDance" />
-                        </span>
-                        <span>SupDance</span>
-                    </Link>
-                    <span className="mcp-brand-tag">MCP</span>
-                </div>
-
-                <nav className="mcp-header-nav" aria-label="MCP 页面导航">
-                    <a href="#mcp-architecture" onClick={(e) => handleAnchorClick(e, "#mcp-architecture")}>
-                        {pickNav(locale, "arch")}
-                    </a>
-                    <a href="#tools-schema" onClick={(e) => handleAnchorClick(e, "#tools-schema")}>
-                        {pickNav(locale, "tools")}
-                    </a>
-                    <a href="#config-spec" onClick={(e) => handleAnchorClick(e, "#config-spec")}>
-                        {pickNav(locale, "config")}
-                    </a>
-                    <a href="#mcp-roadmap" onClick={(e) => handleAnchorClick(e, "#mcp-roadmap")}>
-                        {pickNav(locale, "roadmap")}
-                    </a>
-                    <a href={ABOUT_PATH}>{pickNav(locale, "about")}</a>
-                </nav>
-
-                <div className="mcp-header-actions">
-                    <TopbarLanguageSwitcher surface="legal" className="mcp-lang-btn" />
-                    <Link to={user ? "/create" : "/"} className="mcp-header-cta">
-                        <span>{pickNav(locale, "enterWorkspace")}</span>
-                        <ArrowUpRight className="size-3.5" strokeWidth={1.8} aria-hidden="true" />
-                    </Link>
-                </div>
-            </div>
-        </header>
+        <nav className="mcp-section-nav mcp-shell" aria-label="MCP">
+            <a href="#mcp-architecture">{pickNav(locale, "arch")}</a>
+            <a href="#tools-schema">{pickNav(locale, "tools")}</a>
+            <a href="#config-spec">{pickNav(locale, "config")}</a>
+            <a href="#mcp-roadmap">{pickNav(locale, "roadmap")}</a>
+        </nav>
     );
 }

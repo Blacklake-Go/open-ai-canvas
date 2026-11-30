@@ -191,6 +191,21 @@ html.is-mcp-page .ant-app {
     gap: 28px;
 }
 
+.mcp-section-nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4, 1rem);
+}
+
+.mcp-section-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    text-decoration: none;
+}
+
 .mcp-header-nav a {
     font-size: 13.5px;
     font-weight: 500;

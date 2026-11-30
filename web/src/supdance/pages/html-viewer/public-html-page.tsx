@@ -9,7 +9,7 @@ import { publicChrome, usePublicTitle } from "../public-copy/public-page";
 import { ABOUT_PATH } from "../public-copy/routes";
 import { bindAboutInteractions, prepareAboutDocument, scrollAboutSection, useAboutCanonical } from "./about-document";
 import { bindManagedAboutLinks } from "./managed-about-links";
-import { bindManagedSiteFooter, prepareManagedSiteFooter } from "./managed-site-footer";
+import { bindManagedPageChrome, prepareManagedPageChrome } from "./managed-page-chrome";
 
 export default function PublicHtmlViewerPage({ fixedSlug }: { fixedSlug?: string }) {
     const params = useParams<{ slug: string }>();
@@ -28,12 +28,13 @@ export default function PublicHtmlViewerPage({ fixedSlug }: { fixedSlug?: string
 
     const html = useMemo(() => {
         if (!page) return undefined;
-        return isAbout ? prepareAboutDocument(page.html, window.location.origin) : prepareManagedSiteFooter(page.html, page.slug);
+        const origin = window.location.origin;
+        return isAbout ? prepareAboutDocument(page.html, origin) : prepareManagedPageChrome(page.html, page.slug, origin);
     }, [isAbout, page]);
 
     useLayoutEffect(() => {
-        if (!isAbout && html && frameRef.current) return bindManagedSiteFooter(frameRef.current);
-    }, [isAbout, html, loading]);
+        if (html && frameRef.current) return bindManagedPageChrome(frameRef.current);
+    }, [html, loading]);
 
     useEffect(() => {
         if (!isAbout || location.pathname === ABOUT_PATH) return;

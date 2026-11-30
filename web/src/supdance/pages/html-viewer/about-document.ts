@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { ABOUT_CANONICAL_URL, ABOUT_PATH, canonicalizeAboutPath } from "../public-copy/routes";
 import interactionStyles from "./about-interactions.css?raw";
-import { appendPublicFooterScript } from "./managed-site-footer";
+import { appendPublicChromeScript } from "./managed-page-chrome";
 
 export function prepareAboutDocument(html: string, origin: string): string {
     const document = new DOMParser().parseFromString(html, "text/html");
@@ -49,7 +49,7 @@ export function prepareAboutDocument(html: string, origin: string): string {
     const styles = document.createElement("style");
     styles.textContent = interactionStyles;
     document.head.append(styles);
-    if (document.querySelector("footer.site-footer")) appendPublicFooterScript(document, ABOUT_PATH);
+    appendPublicChromeScript(document, ABOUT_PATH, origin);
     return "<!doctype html>\n" + document.documentElement.outerHTML;
 }
 
