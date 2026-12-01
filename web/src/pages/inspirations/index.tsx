@@ -667,7 +667,7 @@ function InspirationCard({
         <article className={`inspiration-card${featured ? " is-editorial" : ""}`}>
             <button type="button" className="inspiration-card-open" aria-label={`${t("inspiration.view_aria", undefined, "查看灵感")}：${title}`} aria-haspopup="dialog" onClick={onOpen}>
                 <span className="inspiration-card-cover">
-                    <InspirationCover key={item.image} image={item.image} focus={featured} />
+                    <InspirationCover key={item.image} image={item.image} focus={featured} defer />
                     {featured ? <span className="inspiration-card-new">{t("inspiration.curation.featured")}</span> : isFreshInspiration(item, Date.now()) ? <span className="inspiration-card-new">{t("upstreamSync.newBadge")}</span> : null}
                     {showSources ? <span className="inspiration-card-source">{sourceLabel}</span> : null}
                 </span>
