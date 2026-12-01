@@ -1069,17 +1069,6 @@ export default function HtmlPageManager() {
                                                 />
                                             </label>
                                         </div>
-                                        <div>
-                                            <label className="text-xs text-[var(--admin-text-secondary)] block mb-1">
-                                                {t("admin.html.icp")}
-                                                <input
-                                                    type="text"
-                                                    value={siteFooter.icpNumber}
-                                                    onChange={(e) => updateSiteFooter({ icpNumber: e.target.value })}
-                                                    className="w-full rounded border border-[var(--admin-border)] bg-[var(--admin-surface-2)] px-2.5 py-1 text-xs text-[var(--admin-text)]"
-                                                />
-                                            </label>
-                                        </div>
                                     </div>
                                 </div>
                             </div>

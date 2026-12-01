@@ -4,6 +4,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Menu, Pause, Play, X } from "lucid
 import { useTranslation } from "react-i18next";
 
 import projectLicense from "../../../../LICENSE?url&no-inline";
+import { SUPDANCE_FOOTER_COMPANY } from "../../../public/supdance-footer-view.js";
 
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { SitePolicyLinks } from "@/components/layout/site-compliance-footer";
@@ -242,7 +243,12 @@ function WelcomeExperience({ look, brandName, onLookChange }: { look: WelcomeLoo
                 </section>
             </main>
             <footer className="welcome-footer">
-                <a href="/welcome">{brandName}</a>
+                <a href="/welcome">
+                    {brandName}
+                    <span className="block" translate="no">
+                        {SUPDANCE_FOOTER_COMPANY}
+                    </span>
+                </a>
                 <span>{t("account.welcome.footer")}</span>
                 <nav className="welcome-policy-links" aria-label={t("account.layout.footer.label")}>
                     <SitePolicyLinks />
