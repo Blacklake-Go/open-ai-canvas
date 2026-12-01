@@ -22,7 +22,7 @@ export function McpToolsSection() {
         <section id="tools-schema" className="mcp-section-warm">
             <div className="mcp-container">
                 <div className="mcp-section-head">
-                    <span className="mcp-eyebrow mcp-eyebrow--light">工具接口预览</span>
+                    <span className="mcp-eyebrow mcp-eyebrow--light">TOOLS SCHEMA PREVIEW · 构建中</span>
                     <h2 className="mcp-section-h2">核心原子工具契约预览</h2>
                     <p className="mcp-section-lead">SupDance MCP Server 正在依据严格类型约束推进开发，以下展示即将向 Cursor、Claude Desktop 与外部 Agent 开放的核心工具接口草案。</p>
                 </div>
@@ -53,9 +53,7 @@ export function McpToolsSection() {
                                     <h3 className="mcp-tool-detail-title">{interfaceText(selectedTool.displayName)}</h3>
                                     <p className="mcp-tool-detail-summary">{interfaceText(selectedTool.description)}</p>
                                 </div>
-                                <span className="mcp-tool-detail-badge">
-                                    {interfaceText("规范预览")} · {selectedTool.name}
-                                </span>
+                                <span className="mcp-tool-detail-badge">SPEC PREVIEW · {selectedTool.name}</span>
                             </div>
 
                             <div className="mt-6">
@@ -78,7 +76,7 @@ export function McpToolsSection() {
                                                 <tr key={param.name}>
                                                     <td className="mcp-param-name">{param.name}</td>
                                                     <td className="mcp-param-type">{param.type}</td>
-                                                    <td>{param.required ? <span className="mcp-param-req">必填</span> : <span className="mcp-param-opt">可选</span>}</td>
+                                                    <td>{param.required ? <span className="mcp-param-req">required</span> : <span className="mcp-param-opt">optional</span>}</td>
                                                     <td>{interfaceText(param.desc)}</td>
                                                 </tr>
                                             ))}

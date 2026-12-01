@@ -1,6 +1,7 @@
 import { Alert, App, Button, Spin, Tag, Tooltip } from "antd";
 import { AdminSwitch as Switch } from "@/pages/admin/ui/controls";
 import {
+    ArrowLeft,
     Code2,
     Columns2,
     Copy,
@@ -32,21 +33,22 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/supdance/plugins/i18n";
 import { interfaceText } from "@/i18n/interface-text";
 import { useBlocker, useNavigate } from "react-router";
-import { AdminPageFrame } from "@/pages/admin/components/admin-shell";
 import { AdminModal as Modal } from "@/pages/admin/ui/overlays";
 import "./html-page-manager.css";
 import { buildPreviewDocument } from "./preview-document";
+import { HeaderManager } from "./header-manager";
 
 import { SupdanceAboutFooter } from "@/supdance/components/site-footer/supdance-about-footer";
+import { getManagedPublicPagePath } from "@/supdance/pages/html-viewer/managed-page-chrome";
 import { DEFAULT_HTML_SITE_FOOTER_CONFIG, fetchAdminHtmlPagesOverview, resetAdminHtmlPages, resetAdminHtmlSiteFooter, saveAdminHtmlPages, saveAdminHtmlSiteFooter } from "../api";
 import { BUILTIN_HTML_TEMPLATES } from "../templates";
-import type { HtmlSiteFooterConfig, ManagedHtmlPage } from "../types";
+import type { HtmlManagedSitePage, HtmlSiteFooterConfig, ManagedHtmlPage } from "../types";
 
-type AdminSectionMode = "editor" | "site-pages" | "footer-manager";
+type AdminSectionMode = "editor" | "site-pages" | "header-manager" | "footer-manager";
 
 export default function HtmlPageManager() {
     const { message, modal } = App.useApp();
-    const { t } = useI18n();
+    const { locale, t } = useI18n();
     const navigate = useNavigate();
 
     const [activeSection, setActiveSection] = useState<AdminSectionMode>("editor");
@@ -100,8 +102,10 @@ export default function HtmlPageManager() {
     };
 
     const previewDocument = useMemo(() => {
-        return buildPreviewDocument(pages.find((page) => page.id === activeId)?.html || pages[0]?.html || "", previewTheme);
-    }, [pages, activeId, previewTheme]);
+        const page = pages.find((item) => item.id === activeId) ?? pages[0];
+        if (!page) return "";
+        return buildPreviewDocument(page.html, previewTheme, { config: siteFooter, locale, path: getManagedPublicPagePath(page.slug), origin: window.location.origin });
+    }, [pages, activeId, previewTheme, siteFooter, locale]);
 
     // 加载页面列表与页脚配置
     const loadData = async () => {
@@ -142,6 +146,20 @@ export default function HtmlPageManager() {
     // 更新页脚配置
     const updateSiteFooter = (updater: Partial<HtmlSiteFooterConfig>) => {
         setSiteFooter((prev) => ({ ...prev, ...updater }));
+    };
+
+    const sitePageRows = useMemo(() => {
+        const rows = new Map(DEFAULT_HTML_SITE_FOOTER_CONFIG.sitePages.map((page) => [page.path, page]));
+        for (const page of pages) {
+            const path = getManagedPublicPagePath(page.slug);
+            if (!rows.has(path)) rows.set(path, { path, title: page.title, description: page.description, pageType: "managed-html", showFooter: true });
+        }
+        const saved = new Map(siteFooter.sitePages.map((page) => [page.path, page]));
+        return [...rows.values()].map((page) => saved.get(page.path) ?? page);
+    }, [pages, siteFooter.sitePages]);
+
+    const updateSitePage = (page: HtmlManagedSitePage, patch: Partial<HtmlManagedSitePage>) => {
+        setSiteFooter((config) => ({ ...config, sitePages: [...config.sitePages.filter((item) => item.path !== page.path), { ...page, ...patch }] }));
     };
 
     // 格式化当前 HTML
@@ -203,7 +221,7 @@ export default function HtmlPageManager() {
                 setSiteFooter(res.siteFooter);
                 setSavedFooter(JSON.stringify(res.siteFooter));
             }
-            message.success(t("admin.html.footer_saved"));
+            message.success(t("admin.html.chrome_saved"));
         } catch (err) {
             message.error(err instanceof Error ? err.message : t("admin.html.footer_save_failed"));
         } finally {
@@ -214,8 +232,8 @@ export default function HtmlPageManager() {
     // 重置页脚与受管页面配置
     const handleResetSiteFooter = () => {
         modal.confirm({
-            title: t("admin.html.reset_footer"),
-            content: t("admin.html.reset_footer_description"),
+            title: t("admin.html.reset_chrome"),
+            content: t("admin.html.reset_chrome_help"),
             okText: t("admin.html.confirm_reset"),
             okButtonProps: { danger: true },
             cancelText: t("admin.html.cancel"),
@@ -226,7 +244,7 @@ export default function HtmlPageManager() {
                         setSiteFooter(res.siteFooter);
                         setSavedFooter(JSON.stringify(res.siteFooter));
                     }
-                    message.success(t("admin.html.footer_reset"));
+                    message.success(t("admin.html.chrome_saved"));
                 } catch (err) {
                     message.error(err instanceof Error ? err.message : t("admin.html.reset_failed"));
                 }
@@ -385,38 +403,63 @@ export default function HtmlPageManager() {
     // 视口尺寸计算
     const viewportWidthStyle = deviceViewport === "mobile" ? "375px" : deviceViewport === "tablet" ? "768px" : "100%";
 
-    const workspace = (
-        <div className="plugin-scope-html-admin flex min-h-0 min-w-0 w-full flex-1 flex-col overflow-hidden" data-plugin-scope="supdance-html-page-manager" aria-busy={loading || saving || savingFooter}>
+    return (
+        <div className="plugin-scope-html-admin flex min-h-0 min-w-0 w-full flex-1 flex-col overflow-hidden" aria-busy={loading || saving || savingFooter}>
+            {/* 顶栏 Header */}
             <fieldset className="plugin-html-actions" disabled={loading || !!loadError || saving || savingFooter}>
-                <div className="plugin-html-header flex shrink-0 items-center justify-between border-b border-[var(--admin-border)] px-4 bg-[var(--admin-surface)]">
-                    <div className="flex items-center gap-1 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface-2)] p-1">
+                <header className="plugin-html-header flex shrink-0 items-center justify-between border-b border-[var(--admin-border)] px-4 bg-[var(--admin-surface)]">
+                    <div className="flex items-center gap-3">
                         <button
                             type="button"
-                            aria-pressed={activeSection === "editor"}
-                            onClick={() => setActiveSection("editor")}
-                            className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs transition-colors ${activeSection === "editor" ? "bg-[var(--admin-surface-2)] text-[var(--admin-text)] border border-[var(--admin-border)] font-medium" : "text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)]"}`}
+                            onClick={() => navigate("/admin/plugins")}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--admin-border)] px-2.5 py-1 text-xs text-[var(--admin-text-secondary)] hover:border-[var(--admin-border)] hover:text-[var(--admin-text)] transition-colors"
+                            title={t("admin.html.back")}
                         >
-                            <Code2 className="size-3.5" />
-                            {t("admin.html.editor")}
+                            <ArrowLeft className="size-3.5" />
+                            {t("admin.html.plugins")}
                         </button>
-                        <button
-                            type="button"
-                            aria-pressed={activeSection === "site-pages"}
-                            onClick={() => setActiveSection("site-pages")}
-                            className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs transition-colors ${activeSection === "site-pages" ? "bg-[var(--admin-surface-2)] text-[var(--admin-text)] border border-[var(--admin-border)] font-medium" : "text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)]"}`}
-                        >
-                            <Globe className="size-3.5" />
-                            {t("admin.html.site_pages")}
-                        </button>
-                        <button
-                            type="button"
-                            aria-pressed={activeSection === "footer-manager"}
-                            onClick={() => setActiveSection("footer-manager")}
-                            className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs transition-colors ${activeSection === "footer-manager" ? "bg-[var(--admin-surface-2)] text-[var(--admin-text)] border border-[var(--admin-border)] font-medium" : "text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)]"}`}
-                        >
-                            <LayoutPanelTop className="size-3.5" />
-                            {t("admin.html.footer")}
-                        </button>
+                        <div className="h-4 w-px bg-[var(--admin-surface-2)]" />
+                        <div className="flex items-center gap-2">
+                            <FileCode className="size-4 text-[var(--admin-text)]" />
+                            <h1 className="text-sm font-semibold tracking-tight text-[var(--admin-text)]">{t("admin.html.title")}</h1>
+                        </div>
+
+                        {/* 模块切换导航 */}
+                        <div className="ml-2 flex items-center gap-1 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface-2)] p-1">
+                            <button
+                                type="button"
+                                onClick={() => setActiveSection("editor")}
+                                className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs transition-colors ${activeSection === "editor" ? "bg-[var(--admin-surface-2)] text-[var(--admin-text)] border border-[var(--admin-border)] font-medium" : "text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)]"}`}
+                            >
+                                <Code2 className="size-3.5" />
+                                {t("admin.html.editor")}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setActiveSection("site-pages")}
+                                className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs transition-colors ${activeSection === "site-pages" ? "bg-[var(--admin-surface-2)] text-[var(--admin-text)] border border-[var(--admin-border)] font-medium" : "text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)]"}`}
+                            >
+                                <Globe className="size-3.5" />
+                                {t("admin.html.site_pages")}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setActiveSection("header-manager")}
+                                aria-pressed={activeSection === "header-manager"}
+                                className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs transition-colors ${activeSection === "header-manager" ? "bg-[var(--admin-surface-2)] text-[var(--admin-text)] border border-[var(--admin-border)] font-medium" : "text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)]"}`}
+                            >
+                                <LayoutPanelTop className="size-3.5" />
+                                {t("admin.html.header_manager")}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setActiveSection("footer-manager")}
+                                className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs transition-colors ${activeSection === "footer-manager" ? "bg-[var(--admin-surface-2)] text-[var(--admin-text)] border border-[var(--admin-border)] font-medium" : "text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)]"}`}
+                            >
+                                <LayoutPanelTop className="size-3.5" />
+                                {t("admin.html.footer")}
+                            </button>
+                        </div>
                     </div>
 
                     {/* 中间：仅在 HTML 编辑器模式下展示视图分栏与设备切换 */}
@@ -493,7 +536,7 @@ export default function HtmlPageManager() {
                             )}
                         </div>
                     ) : (
-                        <div className="text-xs text-[var(--admin-text-secondary)] font-mono">{activeSection === "site-pages" ? t("admin.html.site_description") : t("admin.html.footer_description")}</div>
+                        <div className="text-xs text-[var(--admin-text-secondary)] font-mono">{activeSection === "site-pages" ? t("admin.html.chrome_display_help") : activeSection === "footer-manager" ? t("admin.html.footer_description") : null}</div>
                     )}
 
                     {/* 右侧：保存、导出与功能操作 */}
@@ -540,11 +583,11 @@ export default function HtmlPageManager() {
                                 onClick={() => void handleSaveSiteFooter()}
                                 className="bg-[var(--admin-surface-2)] hover:bg-[var(--admin-surface-2)] font-medium text-xs px-3"
                             >
-                                {t("admin.html.save_footer")}
+                                {t("admin.html.save_chrome")}
                             </Button>
                         </div>
                     )}
-                </div>
+                </header>
             </fieldset>
 
             {loading && (
@@ -842,14 +885,7 @@ export default function HtmlPageManager() {
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-[var(--admin-border)] bg-[var(--admin-surface)] p-5">
                                 <div>
                                     <h2 className="text-base font-semibold text-[var(--admin-text)]">{t("admin.html.site_heading")}</h2>
-                                    <p className="mt-1 text-xs text-[var(--admin-text-secondary)]">
-                                        {t("admin.html.manage")}
-                                        <code className="text-[var(--admin-text)]">/terms</code>、<code className="text-[var(--admin-text)]">/privacy</code>、<code className="text-[var(--admin-text)]">/aup</code>、
-                                        <code className="text-[var(--admin-text)]">/legal</code>、<code className="text-[var(--admin-text)]">/mcp</code>
-                                        {t("admin.html.and")}
-                                        <code className="text-[var(--admin-text)]">/pricing.html</code>
-                                        {t("admin.html.site_help")}
-                                    </p>
+                                    <p className="mt-1 text-xs text-[var(--admin-text-secondary)]">{t("admin.html.chrome_display_help")}</p>
                                 </div>
                                 <div className="flex items-center gap-3 shrink-0">
                                     <span className="text-xs text-[var(--admin-text-secondary)]">{t("admin.html.global_footer")}</span>
@@ -858,14 +894,14 @@ export default function HtmlPageManager() {
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                {siteFooter.sitePages.map((sp, idx) => (
+                                {sitePageRows.map((sp) => (
                                     <div key={sp.path} className="flex flex-col justify-between rounded-xl border border-[var(--admin-border)] bg-[var(--admin-surface)] p-4 hover:border-[var(--admin-border)] transition-colors">
                                         <div className="space-y-2">
                                             <div className="flex items-center justify-between gap-2">
                                                 <div className="flex items-center gap-2">
                                                     <span className="font-mono text-xs font-semibold text-[var(--admin-text)] bg-[var(--admin-surface-2)] border border-[var(--admin-border)] px-2 py-0.5 rounded">{sp.path}</span>
                                                     <Tag color={sp.pageType === "static-html" ? "purple" : "blue"} className="m-0 text-xs border-0">
-                                                        {sp.pageType === "static-html" ? t("admin.html.static_html") : t("admin.html.spa")}
+                                                        {sp.pageType === "managed-html" ? "HTML" : sp.pageType === "static-html" ? t("admin.html.static_html") : t("admin.html.spa")}
                                                     </Tag>
                                                 </div>
                                                 <a href={sp.path} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)] no-underline">
@@ -879,12 +915,8 @@ export default function HtmlPageManager() {
                                                     {t("admin.html.page_name")}
                                                     <input
                                                         type="text"
-                                                        value={sp.title}
-                                                        onChange={(e) => {
-                                                            const next = [...siteFooter.sitePages];
-                                                            next[idx] = { ...sp, title: e.target.value };
-                                                            updateSiteFooter({ sitePages: next });
-                                                        }}
+                                                        value={sp.path === "/welcome/credits.html" && sp.title === "素材鸣谢 (Credits)" ? t("admin.html.credits_page") : sp.title}
+                                                        onChange={(e) => updateSitePage(sp, { title: e.target.value })}
                                                         className="w-full rounded border border-[var(--admin-border)] bg-[var(--admin-surface-2)] px-2.5 py-1.5 text-xs text-[var(--admin-text)] focus:outline-none focus:border-[var(--admin-border)]"
                                                     />
                                                 </label>
@@ -896,11 +928,7 @@ export default function HtmlPageManager() {
                                                     <input
                                                         type="text"
                                                         value={sp.description}
-                                                        onChange={(e) => {
-                                                            const next = [...sitePagesClone(siteFooter)];
-                                                            next[idx] = { ...sp, description: e.target.value };
-                                                            updateSiteFooter({ sitePages: next });
-                                                        }}
+                                                        onChange={(e) => updateSitePage(sp, { description: e.target.value })}
                                                         className="w-full rounded border border-[var(--admin-border)] bg-[var(--admin-surface-2)] px-2.5 py-1.5 text-xs text-[var(--admin-text-secondary)] focus:outline-none focus:border-[var(--admin-border)]"
                                                     />
                                                 </label>
@@ -908,17 +936,12 @@ export default function HtmlPageManager() {
                                         </div>
 
                                         <div className="mt-4 pt-3 border-t border-[var(--admin-border)] flex items-center justify-between">
+                                            <span className="text-xs text-[var(--admin-text-secondary)]">{t("admin.html.show_header")}</span>
+                                            <Switch size="sm" aria-label={`${t("admin.html.show_header")} ${sp.path}`} checked={sp.showHeader !== false} onChange={(showHeader) => updateSitePage(sp, { showHeader })} />
+                                        </div>
+                                        <div className="mt-2 flex items-center justify-between">
                                             <span className="text-xs text-[var(--admin-text-secondary)]">{t("admin.html.show_footer")}</span>
-                                            <Switch
-                                                size="sm"
-                                                aria-label={`${t("admin.html.show_footer")} ${sp.path}`}
-                                                checked={sp.showFooter}
-                                                onChange={(checked) => {
-                                                    const next = [...siteFooter.sitePages];
-                                                    next[idx] = { ...sp, showFooter: checked };
-                                                    updateSiteFooter({ sitePages: next });
-                                                }}
-                                            />
+                                            <Switch size="sm" aria-label={`${t("admin.html.show_footer")} ${sp.path}`} checked={sp.showFooter} onChange={(showFooter) => updateSitePage(sp, { showFooter })} />
                                         </div>
                                     </div>
                                 ))}
@@ -926,6 +949,8 @@ export default function HtmlPageManager() {
                         </div>
                     </div>
                 )}
+
+                {activeSection === "header-manager" && <HeaderManager config={siteFooter} onChange={updateSiteFooter} />}
 
                 {/* 页脚管理器视图 */}
                 {activeSection === "footer-manager" && (
@@ -1031,90 +1056,7 @@ export default function HtmlPageManager() {
                                     </div>
                                 </div>
 
-                                {/* 右侧：导航列、技术周刊与底部备案版权 */}
                                 <div className="space-y-5 rounded-2xl border border-[var(--admin-border)] bg-[var(--admin-surface)] p-5">
-                                    <h3 className="text-sm font-semibold text-[var(--admin-text)] border-b border-[var(--admin-border)] pb-3">{t("admin.html.navigation_heading")}</h3>
-
-                                    {siteFooter.columns.map((col, cIdx) => (
-                                        <div key={cIdx} className="space-y-2 rounded-xl border border-[var(--admin-border)] bg-[var(--admin-surface-2)] p-3">
-                                            <div className="flex items-center justify-between gap-2">
-                                                <span className="text-xs font-mono text-[var(--admin-text)]">
-                                                    {t("admin.html.column_prefix")}
-                                                    {cIdx + 1}
-                                                    {t("admin.html.column_title")}
-                                                </span>
-                                                <input
-                                                    type="text"
-                                                    aria-label={t("admin.html.column_title")}
-                                                    value={col.title}
-                                                    onChange={(e) => {
-                                                        const next = [...siteFooter.columns];
-                                                        next[cIdx] = { ...col, title: e.target.value };
-                                                        updateSiteFooter({ columns: next });
-                                                    }}
-                                                    className="rounded border border-[var(--admin-border)] bg-[var(--admin-surface-2)] px-2.5 py-1 text-xs text-[var(--admin-text)]"
-                                                />
-                                            </div>
-                                            <div className="space-y-1.5">
-                                                {col.links.map((lnk, lIdx) => (
-                                                    <div key={lIdx} className="grid grid-cols-12 gap-2">
-                                                        <input
-                                                            type="text"
-                                                            aria-label={t("admin.html.page_name")}
-                                                            value={lnk.label}
-                                                            onChange={(e) => {
-                                                                const nextCols = [...siteFooter.columns];
-                                                                const nextLinks = [...col.links];
-                                                                nextLinks[lIdx] = { ...lnk, label: e.target.value };
-                                                                nextCols[cIdx] = { ...col, links: nextLinks };
-                                                                updateSiteFooter({ columns: nextCols });
-                                                            }}
-                                                            className="col-span-5 rounded border border-[var(--admin-border)] bg-[var(--admin-surface-2)] px-2 py-1 text-xs text-[var(--admin-text)]"
-                                                        />
-                                                        <input
-                                                            type="text"
-                                                            aria-label={t("admin.html.url")}
-                                                            value={lnk.href}
-                                                            onChange={(e) => {
-                                                                const nextCols = [...siteFooter.columns];
-                                                                const nextLinks = [...col.links];
-                                                                nextLinks[lIdx] = { ...lnk, href: e.target.value };
-                                                                nextCols[cIdx] = { ...col, links: nextLinks };
-                                                                updateSiteFooter({ columns: nextCols });
-                                                            }}
-                                                            className="col-span-7 rounded border border-[var(--admin-border)] bg-[var(--admin-surface-2)] px-2 py-1 text-xs font-mono text-[var(--admin-text-secondary)]"
-                                                        />
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    ))}
-
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        <div>
-                                            <label className="text-xs text-[var(--admin-text-secondary)] block mb-1">
-                                                {t("admin.html.newsletter_heading")}
-                                                <input
-                                                    type="text"
-                                                    value={siteFooter.newsletterHeading}
-                                                    onChange={(e) => updateSiteFooter({ newsletterHeading: e.target.value })}
-                                                    className="w-full rounded border border-[var(--admin-border)] bg-[var(--admin-surface-2)] px-2.5 py-1 text-xs text-[var(--admin-text)]"
-                                                />
-                                            </label>
-                                        </div>
-                                        <div>
-                                            <label className="text-xs text-[var(--admin-text-secondary)] block mb-1">
-                                                {t("admin.html.card_title")}
-                                                <input
-                                                    type="text"
-                                                    value={siteFooter.newsletterCardTitle}
-                                                    onChange={(e) => updateSiteFooter({ newsletterCardTitle: e.target.value })}
-                                                    className="w-full rounded border border-[var(--admin-border)] bg-[var(--admin-surface-2)] px-2.5 py-1 text-xs text-[var(--admin-text)]"
-                                                />
-                                            </label>
-                                        </div>
-                                    </div>
-
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <div>
                                             <label className="text-xs text-[var(--admin-text-secondary)] block mb-1">
@@ -1127,53 +1069,6 @@ export default function HtmlPageManager() {
                                                 />
                                             </label>
                                         </div>
-                                        <div>
-                                            <label className="text-xs text-[var(--admin-text-secondary)] block mb-1">
-                                                {t("admin.html.icp")}
-                                                <input
-                                                    type="text"
-                                                    value={siteFooter.icpNumber}
-                                                    onChange={(e) => updateSiteFooter({ icpNumber: e.target.value })}
-                                                    className="w-full rounded border border-[var(--admin-border)] bg-[var(--admin-surface-2)] px-2.5 py-1 text-xs text-[var(--admin-text)]"
-                                                />
-                                            </label>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                        <div>
-                                            <label className="text-xs text-[var(--admin-text-secondary)] block mb-1">
-                                                {t("admin.html.system_label")}
-                                                <input
-                                                    type="text"
-                                                    value={siteFooter.operatingSystemText}
-                                                    onChange={(e) => updateSiteFooter({ operatingSystemText: e.target.value })}
-                                                    className="w-full rounded border border-[var(--admin-border)] bg-[var(--admin-surface-2)] px-2.5 py-1 text-xs text-[var(--admin-text)]"
-                                                />
-                                            </label>
-                                        </div>
-                                        <div>
-                                            <label className="text-xs text-[var(--admin-text-secondary)] block mb-1">
-                                                {t("admin.html.status_primary")}
-                                                <input
-                                                    type="text"
-                                                    value={siteFooter.statusPrimaryText}
-                                                    onChange={(e) => updateSiteFooter({ statusPrimaryText: e.target.value })}
-                                                    className="w-full rounded border border-[var(--admin-border)] bg-[var(--admin-surface-2)] px-2.5 py-1 text-xs text-[var(--admin-text)]"
-                                                />
-                                            </label>
-                                        </div>
-                                        <div>
-                                            <label className="text-xs text-[var(--admin-text-secondary)] block mb-1">
-                                                {t("admin.html.status_secondary")}
-                                                <input
-                                                    type="text"
-                                                    value={siteFooter.statusSecondaryText}
-                                                    onChange={(e) => updateSiteFooter({ statusSecondaryText: e.target.value })}
-                                                    className="w-full rounded border border-[var(--admin-border)] bg-[var(--admin-surface-2)] px-2.5 py-1 text-xs text-[var(--admin-text)]"
-                                                />
-                                            </label>
-                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -1182,7 +1077,6 @@ export default function HtmlPageManager() {
                             <div className="rounded-2xl border border-[var(--admin-border)] bg-[var(--admin-surface)] overflow-hidden">
                                 <div className="flex items-center justify-between border-b border-[var(--admin-border)] bg-[var(--admin-surface)] px-4 py-2 text-xs text-[var(--admin-text-secondary)]">
                                     <span className="font-mono">{t("admin.html.footer_preview")}</span>
-                                    <span className="text-[var(--admin-status-success)] font-mono">Dark #07080c</span>
                                 </div>
                                 <div className="[&>footer]:mt-0">
                                     <SupdanceAboutFooter configOverride={siteFooter} forceShow />
@@ -1282,13 +1176,4 @@ export default function HtmlPageManager() {
             </Modal>
         </div>
     );
-    return (
-        <AdminPageFrame title={t("admin.html.title")} back={{ label: t("admin.html.back"), onClick: () => navigate("/admin/plugins") }}>
-            {workspace}
-        </AdminPageFrame>
-    );
-}
-
-function sitePagesClone(siteFooter: HtmlSiteFooterConfig) {
-    return siteFooter.sitePages;
 }

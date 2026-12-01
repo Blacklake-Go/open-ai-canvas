@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { ABOUT_CANONICAL_URL, ABOUT_PATH, canonicalizeAboutPath } from "../public-copy/routes";
 import interactionStyles from "./about-interactions.css?raw";
+import { appendPublicChromeScript } from "./managed-page-chrome";
 
 export function prepareAboutDocument(html: string, origin: string): string {
     const document = new DOMParser().parseFromString(html, "text/html");
@@ -48,13 +49,26 @@ export function prepareAboutDocument(html: string, origin: string): string {
     const styles = document.createElement("style");
     styles.textContent = interactionStyles;
     document.head.append(styles);
-    if (document.querySelector(".site-footer")) {
-        const footerScript = document.createElement("script");
-        footerScript.src = "/supdance-footer-static.js";
-        footerScript.dataset.page = ABOUT_PATH;
-        footerScript.defer = true;
-        document.head.append(footerScript);
-    }
+    const sectionNavigation = document.createElement("script");
+    // Make the original header links usable while the iframe is still loading media.
+    sectionNavigation.textContent = `
+        document.addEventListener("click", function (event) {
+            if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const section = event.target?.closest?.("a[data-about-section]")?.dataset.aboutSection;
+            if (!section) return;
+            try {
+                const node = document.getElementById(decodeURIComponent(section.slice(1)));
+                if (!node || window.parent.location.pathname !== "/about") return;
+                event.preventDefault();
+                window.parent.location.hash = section;
+                node.scrollIntoView();
+            } catch {
+                // Keep native navigation available when the parent or fragment is unavailable.
+            }
+        });
+    `;
+    document.head.prepend(sectionNavigation);
+    appendPublicChromeScript(document, ABOUT_PATH, origin);
     return "<!doctype html>\n" + document.documentElement.outerHTML;
 }
 
@@ -82,12 +96,6 @@ export function bindAboutInteractions(document: Document): () => void {
         (event) => {
             const target = event.target as Element | null;
             if (target?.closest(".language-menu-option")) language?.focus();
-            if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            const section = target?.closest<HTMLAnchorElement>("a[data-about-section]")?.dataset.aboutSection;
-            if (!section) return;
-            event.preventDefault();
-            if (window.location.hash === section) scrollAboutSection(document, section);
-            else window.location.hash = section;
         },
         options,
     );

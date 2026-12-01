@@ -14,6 +14,7 @@
         "test:canvas": "bun test test/canvas-media-performance.test.ts test/canvas-node-title-interaction.test.ts test/canvas-spatial-index.test.ts",
         "test": "bun test",
         "test:previs:e2e": "bun scripts/previs-p0-chrome-e2e.mjs",
+        "test:about:e2e": "bun scripts/public-about-chrome-e2e.mjs",
         "start": "vite preview --host 0.0.0.0 --port 3000",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
@@ -103,6 +104,7 @@
         "@vitejs/plugin-react": "^6.0.3",
         "eslint": "9.39.5",
         "happy-dom": "20.14.6",
+        "playwright-core": "1.62.1",
         "prettier": "^3.9.5",
         "typescript": "^7.0.2",
         "vite": "^8.1.5"

@@ -7,9 +7,12 @@ import { BrandLogo } from "@/components/brand/brand-logo";
 import { getAuthSession, login } from "@/services/api/auth";
 import { useUserStore } from "@/stores/use-user-store";
 import { TopbarLanguageSwitcher, useI18n } from "@/supdance/plugins/i18n";
+import { usePublicFooterCopyright } from "@/supdance/components/site-footer/use-public-footer-copyright";
+import { SUPDANCE_FOOTER_COMPANY } from "../../../public/supdance-footer-view.js";
 import { SocialLoginButtons } from "../plugins/social-auth/components/social-login-buttons";
 
 export default function DarkLoginPage() {
+    const copyright = usePublicFooterCopyright();
     const { t } = useI18n();
     const navigate = useNavigate();
     const [params] = useSearchParams();
@@ -181,7 +184,8 @@ export default function DarkLoginPage() {
 
             {/* Footer */}
             <footer className="relative z-10 border-t border-border bg-[var(--auth-page-bg)] py-4 text-center text-xs text-muted-foreground">
-                <p>© {new Date().getFullYear()} SupDance 影策 · 工业级 AI 影视创作平台</p>
+                <p translate="no">{SUPDANCE_FOOTER_COMPANY}</p>
+                <p translate="no">{copyright}</p>
             </footer>
         </div>
     );

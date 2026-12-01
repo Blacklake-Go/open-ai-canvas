@@ -462,10 +462,28 @@
         }
         return ["QQ 交流群", "SupDance 官方群", "小红书 (RED)"].reduce((value, name) => value.replace(name, translations.get(name)[index]), source);
     }
+    const localeLabels = {
+        "zh-CN": "简体中文",
+        "en-US": "English",
+        "zh-TW": "繁體中文",
+        "es-ES": "Español",
+        "fr-FR": "Français",
+        "de-DE": "Deutsch",
+        "ja-JP": "日本語",
+        "ko-KR": "한국어",
+    };
     function setLocale(locale) {
         const index = Math.max(0, locales.indexOf(locale));
         root.lang = locales[index];
         selector.value = locales[index];
+        const currentLabel = document.getElementById("lang-current-label");
+        if (currentLabel) {
+            currentLabel.textContent = localeLabels[locales[index]] || "English";
+        }
+        const options = document.querySelectorAll("#lang-dropdown .language-menu-option");
+        for (const opt of options) {
+            opt.setAttribute("aria-selected", String(opt.dataset.code === locales[index]));
+        }
         for (const [node, source] of nodes) node.nodeValue = translate(source, index);
         for (const [element, source] of attributes) element.setAttribute("aria-label", translate(source, index));
         translateFooter(index);
@@ -505,6 +523,49 @@
     }
     setLocale(locales.includes(requested) ? requested : locales.includes(savedLocale) ? savedLocale : "en-US");
     selector.addEventListener("change", () => setLocale(selector.value));
+
+    const langTrigger = document.getElementById("lang-trigger");
+    const langDropdown = document.getElementById("lang-dropdown");
+    if (langTrigger && langDropdown) {
+        function updateDropdownPos() {
+            if (typeof langTrigger.getBoundingClientRect !== "function") return;
+            const rect = langTrigger.getBoundingClientRect();
+            const winWidth = typeof window !== "undefined" && window.innerWidth ? window.innerWidth : 1200;
+            langDropdown.style.top = `${rect.bottom + 8}px`;
+            langDropdown.style.right = `${Math.max(12, winWidth - rect.right)}px`;
+            langDropdown.style.left = "auto";
+        }
+        langTrigger.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const isOpen = langDropdown.classList.contains("is-open");
+            if (!isOpen) updateDropdownPos();
+            langDropdown.classList.toggle("is-open", !isOpen);
+            langTrigger.setAttribute("aria-expanded", String(!isOpen));
+        });
+        if (typeof window !== "undefined") {
+            window.addEventListener("resize", () => {
+                if (langDropdown.classList.contains("is-open")) updateDropdownPos();
+            });
+        }
+        const options = langDropdown.querySelectorAll(".language-menu-option");
+        for (const opt of options) {
+            opt.addEventListener("click", () => {
+                const code = opt.dataset.code;
+                if (code && selector) {
+                    selector.value = code;
+                    selector.dispatchEvent(new Event("change"));
+                }
+                langDropdown.classList.remove("is-open");
+                langTrigger.setAttribute("aria-expanded", "false");
+            });
+        }
+        document.addEventListener("click", (e) => {
+            if (!langTrigger.contains(e.target) && !langDropdown.contains(e.target)) {
+                langDropdown.classList.remove("is-open");
+                langTrigger.setAttribute("aria-expanded", "false");
+            }
+        });
+    }
     let revealing = false;
     themeButton.addEventListener("click", async () => {
         if (revealing) return;

@@ -1,4 +1,4 @@
-import { TopbarLanguageSwitcher, useI18n } from "@/supdance/plugins/i18n";
+import { useI18n } from "@/supdance/plugins/i18n";
 import { useEffect, type ReactNode } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useLocaleStore } from "@/stores/use-locale-store";
@@ -6,9 +6,7 @@ import { useLocation } from "react-router";
 
 import { type LocalizedLegalDoc } from "./legal-i18n-content";
 import { LEGAL_LOCALE_MAP, LEGAL_PAGE_COPY, type PolicyLanguage } from "./service-policies";
-import { LegalThemeToggler } from "./legal-theme-toggler";
-import { LegalBrand } from "./legal-brand";
-import { LegalHeaderNav } from "./legal-header-nav";
+import { PublicSiteHeader } from "@/supdance/components/site-footer/public-site-header";
 import { SupdanceAboutFooter } from "@/supdance/components/site-footer/supdance-about-footer";
 import { usePublicTitle } from "../public-copy/public-page";
 
@@ -85,20 +83,7 @@ export function LinearLegalPage({ docMap, currentSlug, children }: LinearLegalPa
 
     return (
         <div className="legal-public-page bg-background font-sans text-foreground transition-colors duration-200">
-            {/* 顶部 Sticky Header (Linear 风格) */}
-            <header className="legal-public-header flex h-16 w-full items-center justify-between px-6 sm:px-12 transition-colors">
-                {/* 左侧：Logo 与品牌 */}
-                <LegalBrand />
-
-                {/* 中间：协议导航链接 */}
-                <LegalHeaderNav currentPath={`/${currentSlug}`} />
-
-                {/* 右侧：多语言切换器 + 明暗切换 */}
-                <div className="flex items-center gap-3">
-                    <TopbarLanguageSwitcher surface="legal" className="min-h-11 min-w-11 rounded-full border border-border px-3 text-foreground" />
-                    <LegalThemeToggler />
-                </div>
-            </header>
+            <PublicSiteHeader pagePath={`/${currentSlug}`} />
 
             {/* 主文本区：严格对标 Linear 极简黑夜大气质感 */}
             <main lang={locale} className="mx-auto max-w-[760px] px-6 pt-24 pb-16 sm:pt-28 sm:pb-12 lg:pt-32 lg:pb-16">

@@ -12,6 +12,7 @@ COPY README.md /app/README.md
 COPY LICENSE NOTICE /app/
 COPY assets /app/assets
 COPY web ./
+COPY scripts/verify-about-web-entries.sh /usr/local/bin/verify-about-web-entries
 COPY backend/internal/ecommerceagent/platform_knowledge.json /app/backend/internal/ecommerceagent/platform_knowledge.json
 COPY backend/internal/app/appearance_theme_packs.json /app/backend/internal/app/appearance_theme_packs.json
 COPY backend/internal/app/video_model_presets.json /app/backend/internal/app/video_model_presets.json
@@ -24,7 +25,7 @@ ENV CANVAS_BUILD_VERSION=${BUILD_VERSION}
 ENV CANVAS_BUILD_COMMIT=${BUILD_COMMIT}
 ENV CANVAS_BUILD_TIME=${BUILD_TIME}
 # 生产镜像只构建云端工作台前端；Agent Runtime 在后端 Worker 中运行。
-RUN bun --bun ./node_modules/vite/bin/vite.js build
+RUN bun --bun ./node_modules/vite/bin/vite.js build && sh /usr/local/bin/verify-about-web-entries dist
 
 # 运行镜像：nginx 托管静态前端，并在 Compose 中把 /api 转发到后端服务。
 FROM nginx:1.27-alpine
@@ -32,6 +33,7 @@ FROM nginx:1.27-alpine
 COPY --from=web-build /app/web/dist /opt/canvas-release
 COPY --from=web-build /app/LICENSE /app/NOTICE /usr/share/licenses/supdance/
 COPY docker/canvas-web-entrypoint.sh /usr/local/bin/canvas-web-entrypoint
+COPY scripts/verify-about-web-entries.sh /usr/local/bin/verify-about-web-entries
 RUN chmod +x /usr/local/bin/canvas-web-entrypoint
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 

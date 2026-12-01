@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"regexp"
 	"strings"
 	"sync"
@@ -46,7 +47,8 @@ type HtmlManagedSitePage struct {
 	Path        string `json:"path"`
 	Title       string `json:"title"`
 	Description string `json:"description"`
-	PageType    string `json:"pageType"` // "spa" | "static-html"
+	PageType    string `json:"pageType"` // "spa" | "static-html" | "managed-html"
+	ShowHeader  *bool  `json:"showHeader,omitempty"`
 	ShowFooter  bool   `json:"showFooter"`
 }
 
@@ -67,8 +69,14 @@ type HtmlFooterLinkColumn struct {
 	Links []HtmlFooterLinkItem `json:"links"`
 }
 
-// HtmlSiteFooterConfig 代表页脚管理器与页面管理的持久化配置
+type HtmlSiteHeaderConfig struct {
+	Enabled bool                 `json:"enabled"`
+	Links   []HtmlFooterLinkItem `json:"links"`
+}
+
+// HtmlSiteFooterConfig stores the shared public page header, footer and visibility overrides.
 type HtmlSiteFooterConfig struct {
+	Header               *HtmlSiteHeaderConfig  `json:"header,omitempty"`
 	Enabled              bool                   `json:"enabled"`
 	BrandName            string                 `json:"brandName"`
 	BrandSlogan          string                 `json:"brandSlogan"`
@@ -392,7 +400,7 @@ func DefaultHtmlSidebarDockConfig() HtmlSidebarDockConfig {
 		HideStandalonePricingGroup: true,
 		Cards: []HtmlSidebarDockCard{
 			{
-				ID: "about", Icon: "about", Href: "/html/about", Target: "_top", Visible: true, Order: 1, DefaultLabel: "关于",
+				ID: "about", Icon: "about", Href: "/about", Target: "_top", Visible: true, Order: 1, DefaultLabel: "关于",
 				Labels: map[string]string{
 					"zh-CN": "关于", "en-US": "About", "zh-TW": "關於", "es-ES": "Info",
 					"fr-FR": "À propos", "de-DE": "Über", "ja-JP": "概要", "ko-KR": "소개",
@@ -437,6 +445,24 @@ func (s *Service) AdminSaveHtmlSiteFooter(actor *model.User, cfg HtmlSiteFooterC
 	}
 	if s.repo == nil {
 		return nil, errors.New("存储不可用")
+	}
+	if cfg.Header == nil {
+		stored, err := s.readStoredSiteFooterConfig()
+		if err != nil {
+			return nil, err
+		}
+		cfg.Header = stored.Header
+		for i := range cfg.SitePages {
+			for _, page := range stored.SitePages {
+				if cfg.SitePages[i].Path == page.Path && cfg.SitePages[i].ShowHeader == nil {
+					cfg.SitePages[i].ShowHeader = page.ShowHeader
+					break
+				}
+			}
+		}
+	}
+	if err := validateHtmlSiteHeader(cfg.Header); err != nil {
+		return nil, err
 	}
 
 	now := time.Now()
@@ -491,6 +517,9 @@ func (s *Service) readStoredSiteFooterConfig() (HtmlSiteFooterConfig, error) {
 
 func normalizeHtmlSiteFooterConfig(cfg HtmlSiteFooterConfig) HtmlSiteFooterConfig {
 	def := DefaultHtmlSiteFooterConfig()
+	if cfg.Header == nil {
+		cfg.Header = def.Header
+	}
 	if strings.TrimSpace(cfg.BrandName) == "" {
 		cfg.BrandName = def.BrandName
 	}
@@ -557,10 +586,33 @@ func normalizeHtmlSiteFooterConfig(cfg HtmlSiteFooterConfig) HtmlSiteFooterConfi
 	return cfg
 }
 
-// DefaultHtmlSiteFooterConfig 提供与 one.supdance.com/zh/about 红框页脚完全对齐的默认配置
+func validateHtmlSiteHeader(header *HtmlSiteHeaderConfig) error {
+	if header == nil {
+		return nil
+	}
+	if len(header.Links) > 12 {
+		return kernel.NewAppError(400, "页眉最多支持 12 条导航链接")
+	}
+	for _, link := range header.Links {
+		href := strings.TrimSpace(link.Href)
+		target, err := url.Parse(href)
+		if err != nil || strings.ContainsAny(href, "\\\r\n\t") || len(href) > 2048 || len([]rune(link.Label)) > 80 {
+			return kernel.NewAppError(400, "页眉链接或标签无效")
+		}
+		internal := strings.HasPrefix(href, "/") && !strings.HasPrefix(href, "//")
+		external := (target.Scheme == "https" || target.Scheme == "http") && target.Hostname() != "" && target.User == nil
+		if !internal && !external {
+			return kernel.NewAppError(400, "页眉链接须为站内路径或 HTTP(S) 网址")
+		}
+	}
+	return nil
+}
+
+// DefaultHtmlSiteFooterConfig supplies the default settings for public pages.
 func DefaultHtmlSiteFooterConfig() HtmlSiteFooterConfig {
 	now := time.Now()
 	return HtmlSiteFooterConfig{
+		Header:               &HtmlSiteHeaderConfig{Enabled: true},
 		Enabled:              true,
 		BrandName:            "supdance",
 		BrandSlogan:          "AI 创意工作室",
@@ -623,6 +675,7 @@ func DefaultHtmlSiteFooterConfig() HtmlSiteFooterConfig {
 			{Path: "/legal", Title: "法务与合规中心 (Legal Hub)", Description: "法律协议总览入口与经营主体公示", PageType: "spa", ShowFooter: true},
 			{Path: "/mcp", Title: "MCP 协议与插件生态 (MCP Center)", Description: "开源 MCP 工具清单、CLI 安装指南与插件市场", PageType: "spa", ShowFooter: true},
 			{Path: "/pricing.html", Title: "公开价目表 (Pricing HTML)", Description: "积分套餐、云存储与全量 AI 模型参考价目表", PageType: "static-html", ShowFooter: true},
+			{Path: "/welcome/credits.html", Title: "素材鸣谢 (Credits)", PageType: "static-html", ShowFooter: true},
 		},
 		UpdatedAt: now,
 	}

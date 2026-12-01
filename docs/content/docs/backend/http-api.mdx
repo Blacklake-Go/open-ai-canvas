@@ -1423,7 +1423,9 @@ install 的 Base URL、协议、能力和成本全部从服务端快照读取，
 
 ### HTML 页面管理保存校验
 
-`PUT /api/admin/plugins/supdance-html-page-manager/pages` 需要管理员登录，沿用 `{ pages: [...] }`。每项 ID 须非空且唯一，标题与 HTML 不可为空；slug 去除首尾空白并转小写后须符合 `^[a-z0-9][a-z0-9_-]*$`，且不可重复。非法批次返回 HTTP 400，整体不写入。公开接口只返回已发布内容。页脚通过独立的 `PUT /api/admin/plugins/supdance-html-page-manager/site-footer` 保存。
+`PUT /api/admin/plugins/supdance-html-page-manager/pages` 需要管理员登录，沿用 `{ pages: [...] }`。每项 ID 须非空且唯一，标题与 HTML 不可为空；slug 去除首尾空白并转小写后须符合 `^[a-z0-9][a-z0-9_-]*$`，且不可重复。非法批次返回 HTTP 400，整体不写入。公开接口只返回已发布内容。
+
+页眉页脚通过独立的 `PUT /api/admin/plugins/supdance-html-page-manager/site-footer` 保存，沿用 `{ siteFooter: {...} }`。可选的 `siteFooter.header` 包含 `enabled` 与 `links`。链接列表为 `null` 时使用默认导航，空数组表示不显示导航链接。自定义链接须使用站内路径或不含凭证的 HTTP(S) URL。单页 `sitePages[].showHeader` 缺省时继承全局显示；`showFooter` 仍独立控制页脚。公开读取使用 `GET /api/plugins/supdance-html-page-manager/site-footer`。
 
 ### 系统渠道参考素材发送方式
 

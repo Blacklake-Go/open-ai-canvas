@@ -1,5 +1,6 @@
 import { LEGAL_LOCALE_MAP, LEGAL_PAGE_COPY, SERVICE_PRIVACY, SERVICE_TERMS } from "./service-policies";
 import type { AppLocale } from "@/i18n/locales";
+import { SUPDANCE_FOOTER_COPYRIGHT } from "../../../../public/supdance-footer-view.js";
 
 function escapeHtml(value: string): string {
     return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
@@ -29,6 +30,6 @@ nav { display: flex; flex-wrap: wrap; gap: 1rem; } a { color: LinkText; } a:focu
 <main><h1>${escapeHtml(doc.title)}</h1><p>${escapeHtml(ui.effective)}: ${doc.effectiveDate} · ${escapeHtml(ui.version)} ${doc.version}</p><p>${escapeHtml(doc.summary)}</p>
 <article>${doc.sections.map((section) => `<section id="${section.id}"><h2>${escapeHtml(section.title)}</h2>${section.paragraphs?.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("") ?? ""}</section>`).join("\n")}</article>
 ${kind === "privacy" ? `<p><a href="https://www.supdance.com/privacy?lang=${locale}#cookies">${escapeHtml(doc.sections.find((section) => section.id === "cookies")!.title)} · www.supdance.com</a></p>` : ""}
-</main><footer><nav><a href="https://www.supdance.com/terms?lang=${locale}">${escapeHtml(SERVICE_TERMS[language].title)}</a><a href="https://www.supdance.com/privacy?lang=${locale}">${escapeHtml(SERVICE_PRIVACY[language].title)}</a><a href="mailto:support@supdance.com">support@supdance.com</a></nav><p>© 2026 Supdance</p></footer>
+</main><footer><nav><a href="https://www.supdance.com/terms?lang=${locale}">${escapeHtml(SERVICE_TERMS[language].title)}</a><a href="https://www.supdance.com/privacy?lang=${locale}">${escapeHtml(SERVICE_PRIVACY[language].title)}</a><a href="mailto:support@supdance.com">support@supdance.com</a></nav><p translate="no">${escapeHtml(SUPDANCE_FOOTER_COPYRIGHT)}</p></footer>
 </body></html>`;
 }
