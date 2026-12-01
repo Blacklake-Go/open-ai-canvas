@@ -160,7 +160,11 @@ func (s *Service) studioSystemModels(access *userGroupAccess, kind string) ([]St
 		if err != nil {
 			continue
 		}
-		result = append(result, studioModelView(studioChannelModelPrefix+item.ID, defaultString(item.DisplayName, item.ModelKey), kind, spec))
+		name := defaultString(item.DisplayName, item.ModelKey)
+		if name == "未分类" {
+			name = item.ModelKey
+		}
+		result = append(result, studioModelView(studioChannelModelPrefix+item.ID, name, kind, spec))
 		if len(result) == 100 {
 			break
 		}
