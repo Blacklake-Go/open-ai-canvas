@@ -40,7 +40,6 @@
         await Promise.all([(showHeader || (!legacyManaged && page === "/about")) && stylesheet("/supdance-header.css"), showFooter && stylesheet("/supdance-footer-static.css")]);
 
         const { header: previousHeader, footer: previousFooter, aboutDrawer } = headerView.findAuthoredPageChrome(document, page);
-        const company = page === "/about" ? previousFooter?.querySelector(".footer-tagline.notranslate[translate=no]")?.textContent?.trim() : "";
         const header = document.createElement("header");
         header.className = "sd-public-header";
         const footer = previousFooter || document.createElement("footer");
@@ -111,7 +110,7 @@
                 headerView.renderPublicHeader(header, content, config, locale, page, { embedded, assetOrigin: origin, theme, onLocaleChange: changeLocale, onThemeChange: changeTheme });
             }
             if (showFooter) {
-                footerView.renderPublicFooter(footer, content, config, locale, { embedded, company, assetOrigin: origin });
+                footerView.renderPublicFooter(footer, content, config, locale, { embedded, assetOrigin: origin });
                 footer.className = "supdance-site-footer";
             }
             if (sectionLinks.length) {

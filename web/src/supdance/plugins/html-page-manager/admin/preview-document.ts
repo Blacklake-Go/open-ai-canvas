@@ -35,7 +35,6 @@ export function buildPreviewDocument(html: string, theme: "light" | "dark", chro
     if (chrome) {
         const { config, locale, path, origin } = chrome;
         const authored = findAuthoredPageChrome(doc, path);
-        const company = path === "/about" ? authored.footer?.querySelector(".footer-tagline.notranslate[translate=no]")?.textContent?.trim() : "";
         hideAuthoredElement(authored.header);
         hideAuthoredElement(authored.footer);
         hideAuthoredElement(authored.aboutDrawer);
@@ -58,7 +57,7 @@ export function buildPreviewDocument(html: string, theme: "light" | "dark", chro
         if (isPublicFooterVisible(config, path)) {
             const footer = doc.createElement("footer");
             footer.className = "supdance-site-footer";
-            renderPublicFooter(footer, content, config, locale, { embedded: true, company, assetOrigin: origin });
+            renderPublicFooter(footer, content, config, locale, { embedded: true, assetOrigin: origin });
             addStyles("/supdance-footer-static.css");
             doc.body.append(footer);
         }

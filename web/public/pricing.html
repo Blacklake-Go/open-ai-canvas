@@ -2085,7 +2085,7 @@
                     </div>
                 </div>
                 <div class="sd-footer-bottom">
-                    <div class="sd-bottom-left"><span>© 2026 Supdance</span><span>·</span><a id="sd-ft-icp" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">备案编号：沪ICP备2026050086号-2</a></div>
+                    <div class="sd-bottom-left"><span>© 2026 Supdance</span></div>
                 </div>
             </div>
         </footer>
@@ -2177,11 +2177,6 @@
                         }
                         setText("sd-ft-social-label", cfg.officialChannelsText);
                         renderSocialLinks(cfg.socialLinks);
-                        var icpEl = document.getElementById("sd-ft-icp");
-                        if (icpEl && cfg.icpNumber) {
-                            icpEl.textContent = cfg.icpNumber;
-                            if (cfg.icpHref) icpEl.href = cfg.icpHref;
-                        }
                         document.dispatchEvent(new Event("supdance:footer-config-applied"));
                     })
                     .catch(function () {});

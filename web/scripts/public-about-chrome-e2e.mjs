@@ -108,6 +108,8 @@ async function verifyUnifiedFooters(page, origin, fixture) {
             if (width === 390) await header.locator(".sd-public-header-menu").click();
             assert.equal(await header.locator('nav a[href="/about"]').textContent(), "Über uns", name);
             assert.equal(await footer.count(), 1, name);
+            assert.equal(await footer.locator(".supdance-footer-brand .supdance-footer-company").textContent(), "Blacklake Global LLC", name);
+            assert.equal(await footer.locator('a[href*="beian.miit.gov.cn"]').count(), 0, name);
             const state = await footer.evaluate((node) => ({
                 sections: [...node.querySelectorAll("[data-footer-section] > h2")].map((element) => element.textContent),
                 links: [...node.querySelectorAll("a[href]")].map((element) => [element.getAttribute("href"), element.textContent]),
@@ -119,7 +121,6 @@ async function verifyUnifiedFooters(page, origin, fixture) {
             expected ??= state;
             assert.deepEqual(state, expected, name + " at " + width + "px");
             if (name === "About") {
-                assert.equal(await footer.locator(".supdance-footer-company").textContent(), "Blacklake Global LLC");
                 await Promise.all([page.waitForURL(origin + "/about?lang=de-DE#suite"), frame.locator('.sd-public-section-nav a[href="/about#suite"]').click()]);
             }
             const details = footer.locator("[data-model-category=image] > details");

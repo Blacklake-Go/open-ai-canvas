@@ -1,3 +1,5 @@
+export const SUPDANCE_FOOTER_COMPANY = "Blacklake Global LLC";
+
 const navigation = {
     studio: ["/toolbox/image", "/toolbox/video", "/toolbox/music", "/assets", "/skills", "/plugins"],
     production: ["/canvas", "/projects", "/create", "/ecommerce", "/tasks", "/about"],
@@ -16,7 +18,7 @@ export function isPublicFooterVisible(config, pagePath) {
     return config.enabled !== false && !config.sitePages?.some((page) => page.path === pagePath && page.showFooter === false);
 }
 
-export function renderPublicFooter(footer, content, config, locale, { embedded = false, company = "", assetOrigin = "" } = {}) {
+export function renderPublicFooter(footer, content, config, locale, { embedded = false, assetOrigin = "" } = {}) {
     const document = footer.ownerDocument;
     const language = Object.hasOwn(content.copy, locale) ? locale : "en-US";
     const copy = content.copy[language];
@@ -71,11 +73,9 @@ export function renderPublicFooter(footer, content, config, locale, { embedded =
     const brandMark = cfg.brandName.toLowerCase() === "supdance" ? logo : element("strong", cfg.brandName);
     home.append(brandMark, element("span", configuredCopy("slogan", cfg.brandSlogan), "supdance-footer-slogan"));
     brand.append(home, element("p", configuredCopy("vision", cfg.brandVision), "supdance-footer-vision"));
-    if (company) {
-        const name = element("p", company, "supdance-footer-company notranslate");
-        name.translate = false;
-        brand.append(name);
-    }
+    const company = element("p", SUPDANCE_FOOTER_COMPANY, "supdance-footer-company notranslate");
+    company.translate = false;
+    brand.append(company);
     if (email) brand.append(link(email, emailHref, "supdance-footer-email"));
 
     const socialList = element("div", "", "supdance-footer-social-list");
@@ -188,10 +188,6 @@ export function renderPublicFooter(footer, content, config, locale, { embedded =
     const copyright = cfg.copyrightText?.trim();
     const defaultCopyright = /^© \d{4} supdance \(supdance\.com\)\. 保留所有权利。$/i;
     bottom.append(element("span", copyright && !defaultCopyright.test(copyright) ? copyright : `© ${new Date().getFullYear()} SupDance`));
-    if (cfg.icpNumber) {
-        const icp = cfg.icpNumber.replace(/^备案编号[：:]\s*/, copy.icp + " · ");
-        bottom.append(link(icp, safeExternalHref(cfg.icpHref) || "https://beian.miit.gov.cn/"));
-    }
     const container = element("div", "", "supdance-footer-container");
     container.append(grid, bottom);
     footer.dataset.publicSiteFooter = "";

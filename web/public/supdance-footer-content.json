@@ -2,8 +2,8 @@
     "defaults": {
         "brandName": "supdance",
         "supportEmail": "support@supdance.com",
-        "icpNumber": "备案编号：沪ICP备2026050086号",
-        "icpHref": "https://beian.miit.gov.cn/",
+        "icpNumber": "",
+        "icpHref": "",
         "socialLinks": [
             { "id": "x", "name": "X (Twitter)", "handle": "@supdance_ai", "href": "https://x.com/supdance_ai" },
             { "id": "youtube", "name": "YouTube", "handle": "SupDance AI", "href": "https://www.youtube.com/channel/UCOoro6d-vr6M-1UIpP5POew" },
