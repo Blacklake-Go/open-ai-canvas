@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 import { useAppearanceStore } from "@/stores/use-appearance-store";
+import { usePublicFooterCopyright } from "@/supdance/components/site-footer/use-public-footer-copyright";
 import { SUPDANCE_FOOTER_COMPANY } from "../../../public/supdance-footer-view.js";
 
 const MIIT_FILING_URL = "https://beian.miit.gov.cn/";
@@ -31,6 +32,7 @@ export function SitePolicyLinks() {
 
 export function SiteComplianceFooter({ className, variant = "default" }: { className?: string; variant?: "default" | "auth" | "workspace" }) {
     const appearance = useAppearanceStore((state) => state.appearance);
+    const copyright = usePublicFooterCopyright();
     const { t } = useTranslation();
     const hostname = typeof window !== "undefined" ? window.location.hostname : "";
     const showFiling = hostname !== "www.supdance.com" && hostname !== "supdance.com" && variant !== "auth" && appearance.icpFilingEnabled && appearance.icpFilingNumber;
@@ -60,7 +62,7 @@ export function SiteComplianceFooter({ className, variant = "default" }: { class
     return (
         <footer className={cn("site-compliance-footer", variant === "auth" && "is-auth", variant === "workspace" && "is-workspace", className)} aria-label={t("account.layout.footer.label")}>
             <span translate="no">{SUPDANCE_FOOTER_COMPANY}</span>
-            {variant !== "workspace" ? <span>{variant === "auth" ? `© ${new Date().getFullYear()} ${appearance.brandName}` : appearance.footerCopyright}</span> : null}
+            <span translate="no">{copyright}</span>
             <SitePolicyLinks />
             {showFiling ? (
                 <a href={MIIT_FILING_URL} target="_blank" rel="noopener noreferrer" aria-label={t("account.layout.footer.icpLink", { number: appearance.icpFilingNumber })}>

@@ -102,13 +102,19 @@ async function verifyUnifiedFooters(page, origin, fixture) {
             const footer = (embedded ? frame : page).locator(publicFooter);
             const header = (embedded ? frame : page).locator("header[data-public-site-header]");
             await footer.locator('a[href="/about"]').filter({ hasText: "Über uns" }).waitFor();
-            await header.locator(".sd-public-header-language").waitFor();
-            assert.equal(await header.count(), 1, name);
-            assert.equal(await header.locator(".sd-public-header-language").inputValue(), "de-DE", name);
-            if (width === 390) await header.locator(".sd-public-header-menu").click();
-            assert.equal(await header.locator('nav a[href="/about"]').textContent(), "Über uns", name);
+            if (name === "About") {
+                await frame.locator("header.site-header").waitFor();
+                assert.equal(await header.count(), 0, name);
+            } else {
+                await header.locator(".sd-public-header-language").waitFor();
+                assert.equal(await header.count(), 1, name);
+                assert.equal(await header.locator(".sd-public-header-language").inputValue(), "de-DE", name);
+                if (width === 390) await header.locator(".sd-public-header-menu").click();
+                assert.equal(await header.locator('nav a[href="/about"]').textContent(), "Über uns", name);
+            }
             assert.equal(await footer.count(), 1, name);
             assert.equal(await footer.locator(".supdance-footer-brand .supdance-footer-company").textContent(), "Blacklake Global LLC", name);
+            assert.equal(await footer.locator(".supdance-footer-bottom > span").textContent(), "© 2026 Blacklake Global LLC. All rights reserved.", name);
             assert.equal(await footer.locator('a[href*="beian.miit.gov.cn"]').count(), 0, name);
             const state = await footer.evaluate((node) => ({
                 sections: [...node.querySelectorAll("[data-footer-section] > h2")].map((element) => element.textContent),
@@ -121,7 +127,10 @@ async function verifyUnifiedFooters(page, origin, fixture) {
             expected ??= state;
             assert.deepEqual(state, expected, name + " at " + width + "px");
             if (name === "About") {
-                await Promise.all([page.waitForURL(origin + "/about?lang=de-DE#suite"), frame.locator('.sd-public-section-nav a[href="/about#suite"]').click()]);
+                const drawer = width === 390 && (await frame.locator("#mobile-menu-btn").isVisible());
+                if (drawer) await frame.locator("#mobile-menu-btn").click();
+                const menu = frame.locator(drawer ? "#mobile-drawer" : "header.site-header");
+                await Promise.all([page.waitForURL(origin + "/about?lang=de-DE#suite"), menu.locator('a[data-about-section="#suite"]').click()]);
             }
             const details = footer.locator("[data-model-category=image] > details");
             await details.locator("summary").click();
@@ -184,6 +193,13 @@ async function verifyUnifiedFooters(page, origin, fixture) {
         };
         await page.route(slowResource, holdRequest);
         try {
+            await page.goto(origin + "/about?lang=de-DE", { waitUntil: "domcontentloaded" });
+            const section = frame.locator('header.site-header a[data-about-section="#suite"]');
+            await section.waitFor();
+            assert.equal(await section.evaluate((node) => node.ownerDocument.readyState), "interactive");
+            await Promise.all([page.waitForURL(origin + "/about?lang=de-DE#suite", { waitUntil: "commit" }), section.click()]);
+            console.log("PASS original About header keeps the language query before iframe resources finish loading");
+
             await page.goto(origin + "/html/refund", { waitUntil: "domcontentloaded" });
             const earlyLink = frame.locator(`${footerLink}[href="/legal"]`);
             await earlyLink.waitFor();
