@@ -193,6 +193,13 @@ async function verifyUnifiedFooters(page, origin, fixture) {
         };
         await page.route(slowResource, holdRequest);
         try {
+            await page.goto(origin + "/about?lang=de-DE", { waitUntil: "domcontentloaded" });
+            const section = frame.locator('header.site-header a[data-about-section="#suite"]');
+            await section.waitFor();
+            assert.equal(await section.evaluate((node) => node.ownerDocument.readyState), "interactive");
+            await Promise.all([page.waitForURL(origin + "/about?lang=de-DE#suite", { waitUntil: "commit" }), section.click()]);
+            console.log("PASS original About header keeps the language query before iframe resources finish loading");
+
             await page.goto(origin + "/html/refund", { waitUntil: "domcontentloaded" });
             const earlyLink = frame.locator(`${footerLink}[href="/legal"]`);
             await earlyLink.waitFor();
