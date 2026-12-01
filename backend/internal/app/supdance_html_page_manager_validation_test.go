@@ -89,6 +89,7 @@ func TestHtmlPageManagerPersistenceAndAuthorization(t *testing.T) {
 	}
 	if _, err := svc.PublicHtmlPageBySlug(page.Slug); err == nil {
 		t.Fatal("removed published page is still public")
+	}
 	public, err := svc.PublicHtmlSiteFooterConfig()
 	if err != nil || public.Header == nil || len(public.Header.Links) != 1 || public.Header.Links[0] != footer.Header.Links[0] {
 		t.Fatalf("public header after admin save: %v, %v", public, err)

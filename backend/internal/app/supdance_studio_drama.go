@@ -195,19 +195,36 @@ func (s *Service) StudioApplyStoryboard(userID, projectID, revision string, inpu
 	}
 	now := time.Now()
 	shots := make([]model.DramaShot, 0, len(input))
+	scenes := make([]string, 0, len(input))
+	durations := make([]int64, 0, len(input))
 	var total int64
 	for i, item := range input {
-		duration := settings.Storyboard.ImportedShotMs(item.DurationSeconds, item.Dialogue)
+		duration := settings.Storyboard.ShotMs(item.DurationSeconds, item.Dialogue)
+		if item.DurationSeconds > 0 {
+			explicit := max(int64(1000), min(int64(production.MaxStoryboardShotSeconds)*1000, int64(item.DurationSeconds*1000+0.5)))
+			if spoken := settings.Storyboard.SpokenMs(item.Dialogue); spoken > explicit {
+				explicit = spoken
+			}
+			duration = explicit
+		}
 		if limit := int64(profile.maxSeconds()) * 1000; limit > 0 {
 			duration = min(limit, duration)
 		}
 		total += duration
+		scene := truncateRunes(item.Scene, 120)
+		scenes = append(scenes, scene)
+		durations = append(durations, duration)
 		shots = append(shots, model.DramaShot{ID: newID(), ProjectID: projectID, EpisodeID: episodes[0].ID, Position: i,
-			Scene: truncateRunes(item.Scene, 120), Action: truncateRunes(item.Action, 1000), Dialogue: truncateRunes(item.Dialogue, 500),
+			Scene: scene, Action: truncateRunes(item.Action, 1000), Dialogue: truncateRunes(item.Dialogue, 500),
 			ShotSize: truncateRunes(item.Framing, 30), Camera: truncateRunes(item.Camera, 60), ImagePrompt: truncateRunes(item.ImagePrompt, 2000),
 			VideoPrompt: truncateRunes(item.VideoPrompt, 2000), DurationMs: duration, CastIDsJSON: "[]", PropIDsJSON: "[]", LookCastIDsJSON: "[]", CreatedAt: now, UpdatedAt: now})
 	}
-	assignDramaSegments(shots, settings.Storyboard.SegmentLimits(profile.Durations))
+	for index, seg := range production.SegmentShotsForVideo(scenes, durations, settings.Storyboard.SegmentLimits(profile.Durations)) {
+		for pos := seg.Start; pos < seg.End; pos++ {
+			shots[pos].SegmentIndex = index
+			shots[pos].SegmentTitle = truncateRunes(seg.Title, 120)
+		}
+	}
 	fields := map[string]any{"shot_count": len(shots), "duration_ms": total, "stage": model.DramaEpisodePrompts, "approved": false}
 	rev, _ := strconv.ParseInt(revision, 10, 64)
 	if err := s.repo.ApplyStudioStoryboard(userID, projectID, rev, episodes[0], fields, shots); err != nil {

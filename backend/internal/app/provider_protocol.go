@@ -149,7 +149,7 @@ func runProtocolAdapterTaskWithPolicy(ctx context.Context, input canvasGeneratio
 		if err != nil {
 			if detached && input.Mode == "audio" {
 				if retry, _ := retryableVideoPollError(ctx, err); retry {
-					return videoPollOutcome{}, detachedProtocolPending(taskID, "", -1)
+					return videoPollOutcome{}, detachedProtocolPending(taskID, "", -1, retryAfter)
 				}
 			}
 			return videoPollOutcome{}, err

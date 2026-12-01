@@ -188,6 +188,7 @@ export default function MusicPreviewLab() {
                                         onCreateVariant={noop}
                                         onEditUserMessage={noop}
                                         onContinueCanvas={noop}
+                                        onUseImageReference={noop}
                                         openingCanvas={false}
                                     />
                                 ) : null}
@@ -201,6 +202,7 @@ export default function MusicPreviewLab() {
                                     onCreateVariant={noop}
                                     onEditUserMessage={noop}
                                     onContinueCanvas={noop}
+                                    onUseImageReference={noop}
                                     openingCanvas={false}
                                 />
                             </div>

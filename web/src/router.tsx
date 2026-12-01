@@ -17,11 +17,10 @@ import { AuthScene } from "@/pages/auth/auth-scene";
 import RouteErrorPage from "@/pages/route-error";
 import { isGuestWorkspacePath } from "@/lib/guest-workspace";
 import { SupDanceRouteHosts } from "@/supdance/adapters/router-hosts";
-import { ABOUT_LEGACY_PATHS, ABOUT_PATH } from "@/supdance/pages/public-copy/routes";
+import { ABOUT_LEGACY_PATHS, ABOUT_PATH, PUBLIC_PAGE_ALIASES } from "@/supdance/pages/public-copy/routes";
 // 仅引入常量模块，不触发插件运行时注册；插件 id 必须与清单 id 一致，后端准入判定同样以该 id 为准。
 import { teamIdFromPath } from "@/lib/team-query-keys";
 import { workspacePagePath, workspaceTeamId } from "@/lib/workspace-routes";
-import { ABOUT_PATH, PUBLIC_PAGE_ALIASES } from "@/supdance/pages/public-copy/routes";
 import { musicTrackRoute } from "@/supdance/plugins/music-generation/services/music-track-route";
 
 const AdminPage = preloadableLazy(() => import("@/pages/admin"));

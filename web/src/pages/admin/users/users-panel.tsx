@@ -13,7 +13,7 @@ import { useUserStore } from "@/stores/use-user-store";
 import { AdminBatchBar, AdminDataTable, AdminTableEmpty } from "../components/admin-ui";
 import { useTableUrlState } from "../lib/use-table-url-state";
 import { AdminUserDetailDrawer } from "../components/admin-user-detail-drawer";
-import { useUserColumns, userColumnOptions, type UserColumnKey } from "./users-columns";
+import { createUserColumns, userColumnOptions, type UserColumnKey } from "./users-columns";
 import { AdminUserCreateModal, AdminUserEditModal } from "./users-modals";
 import { UserCreditAdjustModal } from "./user-credit-adjust-modal";
 import "./users-page.css";
@@ -136,18 +136,22 @@ export default function UsersPanel({ onUserChanged }: { onUserChanged?: (user: L
         [message, replaceUser],
     );
 
-    const columns = useUserColumns({
-        actorId: actor?.id,
-        visibleColumns,
-        groups,
-        onView: (user) => setDetailUserId(user.id),
-        onEdit: (user) => {
-            setCreateUserOpen(false);
-            setEditingUser(user);
-        },
-        onAdjustCredits: setAdjustingUser,
-        onToggleStatus: toggleStatus,
-    });
+    const columns = useMemo(
+        () =>
+            createUserColumns({
+                actorId: actor?.id,
+                visibleColumns,
+                groups,
+                onView: (user) => setDetailUserId(user.id),
+                onEdit: (user) => {
+                    setCreateUserOpen(false);
+                    setEditingUser(user);
+                },
+                onAdjustCredits: setAdjustingUser,
+                onToggleStatus: toggleStatus,
+            }),
+        [actor?.id, groups, toggleStatus, visibleColumns],
+    );
 
     const resetFilters = () => update({ filter: "", role: "all", status: "all", group: "all", page: 1 });
 

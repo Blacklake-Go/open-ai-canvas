@@ -173,7 +173,7 @@ func (s *Service) studioProtocolAvailable(channelModel model.ChannelModel) bool 
 	if !channelModel.Enabled || strings.TrimSpace(id) == "" {
 		return false
 	}
-	release, err := selectModelRelease(s.protocolRegistry(), id, channelModel.ProtocolRelease, false)
+	release, err := selectModelRelease(s.protocolRegistry(), id, channelModel.ProtocolRelease)
 	return err == nil && validateGenerationInterfaceWithRegistry(release.Registry, channelModel.Capability, id) == nil
 }
 

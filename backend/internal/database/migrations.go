@@ -427,25 +427,25 @@ var schemaMigrations = []migration{
 		return tx.Migrator().AddColumn(&model.DramaCast{}, "Category")
 	}},
 	{version: 117, name: "drama_episode_rewrite_review", checksum: "sha256:drama-episode-rewrite-review-v113", apply: func(tx *gorm.DB) error {
-		if !tx.Migrator().HasColumn(&model.DramaEpisode{}, "RewriteReviewRequired") {
+		if tx.Migrator().HasTable(&model.DramaEpisode{}) && !tx.Migrator().HasColumn(&model.DramaEpisode{}, "RewriteReviewRequired") {
 			if err := tx.Migrator().AddColumn(&model.DramaEpisode{}, "RewriteReviewRequired"); err != nil {
 				return err
 			}
 		}
-		if !tx.Migrator().HasColumn(&model.DramaJob{}, "RunWhilePaused") {
+		if tx.Migrator().HasTable(&model.DramaJob{}) && !tx.Migrator().HasColumn(&model.DramaJob{}, "RunWhilePaused") {
 			return tx.Migrator().AddColumn(&model.DramaJob{}, "RunWhilePaused")
 		}
 		return nil
 	}},
 	{version: 118, name: "api_log_protocol_snapshot", checksum: "sha256:api-log-protocol-snapshot-v114", apply: migrateAPILogProtocol},
 	{version: 119, name: "drama_episode_novel_dialogue_mode", checksum: "sha256:drama-episode-novel-dialogue-mode-v115", apply: func(tx *gorm.DB) error {
-		if tx.Migrator().HasColumn(&model.DramaEpisode{}, "NovelDialogueMode") {
+		if !tx.Migrator().HasTable(&model.DramaEpisode{}) || tx.Migrator().HasColumn(&model.DramaEpisode{}, "NovelDialogueMode") {
 			return nil
 		}
 		return tx.Migrator().AddColumn(&model.DramaEpisode{}, "NovelDialogueMode")
 	}},
 	{version: 120, name: "drama_episode_source_windows", checksum: "sha256:drama-episode-source-windows-v116", apply: func(tx *gorm.DB) error {
-		if tx.Migrator().HasColumn(&model.DramaEpisode{}, "SourceWindowsJSON") {
+		if !tx.Migrator().HasTable(&model.DramaEpisode{}) || tx.Migrator().HasColumn(&model.DramaEpisode{}, "SourceWindowsJSON") {
 			return nil
 		}
 		return tx.Migrator().AddColumn(&model.DramaEpisode{}, "SourceWindowsJSON")
@@ -458,7 +458,7 @@ var schemaMigrations = []migration{
 			entity any
 			field  string
 		}{{&model.DramaSegment{}, "PromptContentDurationMs"}, {&model.DramaSegment{}, "VideoContentDurationMs"}, {&model.DramaTake{}, "ContentDurationMs"}} {
-			if !tx.Migrator().HasColumn(column.entity, column.field) {
+			if tx.Migrator().HasTable(column.entity) && !tx.Migrator().HasColumn(column.entity, column.field) {
 				if err := tx.Migrator().AddColumn(column.entity, column.field); err != nil {
 					return err
 				}
@@ -502,6 +502,9 @@ func migrateRedeemBatchLimitsAndCapabilityPools(tx *gorm.DB) error {
 }
 
 func migrateAPILogProtocol(tx *gorm.DB) error {
+	if !tx.Migrator().HasTable(&model.ApiCallLog{}) {
+		return nil
+	}
 	for _, column := range []string{"ProtocolPluginID", "ProtocolPluginName", "ProtocolPluginVersion", "ProtocolProviderID"} {
 		if !tx.Migrator().HasColumn(&model.ApiCallLog{}, column) {
 			if err := tx.Migrator().AddColumn(&model.ApiCallLog{}, column); err != nil {

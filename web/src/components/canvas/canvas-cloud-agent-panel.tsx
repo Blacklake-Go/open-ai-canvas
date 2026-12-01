@@ -2356,6 +2356,8 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel({ hideL
         if (!target) return;
         const serverId = cloudAgentConversationServerId(target);
         if (serverId && !target.cloudMissing) {
+            const deletion = { id };
+            cloudDeletionRef.current = deletion;
             setCloudDeletingId(id);
             try {
                 await deleteAgentConversation(serverId);

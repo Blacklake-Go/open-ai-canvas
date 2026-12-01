@@ -67,7 +67,7 @@ func runMurekaMusic(ctx context.Context, input canvasGenerationInput) (map[strin
 		var state murekaSongTask
 		if err := getJSON(withProviderRequestKind(ctx, "poll"), config, "/v1/song/query/"+url.PathEscape(id), &state); err != nil {
 			if retryableIdempotentCreate(err) {
-				return nil, detachedProtocolPending(id, "poll_retry", -1)
+				return nil, detachedProtocolPending(id, "poll_retry", -1, 0)
 			}
 			return nil, err
 		}
@@ -253,7 +253,7 @@ func finishMurekaSong(ctx context.Context, config providerConfig, id string, sta
 	}
 	switch state.Status {
 	case "preparing", "queued", "running", "streaming":
-		return nil, detachedProtocolPending(id, state.Status, -1)
+		return nil, detachedProtocolPending(id, state.Status, -1, 0)
 	case "failed", "cancelled", "timeouted":
 		return nil, protocolTaskFailure(ctx, protocol.StatusFailed, "Mureka reported "+state.Status, id)
 	case "succeeded":
@@ -267,7 +267,7 @@ func finishMurekaSong(ctx context.Context, config providerConfig, id string, sta
 			}
 			refs = append(refs, protocol.MediaReference{URL: t.URL, MIMEType: "audio/mpeg"})
 		}
-		return finishProtocolResult(ctx, config, "audio", id, &protocol.Result{Audios: refs}, declarativeProtocolPollPolicy("audio"))
+		return finishProtocolResult(ctx, config, "audio", id, &protocol.Result{Audios: refs}, declarativeProtocolPollPolicy("audio", 0))
 	default:
 		return nil, fmt.Errorf("unknown Mureka song status %q", state.Status)
 	}

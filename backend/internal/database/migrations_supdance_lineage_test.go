@@ -44,6 +44,19 @@ func TestSupDanceAppliedSchema83SurvivesUpstreamUpgrade(t *testing.T) {
 		103: "wechat_oauth",
 		104: "mcp_tenant_boundaries",
 		105: "agent_storage_limits",
+		106: "supdance_email_center",
+		107: "email_user_locales",
+		113: "cloud_agent_history_archives",
+		114: "supdance_connect_attribution",
+		115: "redeem_batch_limits_and_capability_pools",
+		116: "drama_cast_category",
+		117: "drama_episode_rewrite_review",
+		118: "api_log_protocol_snapshot",
+		119: "drama_episode_novel_dialogue_mode",
+		120: "drama_episode_source_windows",
+		121: "drama_settings_presets",
+		122: "drama_video_edit_points",
+		123: "creative_mcp_market_templates",
 	} {
 		var record schemaMigration
 		if err := db.First(&record, "version = ?", version).Error; err != nil || record.Name != name {

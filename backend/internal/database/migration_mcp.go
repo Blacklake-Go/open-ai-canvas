@@ -25,6 +25,9 @@ func migrateAgentMCP(tx *gorm.DB) error {
 }
 
 func seedCreativeMCPMarketTemplates(tx *gorm.DB) error {
+	if !tx.Migrator().HasTable(&model.MCPServerTemplate{}) {
+		return nil
+	}
 	templates := []model.MCPServerTemplate{
 		{ID: "builtin-exa", Published: true, Definition: `{
 			"name": "Exa 联网检索",
