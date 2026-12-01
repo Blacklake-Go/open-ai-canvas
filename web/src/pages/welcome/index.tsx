@@ -11,6 +11,7 @@ import { SitePolicyLinks } from "@/components/layout/site-compliance-footer";
 import { IconButton } from "@/components/ui/base/buttons";
 import { getAntThemeConfig } from "@/lib/app-theme";
 import { useAppearanceStore } from "@/stores/use-appearance-store";
+import { usePublicFooterCopyright } from "@/supdance/components/site-footer/use-public-footer-copyright";
 
 import { chapters, getWelcomeLook, showcases, welcomeLooks, type WelcomeLook } from "./story";
 // 欢迎页是独立入口、不加载 globals.css；按钮 token 单独引入，antd 主题里的 var(--button-*) 才能解析。
@@ -51,6 +52,7 @@ export default function WelcomePage() {
 }
 
 function WelcomeExperience({ look, brandName, onLookChange }: { look: WelcomeLook; brandName: string; onLookChange: (id: string) => void }) {
+    const copyright = usePublicFooterCopyright();
     const { t } = useTranslation();
     const storyRef = useRef<HTMLElement>(null);
     const progressRef = useRef(0);
@@ -250,6 +252,7 @@ function WelcomeExperience({ look, brandName, onLookChange }: { look: WelcomeLoo
                     </span>
                 </a>
                 <span>{t("account.welcome.footer")}</span>
+                <div translate="no">{copyright}</div>
                 <nav className="welcome-policy-links" aria-label={t("account.layout.footer.label")}>
                     <SitePolicyLinks />
                 </nav>

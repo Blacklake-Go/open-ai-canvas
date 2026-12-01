@@ -2,6 +2,7 @@ import { http } from "@/services/api/request";
 import { ABOUT_PATH } from "@/supdance/pages/public-copy/routes";
 import type { HtmlPagesAdminOverview, HtmlSidebarDockConfig, HtmlSiteFooterConfig, ManagedHtmlPage } from "./types";
 import footerContent from "../../../../public/supdance-footer-content.json";
+import { resolvePublicFooterCopyright, SUPDANCE_FOOTER_COPYRIGHT } from "../../../../public/supdance-footer-view.js";
 
 const BASE_PUBLIC = "/plugins/supdance-html-page-manager";
 const BASE_ADMIN = "/admin/plugins/supdance-html-page-manager";
@@ -13,7 +14,7 @@ function withSocialLinkFields(overview: HtmlPagesAdminOverview): HtmlPagesAdminO
     const { siteFooter } = overview;
     const existingIds = new Set(siteFooter.socialLinks.map(({ id }) => id.toLowerCase()));
     const missing = additionalSocialLinks.filter(({ id }) => !existingIds.has(id));
-    return { ...overview, siteFooter: { ...siteFooter, socialLinks: [...siteFooter.socialLinks, ...missing] } };
+    return { ...overview, siteFooter: { ...siteFooter, copyrightText: resolvePublicFooterCopyright(siteFooter.copyrightText), socialLinks: [...siteFooter.socialLinks, ...missing] } };
 }
 
 export const DEFAULT_HTML_SITE_FOOTER_CONFIG: HtmlSiteFooterConfig = {
@@ -56,7 +57,7 @@ export const DEFAULT_HTML_SITE_FOOTER_CONFIG: HtmlSiteFooterConfig = {
         { label: "退款准则", href: "/aup" },
         { label: "内容安全", href: "/legal" },
     ],
-    copyrightText: "© 2026 supdance (supdance.com). 保留所有权利。",
+    copyrightText: SUPDANCE_FOOTER_COPYRIGHT,
     operatingSystemText: "新一代生成式 AI 创意工作系统",
     statusPrimaryText: "高精创作画布内核",
     statusSecondaryText: "模型网关中枢",

@@ -35,16 +35,20 @@ export function buildPreviewDocument(html: string, theme: "light" | "dark", chro
     if (chrome) {
         const { config, locale, path, origin } = chrome;
         const authored = findAuthoredPageChrome(doc, path);
-        hideAuthoredElement(authored.header);
+        const headerVisible = isPublicHeaderVisible(config, path);
+        const keepAboutHeader = path === "/about" && authored.header && headerVisible;
         hideAuthoredElement(authored.footer);
-        hideAuthoredElement(authored.aboutDrawer);
+        if (!keepAboutHeader) {
+            hideAuthoredElement(authored.header);
+            hideAuthoredElement(authored.aboutDrawer);
+        }
         function addStyles(path: string) {
             const stylesheet = doc.createElement("link");
             stylesheet.rel = "stylesheet";
             stylesheet.href = new URL(path, origin).href;
             doc.head.append(stylesheet);
         }
-        if (isPublicHeaderVisible(config, path)) {
+        if (headerVisible && !keepAboutHeader) {
             const header = doc.createElement("header");
             header.className = "sd-public-header";
             renderPublicHeader(header, content, config, locale, path, { embedded: true, assetOrigin: origin, theme });

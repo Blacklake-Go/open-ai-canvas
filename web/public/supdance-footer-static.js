@@ -35,17 +35,16 @@
         ]);
         if (!content) return;
         const config = response?.data?.siteFooter || {};
-        const showHeader = !legacyManaged && headerView.isPublicHeaderVisible(config, page);
-        const showFooter = footerView.isPublicFooterVisible(config, page);
-        await Promise.all([(showHeader || (!legacyManaged && page === "/about")) && stylesheet("/supdance-header.css"), showFooter && stylesheet("/supdance-footer-static.css")]);
-
         const { header: previousHeader, footer: previousFooter, aboutDrawer } = headerView.findAuthoredPageChrome(document, page);
+        const headerVisible = headerView.isPublicHeaderVisible(config, page);
+        const keepAboutHeader = page === "/about" && previousHeader && headerVisible;
+        const showHeader = !legacyManaged && !keepAboutHeader && headerVisible;
+        const showFooter = footerView.isPublicFooterVisible(config, page);
+        await Promise.all([showHeader && stylesheet("/supdance-header.css"), showFooter && stylesheet("/supdance-footer-static.css")]);
+
         const header = document.createElement("header");
         header.className = "sd-public-header";
         const footer = previousFooter || document.createElement("footer");
-        const sectionLinks = !legacyManaged && page === "/about" ? [...(previousHeader?.querySelectorAll("a[data-about-section]") || [])].filter((link) => link.textContent.trim()) : [];
-        const sectionNav = document.createElement("nav");
-        sectionNav.className = "sd-public-section-nav";
 
         const sendToParent = (type, data) => parent.postMessage({ type, ...data }, window.origin);
         if (embedded && (!legacyManaged || page.startsWith("/html/"))) {
@@ -113,26 +112,13 @@
                 footerView.renderPublicFooter(footer, content, config, locale, { embedded, assetOrigin: origin });
                 footer.className = "supdance-site-footer";
             }
-            if (sectionLinks.length) {
-                sectionNav.setAttribute("aria-label", headerView.publicHeaderLinkLabel(content, locale, "/about"));
-                sectionNav.replaceChildren(
-                    ...sectionLinks.map((link) => {
-                        const anchor = document.createElement("a");
-                        anchor.textContent = link.textContent.trim();
-                        anchor.setAttribute("href", link.getAttribute("href"));
-                        anchor.dataset.aboutSection = link.dataset.aboutSection;
-                        return anchor;
-                    }),
-                );
-            }
         }
 
         render();
-        if (!legacyManaged) {
+        if (!legacyManaged && !keepAboutHeader) {
             headerView.hideAuthoredElement(previousHeader);
             headerView.hideAuthoredElement(aboutDrawer);
         }
-        if (sectionLinks.length) document.body.prepend(sectionNav);
         if (showHeader) document.body.prepend(header);
         if (showFooter && !previousFooter) document.body.append(footer);
         if (!showFooter) headerView.hideAuthoredElement(previousFooter);

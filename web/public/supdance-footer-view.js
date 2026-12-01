@@ -1,4 +1,10 @@
 export const SUPDANCE_FOOTER_COMPANY = "Blacklake Global LLC";
+export const SUPDANCE_FOOTER_COPYRIGHT = "© 2026 Blacklake Global LLC. All rights reserved.";
+
+export function resolvePublicFooterCopyright(value) {
+    const copyright = value?.trim();
+    return copyright && !/^© \d{4} supdance \(supdance\.com\)\. 保留所有权利。$/i.test(copyright) ? copyright : SUPDANCE_FOOTER_COPYRIGHT;
+}
 
 const navigation = {
     studio: ["/toolbox/image", "/toolbox/video", "/toolbox/music", "/assets", "/skills", "/plugins"],
@@ -185,9 +191,9 @@ export function renderPublicFooter(footer, content, config, locale, { embedded =
     const grid = element("div", "", "supdance-footer-grid");
     grid.append(brand, navigationSection("studio"), navigationSection("production"), models, integrations, navigationSection("support"));
     const bottom = element("div", "", "supdance-footer-bottom");
-    const copyright = cfg.copyrightText?.trim();
-    const defaultCopyright = /^© \d{4} supdance \(supdance\.com\)\. 保留所有权利。$/i;
-    bottom.append(element("span", copyright && !defaultCopyright.test(copyright) ? copyright : `© ${new Date().getFullYear()} SupDance`));
+    const copyright = element("span", resolvePublicFooterCopyright(cfg.copyrightText));
+    copyright.translate = false;
+    bottom.append(copyright);
     const container = element("div", "", "supdance-footer-container");
     container.append(grid, bottom);
     footer.dataset.publicSiteFooter = "";
