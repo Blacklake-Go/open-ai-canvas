@@ -1,10 +1,9 @@
-import { creationLabel as _creationLabel } from "@/supdance/plugins/i18n/creation-text";
-import { creationText as _creationText, useCreationLocale as _useCreationLocale } from "@/supdance/plugins/i18n/creation-text";
 import { useDeferredValue, useEffect, useRef, useState, type DragEvent } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { App, Button, Dropdown } from "antd";
-import { BookOpenText, ClipboardPaste, Clapperboard, ExternalLink, FileUp, MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { ArrowUpRight, BookOpenText, ClipboardPaste, Clapperboard, ExternalLink, FileUp, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 import { ListSearchInput } from "@/components/ui/base/list-search-input";
+import { agentCommandRef } from "@/lib/agent-page-controls";
 import { Link, useNavigate } from "react-router";
 
 import { CollectionToolbar } from "@/components/layout/collection-toolbar";
@@ -13,7 +12,6 @@ import { WorkspaceErrorState, WorkspaceLoadingState, WorkspaceNoResultsState } f
 import { deleteDrama, listDramas, type DramaListItem, type DramaStatus } from "@/services/api/drama";
 
 import { formatCredits, MediaThumb, STATUS_LABEL } from "./drama-shared";
-import { progressFillStyle } from "@/lib/progress-fill";
 import { dramaSummaryQuery } from "@/lib/drama/drama-summary-query";
 import { preloadWorkspaceRoute } from "@/lib/workspace-route-modules";
 import { RelativeTime } from "@/components/ui/product/relative-time";
@@ -31,7 +29,6 @@ const STATUS_FILTERS: Array<{ value: DramaStatus | "all"; label: string }> = [
 const ACCEPT = ".txt,.md,.markdown,text/plain,text/markdown";
 
 export default function DramaListPage() {
-    _useCreationLocale();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { message, modal } = App.useApp();
@@ -53,10 +50,10 @@ export default function DramaListPage() {
     const remove = useMutation({
         mutationFn: deleteDrama,
         onSuccess: () => {
-            message.success(_creationText("creation.f53a0f76ecbc1914"));
+            message.success("作品已删除");
             void queryClient.invalidateQueries({ queryKey: ["dramas"] });
         },
-        onError: (error) => message.error(error instanceof Error ? error.message : _creationText("creation.c228558cf257fc49")),
+        onError: (error) => message.error(error instanceof Error ? error.message : "删除失败"),
     });
     const data = query.data;
     const counts = data?.statusCounts || {};
@@ -96,23 +93,23 @@ export default function DramaListPage() {
     if (query.isLoading)
         return (
             <WorkspacePage className="studio-collection-page">
-                <WorkspaceLoadingState label={_creationText("creation.a9ca39c897ae10ad")} />
+                <WorkspaceLoadingState label="正在读取作品" />
             </WorkspacePage>
         );
     if (query.isError && !data)
         return (
             <WorkspacePage className="studio-collection-page">
-                <WorkspaceErrorState description={_creationText("creation.94ff097a9a7b023c")} onRetry={() => void query.refetch()} />
+                <WorkspaceErrorState description="作品列表暂时无法读取。" onRetry={() => void query.refetch()} />
             </WorkspacePage>
         );
 
     const actions = (
         <div className="collection-header-actions">
-            <Button icon={<ClipboardPaste />} onClick={() => navigate("/projects/new?paste=1")}>
-                {_creationText("creation.c6c4089137f068cc")}
+            <Button ref={agentCommandRef("pasteScript")} icon={<ClipboardPaste />} onClick={() => navigate("/projects/new?paste=1")}>
+                粘贴正文
             </Button>
             <Button type="primary" icon={<Plus />} onClick={() => fileRef.current?.click()}>
-                {_creationText("creation.8c06a100ff4d9de0")}
+                上传小说
             </Button>
         </div>
     );
@@ -121,30 +118,25 @@ export default function DramaListPage() {
         <WorkspacePage className="studio-collection-page drama-library">
             <div className="drama-root" {...dragProps}>
                 <div className="studio-band">
-                    <PageHeader
-                        title={_creationText("nav.projects_short")}
-                        description={_creationText("creation.1b044b68b48f5536")}
-                        meta={<span className="app-projects-header-meta">{_creationText("creation.eb23cd1f0d909502", { value1: total })}</span>}
-                        actions={total ? actions : undefined}
-                    />
+                    <PageHeader title="短剧" description="上传一本小说，流水线自动改编、拆集、建角色、出分镜并合成成片。" meta={<span className="app-projects-header-meta">{total} 部</span>} actions={total ? actions : undefined} />
                     {total ? (
                         <CollectionToolbar
-                            label={_creationText("creation.cfc4ad779472dabf")}
+                            label="短剧浏览工具"
                             active={filtered}
                             onReset={() => {
                                 setKeyword("");
                                 setStatus("all");
                             }}
                         >
-                            <ListSearchInput value={keyword} placeholder={_creationText("creation.b9e093dc2ea44eca")} aria-label={_creationText("creation.b9e093dc2ea44eca")} onValueChange={setKeyword} />
-                            <div className="drama-library-status" role="radiogroup" aria-label={_creationText("creation.df92cab4c6f38ff5")}>
+                            <ListSearchInput value={keyword} placeholder="搜索作品名" aria-label="搜索作品名" onValueChange={setKeyword} />
+                            <div className="drama-library-status" role="radiogroup" aria-label="按状态筛选">
                                 {STATUS_FILTERS.map((item) => {
                                     const count = item.value === "all" ? total : counts[item.value] || 0;
                                     if (item.value !== "all" && !count && status !== item.value) return null;
                                     return (
                                         <button key={item.value} type="button" role="radio" aria-checked={status === item.value} className={`drama-library-status-item is-${item.value}`} onClick={() => setStatus(item.value)}>
                                             {item.value !== "all" ? <span className="drama-dot" /> : null}
-                                            {_creationLabel(item.label)}
+                                            {item.label}
                                             <b>{count}</b>
                                         </button>
                                     );
@@ -179,7 +171,7 @@ export default function DramaListPage() {
                     <WorkspaceNoResultsState
                         icon="projects"
                         query={keyword}
-                        description={_creationText("creation.a092b3a0d54b46a4")}
+                        description="换一个作品名，或清除状态筛选。"
                         onClear={() => {
                             setKeyword("");
                             setStatus("all");
@@ -191,8 +183,8 @@ export default function DramaListPage() {
                     <div className="drama-library-drop" aria-hidden>
                         <div>
                             <FileUp className="size-8" />
-                            <strong>{_creationText("creation.e585766440b75f36")}</strong>
-                            <span>{_creationText("creation.3586a9f5b5ccf68a")}</span>
+                            <strong>松开即可开始新短剧</strong>
+                            <span>TXT / Markdown，自动识别编码与章节</span>
                         </div>
                     </div>
                 ) : null}
@@ -214,27 +206,26 @@ export default function DramaListPage() {
 
 /** 还没有作品时的上传引导；有作品后整页都可拖入，不再常驻占位。 */
 function UploadHero({ onPick, onPaste }: { onPick: () => void; onPaste: () => void }) {
-    _useCreationLocale();
     return (
         <div className="drama-drop drama-library-hero">
             <span className="drama-drop-icon">
                 <BookOpenText className="size-7" />
             </span>
-            <h2>{_creationText("creation.02e0d618c11a41e1")}</h2>
-            <p>{_creationText("creation.2f194e17339bd211")}</p>
+            <h2>拖入一本小说，开始做短剧</h2>
+            <p>支持 TXT / Markdown，最多 600 万字。确认风格、参考图方案和审阅方式后，系统自动改编、拆集、建角色、出分镜并合成成片。</p>
             <div className="flex flex-wrap justify-center gap-2">
                 <Button type="primary" size="large" icon={<FileUp className="size-4" />} onClick={onPick}>
-                    {_creationText("creation.0fe2c483ce41c5e6")}
+                    选择小说文件
                 </Button>
                 <Button size="large" icon={<ClipboardPaste className="size-4" />} onClick={onPaste}>
-                    {_creationText("creation.c6c4089137f068cc")}
+                    粘贴正文
                 </Button>
             </div>
             <div className="drama-drop-steps">
                 {PIPELINE.map((step, index) => (
                     <span key={step}>
                         <b>{index + 1}</b>
-                        {_creationLabel(step)}
+                        {step}
                     </span>
                 ))}
             </div>
@@ -243,7 +234,6 @@ function UploadHero({ onPick, onPaste }: { onPick: () => void; onPaste: () => vo
 }
 
 function DramaCover({ item }: { item: DramaListItem }) {
-    _useCreationLocale();
     const covers = (item.coverResourceIds?.length ? item.coverResourceIds : item.coverResourceId ? [item.coverResourceId] : []).slice(0, 4);
     if (!covers.length) {
         return (
@@ -265,9 +255,8 @@ function DramaCover({ item }: { item: DramaListItem }) {
 }
 
 function DramaCard({ item, onDelete }: { item: DramaListItem; onDelete: () => void }) {
-    _useCreationLocale();
     const queryClient = useQueryClient();
-    const progress = item.episodeCount ? Math.round((item.doneCount / item.episodeCount) * 100) : 0;
+    const slots = Math.min(20, item.episodeCount);
     const needsAction = item.status === "paused" && Boolean(item.pauseReason);
     // 保存了创建页表单的草稿回到创建页继续编辑，其余进入制作台。
     const href = item.hasDraftForm ? `/projects/new?draft=${encodeURIComponent(item.project.id)}` : `/projects/${item.project.id}`;
@@ -278,11 +267,11 @@ function DramaCard({ item, onDelete }: { item: DramaListItem; onDelete: () => vo
     const stage = item.episodeCount ? `${item.doneCount}/${item.episodeCount} 集成片` : item.status === "running" ? "正在改编小说" : item.status === "draft" ? "尚未开始" : "等待分集";
     return (
         <article className={`drama-library-card is-${item.status}`}>
-            <Link to={href} viewTransition onPointerEnter={preload} onFocus={preload} onPointerDown={preload} className="drama-library-open" aria-label={_creationText("creation.a1ad29f5fd5eaf28", { value1: item.project.name })}>
+            <Link to={href} viewTransition onPointerEnter={preload} onFocus={preload} onPointerDown={preload} className="drama-library-open" aria-label={`打开《${item.project.name}》，${stage}`}>
                 <DramaCover item={item} />
                 <span className={`drama-chip drama-library-badge is-${needsAction ? "paused" : item.status}`}>
                     <span className="drama-dot" />
-                    {needsAction ? _creationText("creation.b7e3e715f18b9bac") : _creationLabel(STATUS_LABEL[item.status])}
+                    {needsAction ? "需要处理" : STATUS_LABEL[item.status]}
                 </span>
                 <div className="drama-library-body">
                     <h3 title={item.project.name}>{item.project.name}</h3>
@@ -292,19 +281,29 @@ function DramaCard({ item, onDelete }: { item: DramaListItem; onDelete: () => vo
                         <RelativeTime value={item.updatedAt || item.project.updatedAt} />
                     </div>
                     <div className="drama-library-progress">
-                        <span className="drama-library-progress-bar">
-                            <span style={progressFillStyle(Math.max(progress, item.episodeCount && progress === 0 ? 2 : progress))} />
-                        </span>
                         <span className="drama-library-progress-text">
                             <b>{stage}</b>
-                            {item.spentMicrocredits ? <span>{_creationText("creation.d901f70479c8f61f", { value1: formatCredits(item.spentMicrocredits) })}</span> : null}
+                            {item.spentMicrocredits ? <span>{formatCredits(item.spentMicrocredits)} 积分</span> : null}
                         </span>
+                        {slots > 0 && (
+                            <span className="drama-library-segments" aria-hidden>
+                                {Array.from({ length: slots }, (_, index) => (
+                                    <span key={index}>
+                                        <i style={{ transform: `scaleX(${Math.min(1, Math.max(0, (item.doneCount * slots) / item.episodeCount - index))})` }} />
+                                    </span>
+                                ))}
+                            </span>
+                        )}
                     </div>
                     {needsAction ? (
                         <p className="drama-library-alert" title={item.pauseReason}>
                             {item.pauseReason}
                         </p>
                     ) : null}
+                    <span className="drama-library-entry">
+                        {item.hasDraftForm ? "继续编辑草稿" : "进入制作台"}
+                        <ArrowUpRight className="size-3.5" />
+                    </span>
                 </div>
             </Link>
             <div className="drama-library-menu">
@@ -318,7 +317,7 @@ function DramaCard({ item, onDelete }: { item: DramaListItem; onDelete: () => vo
                                 icon: <ExternalLink className="size-3.5" />,
                                 label: (
                                     <Link to={href} viewTransition onPointerEnter={preload} onFocus={preload} onPointerDown={preload}>
-                                        {item.hasDraftForm ? _creationText("creation.9d0eedd99d2bdac6") : _creationText("creation.876671b61230bd76")}
+                                        {item.hasDraftForm ? "编辑草稿" : "打开制作台"}
                                     </Link>
                                 ),
                             },
@@ -327,7 +326,7 @@ function DramaCard({ item, onDelete }: { item: DramaListItem; onDelete: () => vo
                         ],
                     }}
                 >
-                    <button type="button" className="product-icon-button" aria-label={_creationText("creation.f29acd414340e617", { value1: item.project.name })}>
+                    <button type="button" className="product-icon-button" aria-label={`${item.project.name} 更多操作`}>
                         <MoreHorizontal />
                     </button>
                 </Dropdown>

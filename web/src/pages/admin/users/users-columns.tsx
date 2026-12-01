@@ -1,4 +1,3 @@
-import { interfaceText } from "@/i18n/interface-text";
 import type { ColumnsType } from "antd/es/table";
 import { Coins, Eye, Pencil, Power } from "lucide-react";
 
@@ -8,24 +7,25 @@ import { AdminRowActions, AdminStatusBadge } from "../components/admin-ui";
 import type { AdminUser } from "@/services/api/auth";
 import { UserGroupBadge } from "@/components/layout/user-group-badge";
 import { userGroupCode, type UserGroup } from "@/services/api/user-groups";
+import { AdminFieldTag, AdminRecordCell, AdminRecordTime } from "../ui/record";
 
 export type UserColumnKey = "user" | "email" | "credits" | "recharged" | "consumed" | "role" | "group" | "status" | "lastLoginAt" | "createdAt" | "actions";
 
 export const userColumnOptions: Array<{ key: UserColumnKey; label: string; locked?: boolean }> = [
     { key: "user", label: "用户", locked: true },
-    { key: "email", label: "邮箱" },
+    { key: "group", label: "分组" },
+    { key: "role", label: "角色" },
+    { key: "status", label: "状态" },
     { key: "credits", label: "可用积分" },
     { key: "recharged", label: "累计充值" },
     { key: "consumed", label: "累计消耗" },
-    { key: "role", label: "角色" },
-    { key: "group", label: "分组" },
-    { key: "status", label: "状态" },
+    { key: "email", label: "邮箱" },
     { key: "lastLoginAt", label: "最近登录" },
     { key: "createdAt", label: "注册时间" },
     { key: "actions", label: "操作", locked: true },
 ];
 
-export function useUserColumns({
+export function createUserColumns({
     actorId,
     visibleColumns,
     groups,
@@ -45,93 +45,91 @@ export function useUserColumns({
     const columns: Array<ColumnsType<AdminUser>[number] & { key: UserColumnKey }> = [
         {
             key: "user",
-            title: interfaceText("用户", undefined, "src/pages/admin/users/users-columns.tsx"),
+            title: "用户",
             dataIndex: "username",
             fixed: "left",
             width: 200,
             render: (_, user) => (
-                <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                        <button type="button" className="admin-table-primary-link truncate font-medium" onClick={() => onView(user)}>
-                            {user.displayName || user.username}
-                        </button>
-                        <IdentityProviderBadge user={user} />
-                    </div>
-                    <div className="truncate text-xs text-foreground/45">@{user.username}</div>
-                </div>
-            ),
-        },
-        { key: "email", title: interfaceText("邮箱", undefined, "src/pages/admin/users/users-columns.tsx"), dataIndex: "email", width: 200, ellipsis: true, render: (email) => email || <span className="text-foreground/40">未填写</span> },
-        {
-            key: "credits",
-            title: interfaceText("可用积分", undefined, "src/pages/admin/users/users-columns.tsx"),
-            dataIndex: "availableMicrocredits",
-            width: 120,
-            align: "right",
-            render: (value, user) => (
-                <div className="tabular-nums">
-                    <div>{formatCredits(value)}</div>
-                    {user.reservedMicrocredits ? <div className="text-xs text-foreground/45">冻结 {formatCredits(user.reservedMicrocredits)}</div> : null}
-                </div>
-            ),
-        },
-        {
-            key: "recharged",
-            title: interfaceText("累计充值", undefined, "src/pages/admin/users/users-columns.tsx"),
-            dataIndex: "rechargedMicrocredits",
-            width: 110,
-            align: "right",
-            render: (value?: number) => (value ? <span className="tabular-nums">{formatCredits(value)}</span> : <span className="text-foreground/35">—</span>),
-        },
-        {
-            key: "consumed",
-            title: interfaceText("累计消耗", undefined, "src/pages/admin/users/users-columns.tsx"),
-            dataIndex: "consumedMicrocredits",
-            width: 110,
-            align: "right",
-            render: (value?: number) => (value ? <span className="tabular-nums">{formatCredits(value)}</span> : <span className="text-foreground/35">—</span>),
-        },
-        {
-            key: "role",
-            title: interfaceText("角色", undefined, "src/pages/admin/users/users-columns.tsx"),
-            dataIndex: "role",
-            width: 130,
-            align: "center",
-            render: (role, user) => (
-                <span className="inline-flex flex-wrap items-center justify-center gap-1">
-                    <AdminStatusBadge label={role === "admin" ? "管理员" : "普通用户"} tone={role === "admin" ? "info" : "neutral"} />
-                    {user.isPromoter ? <AdminStatusBadge label="推广人" tone="success" /> : null}
-                </span>
+                <AdminRecordCell
+                    primary={
+                        <div className="flex items-center gap-2">
+                            <button type="button" className="admin-table-primary-link truncate" title={user.displayName || user.username} onClick={() => onView(user)}>
+                                {user.displayName || user.username}
+                            </button>
+                            <IdentityProviderBadge user={user} />
+                        </div>
+                    }
+                    secondary={`@${user.username}`}
+                />
             ),
         },
         {
             key: "group",
-            title: interfaceText("分组", undefined, "src/pages/admin/users/users-columns.tsx"),
+            title: "分组",
             dataIndex: "userGroup",
             width: 120,
-            align: "center",
             render: (_, user) => {
                 const code = userGroupCode(user.userGroup);
                 const group = groups.find((item) => item.code === code);
                 return (
-                    <span className="inline-flex items-center justify-center gap-1">
-                        <span className="text-xs">{group?.name || code}</span>
+                    <AdminFieldTag>
+                        {group?.name || code}
                         {group ? <UserGroupBadge group={group} compact /> : null}
-                    </span>
+                    </AdminFieldTag>
                 );
             },
         },
         {
-            key: "status",
-            title: interfaceText("状态", undefined, "src/pages/admin/users/users-columns.tsx"),
-            dataIndex: "status",
-            width: 90,
-            align: "center",
-            render: (status) => <AdminStatusBadge label={status === "active" ? "已启用" : "已停用"} tone={status === "active" ? "success" : "neutral"} />,
+            key: "role",
+            title: "角色",
+            dataIndex: "role",
+            width: 145,
+            render: (role, user) => (
+                <span className="inline-flex flex-wrap items-center gap-1">
+                    <AdminFieldTag>{role === "admin" ? "管理员" : "普通用户"}</AdminFieldTag>
+                    {user.isPromoter ? <AdminFieldTag>推广人</AdminFieldTag> : null}
+                </span>
+            ),
+        },
+        { key: "status", title: "状态", dataIndex: "status", width: 90, render: (status) => <AdminStatusBadge label={status === "active" ? "已启用" : "已停用"} tone={status === "active" ? "success" : "neutral"} /> },
+        {
+            key: "credits",
+            title: "可用积分",
+            dataIndex: "availableMicrocredits",
+            width: 150,
+            align: "right",
+            render: (value, user) => {
+                const reservedTotal = user.reservedMicrocredits + (user.imageReservedMicrocredits || 0) + (user.videoReservedMicrocredits || 0);
+                return (
+                    <div className="tabular-nums">
+                        <div>{formatCredits(value)}</div>
+                        {(user.imageAvailableMicrocredits || 0) > 0 ? <div className="text-xs text-amber-500/85">仅图片 {formatCredits(user.imageAvailableMicrocredits || 0)}</div> : null}
+                        {(user.videoAvailableMicrocredits || 0) > 0 ? <div className="text-xs text-sky-500/85">仅视频 {formatCredits(user.videoAvailableMicrocredits || 0)}</div> : null}
+                        {reservedTotal ? <div className="text-xs text-foreground/45">冻结 {formatCredits(reservedTotal)}</div> : null}
+                    </div>
+                );
+            },
         },
         {
+            key: "recharged",
+            title: "累计充值",
+            dataIndex: "rechargedMicrocredits",
+            width: 110,
+            align: "right",
+            render: (value?: number) => (value != null ? <span className="tabular-nums">{formatCredits(value)}</span> : <span className="text-foreground/35">—</span>),
+        },
+        {
+            key: "consumed",
+            title: "累计消耗",
+            dataIndex: "consumedMicrocredits",
+            width: 110,
+            align: "right",
+            render: (value?: number) => (value != null ? <span className="tabular-nums">{formatCredits(value)}</span> : <span className="text-foreground/35">—</span>),
+        },
+        { key: "email", title: "邮箱", dataIndex: "email", width: 200, ellipsis: true, render: (email) => email || <span className="text-foreground/40">未填写</span> },
+        {
             key: "lastLoginAt",
-            title: interfaceText("最近登录", undefined, "src/pages/admin/users/users-columns.tsx"),
+            title: "最近登录",
             dataIndex: "lastLoginAt",
             width: 112,
             align: "center",
@@ -146,19 +144,14 @@ export function useUserColumns({
         },
         {
             key: "createdAt",
-            title: interfaceText("注册时间", undefined, "src/pages/admin/users/users-columns.tsx"),
+            title: "注册时间",
             dataIndex: "createdAt",
             width: 112,
-            align: "center",
-            render: (value) => (
-                <span className="tabular-nums" title={formatTime(value)}>
-                    {formatCompactTime(value)}
-                </span>
-            ),
+            render: (value: string) => <AdminRecordTime value={value} />,
         },
         {
             key: "actions",
-            title: interfaceText("操作", undefined, "src/pages/admin/users/users-columns.tsx"),
+            title: "操作",
             width: 268,
             align: "center",
             fixed: "right",

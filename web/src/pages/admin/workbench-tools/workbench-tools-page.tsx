@@ -1,10 +1,10 @@
 import { createClientUUID } from "@/lib/client-id";
 import { App, Button, Form, Input, InputNumber, Select, Switch, Upload } from "antd";
 import { AdminModal } from "@/pages/admin/ui/overlays";
+import { AdminFieldTag, AdminRecordCell } from "@/pages/admin/ui/record";
 import type { ColumnsType } from "antd/es/table";
 import { CloudUpload, Edit3, Plus, RefreshCw, Search, Trash2, Shapes } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { interfaceText } from "@/i18n/interface-text";
 
 import { AdminPageFrame } from "@/pages/admin/components/admin-shell";
 import { AdminDataTable, AdminStatusBadge } from "@/pages/admin/components/admin-ui";
@@ -350,15 +350,12 @@ export default function WorkbenchToolsPage() {
             render: (_, tool) => (
                 <div className="admin-workbench-tool-main">
                     <span className="admin-workbench-tool-icon">{tool.iconUrl ? <img src={tool.iconUrl} alt="" /> : <Shapes className="size-4" />}</span>
-                    <span>
-                        <strong>{interfaceText(tool.name)}</strong>
-                        <small>{interfaceText(tool.subtitle || tool.description)}</small>
-                    </span>
+                    <AdminRecordCell primary={tool.name} secondary={tool.subtitle || tool.description} />
                 </div>
             ),
         },
-        { title: "分类", dataIndex: "categoryId", width: 140, align: "center", render: (value: string) => interfaceText(workbenchCategoryLabel(value)) },
-        { title: "预设", dataIndex: "presets", width: 90, align: "center", render: (value: WorkbenchPromptPreset[]) => interfaceText("{count} 项启用", { count: value.filter((item) => item.enabled).length }) },
+        { title: "分类", dataIndex: "categoryId", width: 140, align: "center", render: (categoryId: string) => <AdminFieldTag>{workbenchCategoryLabel(categoryId)}</AdminFieldTag> },
+        { title: "预设", dataIndex: "presets", width: 90, align: "center", render: (value: WorkbenchPromptPreset[]) => `${value.filter((item) => item.enabled).length} 项启用` },
         { title: "排序", dataIndex: "sortOrder", width: 80, align: "center" },
         {
             title: "状态",
@@ -368,7 +365,7 @@ export default function WorkbenchToolsPage() {
             render: (enabled: boolean, tool) => (
                 <div className="admin-workbench-tool-status">
                     <AdminStatusBadge label={enabled ? "已开放" : "未开放"} tone={enabled ? "success" : "neutral"} />
-                    <Switch checked={enabled} aria-label={enabled ? interfaceText("下线 {tool}", { tool: interfaceText(tool.name) }) : interfaceText("开放 {tool}", { tool: interfaceText(tool.name) })} onChange={(checked) => void toggle(tool, checked)} />
+                    <Switch checked={enabled} aria-label={`${enabled ? "下线" : "开放"}${tool.name}`} onChange={(checked) => void toggle(tool, checked)} />
                 </div>
             ),
         },
@@ -412,7 +409,7 @@ export default function WorkbenchToolsPage() {
                     </Button>
                 </div>
                 <AdminDataTable
-                    table={{ className: "app-data-table", rowKey: "id", loading, pagination: false, columns, dataSource: visibleTools, scroll: { x: 900 } }}
+                    table={{ className: "app-data-table", rowKey: "id", loading, pagination: false, columns, dataSource: visibleTools, tableLayout: "fixed", scroll: { x: 900 } }}
                     empty={<div className="admin-workbench-tools-empty">当前类型还没有工具，使用“新建工具”创建首个目录项。</div>}
                 />
             </div>
@@ -425,7 +422,7 @@ export default function WorkbenchToolsPage() {
                 okButtonProps={{ disabled: uploadCount > 0 }}
                 cancelButtonProps={{ disabled: editorBusy }}
                 confirmLoading={saving}
-                mask={{ closable: !editorBusy }}
+                maskClosable={!editorBusy}
                 keyboard={!editorBusy}
                 closable={!editorBusy}
                 width={1080}

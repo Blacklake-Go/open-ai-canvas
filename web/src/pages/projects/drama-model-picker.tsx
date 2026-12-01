@@ -1,16 +1,15 @@
-import { creationText as _creationText, useCreationLocale as _useCreationLocale } from "@/supdance/plugins/i18n/creation-text";
 import { useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { ModelPicker } from "@/components/model-picker";
 import type { ModelRequirements } from "@/lib/model-selection";
-import { dramaChoiceKey, dramaChoiceKeys, dramaChoiceToModel, dramaVideoRatioIssue, dramaVideoResolutionIssue, modelToDramaChoice } from "@/lib/drama/model-choice";
+import { dramaChoiceKey, dramaChoiceKeys, dramaChoiceToModel, dramaVideoRatioIssue, modelToDramaChoice } from "@/lib/drama/model-choice";
 import { cn } from "@/lib/utils";
 import { getDramaModels, type DramaCapability, type DramaModelChoice } from "@/services/api/drama";
 import { useEffectiveConfig } from "@/stores/use-config-store";
 
-export function useDramaModelCatalog() {
-    return useQuery({ queryKey: ["drama-models"], queryFn: getDramaModels, staleTime: 60_000 });
+export function useDramaModelCatalog(enabled = true) {
+    return useQuery({ queryKey: ["drama-models"], queryFn: getDramaModels, staleTime: 60_000, enabled });
 }
 
 /**
@@ -25,26 +24,26 @@ export function DramaModelPicker({
     onChange,
     placeholder,
     aspectRatio,
-    videoResolution,
     requirements,
     size = "md",
     showPrice = true,
+    adaptiveTrigger,
     className,
+    popoverClassName,
 }: {
     capability: DramaCapability;
     value?: DramaModelChoice;
     onChange: (choice: DramaModelChoice) => void;
     placeholder?: string;
     aspectRatio?: string;
-    /** Target video resolution; models without this option are disabled. */
-    videoResolution?: string;
     /** 当前剧情段实际生成规格，用于价格档匹配和服务端报价。 */
     requirements?: ModelRequirements;
     size?: "sm" | "md";
     showPrice?: boolean;
+    adaptiveTrigger?: boolean;
     className?: string;
+    popoverClassName?: string;
 }) {
-    _useCreationLocale();
     const config = useEffectiveConfig();
     const catalogQuery = useDramaModelCatalog();
     const allowed = useMemo(() => {
@@ -62,18 +61,17 @@ export function DramaModelPicker({
             const keys = dramaChoiceKeys(config, model);
             if (!keys.length) return "个人渠道的密钥只保存在浏览器，短剧在服务端无人值守执行，只能使用平台模型";
             if (!catalogQuery.data) return "";
-            const matched = matchChoice(model);
-            if (matched && capability === "video") return (aspectRatio && dramaVideoRatioIssue(allowed.get(matched), aspectRatio)) || dramaVideoResolutionIssue(allowed.get(matched), videoResolution);
-            if (matched) return "";
+            const matched = keys.find((key) => allowed.has(key));
+            if (matched) return capability === "video" && aspectRatio ? dramaVideoRatioIssue(allowed.get(matched), aspectRatio) : "";
             for (const key of keys) {
                 const reason = blocked.get(key);
                 if (reason) return reason;
             }
             return "模型列表已更新，请刷新页面后再选";
         },
-        [allowed, aspectRatio, blocked, capability, catalogQuery.data, config, matchChoice, videoResolution],
+        [allowed, aspectRatio, blocked, capability, catalogQuery.data, config],
     );
-    const current = dramaChoiceToModel(config, capability, value);
+    const current = useMemo(() => dramaChoiceToModel(config, capability, value), [capability, config, value]);
 
     return (
         <ModelPicker
@@ -83,11 +81,13 @@ export function DramaModelPicker({
             requirements={requirements}
             variant="creation"
             fullWidth
+            adaptiveTrigger={adaptiveTrigger}
             showSelectedPrice={showPrice}
             showOptionPrices
             modelDisabledReason={modelDisabledReason}
             className={cn("drama-model-picker", size === "sm" && "is-sm", className)}
-            placeholder={current ? placeholder || _creationText("creation.1afed6a81a2512d2") : value?.label || placeholder || _creationText("creation.1afed6a81a2512d2")}
+            popoverClassName={popoverClassName}
+            placeholder={current ? placeholder || "选择模型" : value?.label || placeholder || "选择模型"}
             onChange={(model) => {
                 const choice = modelToDramaChoice(config, model);
                 if (!choice) return;

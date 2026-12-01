@@ -1,6 +1,6 @@
 import { Button } from "antd";
 import { Copy, ExternalLink, Heart, Pencil, Trash2, ArrowUpRight } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Tooltip } from "@/components/ui/base/tooltip";
 import { AppModal } from "@/components/ui/product/app-modal";
@@ -188,9 +188,31 @@ export function InspirationDetailModal({
     );
 }
 
-export function InspirationCover({ image, focus }: { image: string; focus?: { focusX: number; focusY: number } }) {
+export function InspirationCover({ image, focus, defer = false }: { image: string; focus?: { focusX: number; focusY: number }; defer?: boolean }) {
+    const imgRef = useRef<HTMLImageElement>(null);
+    const [nearViewport, setNearViewport] = useState(false);
     const [failed, setFailed] = useState(false);
-    return failed ? <MediaPlaceholder failed /> : <img src={image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" style={focus ? { objectPosition: `${focus.focusX}% ${focus.focusY}%` } : undefined} onError={() => setFailed(true)} />;
+    const shouldLoad = !defer || nearViewport || typeof IntersectionObserver === "undefined";
+
+    useEffect(() => {
+        const target = imgRef.current;
+        if (shouldLoad || !target) return;
+        // Assign src near the card so the browser's larger native prefetch window
+        // doesn't request distant covers before the user reaches them.
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    setNearViewport(true);
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: "120px 0px" },
+        );
+        observer.observe(target);
+        return () => observer.disconnect();
+    }, [shouldLoad]);
+
+    return failed ? <MediaPlaceholder failed /> : <img ref={imgRef} src={shouldLoad ? image : undefined} alt="" loading={defer ? "lazy" : "eager"} decoding="async" referrerPolicy="no-referrer" style={focus ? { objectPosition: `${focus.focusX}% ${focus.focusY}%` } : undefined} onError={() => setFailed(true)} />;
 }
 
 function PromptSection({ label, text, onCopy, copyText = "复制" }: { label: string; text: string; onCopy: (text: string, label: string) => void; copyText?: string }) {

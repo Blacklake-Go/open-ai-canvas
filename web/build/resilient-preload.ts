@@ -9,31 +9,35 @@ export function resilientPreload(): Plugin {
             if (id !== "\0vite/preload-helper.js") return;
             const entry = /function\s+preload\s*\(\s*baseModule\s*,\s*deps\s*,\s*importerUrl\s*\)\s*\{/;
             const loadModule = "return baseModule().catch(handlePreloadError);";
-            const seenCheck = /if\s*\(\s*dep\s+in\s+seen\s*\)\s*return\s*;/;
-            const cssBlock =
-                /if\s*\(\s*isCss\s*\)\s*return\s+new Promise\s*\(\s*\(\s*res\s*,\s*rej\s*\)\s*=>\s*\{\s*(?:link\.addEventListener\(\s*["']load["']\s*,\s*res\s*\);\s*)?link\.addEventListener\(\s*["']error["']\s*,\s*\(\s*\)\s*=>\s*rej\([^;\n]*\)\s*\);\s*\}\s*\)\s*;/;
-            if (!entry.test(code) || !code.includes(loadModule)) {
+            const seenCheck = /if\s*\(\s*([A-Za-z_$][\w$]*)\s+in\s+([A-Za-z_$][\w$]*)\s*\)\s*return\s*;?/;
+            const cssLoad = /if\s*\(\s*([A-Za-z_$][\w$]*)\s*\)\s*return\s+new Promise\(\(\s*([A-Za-z_$][\w$]*)\s*,\s*([A-Za-z_$][\w$]*)\s*\)\s*=>\s*\{/;
+            const cssError = /([A-Za-z_$][\w$]*)\.addEventListener\(\s*["']error["']\s*,\s*\(\)\s*=>\s*([A-Za-z_$][\w$]*)\(\s*(?:\/\*[\s\S]*?\*\/\s*)?(?:new\s+)?Error\(\s*`Unable to preload CSS for \$\{([A-Za-z_$][\w$]*)\}`\s*\)\s*\)\s*\)/;
+            const seenMatch = code.match(seenCheck);
+            const cssLoadMatch = code.match(cssLoad);
+            const cssErrorMatch = code.match(cssError);
+            if (!entry.test(code) || !code.includes(loadModule) || !seenMatch || !cssLoadMatch || !cssErrorMatch) {
                 throw new Error("Vite preload helper changed; update the resource preload adapter");
             }
-            let transformedCode = code.replace(
-                entry,
-                "async function preload(baseModule, deps, importerUrl) {\n" +
-                    "try {\n" +
-                    "await warmPreloadResources((deps || []).map(dep => new URL(assetsURL(dep, importerUrl), importerUrl || import.meta.url).href));\n" +
-                    "} catch (error) { return handlePreloadError(error); }\n",
-            );
-            transformedCode = transformedCode.replace(loadModule, "return baseModule().then(async module => { await waitForInterfacePackDownloads(); return module; }).catch(handlePreloadError);");
-            if (seenCheck.test(transformedCode)) {
-                transformedCode = transformedCode.replace(seenCheck, "if (dep in seen) return seen[dep] === true ? undefined : seen[dep];");
-            }
-            if (cssBlock.test(transformedCode)) {
-                transformedCode = transformedCode.replace(
-                    cssBlock,
-                    'if (isCss) return (seen[dep] = new Promise((res, rej) => {\n\t\t\t\tlink.addEventListener("load", res);\n\t\t\t\tlink.addEventListener("error", () => { delete seen[dep]; link.remove(); rej(new PageResourceError(dep, "页面样式加载失败")); });\n\t\t\t}));',
-                );
-            }
+            const [, dependency, seen] = seenMatch;
+            const [, isCss, resolve, reject] = cssLoadMatch;
+            const [, link] = cssErrorMatch;
             return {
-                code: 'import { PageResourceError, warmPreloadResources } from "@/lib/module-preload";\nimport { waitForInterfacePackDownloads } from "@/i18n/interface-packs";\n' + transformedCode,
+                code:
+                    'import { PageResourceError, warmPreloadResources } from "@/lib/module-preload";\n' +
+                    'import { waitForInterfacePackDownloads } from "@/i18n/interface-packs";\n' +
+                    code
+                        .replace(
+                            entry,
+                            "async function preload(baseModule, deps, importerUrl) {\n" +
+                                "try {\n" +
+                                "await warmPreloadResources((deps || []).map(dep => new URL(assetsURL(dep, importerUrl), importerUrl || import.meta.url).href));\n" +
+                                "} catch (error) { return handlePreloadError(error); }\n",
+                        )
+                        .replace(loadModule, "return baseModule().then(async module => { await waitForInterfacePackDownloads(); return module; }).catch(handlePreloadError);")
+                        // When two imports need the same CSS, both wait for it. A failed link can be recreated on retry.
+                        .replace(seenCheck, `if (${dependency} in ${seen}) return ${seen}[${dependency}] === true ? undefined : ${seen}[${dependency}];`)
+                        .replace(cssLoad, `if (${isCss}) return ${seen}[${dependency}] = new Promise((${resolve}, ${reject}) => {`)
+                        .replace(cssError, `${link}.addEventListener("error", () => { delete ${seen}[${dependency}]; ${link}.remove(); ${reject}(new PageResourceError(${dependency}, "页面样式加载失败")); });`),
                 map: null,
             };
         },

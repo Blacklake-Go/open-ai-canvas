@@ -1,4 +1,3 @@
-import { creationLabel as _creationLabel, creationText as _creationText, useCreationLocale as _useCreationLocale } from "@/supdance/plugins/i18n/creation-text";
 import { useRef, useState, type ReactNode } from "react";
 import { App, Button, Input } from "antd";
 import { ArrowDown, ArrowUp, Check, Library, Plus, RotateCcw, Search, Upload, ZoomIn } from "lucide-react";
@@ -53,7 +52,6 @@ export function ReferenceBoard({
     onOpenCast: (id: string) => void;
     onOpenAssets: () => void;
 }) {
-    _useCreationLocale();
     const { message } = App.useApp();
     const queryClient = useQueryClient();
     const [menuOpen, setMenuOpen] = useState(false);
@@ -97,7 +95,7 @@ export function ReferenceBoard({
             await linkProjectAsset(projectId, { assetId: asset?.assetId || resourceId, category: asset?.category || "material", title: name, source: "uploaded" });
             void queryClient.invalidateQueries({ queryKey: ["project-asset-picker", projectId] });
             if (request.references.some((ref) => ref.resourceId === resourceId)) {
-                message.info(_creationText("creation.0dec0ba0aa9a36c8"));
+                message.info("本段已添加这张参考图");
                 return;
             }
             await onSave({ referenceImages: [...images, { resourceId, name }] });
@@ -107,7 +105,7 @@ export function ReferenceBoard({
     };
     const upload = async (file: File) => {
         if (!file.type.startsWith("image/") || file.size > 20 * 1024 * 1024) {
-            message.error(_creationText("creation.b184df5bf195296f"));
+            message.error("请选择不超过 20 MB 的图片");
             return;
         }
         setUploading(true);
@@ -118,7 +116,7 @@ export function ReferenceBoard({
             await addImage(draft.resourceId, draft.name);
             setUploadDraft(undefined);
         } catch (error) {
-            message.error(error instanceof Error ? error.message : _creationText("creation.a169bd9ab2c226f0"));
+            message.error(error instanceof Error ? error.message : "添加参考图失败");
         } finally {
             setUploading(false);
         }
@@ -157,32 +155,18 @@ export function ReferenceBoard({
         const selected = selectedVoices.includes(character.id);
         const audio = request.audioReferences?.find((voice) => voice.castId === character.id);
         return (
-            <div className="drama-sdx-asset-voice" aria-label={_creationText("creation.a5e06f590054761b", { value1: character.name })}>
+            <div className="drama-sdx-asset-voice" aria-label={`${character.name}音色`}>
                 <button
                     type="button"
                     aria-pressed={selected}
-                    aria-label={_creationText(selected ? "creation.42954cad80a772c4" : "creation.f9f002b979231e25", { value1: character.name })}
+                    aria-label={`${selected ? "关闭" : "开启"}${character.name}的音色`}
                     disabled={busy || (!selected && (!character.voiceSampleResourceId || selectedVoices.length >= audioLimit))}
                     onClick={() => setVoiceDraft(selected ? selectedVoices.filter((id) => id !== character.id) : [...selectedVoices, character.id])}
                 >
-                    {selected ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}
-                    {_creationText("creation.6ab9d2bde92cea4a")}
-                    {selected ? _creationText("creation.8a4ef3e48e4e8a5a") : _creationText("creation.6744b4c6a9aa0038")}
+                    {selected ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}音色{selected ? "已开启" : "已关闭"}
                 </button>
                 <CastVoicePreview resourceId={character.voiceSampleResourceId} name={character.name} />
-                <small>
-                    {voiceDraft !== null
-                        ? _creationText("creation.192a61bb15de9958")
-                        : audio
-                          ? audio.sent
-                              ? _creationText("creation.b3e013f485bd9008", { value1: audio.label })
-                              : audio.note
-                          : !character.voiceSampleResourceId
-                            ? _creationText("creation.001bc873992fb6d5")
-                            : cast.parentId
-                              ? _creationText("creation.98e80988b76384df")
-                              : ""}
-                </small>
+                <small>{voiceDraft !== null ? "音色调整未保存" : audio ? (audio.sent ? `${audio.label} · 随请求发送` : audio.note) : !character.voiceSampleResourceId ? "请在角色设定中绑定音频" : cast.parentId ? "沿用角色本体音色" : ""}</small>
             </div>
         );
     };
@@ -194,10 +178,10 @@ export function ReferenceBoard({
             <AssetCard
                 key={cast.id}
                 name={castName(cast)}
-                kind={_creationLabel(KIND_LABEL[cast.kind])}
+                kind={KIND_LABEL[cast.kind]}
                 assetKind={cast.kind}
                 resourceId={ref?.resourceId || cast.imageResourceId}
-                badge={ref?.label}
+                badge={request.referenceAttachmentsOnly ? undefined : ref?.label}
                 checked={Boolean(ref)}
                 disabled={busy}
                 note={ref ? (ref.sent ? "随请求发送" : `未附图：${referenceMissingReason(segment, cast, ref.resourceId)}`) : "未选用参考图"}
@@ -220,7 +204,7 @@ export function ReferenceBoard({
                 kind={KIND_LABEL.image}
                 assetKind="image"
                 resourceId={ref.resourceId}
-                badge={ref.label}
+                badge={request.referenceAttachmentsOnly ? undefined : ref.label}
                 checked
                 disabled={busy}
                 note={ref.sent ? "随请求发送" : `未附图：${referenceMissingReason(segment, undefined, ref.resourceId)}`}
@@ -231,12 +215,12 @@ export function ReferenceBoard({
             />
         );
     };
-    const first = segment.index === 0 && !request.firstFrameResourceId && !request.firstFramePending;
+    const independent = !request.firstFrameResourceId && !request.firstFramePending;
     const voiceActions = (
         <>
             {segment.audioReferenceMode === "custom" ? (
                 <Button size="small" type="text" disabled={busy || voiceDraft !== null} onClick={() => save({ autoAudioReferences: true })}>
-                    {_creationText("creation.7af74e1b84a858bf")}
+                    恢复自动音色
                 </Button>
             ) : null}
             {voiceDraft !== null ? (
@@ -250,41 +234,39 @@ export function ReferenceBoard({
                                 .catch(() => {});
                         }}
                     >
-                        {_creationText("creation.d52afbb7b9dd8bbc")}
+                        保存音色选择
                     </Button>
                     <Button size="small" type="text" disabled={busy} onClick={() => setVoiceDraft(null)}>
-                        {_creationText("creation.6127f5413ba64331")}
+                        取消调整
                     </Button>
                 </>
             ) : null}
         </>
     );
     return (
-        <section className="drama-sdx-section" aria-label={_creationText("creation.b0332e8d02818c80")}>
+        <section className="drama-sdx-section" aria-label="本段参考资产">
             <div className="drama-sdx-section-head">
-                <strong>{_creationText("creation.8bb9d2a9861d7e16")}</strong>
-                <span className="drama-sdx-count">{_creationText("creation.b9190c0ba34d4560", { value1: request.references.length, value2: request.references.filter((ref) => ref.sent).length })}</span>
+                <strong>本段资产</strong>
+                <span className="drama-sdx-count">
+                    {request.references.length} 项 · 随请求发送 {request.references.filter((ref) => ref.sent).length} 张
+                </span>
                 <small>
-                    {segment.referenceMode === "custom" ? _creationText("creation.3fafbd5dffd185e4") : _creationText("creation.0edb541a6e6c7ee7")}
-                    {_creationText("creation.baa0677523f2553b")}
-                    {request.referenceCapacity}
-                    {_creationText("creation.f56a049fcc23f1eb")}
-                    {request.modelMaxImages ? _creationText("creation.6439c5d4a4c22061", { value1: request.modelMaxImages }) : ""}
+                    {segment.referenceMode === "custom" ? "手动指定" : "按镜头自动取"} · 本段最多发送 {request.referenceCapacity} 张{request.modelMaxImages ? ` · 模型上限 ${request.modelMaxImages} 张（含首帧）` : ""}
                 </small>
                 {segment.referenceMode === "custom" ? (
                     <Button size="small" type="text" disabled={busy} icon={<RotateCcw className="size-3.5" />} onClick={() => save({ autoReferences: true })}>
-                        {_creationText("creation.09df5cd375eead2f")}
+                        恢复自动参考
                     </Button>
                 ) : null}
             </div>
             <div className="drama-sdx-assets-foot">
                 <Button size="small" icon={<Library className="size-3.5" />} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
-                    {_creationText("creation.018c9425d12919aa")}
+                    项目资产窗口
                 </Button>
                 <AppDrawer
                     open={menuOpen}
                     onClose={() => setMenuOpen(false)}
-                    title={_creationText("creation.1748e2818948f2e7")}
+                    title="项目资产 · 选择本段参考"
                     size="min(1040px, 100vw)"
                     rootClassName="drama-root drama-asset-drawer"
                     extra={
@@ -294,7 +276,7 @@ export function ReferenceBoard({
                                 onOpenAssets();
                             }}
                         >
-                            {_creationText("creation.4f7c8b3a62f96c74")}
+                            按集核查
                         </Button>
                     }
                 >
@@ -308,7 +290,9 @@ export function ReferenceBoard({
                         voiceActions={
                             voiceDraft !== null ? (
                                 <>
-                                    <small>{_creationText("creation.e0df3cd20f0ea1e2", { value1: selectedVoices.length, value2: audioLimit })}</small>
+                                    <small>
+                                        音色 {selectedVoices.length}/{audioLimit}
+                                    </small>
                                     {voiceActions}
                                 </>
                             ) : null
@@ -325,35 +309,35 @@ export function ReferenceBoard({
                     />
                 </AppDrawer>
                 <Button size="small" icon={<Library className="size-3.5" />} disabled={busy} onClick={() => setLibraryOpen(true)}>
-                    {_creationText("creation.808590547f85c165")}
+                    从素材库导入
                 </Button>
                 <Button size="small" icon={<Upload className="size-3.5" />} loading={uploading} disabled={busy} onClick={() => fileRef.current?.click()}>
-                    {_creationText("settings.upload_avatar_tab")}
+                    上传图片
                 </Button>
                 <Button size="small" type="text" onClick={onOpenAssets}>
-                    {_creationText("creation.4f7c8b3a62f96c74")}
+                    按集核查
                 </Button>
             </div>
             {uploadDraft && !busy ? (
                 <div className="drama-sdx-assets-foot" role="status">
-                    <span>{_creationText("creation.2c5fee3674aa863c", { value1: uploadDraft.name })}</span>
+                    <span>「{uploadDraft.name}」尚未添加到本段</span>
                     <Button
                         size="small"
                         onClick={() => {
                             void addImage(uploadDraft.resourceId, uploadDraft.name)
                                 .then(() => setUploadDraft(undefined))
-                                .catch((error) => message.error(error instanceof Error ? error.message : _creationText("creation.a169bd9ab2c226f0")));
+                                .catch((error) => message.error(error instanceof Error ? error.message : "添加参考图失败"));
                         }}
                     >
-                        {_creationText("creation.a7db2480debabb58")}
+                        重试添加
                     </Button>
                     <Button size="small" type="text" onClick={() => setUploadDraft(undefined)}>
-                        {_creationText("creation.cbe76a3a3aae3cd3")}
+                        取消添加
                     </Button>
                 </div>
             ) : null}
             {request.references.length ? (
-                <div className="drama-reference-strip" aria-label={_creationText("creation.5797a8453202ea77")}>
+                <div className="drama-reference-strip" aria-label="本段资产预览">
                     {request.references.map((ref) => {
                         const cast = castById.get(ref.castId);
                         const resourceId = ref.resourceId || cast?.imageResourceId;
@@ -365,8 +349,8 @@ export function ReferenceBoard({
                                 className="drama-reference-tile"
                                 data-asset-kind={ref.kind}
                                 disabled={!resourceId}
-                                aria-label={`${name} · ${ref.label} · ${ref.sent ? "随请求发送" : "未附图"}`}
-                                title={ref.sent ? _creationText("creation.5c519441bda571e1", { value1: name }) : referenceMissingReason(segment, cast, ref.resourceId)}
+                                aria-label={[name, request.referenceAttachmentsOnly ? "" : ref.label, ref.sent ? "随请求发送" : "未附图"].filter(Boolean).join(" · ")}
+                                title={ref.sent ? `放大查看${name}` : referenceMissingReason(segment, cast, ref.resourceId)}
                                 onClick={() => resourceId && openPreview({ resourceId, name })}
                             >
                                 <span className="drama-reference-tile-image">
@@ -374,85 +358,69 @@ export function ReferenceBoard({
                                 </span>
                                 <strong>{name}</strong>
                                 <span>
-                                    <span className="drama-asset-kind">{_creationLabel(KIND_LABEL[ref.kind])}</span>
-                                    <span>{ref.label}</span>
+                                    <span className="drama-asset-kind">{KIND_LABEL[ref.kind]}</span>
+                                    {request.referenceAttachmentsOnly ? null : <span>{ref.label}</span>}
                                 </span>
-                                {!ref.sent ? <small>{_creationText("creation.0decc7cf494c19a2")}</small> : null}
+                                {!ref.sent ? <small>未附图</small> : null}
                             </button>
                         );
                     })}
                 </div>
             ) : (
-                <p className="drama-sdx-hint">{_creationText("creation.617eea8a27f3b3a9")}</p>
+                <p className="drama-sdx-hint">本段尚未选择参考资产。打开项目资产窗口，或导入已有图片。</p>
             )}
             <div className="drama-sdx-frame-note">
                 {request.firstFrameResourceId ? (
-                    <button type="button" aria-label={_creationText("creation.0b8b197f78665824")} onClick={() => setPreview({ resourceId: request.firstFrameResourceId!, name: "上一段尾帧" })}>
-                        <MediaThumb resourceId={request.firstFrameResourceId} alt={_creationText("creation.8bac7ae57174292e")} />
+                    <button type="button" aria-label="预览上一段尾帧" onClick={() => setPreview({ resourceId: request.firstFrameResourceId!, name: "上一段尾帧" })}>
+                        <MediaThumb resourceId={request.firstFrameResourceId} alt="上一段尾帧" />
                     </button>
                 ) : null}
                 <span>
-                    {request.tailFrameAsReference && !first && `${_creationText("projects.opening_reference")} · `}
-                    {first ? _creationText("creation.3ffd76e271e3a941") : request.firstFrameResourceId ? _creationText("creation.b51e78db2f31b708", { value1: segment.index }) : _creationText("creation.91475a5b2a7d0bb7", { value1: segment.index })}
+                    {independent
+                        ? segment.index === 0
+                            ? "开场段：无首帧，按提示词与参考图生成"
+                            : "本段独立生成，按提示词与参考图起幅"
+                        : `${request.tailFrameAsReference ? "开场参考" : "首帧"}：${request.firstFrameResourceId ? `第 ${segment.index} 段尾帧` : `等待第 ${segment.index} 段视频生成`}`}
                 </span>
             </div>
             <details className="drama-reference-settings">
-                <summary>
-                    {_creationText("creation.9c706bfecb0eed85")}
-                    {voiceDraft !== null ? _creationText("creation.823a7dd0ec4bfe7a") : ""}
-                </summary>
+                <summary>参考顺序与角色音色{voiceDraft !== null ? " · 音色调整未保存" : ""}</summary>
                 {groupOrder.map((kind) => {
                     const group = [...ids.map((id) => castById.get(id)).filter((cast): cast is DramaCast => Boolean(cast)), ...[...castById.values()].filter((cast) => visible.has(cast.id) && !ids.includes(cast.id))].filter((cast) => cast.kind === kind);
                     const index = activeKinds.indexOf(kind);
                     return (
-                        <section className="drama-sdx-asset-group" aria-label={_creationText("creation.2456afb0709e5073", { value1: _creationLabel(KIND_LABEL[kind]) })} key={kind}>
+                        <section className="drama-sdx-asset-group" aria-label={`${KIND_LABEL[kind]}参考`} key={kind}>
                             <div className="drama-sdx-group-head">
                                 <strong className="drama-asset-kind" data-asset-kind={kind}>
-                                    {_creationLabel(KIND_LABEL[kind])}
+                                    {KIND_LABEL[kind]}
                                 </strong>
-                                <small>{_creationText("creation.85671af6e41c198a", { value1: groupedIDs(kind).length })}</small>
-                                <Button
-                                    size="small"
-                                    type="text"
-                                    disabled={busy || index <= 0}
-                                    aria-label={_creationText("creation.a021b52e0612e069", { value1: _creationLabel(KIND_LABEL[kind]) })}
-                                    icon={<ArrowUp className="size-3.5" />}
-                                    onClick={() => moveGroup(kind, -1)}
-                                />
-                                <Button
-                                    size="small"
-                                    type="text"
-                                    disabled={busy || index < 0 || index === activeKinds.length - 1}
-                                    aria-label={_creationText("creation.af4f6d90a5e319ca", { value1: _creationLabel(KIND_LABEL[kind]) })}
-                                    icon={<ArrowDown className="size-3.5" />}
-                                    onClick={() => moveGroup(kind, 1)}
-                                />
+                                <small>{groupedIDs(kind).length} 个参考</small>
+                                <Button size="small" type="text" disabled={busy || index <= 0} aria-label={`提前${KIND_LABEL[kind]}分组`} icon={<ArrowUp className="size-3.5" />} onClick={() => moveGroup(kind, -1)} />
+                                <Button size="small" type="text" disabled={busy || index < 0 || index === activeKinds.length - 1} aria-label={`后移${KIND_LABEL[kind]}分组`} icon={<ArrowDown className="size-3.5" />} onClick={() => moveGroup(kind, 1)} />
                             </div>
                             {kind === "character" ? (
                                 <div className="drama-sdx-assets-foot">
                                     <small>
-                                        {_creationText("creation.6ab9d2bde92cea4a")}
-                                        {selectedVoices.length}/{audioLimit} · {segment.audioReferenceMode === "custom" ? _creationText("creation.187b88cd44e46d10") : _creationText("creation.1652c27d66840d47")} ·{" "}
-                                        {audioLimit ? _creationText("creation.8589df5d6fc373d0", { value1: audioLimit }) : _creationText("creation.30182f2cd1f00437")}
+                                        音色 {selectedVoices.length}/{audioLimit} · {segment.audioReferenceMode === "custom" ? "手动选择" : "按对白自动开启"} · {audioLimit ? `当前模型音色不可多于 ${audioLimit} 个` : "当前模型不支持参考音色"}
                                     </small>
                                     {voiceActions}
                                 </div>
                             ) : null}
-                            {kind === "character" && selectedVoices.length > audioLimit ? <p className="drama-sdx-hint is-error">{_creationText("creation.ba350f7289bf89ff")}</p> : null}
-                            {group.length ? <div className="drama-sdx-assets">{group.map(renderCast)}</div> : <p className="drama-sdx-hint">{_creationText("creation.51c052391653268a", { value1: _creationLabel(KIND_LABEL[kind]) })}</p>}
+                            {kind === "character" && selectedVoices.length > audioLimit ? <p className="drama-sdx-hint is-error">已选音色超过模型上限，请在人物卡片下关闭部分音色后保存。</p> : null}
+                            {group.length ? <div className="drama-sdx-assets">{group.map(renderCast)}</div> : <p className="drama-sdx-hint">暂无{KIND_LABEL[kind]}参考，可在项目资产窗口中搜索添加。</p>}
                         </section>
                     );
                 })}
                 {images.length ? (
-                    <section className="drama-sdx-asset-group" aria-label={_creationText("creation.5e1740348d9beb4a")}>
+                    <section className="drama-sdx-asset-group" aria-label="附加图片参考">
                         <div className="drama-sdx-group-head">
-                            <strong>{_creationText("creation.828cd5b24871b7ab")}</strong>
-                            <small>{_creationText("creation.720af9febe9c6016")}</small>
+                            <strong>附加图片</strong>
+                            <small>排在设定参考之后</small>
                         </div>
                         <div className="drama-sdx-assets">{request.references.filter((ref) => !ref.castId).map(renderImage)}</div>
                     </section>
                 ) : null}
-                <small className="drama-sdx-hint">{_creationText("creation.d8de6c9c957150b3")}</small>
+                <small className="drama-sdx-hint">{request.referenceAttachmentsOnly ? "按此顺序发送图片。正文按资产名称描述。" : "顺序变化会更新参考图编号。模型撰写的提示词需重新撰写；手写提示词请核对编号。"}</small>
             </details>
             <input
                 ref={fileRef}
@@ -504,8 +472,8 @@ function AssetMenu({
     const filteredCasts = casts.filter((cast) => (kind === "all" || cast.kind === kind) && matches(`${castName(cast)} ${parseList(cast.aliasesJson).join(" ")}`));
     const filteredImages = kind === "all" || kind === "image" ? images.filter((ref) => matches(ref.name)) : [];
     return (
-        <div className="drama-root drama-sdx-asset-menu" aria-label={_creationText("creation.42f7601f8df05f19")}>
-            <Input allowClear value={query} prefix={<Search className="size-3.5" />} placeholder={_creationText("creation.f7d659a92a8b02bb")} aria-label={_creationText("creation.05697124c39d2e13")} onChange={(event) => setQuery(event.target.value)} />
+        <div className="drama-root drama-sdx-asset-menu" aria-label="搜索参考资产">
+            <Input allowClear value={query} prefix={<Search className="size-3.5" />} placeholder="搜索人物、别名、造型、场景或道具" aria-label="搜索资产" onChange={(event) => setQuery(event.target.value)} />
             <SegmentedControl<AssetKind | "all">
                 ariaLabel="资产分类"
                 value={kind}
@@ -515,7 +483,7 @@ function AssetMenu({
                     label: (
                         <>
                             <span data-asset-kind={value === "all" ? undefined : value} className={value === "all" ? undefined : "drama-asset-kind"}>
-                                {value === "all" ? _creationText("settings.memory_status_all") : _creationLabel(KIND_LABEL[value])}
+                                {value === "all" ? "全部" : KIND_LABEL[value]}
                             </span>
                             <span className="app-segmented-count">{value === "all" ? casts.length + images.length : value === "image" ? images.length : casts.filter((cast) => cast.kind === value).length}</span>
                         </>
@@ -525,21 +493,21 @@ function AssetMenu({
             <div className="drama-sdx-asset-menu-results">
                 {filteredCasts.map(renderCast)}
                 {filteredImages.map(renderImage)}
-                {!filteredCasts.length && !filteredImages.length ? <p className="drama-sdx-hint">{_creationText("creation.471ca58619d9cb77")}</p> : null}
+                {!filteredCasts.length && !filteredImages.length ? <p className="drama-sdx-hint">没有匹配的资产，请更换关键词或从素材库添加。</p> : null}
             </div>
             <div className="drama-sdx-assets-foot">
-                <small>{_creationText("creation.b20901bc6d5fd37d", { value1: ids.length + images.length })}</small>
+                <small>已添加 {ids.length + images.length} 项 · 点击卡片按钮添加或移除</small>
                 <Button size="small" disabled={busy} onClick={() => onProject("project")}>
-                    {_creationText("creation.d22367c9e67c53d5")}
+                    从本项目导入
                 </Button>
                 <Button size="small" disabled={busy} onClick={() => onProject("episode")}>
-                    {_creationText("creation.fe7a941e3bdfc96b")}
+                    从分集图片导入
                 </Button>
                 <Button size="small" disabled={busy} onClick={onLibrary}>
-                    {_creationText("creation.808590547f85c165")}
+                    从素材库导入
                 </Button>
                 <Button size="small" disabled={busy} onClick={onUpload}>
-                    {_creationText("creation.464d140c37a379a6")}
+                    上传参考图
                 </Button>
             </div>
             {voiceActions ? <div className="drama-sdx-assets-foot">{voiceActions}</div> : null}
@@ -579,22 +547,22 @@ function AssetCard({
     children?: ReactNode;
 }) {
     return (
-        <article className={`drama-sdx-asset ${checked ? "is-checked" : ""}`} data-asset-kind={assetKind} aria-label={_creationText("creation.6f976e0e70dc0a51", { value1: name })}>
+        <article className={`drama-sdx-asset ${checked ? "is-checked" : ""}`} data-asset-kind={assetKind} aria-label={`${name}资产`}>
             <button
                 type="button"
                 className="drama-sdx-asset-thumb"
                 disabled={!resourceId}
-                aria-label={_creationText("creation.7013995fd3364f19", { value1: name })}
+                aria-label={`放大预览${name}`}
                 onClick={() => {
                     if (resourceId) onPreview({ resourceId, name });
                 }}
             >
-                <MediaThumb resourceId={resourceId} alt={name} fallback={<span>{resourceId ? _creationText("creation.62cab5ebabfe9c33") : _creationText("creation.d117ed1cad63dce5", { value1: kind })}</span>} />
+                <MediaThumb resourceId={resourceId} alt={name} fallback={<span>{resourceId ? "图片暂不可用" : `暂无${kind}图片`}</span>} />
                 {badge ? <em>{badge}</em> : null}
                 {resourceId ? <ZoomIn className="drama-sdx-asset-zoom size-4" /> : null}
             </button>
             {onOpen ? (
-                <button type="button" className="drama-sdx-asset-text" onClick={onOpen} aria-label={_creationText("creation.dad73495280c07b2", { value1: name })}>
+                <button type="button" className="drama-sdx-asset-text" onClick={onOpen} aria-label={`查看${name}设定`}>
                     <b>{name}</b>
                 </button>
             ) : (
@@ -609,15 +577,15 @@ function AssetCard({
                     icon={checked ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}
                     disabled={disabled}
                     aria-pressed={checked}
-                    aria-label={checked ? _creationText("creation.bd6f19e3549033d1", { value1: name }) : _creationText("creation.4d0e009671c1c2bd", { value1: name })}
+                    aria-label={checked ? `移除参考图${name}` : `添加参考图${name}`}
                     onClick={onToggle}
                 >
-                    {checked ? _creationText("creation.bf155b9275853eb6") : _creationText("creation.0877e4e7b85ff509")}
+                    {checked ? "已引用" : "引用到本段"}
                 </Button>
                 {checked ? (
                     <>
-                        <Button size="small" type="text" disabled={disabled || !onRaise} icon={<ArrowUp className="size-3.5" />} aria-label={_creationText("creation.f8d42d0770297166", { value1: name })} onClick={onRaise} />
-                        <Button size="small" type="text" disabled={disabled || !onLower} icon={<ArrowDown className="size-3.5" />} aria-label={_creationText("creation.0c562fe0daf143ba", { value1: name })} onClick={onLower} />
+                        <Button size="small" type="text" disabled={disabled || !onRaise} icon={<ArrowUp className="size-3.5" />} aria-label={`提前${name}`} onClick={onRaise} />
+                        <Button size="small" type="text" disabled={disabled || !onLower} icon={<ArrowDown className="size-3.5" />} aria-label={`后移${name}`} onClick={onLower} />
                     </>
                 ) : null}
             </div>

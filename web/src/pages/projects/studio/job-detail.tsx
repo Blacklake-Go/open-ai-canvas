@@ -1,5 +1,3 @@
-import { creationLabel as _creationLabel } from "@/supdance/plugins/i18n/creation-text";
-import { creationText as _creationText, useCreationLocale as _useCreationLocale } from "@/supdance/plugins/i18n/creation-text";
 import { useQuery } from "@tanstack/react-query";
 import { App, Button } from "antd";
 import { AntTooltip as Tooltip } from "@/components/ui/base/tooltip/ant-tooltip";
@@ -30,10 +28,10 @@ export const JOB_STATUS_LABEL: Record<string, string> = {
     canceled: "已取消",
     cancelled: "已取消",
     rejected: "提交被拒绝",
+    auto_rewrite: "输出校验未通过，已排队重写",
 };
 
 export function JobStatusIcon({ status }: { status: string }) {
-    _useCreationLocale();
     if (status === "running") return <Loader2 className="size-3.5 animate-spin text-[var(--workspace-accent)]" />;
     if (status === "succeeded") return <CheckCircle2 className="size-3.5 text-[var(--status-success)]" />;
     if (status === "failed" || status === "rejected") return <XCircle className="size-3.5 text-[var(--status-error)]" />;
@@ -48,6 +46,42 @@ export function formatJobTime(value?: string) {
     const today = new Date();
     const sameDay = date.toDateString() === today.toDateString();
     return date.toLocaleString("zh-CN", sameDay ? { hour: "2-digit", minute: "2-digit", second: "2-digit" } : { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
+export function formatJobElapsed(start?: string, end?: string, now = Date.now()) {
+    if (!start) return "—";
+    const startedAt = new Date(start).getTime();
+    const finishedAt = end ? new Date(end).getTime() : now;
+    const ms = finishedAt - startedAt;
+    if (!Number.isFinite(ms) || ms < 0) return "—";
+    const seconds = Math.floor(ms / 1000);
+    return seconds >= 60 ? `${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒` : `${seconds} 秒`;
+}
+
+function formatActivityStage(stage?: string) {
+    switch (stage) {
+        case "后端接管任务":
+            return "正在准备";
+        case "调用生成模型":
+            return "模型正在思考";
+        case "作品创作中":
+        case "上游生成中":
+            return "正在生成";
+        default:
+            return stage || "处理中";
+    }
+}
+
+function formatTextChars(chars?: number) {
+    return chars ? `已输出约 ${chars.toLocaleString("zh-CN")} 字` : "";
+}
+
+export function formatDramaJobActivity(job: DramaJob) {
+    return formatTextChars(job.textChars) || formatActivityStage(job.providerStage || job.taskStage);
+}
+
+export function formatDramaTaskActivity(task: DramaJobTask) {
+    return formatTextChars(task.textChars) || formatActivityStage(task.stage);
 }
 
 function elapsed(start?: string, end?: string) {
@@ -69,7 +103,6 @@ const PARAM_LABEL: Record<string, string> = {
 };
 
 export function JobDetailModal({ projectId, job, onClose, onLocate }: { projectId: string; job?: DramaJob; onClose: () => void; onLocate: (job: DramaJob) => void }) {
-    _useCreationLocale();
     const query = useQuery({
         queryKey: ["drama", projectId, "job", job?.id],
         queryFn: ({ signal }) => getDramaJob(projectId, job!.id, signal),
@@ -78,17 +111,18 @@ export function JobDetailModal({ projectId, job, onClose, onLocate }: { projectI
     });
     const detail = query.data;
     const current = detail?.job || job;
+    const status = current?.cancelable ? "queued" : current?.status;
     return (
         <AppModal open={Boolean(job)} onCancel={onClose} footer={null} width={760} flush title={null} centered>
-            {current ? (
+            {current && status ? (
                 <div className="drama-jobd">
                     <header className="drama-jobd-head">
-                        <span className={`drama-jobd-status is-${current.status}`}>
-                            <JobStatusIcon status={current.status} />
-                            {JOB_STATUS_LABEL[current.status]}
+                        <span className={`drama-jobd-status is-${status}`}>
+                            <JobStatusIcon status={status} />
+                            {JOB_STATUS_LABEL[status]}
                         </span>
                         <div className="min-w-0 flex-1">
-                            <h3 title={current.label}>{_creationLabel(current.label)}</h3>
+                            <h3 title={current.label}>{current.label}</h3>
                             <p>
                                 {JOB_KIND_LABEL[current.kind]}
                                 {detail?.target ? ` · ${detail.target}` : ""}
@@ -103,42 +137,37 @@ export function JobDetailModal({ projectId, job, onClose, onLocate }: { projectI
                                     onClose();
                                 }}
                             >
-                                {_creationText("creation.c3e70928bbc3c609")}
+                                定位到镜头
                             </Button>
                         ) : null}
                     </header>
                     <dl className="drama-jobd-facts">
                         <div>
-                            <dt>{_creationText("creation.bc3b684c04f87170")}</dt>
+                            <dt>加入队列</dt>
                             <dd>{formatJobTime(current.createdAt)}</dd>
                         </div>
                         <div>
-                            <dt>{_creationText("creation.d2bb025a2e51c410")}</dt>
+                            <dt>开始</dt>
                             <dd>{formatJobTime(current.startedAt)}</dd>
                         </div>
                         <div>
-                            <dt>{_creationText("creation.c7b24e7997e96eaa")}</dt>
+                            <dt>结束</dt>
                             <dd>
                                 {formatJobTime(current.finishedAt)}
-                                {elapsed(current.startedAt, current.finishedAt) ? (
-                                    <small>
-                                        {_creationText("creation.8d6d315ea308f36c")}
-                                        {elapsed(current.startedAt, current.finishedAt)}
-                                    </small>
-                                ) : null}
+                                {elapsed(current.startedAt, current.finishedAt) ? <small>用时 {elapsed(current.startedAt, current.finishedAt)}</small> : null}
                             </dd>
                         </div>
                         <div>
-                            <dt>{_creationText("creation.311fd2d94ce8c2eb")}</dt>
+                            <dt>花费</dt>
                             <dd>
-                                {current.costMicrocredits ? _creationText("creation.d901f70479c8f61f", { value1: formatCredits(current.costMicrocredits) }) : "0"}
-                                <small>{_creationText("creation.d5c72cb04b34fd7a", { value1: current.attempt })}</small>
+                                {current.costMicrocredits ? `${formatCredits(current.costMicrocredits)} 积分` : "0"}
+                                <small>重试 {current.attempt} 次</small>
                             </dd>
                         </div>
                     </dl>
                     <div className="drama-jobd-body thin-scrollbar">
-                        {query.isLoading ? <div className="drama-jobd-empty">{_creationText("creation.0058735de85b540a")}</div> : null}
-                        {detail && !detail.attempts.length ? <div className="drama-jobd-empty">{_creationText("creation.663058c5c748fb23")}</div> : null}
+                        {query.isLoading ? <div className="drama-jobd-empty">正在读取请求记录…</div> : null}
+                        {detail && !detail.attempts.length ? <div className="drama-jobd-empty">{status === "queued" ? "还没有提交过请求，正在排队。" : "没有请求记录。"}</div> : null}
                         {detail?.attempts.map((attempt, index) => (
                             <AttemptCard key={`${attempt.taskId || "rejected"}-${attempt.at}`} attempt={attempt} index={detail.attempts.length - index} latest={index === 0} />
                         ))}
@@ -150,21 +179,20 @@ export function JobDetailModal({ projectId, job, onClose, onLocate }: { projectI
 }
 
 function AttemptCard({ attempt, index, latest }: { attempt: DramaJobAttempt; index: number; latest: boolean }) {
-    _useCreationLocale();
     const { message } = App.useApp();
     const task = attempt.task;
     const copy = (text: string) =>
         void navigator.clipboard.writeText(text).then(
-            () => message.success(_creationText("common.copied")),
-            () => message.error(_creationText("creation.753d8bb0da9913ce")),
+            () => message.success("已复制"),
+            () => message.error("复制失败"),
         );
     return (
         <article className={`drama-jobd-attempt ${latest ? "is-latest" : ""}`}>
             <header>
-                <span className="drama-jobd-attempt-index">{_creationText("creation.0fec4f6dc54741d6", { value1: index })}</span>
+                <span className="drama-jobd-attempt-index">第 {index} 次</span>
                 <JobStatusIcon status={attempt.status} />
                 <strong>{JOB_STATUS_LABEL[attempt.status] || attempt.status}</strong>
-                {task?.stage && attempt.status !== "succeeded" ? <span className="drama-jobd-muted">{task.stage}</span> : null}
+                {task && attempt.status !== "succeeded" ? <span className="drama-jobd-muted">{formatDramaTaskActivity(task)}</span> : null}
                 <span className="ml-auto drama-jobd-muted">
                     {formatJobTime(task?.createdAt || attempt.at)}
                     {elapsed(task?.startedAt, task?.completedAt) ? ` · ${elapsed(task?.startedAt, task?.completedAt)}` : ""}
@@ -172,11 +200,11 @@ function AttemptCard({ attempt, index, latest }: { attempt: DramaJobAttempt; ind
             </header>
             <dl className="drama-jobd-grid">
                 <div>
-                    <dt>{_creationText("tasks.model")}</dt>
+                    <dt>模型</dt>
                     <dd title={task?.model}>{task?.modelLabel || "—"}</dd>
                 </div>
                 <div>
-                    <dt>{_creationText("nav.checkin_credits_suffix")}</dt>
+                    <dt>积分</dt>
                     <dd>{attempt.costMicrocredits ? formatCredits(attempt.costMicrocredits) : "0"}</dd>
                 </div>
                 {task
@@ -192,22 +220,21 @@ function AttemptCard({ attempt, index, latest }: { attempt: DramaJobAttempt; ind
                 <div className="drama-jobd-error">
                     <AlertCircle className="size-4 shrink-0" />
                     <p>{attempt.error}</p>
-                    <Tooltip title={_creationText("creation.786e47d1be6b581d")}>
-                        <Button size="small" type="text" icon={<Copy className="size-3.5" />} aria-label={_creationText("creation.786e47d1be6b581d")} onClick={() => copy(attempt.error!)} />
+                    <Tooltip title="复制错误信息">
+                        <Button size="small" type="text" icon={<Copy className="size-3.5" />} aria-label="复制错误信息" onClick={() => copy(attempt.error!)} />
                     </Tooltip>
                 </div>
             ) : null}
             {task?.prompt ? (
                 <details className="drama-disclosure">
                     <summary>
-                        {_creationText("workbench.prompt_label")}
-                        <span className="drama-jobd-muted">{_creationText("creation.70ba18ac7f256cd6", { value1: task.prompt.length })}</span>
+                        提示词<span className="drama-jobd-muted">{task.prompt.length} 字</span>
                         <Button
                             size="small"
                             type="text"
                             className="!ml-auto"
                             icon={<Copy className="size-3.5" />}
-                            aria-label={_creationText("workbench.copy_prompt")}
+                            aria-label="复制提示词"
                             onClick={(event) => {
                                 event.preventDefault();
                                 copy(task.prompt);
@@ -223,20 +250,18 @@ function AttemptCard({ attempt, index, latest }: { attempt: DramaJobAttempt; ind
 }
 
 function AttemptResult({ task }: { task: DramaJobTask }) {
-    _useCreationLocale();
     const ids = task.resourceIds || [];
     if (task.resultText) {
         return (
             <details className="drama-disclosure">
                 <summary>
-                    {_creationText("creation.1d0f87003fefac72")}
-                    <span className="drama-jobd-muted">{_creationText("creation.70ba18ac7f256cd6", { value1: task.resultText.length })}</span>
+                    返回结果<span className="drama-jobd-muted">{task.resultText.length} 字</span>
                 </summary>
                 <pre className="drama-jobd-pre thin-scrollbar">{task.resultText}</pre>
             </details>
         );
     }
-    if (!ids.length) return task.mediaStage ? <p className="drama-jobd-muted">{_creationText("creation.652837694187a1a2", { value1: task.mediaStage })}</p> : null;
+    if (!ids.length) return task.mediaStage ? <p className="drama-jobd-muted">结果保存阶段：{task.mediaStage}</p> : null;
     return (
         <div className="drama-jobd-results">
             {ids.map((id) =>
@@ -244,7 +269,7 @@ function AttemptResult({ task }: { task: DramaJobTask }) {
                     <ResultVideo key={id} id={id} />
                 ) : (
                     <div key={id} className="drama-jobd-thumb">
-                        <MediaThumb resourceId={id} alt={_creationText("workbench.generation_results")} />
+                        <MediaThumb resourceId={id} alt="生成结果" />
                     </div>
                 ),
             )}
@@ -253,7 +278,6 @@ function AttemptResult({ task }: { task: DramaJobTask }) {
 }
 
 function ResultVideo({ id }: { id: string }) {
-    _useCreationLocale();
     const url = useResourceMediaUrl(id, "playback");
     return <div className="drama-jobd-thumb is-video">{url ? <video src={url} controls playsInline preload="metadata" /> : null}</div>;
 }

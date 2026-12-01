@@ -9,11 +9,10 @@
 // 文件本身不经本页直接传给官方素材接口：先走现有 `uploadResourceFile`
 // （`@/services/api/resources`，分片/直传两条路径）拿到 Resource ID，
 // 再调创建/编辑接口；`resourceId` 也可手动填写已上传资源的 ID。
-import { App, Button, Form, Input, InputNumber, Progress } from "antd";
+import { App, Button, Form, Input, InputNumber, Modal, Progress } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { AudioLines, Box, CloudUpload, Eye, Image as ImageIcon, Pencil, RefreshCw, Search, Trash2, Video } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useAppearanceStore } from "@/stores/use-appearance-store";
 
 import { CachedResourceImage } from "@/components/cached-resource-image";
 import { resourceFileUrl, uploadResourceFile } from "@/services/api/resources";
@@ -36,7 +35,8 @@ import {
 
 import { AdminPageFrame } from "./components/admin-shell";
 import { AdminDataTable, AdminStatusBadge, AdminTableEmpty, PaginationBar } from "./components/admin-ui";
-import { AdminModal } from "./ui/overlays";
+import { AdminDrawer } from "./ui/overlays";
+import { AdminFieldTag, AdminRecordCell, AdminRecordFacts, AdminRecordTime } from "./ui/record";
 
 const STATUS_META: Record<OfficialAssetStatus, { label: string; tone: "neutral" | "success" | "warning" }> = {
     draft: { label: "草稿", tone: "neutral" },
@@ -93,7 +93,6 @@ type OfficialAssetFormValues = {
 };
 
 export default function AdminOfficialAssetsPage() {
-    const brandName = useAppearanceStore((state) => state.appearance.brandName);
     const { message, modal } = App.useApp();
     const [form] = Form.useForm<OfficialAssetFormValues>();
     const [items, setItems] = useState<OfficialAsset[]>([]);
@@ -342,35 +341,22 @@ export default function AdminOfficialAssetsPage() {
             title: "标题",
             key: "title",
             render: (_, record) => (
-                <div className="min-w-0">
-                    <div className="truncate font-medium text-foreground" title={record.title}>
-                        {record.title}
-                    </div>
-                    <div className="mt-0.5 truncate text-xs text-foreground/52" title={record.description}>
-                        {record.description || "—"}
-                    </div>
+                <div className="grid min-w-0 gap-1">
+                    <AdminRecordCell primary={record.title} secondary={record.description} />
                     {record.tags.length ? (
-                        <div className="mt-0.5 truncate text-xs text-foreground/42" title={record.tags.join("、")}>
-                            {record.tags.slice(0, 3).join("、")}
-                            {record.tags.length > 3 ? ` +${record.tags.length - 3}` : ""}
+                        <div className="flex min-w-0 items-center gap-1" title={record.tags.join("、")}>
+                            {record.tags.slice(0, 3).map((tag) => (
+                                <AdminFieldTag key={tag}>{tag}</AdminFieldTag>
+                            ))}
+                            {record.tags.length > 3 ? (
+                                <span className="shrink-0 text-xs text-[var(--admin-text-muted)]" title={record.tags.slice(3).join("、")}>
+                                    +{record.tags.length - 3}
+                                </span>
+                            ) : null}
                         </div>
                     ) : null}
                 </div>
             ),
-        },
-        {
-            title: "类型",
-            key: "mediaType",
-            width: 88,
-            align: "center",
-            render: (_, record) => <AdminStatusBadge label={MEDIA_TYPE_LABELS[record.mediaType]} tone="info" />,
-        },
-        {
-            title: "分类",
-            key: "category",
-            width: 96,
-            align: "center",
-            render: (_, record) => assetCategoryLabel(record.category),
         },
         {
             title: "状态",
@@ -378,6 +364,20 @@ export default function AdminOfficialAssetsPage() {
             width: 96,
             align: "center",
             render: (_, record) => <AdminStatusBadge label={STATUS_META[record.status].label} tone={STATUS_META[record.status].tone} />,
+        },
+        {
+            title: "类型",
+            key: "mediaType",
+            width: 88,
+            align: "center",
+            render: (_, record) => <AdminFieldTag>{MEDIA_TYPE_LABELS[record.mediaType]}</AdminFieldTag>,
+        },
+        {
+            title: "分类",
+            key: "category",
+            width: 96,
+            align: "center",
+            render: (_, record) => <AdminFieldTag>{assetCategoryLabel(record.category)}</AdminFieldTag>,
         },
         {
             title: "排序",
@@ -408,8 +408,8 @@ export default function AdminOfficialAssetsPage() {
         {
             title: "更新时间",
             key: "updatedAt",
-            width: 168,
-            render: (_, record) => <span className="text-foreground/68">{formatDateTime(record.updatedAt)}</span>,
+            width: 116,
+            render: (_, record) => <AdminRecordTime value={record.updatedAt} />,
         },
         {
             title: "操作",
@@ -547,7 +547,7 @@ export default function AdminOfficialAssetsPage() {
                 }
             />
 
-            <AdminModal
+            <Modal
                 title={editing ? `编辑官方素材` : "上传官方素材"}
                 open={formOpen}
                 destroyOnClose
@@ -605,7 +605,7 @@ export default function AdminOfficialAssetsPage() {
                     </Form.Item>
                     <div className="grid grid-cols-2 gap-3">
                         <Form.Item label="来源" name="sourceName">
-                            <Input placeholder={`来源名称，如${brandName}官方`} />
+                            <Input placeholder="来源名称，如出彩官方" />
                         </Form.Item>
                         <Form.Item label="来源链接" name="sourceUrl">
                             <Input placeholder="https://…" />
@@ -626,14 +626,52 @@ export default function AdminOfficialAssetsPage() {
                         </Button>
                     </div>
                 </Form>
-            </AdminModal>
+            </Modal>
 
-            <AdminModal title={preview ? preview.title : ""} open={Boolean(preview)} footer={null} width={720} onCancel={() => setPreview(null)}>
+            <AdminDrawer detail title={preview?.title} open={Boolean(preview)} onClose={() => setPreview(null)}>
                 {preview ? (
-                    <div className="grid gap-3">
-                        <div className="overflow-hidden rounded-lg bg-muted">
+                    <div className="admin-record-layout">
+                        <div className="space-y-5">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <AdminStatusBadge label={STATUS_META[preview.status].label} tone={STATUS_META[preview.status].tone} />
+                                <AdminFieldTag>{MEDIA_TYPE_LABELS[preview.mediaType]}</AdminFieldTag>
+                                <AdminFieldTag>{assetCategoryLabel(preview.category)}</AdminFieldTag>
+                            </div>
+                            <AdminRecordFacts
+                                title="素材信息"
+                                entries={[
+                                    ["更新时间", formatDateTime(preview.updatedAt)],
+                                    [
+                                        "来源",
+                                        preview.sourceUrl ? (
+                                            <a href={preview.sourceUrl} target="_blank" rel="noreferrer" className="underline">
+                                                {preview.sourceName || preview.sourceUrl}
+                                            </a>
+                                        ) : (
+                                            preview.sourceName || "—"
+                                        ),
+                                    ],
+                                    ["版权说明", preview.licenseNote || "—"],
+                                    ["使用说明", preview.usageNote || "—"],
+                                    [
+                                        "标签",
+                                        preview.tags.length ? (
+                                            <div className="flex flex-wrap gap-1">
+                                                {preview.tags.map((tag) => (
+                                                    <AdminFieldTag key={tag}>{tag}</AdminFieldTag>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            "—"
+                                        ),
+                                    ],
+                                ]}
+                            />
+                            {preview.description ? <p className="whitespace-pre-wrap text-sm text-[var(--admin-text-secondary)] [overflow-wrap:anywhere]">{preview.description}</p> : null}
+                        </div>
+                        <div className="overflow-hidden rounded-lg bg-muted max-[959px]:order-first">
                             {preview.mediaType === "video" ? (
-                                <video className="max-h-96 w-full" controls preload="metadata" src={resourceFileUrl(preview.resourceId)} />
+                                <video className="max-h-[70dvh] w-full" controls preload="metadata" src={resourceFileUrl(preview.resourceId)} />
                             ) : preview.mediaType === "audio" ? (
                                 <div className="grid min-h-32 place-items-center p-6">
                                     <audio className="w-full" controls preload="metadata" src={resourceFileUrl(preview.resourceId)} />
@@ -643,7 +681,7 @@ export default function AdminOfficialAssetsPage() {
                                     storageKey={preview.coverStorageKey}
                                     alt={preview.title}
                                     eager
-                                    className="max-h-96 w-full object-contain"
+                                    className="max-h-[70dvh] w-full object-contain"
                                     fallback={
                                         <div className="grid h-48 place-items-center text-foreground/40">
                                             <ImageIcon className="size-8" />
@@ -652,46 +690,9 @@ export default function AdminOfficialAssetsPage() {
                                 />
                             )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-foreground/52">
-                            <AdminStatusBadge label={MEDIA_TYPE_LABELS[preview.mediaType]} tone="info" />
-                            <AdminStatusBadge label={STATUS_META[preview.status].label} tone={STATUS_META[preview.status].tone} />
-                            <span>{assetCategoryLabel(preview.category)}</span>
-                            {preview.tags.map((tag) => (
-                                <span key={tag} className="rounded-full bg-muted px-2 py-0.5">
-                                    {tag}
-                                </span>
-                            ))}
-                        </div>
-                        {preview.description ? <p className="text-sm text-foreground/78">{preview.description}</p> : null}
-                        <dl className="grid gap-1 text-sm">
-                            <div className="flex gap-2">
-                                <dt className="shrink-0 text-foreground/48">来源</dt>
-                                <dd className="min-w-0 truncate">
-                                    {preview.sourceUrl ? (
-                                        <a href={preview.sourceUrl} target="_blank" rel="noreferrer" className="text-foreground underline">
-                                            {preview.sourceName || preview.sourceUrl}
-                                        </a>
-                                    ) : (
-                                        preview.sourceName || "—"
-                                    )}
-                                </dd>
-                            </div>
-                            <div className="flex gap-2">
-                                <dt className="shrink-0 text-foreground/48">版权说明</dt>
-                                <dd>{preview.licenseNote || "—"}</dd>
-                            </div>
-                            <div className="flex gap-2">
-                                <dt className="shrink-0 text-foreground/48">使用说明</dt>
-                                <dd>{preview.usageNote || "—"}</dd>
-                            </div>
-                            <div className="flex gap-2">
-                                <dt className="shrink-0 text-foreground/48">更新时间</dt>
-                                <dd>{formatDateTime(preview.updatedAt)}</dd>
-                            </div>
-                        </dl>
                     </div>
                 ) : null}
-            </AdminModal>
+            </AdminDrawer>
         </AdminPageFrame>
     );
 }

@@ -1,16 +1,17 @@
-import { creationText as _creationText, useCreationLocale as _useCreationLocale } from "@/supdance/plugins/i18n/creation-text";
 import { useSkillLibraryAccess } from "@/lib/skill-access";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { App, Button, Input } from "antd";
 import type { TextAreaRef } from "antd/es/input/TextArea";
-import { BookMarked, Check, Eye, FileText, PenLine, RotateCcw, Search, TriangleAlert, Blocks } from "lucide-react";
+import { BookMarked, Check, Eye, FileText, PenLine, RotateCcw, TriangleAlert, Blocks } from "lucide-react";
 
 import { AppModal } from "@/components/ui/product/app-modal";
 import { CHARACTER_VARIABLES, PROP_VARIABLES, renderAssetPrompt, SCENE_VARIABLES, unknownAssetVariables } from "@/lib/drama/asset-prompt";
 import { cn } from "@/lib/utils";
 import { getDramaAssetSchemes, type DramaAssetMode, type DramaAssetSchemeCatalog, type DramaAssetSettings, type DramaModelOption } from "@/services/api/drama";
-import { getSkillFile, listAddedSkills, listSkillFiles } from "@/services/api/skills";
+import { skillFileRawURL } from "@/services/api/skills";
+import { SkillLibraryColumn, type SkillChoice } from "./skill-library-column";
+import { useSkillMethodFile } from "./use-skill-method-file";
 
 // 角色/场景/道具参考图方案：开工前选定，设置页可改。保存的是全文提示词，预览就是实际发送的内容。
 
@@ -45,7 +46,6 @@ const TAB_SUBJECT: Record<AssetTab, "角色" | "场景" | "道具"> = { characte
 
 /** 方案示意：用色块画出版式，比文字更快看懂差别。 */
 function SchemeGlyph({ mode }: { mode: DramaAssetMode }) {
-    _useCreationLocale();
     if (mode === "portrait")
         return (
             <span className="drama-glyph is-portrait">
@@ -80,7 +80,7 @@ function SchemeGlyph({ mode }: { mode: DramaAssetMode }) {
 /**
  * imageModel 是当前选中的图片模型：用来只列出它能给出的画幅与分辨率档位，并提前提示保存时会被拒绝的组合。
  */
-export function AssetSchemePicker({
+export const AssetSchemePicker = memo(function AssetSchemePicker({
     value,
     onChange,
     sample,
@@ -93,8 +93,7 @@ export function AssetSchemePicker({
     layout?: "wide" | "compact";
     imageModel?: DramaModelOption;
 }) {
-    _useCreationLocale();
-    const { modal } = App.useApp();
+    const { modal, message } = App.useApp();
     const canUseSkills = useSkillLibraryAccess();
     const catalogQuery = useAssetSchemes();
     const catalog = catalogQuery.data;
@@ -102,7 +101,7 @@ export function AssetSchemePicker({
     const [importOpen, setImportOpen] = useState(false);
     const editorRef = useRef<TextAreaRef>(null);
     const preview = { ...FALLBACK_SAMPLE, ...Object.fromEntries(Object.entries(sample || {}).filter(([, item]) => item)) } as AssetPreviewSample;
-    if (!catalog || !value) return <div className="drama-assets is-loading">{_creationText("creation.f72ab44796a7d1bc")}</div>;
+    if (!catalog || !value) return <div className="drama-assets is-loading">正在读取参考图方案…</div>;
     // imageModel 是角色参考图实际使用的图片模型；能力未知（模型列表未加载）时不做限制，交给服务端保存时校验。
     // 道具与场景固定 16:9，能列入短剧模型目录的图片模型都给得出。
     const ratios = imageModel?.imageRatios;
@@ -157,8 +156,8 @@ export function AssetSchemePicker({
     ];
 
     return (
-        <section className={cn("drama-assets", layout === "compact" && "is-compact")} aria-label={_creationText("creation.3d7a7d95ab51522e")}>
-            <div className="drama-assets-schemes" role="radiogroup" aria-label={_creationText("creation.432eb186fd538f75")}>
+        <section className={cn("drama-assets", layout === "compact" && "is-compact")} aria-label="参考图方案">
+            <div className="drama-assets-schemes" role="radiogroup" aria-label="角色参考图方案">
                 {schemes.map((item) => (
                     <button key={item.mode} type="button" role="radio" aria-checked={value.mode === item.mode} className="drama-assets-scheme" onClick={() => chooseMode(item.mode)}>
                         <SchemeGlyph mode={item.mode} />
@@ -179,8 +178,8 @@ export function AssetSchemePicker({
             </div>
             {value.mode === "custom" ? (
                 <div className="drama-assets-ratio">
-                    <span>{_creationText("creation.b1f503cdb32d4572")}</span>
-                    <div className="drama-tabs" role="radiogroup" aria-label={_creationText("creation.b1f503cdb32d4572")}>
+                    <span>角色参考图画幅</span>
+                    <div className="drama-tabs" role="radiogroup" aria-label="角色参考图画幅">
                         {CUSTOM_RATIOS.map((ratio) => {
                             const unsupported = Boolean(ratios && !ratios.includes(ratio));
                             return (
@@ -191,7 +190,7 @@ export function AssetSchemePicker({
                                     className="drama-tab"
                                     aria-checked={value.characterRatio === ratio}
                                     disabled={unsupported && value.characterRatio !== ratio}
-                                    title={unsupported ? _creationText("creation.3210a256d528e307") : undefined}
+                                    title={unsupported ? "所选图片模型没有接近这个画幅的尺寸" : undefined}
                                     onClick={() => onChange({ ...value, characterRatio: ratio })}
                                 >
                                     {ratio}
@@ -199,47 +198,43 @@ export function AssetSchemePicker({
                             );
                         })}
                     </div>
-                    <small>{_creationText("creation.65c5b758190345a3")}</small>
+                    <small>画幅通过尺寸参数发给图片模型；模型给不出接近的尺寸时不能选择</small>
                 </div>
             ) : null}
             {ratioProblems.length ? (
                 <p className="drama-assets-warning" role="alert">
                     <TriangleAlert className="size-3.5" />
-                    {_creationText("creation.fe27849e2128a986")}
-                    {ratioProblems.join("、")}
-                    {_creationText("creation.036aba2c0ebe4d56")}
-                    {value.mode === "custom" ? _creationText("creation.e46c369874c400e3") : ""}。
+                    角色参考图所用的图片模型给不出 {ratioProblems.join("、")} 画幅，保存时会被拒绝。请在上方换用能指定这个尺寸的角色图片模型{value.mode === "custom" ? "，或改角色参考图画幅" : ""}。
                 </p>
             ) : null}
 
             <div className="drama-assets-editor">
                 <div className="drama-assets-editor-head">
-                    <div className="drama-tabs" role="tablist" aria-label={_creationText("creation.b17738690eeb4da5")}>
+                    <div className="drama-tabs" role="tablist" aria-label="提示词对象">
                         <button type="button" role="tab" className="drama-tab" aria-selected={tab === "character"} onClick={() => setTab("character")}>
-                            {_creationText("creation.420e5f407c6d9cae")}
+                            角色提示词
                         </button>
                         <button type="button" role="tab" className="drama-tab" aria-selected={tab === "scene"} onClick={() => setTab("scene")}>
-                            {_creationText("creation.9c87286536652556")}
+                            场景提示词
                         </button>
                         <button type="button" role="tab" className="drama-tab" aria-selected={tab === "prop"} onClick={() => setTab("prop")}>
-                            {" "}
-                            {_creationText("creation.53a14ba2c69ec103")}
+                            道具提示词
                         </button>
                     </div>
-                    {modified ? <span className="drama-assets-badge">{_creationText("creation.682d211b7142758a")}</span> : <span className="drama-assets-badge is-muted">{_creationText("projects.default_preset")}</span>}
+                    {modified ? <span className="drama-assets-badge">已修改</span> : <span className="drama-assets-badge is-muted">默认</span>}
                     <div className="ml-auto flex gap-2">
                         {canUseSkills && (
                             <Button size="small" type="text" icon={<BookMarked className="size-3.5" />} onClick={() => setImportOpen(true)}>
-                                {_creationText("creation.c7a7154c37469ea8")}
+                                从技能导入
                             </Button>
                         )}
                         <Button size="small" type="text" icon={<RotateCcw className="size-3.5" />} disabled={!modified} onClick={() => setPrompt(defaultPrompt)}>
-                            {_creationText("creation.ba2e93e73037c71e")}
+                            恢复默认
                         </Button>
                     </div>
                 </div>
-                <div className="drama-assets-variables" aria-label={_creationText("creation.f2326a33d384dfba")}>
-                    <span>{_creationText("creation.f2326a33d384dfba")}</span>
+                <div className="drama-assets-variables" aria-label="插入变量">
+                    <span>插入变量</span>
                     {variables.map((variable) => (
                         <button key={variable} type="button" onClick={() => insertVariable(variable)}>
                             {variable.slice(2, -2)}
@@ -251,33 +246,30 @@ export function AssetSchemePicker({
                     value={prompt}
                     maxLength={PROMPT_LIMIT}
                     showCount
-                    autoSize={{ minRows: layout === "compact" ? 5 : 6, maxRows: 16 }}
+                    rows={layout === "compact" ? 5 : 8}
                     onChange={(event) => setPrompt(event.target.value)}
-                    aria-label={_creationText("creation.7b6faa2d3dc25d98", { value1: subject })}
+                    aria-label={`${subject}参考图提示词`}
                     status={unknown.length ? "error" : undefined}
                 />
                 {unknown.length ? (
                     <p className="drama-assets-warning">
                         <TriangleAlert className="size-3.5" />
-                        {_creationText("creation.0cdac6e4dac13ea6")}
-                        {unknown.join("、")}
-                        {_creationText("creation.a085e1003dd76140")}
+                        不支持的变量：{unknown.join("、")}。保存时会被拒绝，可用变量见上方。
                     </p>
                 ) : null}
                 {canUseSkills && tab === "character" && value.sourceSkillName ? (
                     <p className="drama-assets-source">
                         <Blocks className="size-3.5" />
-                        {_creationText("creation.0ab7c93b810be5e1")}
-                        {value.sourceSkillName}」{value.sourcePath ? ` · ${value.sourcePath}` : ""}
+                        约束来自技能「{value.sourceSkillName}」{value.sourcePath ? ` · ${value.sourcePath}` : ""}
                     </p>
                 ) : null}
                 <div className="drama-assets-preview">
                     <div className="drama-assets-preview-head">
-                        <Eye className="size-3.5" /> {_creationText("creation.58657f416eb5dd05")}
-                        <span> {_creationText("creation.db4e51c97dd6d64a", { value1: sampleName })}</span>
+                        <Eye className="size-3.5" />
+                        实际发送预览<span>以「{sampleName}」为例</span>
                     </div>
                     <p>{rendered}</p>
-                    {tab === "character" && scheme ? <small>{_creationText("creation.81018bcf4e214988", { value1: scheme.frameHint })}</small> : null}
+                    {tab === "character" && scheme ? <small>参考图版式说明：{scheme.frameHint}</small> : null}
                 </div>
             </div>
             {canUseSkills && (
@@ -286,13 +278,16 @@ export function AssetSchemePicker({
                     subject={subject}
                     onClose={() => setImportOpen(false)}
                     onImport={({ text, skillId, skillName, path }) => {
-                        // 导入到当前所在的页；来源技能只记录角色约束（角色页显示），场景、道具页只替换本页提示词。
+                        const hasSubject = text.includes(`{{${subject}名称}}`) || text.includes(`{{${subject}设定}}`);
+                        const next = hasSubject ? text : `${text.trim()}\n\n【本${subject}】{{${subject}名称}}：{{${subject}设定}}。画风：{{项目画风}}。${tab === "character" ? "{{画面规则}}" : ""}`;
+                        if ([...next].length > PROMPT_LIMIT) {
+                            message.warning(`补齐变量后的参考图提示词最多 ${PROMPT_LIMIT} 字，请在原文中选择较短的段落。`);
+                            return;
+                        }
                         if (tab === "character") {
-                            const next = /\{\{角色名称\}\}|\{\{角色设定\}\}/.test(text) ? text : `${text.trim()}\n\n【本角色】{{角色名称}}：{{角色设定}}。画风：{{项目画风}}。{{画面规则}}`;
-                            onChange({ ...value, mode: value.mode === "custom" ? "custom" : value.mode, characterPrompt: next.slice(0, PROMPT_LIMIT), sourceSkillId: skillId, sourceSkillName: skillName, sourcePath: path });
+                            onChange({ ...value, characterPrompt: next, sourceSkillId: skillId, sourceSkillName: skillName, sourcePath: path });
                         } else {
-                            const next = text.includes(`{{${subject}名称}}`) || text.includes(`{{${subject}设定}}`) ? text : `${text.trim()}\n\n【本${subject}】{{${subject}名称}}：{{${subject}设定}}。画风：{{项目画风}}。`;
-                            onChange(tab === "scene" ? { ...value, scenePrompt: next.slice(0, PROMPT_LIMIT) } : { ...value, propPrompt: next.slice(0, PROMPT_LIMIT) });
+                            setPrompt(next);
                         }
                         setImportOpen(false);
                     }}
@@ -300,35 +295,26 @@ export function AssetSchemePicker({
             )}
         </section>
     );
-}
+});
 
-/** 从已添加技能里挑一份文本，选中段落导入为当前页（角色、场景或道具）的参考图提示词。 */
 function SkillPromptImportModal({ open, subject, onClose, onImport }: { open: boolean; subject: "角色" | "场景" | "道具"; onClose: () => void; onImport: (input: { text: string; skillId: string; skillName: string; path: string }) => void }) {
     const { message } = App.useApp();
-    const [keyword, setKeyword] = useState("");
-    const [skillId, setSkillId] = useState("");
+    const [skill, setSkill] = useState<SkillChoice>();
+    const skillId = skill?.skillId || "";
     const [path, setPath] = useState("");
     const contentRef = useRef<HTMLPreElement>(null);
-    const skillsQuery = useQuery({ queryKey: ["skills", "added"], queryFn: listAddedSkills, enabled: open, staleTime: 30_000 });
-    const skills = useMemo(() => (skillsQuery.data?.skills || []).filter((skill) => !keyword.trim() || `${skill.skillName} ${skill.description}`.toLowerCase().includes(keyword.trim().toLowerCase())), [keyword, skillsQuery.data]);
-    const skill = skillsQuery.data?.skills.find((item) => item.skillId === skillId);
-    const filesQuery = useQuery({ queryKey: ["skills", skillId, "files"], queryFn: () => listSkillFiles(skillId), enabled: open && Boolean(skillId), staleTime: 60_000 });
-    const files = (filesQuery.data?.files || []).filter((file) => file.kind === "markdown" || file.kind === "text");
-    const fileQuery = useQuery({ queryKey: ["skills", skillId, "file", path], queryFn: () => getSkillFile(skillId, path), enabled: open && Boolean(skillId && path), staleTime: 60_000 });
-    const content = fileQuery.data?.file.content || "";
-    const nameToken = `{{${subject}名称}}`;
-    const settingsToken = `{{${subject}设定}}`;
+    const { filesQuery, files, largeFile, content, preview, canReference } = useSkillMethodFile(open, skillId, path);
+    const canImport = canReference && !largeFile;
 
     const importText = (whole: boolean) => {
         const selection = window.getSelection();
         const selected = selection && contentRef.current && contentRef.current.contains(selection.anchorNode) ? selection.toString() : "";
         const text = whole ? content : selected;
         if (!text.trim()) {
-            message.info(_creationText("creation.2609db9b87723e75"));
+            message.info("先在右侧原文中选中要导入的段落");
             return;
         }
-        if (text.length > PROMPT_LIMIT) message.warning(_creationText("creation.52da7bd0a2e4d38e", { value1: PROMPT_LIMIT }));
-        onImport({ text: text.slice(0, PROMPT_LIMIT), skillId, skillName: skill?.skillName || "", path });
+        if (skill) onImport({ text, skillId, skillName: skill.skillName, path });
     };
 
     return (
@@ -336,33 +322,21 @@ function SkillPromptImportModal({ open, subject, onClose, onImport }: { open: bo
             <div className="drama-skill-import">
                 <header className="drama-skill-import-head">
                     <div>
-                        <strong>{_creationText("creation.5bb3d44604cf5970")}</strong>
-                        <span>{_creationText("creation.409326aa20eddd2d")}</span>
+                        <strong>从技能导入参考图约束</strong>
+                        <span>选择技能里的规范文档，选中资产卡相关段落导入；导入后仍可编辑。</span>
                     </div>
                 </header>
                 <div className="drama-skill-import-body">
+                    <SkillLibraryColumn
+                        open={open}
+                        selectedId={skillId}
+                        onSelect={(choice) => {
+                            setSkill(choice);
+                            setPath("");
+                        }}
+                    />
                     <aside>
-                        <Input size="small" prefix={<Search className="size-3.5" />} allowClear placeholder={_creationText("creation.a255b288069164f8")} value={keyword} onChange={(event) => setKeyword(event.target.value)} />
-                        <div className="drama-skill-import-list thin-scrollbar">
-                            {skills.map((item) => (
-                                <button
-                                    key={item.skillId}
-                                    type="button"
-                                    aria-pressed={item.skillId === skillId}
-                                    onClick={() => {
-                                        setSkillId(item.skillId);
-                                        setPath("");
-                                    }}
-                                >
-                                    <strong>{item.skillName}</strong>
-                                    <span>{item.description || "—"}</span>
-                                </button>
-                            ))}
-                            {!skillsQuery.isLoading && !skills.length ? <ImportEmpty>{_creationText("creation.7288cc3f8983127a")}</ImportEmpty> : null}
-                        </div>
-                    </aside>
-                    <aside>
-                        <div className="drama-skill-import-caption">{skill ? _creationText("creation.439a89e75e6605d2", { value1: skill.skillName, value2: files.length }) : _creationText("creation.39932f24fe11a6ba")}</div>
+                        <div className="drama-skill-import-caption">{skill ? `${skill.skillName} · ${files.length} 份文本` : "文件"}</div>
                         <div className="drama-skill-import-list thin-scrollbar">
                             {files.map((file) => (
                                 <button key={file.path} type="button" className="is-file" aria-pressed={file.path === path} onClick={() => setPath(file.path)}>
@@ -370,33 +344,36 @@ function SkillPromptImportModal({ open, subject, onClose, onImport }: { open: bo
                                     <span title={file.path}>{file.path}</span>
                                 </button>
                             ))}
-                            {skillId && !filesQuery.isLoading && !files.length ? <ImportEmpty>{_creationText("creation.e8c1f52b2855e316")}</ImportEmpty> : null}
-                            {!skillId ? <ImportEmpty>{_creationText("creation.46559a5ec45ad140")}</ImportEmpty> : null}
+                            {filesQuery.isError && <ImportEmpty>{filesQuery.error.message}</ImportEmpty>}
+                            {skillId && filesQuery.isSuccess && !files.length ? <ImportEmpty>这个技能没有可导入的文本文件。</ImportEmpty> : null}
+                            {!skillId ? <ImportEmpty>先在左侧选择技能</ImportEmpty> : null}
                         </div>
                     </aside>
                     <section>
                         <div className="drama-skill-import-caption">
-                            {path || _creationText("creation.354b28c853334568")}
-                            {content ? (
-                                <span>
-                                    {content.length.toLocaleString("zh-CN")}
-                                    {_creationText("creation.c55038b272b109b8")}
-                                </span>
-                            ) : null}
+                            {path || "原文"}
+                            {content ? <span>{content.length.toLocaleString("zh-CN")} 字</span> : null}
+                            {largeFile && (
+                                <a href={skillFileRawURL(skillId, path)} target="_blank" rel="noreferrer">
+                                    打开原始文件
+                                </a>
+                            )}
                         </div>
                         <pre ref={contentRef} className="drama-skill-import-content thin-scrollbar">
-                            {fileQuery.isLoading ? _creationText("creation.86b6d0d63062ba81") : content || _creationText("creation.325c73cd0a74e244")}
+                            {largeFile ? "文件超过 512 KB。请打开原始文件，复制所需段落到参考图提示词。" : preview || "选择文件后在这里查看原文，用鼠标选中需要的段落。"}
                         </pre>
                     </section>
                 </div>
                 <footer className="drama-skill-import-foot">
-                    <span> {_creationText("creation.96e5af3b21631c09", { value1: subject, value2: nameToken, value3: settingsToken, value4: subject })}</span>
-                    <Button onClick={onClose}> {_creationText("creation.2cd0f3be8738a86c")}</Button>
-                    <Button disabled={!content} onClick={() => importText(true)}>
-                        {_creationText("creation.0d36879811743a3f")}
+                    <span>
+                        导入到{subject}提示词；未包含 {`{{${subject}名称}}`} / {`{{${subject}设定}}`} 时，会在末尾自动补上本{subject}信息。
+                    </span>
+                    <Button onClick={onClose}>取消</Button>
+                    <Button disabled={!canImport} onClick={() => importText(true)}>
+                        导入整份文件
                     </Button>
-                    <Button type="primary" disabled={!content} onClick={() => importText(false)}>
-                        {_creationText("creation.eb43bc072a42b7cd")}
+                    <Button type="primary" disabled={!canImport} onClick={() => importText(false)}>
+                        导入选中内容
                     </Button>
                 </footer>
             </div>
@@ -405,6 +382,5 @@ function SkillPromptImportModal({ open, subject, onClose, onImport }: { open: bo
 }
 
 function ImportEmpty({ children }: { children: ReactNode }) {
-    _useCreationLocale();
     return <div className="drama-skill-import-empty">{children}</div>;
 }

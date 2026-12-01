@@ -64,6 +64,7 @@ export type ToolbarHandlers = {
     onBatchConnect: () => void;
     onMergeVideos?: () => void;
     onCompareImages?: () => void;
+    onCreateImageCollage?: () => void;
     onSendSelectionToAgent: () => void;
     // 节点悬停工具栏——节点操作（均接收当前节点）
     onNodeInfo: (node: CanvasNodeData) => void;

@@ -1,4 +1,4 @@
-import { Alert, App, Button, Form, Input, InputNumber, Segmented, Switch, Table, Tag } from "antd";
+import { Alert, App, Button, Form, Grid, Input, InputNumber, Segmented, Switch, Table, Tag } from "antd";
 import { AdminModal } from "@/pages/admin/ui/overlays";
 import type { FormInstance } from "antd";
 import type { ColumnsType } from "antd/es/table";
@@ -12,6 +12,7 @@ import { ChoiceBrowser } from "@/components/choice-browser";
 import { ModelEditorModal } from "@/components/model-editor-modal";
 import { AdminPageFrame } from "@/pages/admin/components/admin-shell";
 import { AdminDataTable, AdminFilterChip, AdminRowActions, AdminStatusBadge, AdminTableEmpty } from "@/pages/admin/components/admin-ui";
+import { AdminFieldTag, AdminRecordCell } from "@/pages/admin/ui/record";
 import { listAdminChannels } from "@/services/api/auth";
 import { listAdminChannelModels, type ChannelModel } from "@/services/api/wallet";
 import { Select } from "@/components/ui/base/select";
@@ -66,6 +67,7 @@ type LogicalModelFormValues = {
 };
 export default function LogicalModelsPage() {
     const { message, modal } = App.useApp();
+    const screens = Grid.useBreakpoint();
     const [editorTab, setEditorTab] = useState("identity");
     const dirtyRef = useRef(false);
     const closeEditor = () => {
@@ -251,38 +253,45 @@ export default function LogicalModelsPage() {
         {
             title: "前台模型",
             dataIndex: "name",
+            width: 240,
             render: (_, item) => (
                 <div className="flex min-w-0 items-center gap-2">
                     <ModelLogo icon={item.icon} size={20} />
-                    <div className="min-w-0">
-                        <div className="truncate font-medium">{item.name}</div>
-                        <div className="mt-0.5 truncate text-xs text-foreground/45">{item.code}</div>
-                    </div>
+                    <AdminRecordCell
+                        primary={
+                            <span className="flex min-w-0 items-center gap-1.5">
+                                <AdminFieldTag>{capabilityLabel(item.capability)}</AdminFieldTag>
+                                <span className="truncate" title={item.name}>
+                                    {item.name}
+                                </span>
+                            </span>
+                        }
+                        secondary={
+                            <span className="font-mono" title={item.code}>
+                                {item.code}
+                            </span>
+                        }
+                    />
                 </div>
             ),
         },
-        { title: "类型", dataIndex: "capability", width: 90, render: (value: CapabilityKind) => capabilityLabel(value) },
-        { title: "创作端能力", width: 360, render: (_, item) => <CapabilitySummary spec={item.capabilitySpec} /> },
+        { title: "状态", width: 138, render: (_, item) => logicalModelStatusTag(item) },
         {
             title: "供应线路",
             width: 110,
-            render: (_, item) => (
-                <div className="text-xs">
-                    <div>{(item.routes || []).filter((route) => route.enabled && route.available).length} 条可用</div>
-                    <div className="text-foreground/45">共 {(item.routes || []).length} 条</div>
-                </div>
-            ),
+            render: (_, item) => <AdminRecordCell primary={`${(item.routes || []).filter((route) => route.enabled && route.available).length} 条可用`} secondary={`共 ${(item.routes || []).length} 条`} />,
         },
-        { title: "用户价格", width: 160, render: (_, item) => <LogicalPriceLabel item={item} /> },
-        { title: "状态", width: 130, render: (_, item) => <LogicalModelStatusTag item={item} /> },
+        { title: "创作端能力", width: 275, render: (_, item) => <CapabilitySummary spec={item.capabilitySpec} /> },
+        { title: "用户价格", width: 145, render: (_, item) => logicalPriceLabel(item) },
         {
             title: "操作",
-            width: 300,
+            width: 198,
             align: "right",
+            fixed: screens.md ? "right" : undefined,
             render: (_, item) => (
                 <AdminRowActions
                     primary={{ label: "编辑", icon: <Pencil className="size-3.5" />, onClick: () => openModel(item) }}
-                    visibleActionCount={3}
+                    visibleActionCount={1}
                     actions={[
                         { key: "simulate", label: "模拟线路", icon: <FlaskConical className="size-3.5" />, onClick: () => openSimulation(item) },
                         { key: "toggle", label: item.enabled ? "停用" : "启用", onClick: () => void toggleModel(item) },
@@ -333,6 +342,7 @@ export default function LogicalModelsPage() {
                             setPage(1);
                         }}
                         placeholder="搜索模型名称、代码或能力"
+                        aria-label="搜索前台模型"
                         className="app-list-search"
                     />
                 }
@@ -352,7 +362,7 @@ export default function LogicalModelsPage() {
                     setKeyword("");
                     setPage(1);
                 }}
-                table={{ className: "admin-logical-model-table", rowKey: "id", size: "small", loading, pagination: false, columns: modelColumns, dataSource: paginatedModels, scroll: { x: 1050 } }}
+                table={{ className: "admin-logical-model-table", rowKey: "id", size: "small", loading, pagination: false, columns: modelColumns, dataSource: paginatedModels, tableLayout: "fixed", scroll: { x: 1106 } }}
                 empty={<AdminTableEmpty filtered={Boolean(deferredKeyword)} title="暂无模型" />}
                 footer={
                     <PaginationBar
@@ -686,7 +696,7 @@ function RouteFields({
     );
 }
 
-function LogicalModelStatusTag({ item }: { item: AdminLogicalModel }) {
+function logicalModelStatusTag(item: AdminLogicalModel) {
     if (!item.enabled) return <AdminStatusBadge label="已停用" tone="neutral" />;
     if (item.configurationError) return <AdminStatusBadge label="能力配置需调整" tone="warning" title={item.configurationError} />;
     if (item.availabilityError) return <AdminStatusBadge label="线路价格需调整" tone="warning" title={item.availabilityError} />;
@@ -709,7 +719,7 @@ function PricingFields() {
     return <div className="rounded-md bg-muted/20 px-3 py-3 text-xs leading-5 text-foreground/55">价格、上游 SKU 和可用规格只在“系统渠道 / 模型管理”配置。前台模型只负责展示、能力范围和故障切换，不再保存第二份价格。</div>;
 }
 
-function LogicalPriceLabel({ item }: { item: AdminLogicalModel }) {
+function logicalPriceLabel(item: AdminLogicalModel) {
     const priceTiers = item.priceTiers || [];
     if (!priceTiers.length) return <span className="text-xs text-foreground/45">待配置系统规格价格</span>;
     return <span className="text-xs">{priceTiers.length} 个系统规格档</span>;
@@ -773,16 +783,12 @@ function simulationColumns(): ColumnsType<RouteSimulationResult["candidates"][nu
         {
             title: "结果",
             width: 110,
-            render: (_, candidate) => <SimulationCandidateStatus candidate={candidate} />,
+            render: (_, candidate) => (
+                <Tag variant="filled" color={candidate.inPool ? "success" : candidate.blocked ? "warning" : "default"}>
+                    {candidate.inPool ? "进入候选池" : candidate.blocked ? "冷却中" : candidate.matched ? "低优先级" : "不匹配"}
+                </Tag>
+            ),
         },
         { title: "原因", render: (_, candidate) => candidate.reasons?.join("；") || "-" },
     ];
-}
-
-function SimulationCandidateStatus({ candidate }: { candidate: RouteSimulationResult["candidates"][number] }) {
-    return (
-        <Tag variant="filled" color={candidate.inPool ? "success" : candidate.blocked ? "warning" : "default"}>
-            {candidate.inPool ? "进入候选池" : candidate.blocked ? "冷却中" : candidate.matched ? "低优先级" : "不匹配"}
-        </Tag>
-    );
 }

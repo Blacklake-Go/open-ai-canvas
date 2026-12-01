@@ -1,11 +1,9 @@
-import { creationText as _creationText, useCreationLocale as _useCreationLocale } from "@/supdance/plugins/i18n/creation-text";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { App, Button, Checkbox, Input, Progress } from "antd";
 import { AlertTriangle, FileArchive, X } from "lucide-react";
 
 import { AppModal } from "@/components/ui/product/app-modal";
-import { useAppearanceStore } from "@/stores/use-appearance-store";
 import { dramaKeys } from "@/lib/drama/drama-query-keys";
 import type { DramaEpisodeRow } from "@/services/api/drama";
 import { previewDramaJianyingDraft, type JianyingDraftPreview } from "@/services/api/drama-export";
@@ -15,7 +13,6 @@ import { defaultJianyingDraftRoot, exportDramaAssetPackage, exportDramaJianyingD
 
 /** 一键打包资产：全剧设定总会打包；剧集只能选已拆出分镜的。导出不消耗积分。 */
 export function AssetPackageModal({ open, projectId, episodes, onClose }: { open: boolean; projectId: string; episodes: DramaEpisodeRow[]; onClose: () => void }) {
-    _useCreationLocale();
     const { message } = App.useApp();
     const selectable = useMemo(() => episodes.filter((episode) => episode.shotCount > 0), [episodes]);
     const [picked, setPicked] = useState<Set<string> | null>(null);
@@ -32,28 +29,28 @@ export function AssetPackageModal({ open, projectId, episodes, onClose }: { open
     };
     const submit = () => {
         exportDramaAssetPackage(projectId, { episodeIds: chosen.map((episode) => episode.id), media, prompts }, (text) => message.error(text));
-        message.info(media ? _creationText("creation.9ffaa8354a7f2444") : _creationText("creation.6d3ce1b92f8595ff"));
+        message.info("已提交打包请求，可在浏览器下载列表查看进度");
         onClose();
     };
     return (
-        <AppModal open={open} onCancel={onClose} footer={null} title={null} closable={false} flush centered width="min(640px, calc(100vw - 32px))" rootClassName="drama-root" aria-label={_creationText("projects.export_assets")}>
+        <AppModal open={open} onCancel={onClose} footer={null} title={null} closable={false} flush centered width="min(640px, calc(100vw - 32px))" rootClassName="drama-root" aria-label="一键打包全部资产">
             <div className="drama-composer drama-transfer">
                 <header className="drama-composer-head">
                     <div className="min-w-0">
-                        <strong>{_creationText("projects.export_assets")}</strong>
-                        <span>{_creationText("creation.1dfbd5eaddfde7d5")}</span>
+                        <strong>一键打包全部资产</strong>
+                        <span>全剧角色、场景、道具设定总会打包；剧集仅已拆解分镜的可选。导出不消耗积分。</span>
                     </div>
-                    <Button type="text" icon={<X className="size-4" />} aria-label={_creationText("common.close")} onClick={onClose} />
+                    <Button type="text" icon={<X className="size-4" />} aria-label="关闭" onClick={onClose} />
                 </header>
                 <div className="drama-transfer-body thin-scrollbar">
                     <div className="drama-transfer-row">
-                        <span className="drama-composer-label">{_creationText("creation.cb9a20776230420e")}</span>
+                        <span className="drama-composer-label">剧集</span>
                         <Button size="small" disabled={!selectable.length} onClick={() => setPicked(chosen.length === selectable.length ? new Set() : new Set(selectable.map((episode) => episode.id)))}>
-                            {chosen.length === selectable.length && selectable.length ? _creationText("creation.f4d4bae588c4c0ff") : _creationText("creation.3a5040b68abf75f9")}
+                            {chosen.length === selectable.length && selectable.length ? "取消全选" : "全选"}
                         </Button>
                     </div>
                     {episodes.length ? (
-                        <div className="drama-transfer-episodes" role="group" aria-label={_creationText("creation.8a23988fee7f643b")}>
+                        <div className="drama-transfer-episodes" role="group" aria-label="选择剧集">
                             {episodes.map((episode) => {
                                 const disabled = episode.shotCount <= 0;
                                 return (
@@ -63,38 +60,35 @@ export function AssetPackageModal({ open, projectId, episodes, onClose }: { open
                                         className="drama-transfer-episode"
                                         aria-pressed={selected.has(episode.id) && !disabled}
                                         disabled={disabled}
-                                        title={disabled ? _creationText("creation.ea5ce3e6962393e2") : episode.title}
+                                        title={disabled ? "还没有拆解分镜" : episode.title}
                                         onClick={() => toggle(episode.id)}
                                     >
-                                        {_creationText("creation.472fdd4479a1dde5", { value1: String(episode.number).padStart(2, "0") })}
+                                        第{String(episode.number).padStart(2, "0")}集
                                     </button>
                                 );
                             })}
                         </div>
                     ) : (
-                        <p className="drama-transfer-note">{_creationText("creation.1f78f5a5c52f220e")}</p>
+                        <p className="drama-transfer-note">作品还没有剧集，只会打包设定。</p>
                     )}
                     <div className="drama-transfer-options">
                         <Checkbox checked={media} onChange={(event) => setMedia(event.target.checked)}>
-                            {_creationText("creation.ebecbae11f9a8272")}
+                            媒体文件：设定参考图、角色声音样本、剧情段视频与成片
                         </Checkbox>
                         <Checkbox checked={prompts} onChange={(event) => setPrompts(event.target.checked)}>
-                            {_creationText("creation.f6426f9ee15f9d5a")}
+                            提示词：段视频提示词、镜头画面与运动描述、设定参考图提示词（Markdown）
                         </Checkbox>
                     </div>
-                    <p className="drama-transfer-note">{_creationText("creation.d0f71e12bd7aae00")}</p>
+                    <p className="drama-transfer-note">压缩包内的「资产清单.json」记录全部设定与分镜结构，可在其他作品里用「导入资产包」套用设定图和提示词。</p>
                 </div>
                 <footer className="drama-composer-foot">
                     <span className="drama-composer-count">
-                        {_creationText("creation.7ecf1cde648680d2")}
-                        {chosen.length}
-                        {_creationText("creation.5bbadd8f8c4f781d")}
-                        {media && segments ? _creationText("creation.f53df91118552c52", { value1: segments }) : ""}
+                        已选 {chosen.length} 集{media && segments ? ` · 约 ${segments} 个剧情段` : ""}
                     </span>
                     <span className="flex-1" />
-                    <Button onClick={onClose}>{_creationText("common.cancel")}</Button>
+                    <Button onClick={onClose}>取消</Button>
                     <Button type="primary" disabled={!media && !prompts} onClick={submit}>
-                        {_creationText("creation.ba53ab74b75a6f00")}
+                        确认打包
                     </Button>
                 </footer>
             </div>
@@ -106,8 +100,6 @@ const IMPORT_DEFAULTS: DramaAssetImportOptions = { castImages: true, castText: f
 
 /** 导入资产包：按设定类型与名称、集号与段号匹配当前作品，先预览再写入。 */
 export function AssetImportModal({ open, projectId, onClose }: { open: boolean; projectId: string; onClose: () => void }) {
-    _useCreationLocale();
-    const brand = useAppearanceStore((state) => state.appearance.brandName);
     const { message } = App.useApp();
     const queryClient = useQueryClient();
     const inputRef = useRef<HTMLInputElement>(null);
@@ -159,7 +151,7 @@ export function AssetImportModal({ open, projectId, onClose }: { open: boolean; 
             const hasPrompts = opened.manifest.includes?.prompts === true;
             setOptions({ ...IMPORT_DEFAULTS, segmentPrompts: hasPrompts, shotPrompts: false });
         } catch (error) {
-            message.error(error instanceof Error ? error.message : _creationText("creation.1e4f32e04997e3ff"));
+            message.error(error instanceof Error ? error.message : "无法读取资产包");
         } finally {
             setOpening(false);
         }
@@ -170,8 +162,8 @@ export function AssetImportModal({ open, projectId, onClose }: { open: boolean; 
         const outcome = await applyDramaAssetImport(projectId, pkg, currentPlan.value, (done, total) => setProgress({ done, total }));
         setResult(outcome);
         await Promise.all([queryClient.invalidateQueries({ queryKey: dramaKeys.summary(projectId) }), queryClient.invalidateQueries({ queryKey: dramaKeys.cast(projectId) }), queryClient.invalidateQueries({ queryKey: dramaKeys.episodes(projectId) })]);
-        if (outcome.failed.length) message.warning(_creationText("creation.19d47ba55f07bb8b", { value1: outcome.succeeded, value2: outcome.failed.length }));
-        else message.success(_creationText("creation.d67dcc88043f95bc", { value1: outcome.succeeded }));
+        if (outcome.failed.length) message.warning(`已导入 ${outcome.succeeded} 项，${outcome.failed.length} 项失败`);
+        else message.success(`已导入 ${outcome.succeeded} 项`);
     };
     const counts = useMemo(() => {
         const operations = currentPlan?.value?.operations || [];
@@ -185,14 +177,14 @@ export function AssetImportModal({ open, projectId, onClose }: { open: boolean; 
     const option = (key: keyof DramaAssetImportOptions) => ({ checked: options[key], disabled: importing || Boolean(result), onChange: (event: { target: { checked: boolean } }) => setOptions({ ...options, [key]: event.target.checked }) });
 
     return (
-        <AppModal open={open} onCancel={close} footer={null} title={null} closable={false} flush centered width="min(680px, calc(100vw - 32px))" rootClassName="drama-root" aria-label={_creationText("projects.import_assets")}>
+        <AppModal open={open} onCancel={close} footer={null} title={null} closable={false} flush centered width="min(680px, calc(100vw - 32px))" rootClassName="drama-root" aria-label="导入资产包">
             <div className="drama-composer drama-transfer">
                 <header className="drama-composer-head">
                     <div className="min-w-0">
-                        <strong>{_creationText("projects.import_assets")}</strong>
-                        <span>{_creationText("creation.860e0263da320531", { brand })}</span>
+                        <strong>导入资产包</strong>
+                        <span>把影策导出的资产包套用到当前作品：按类型与名称匹配设定，按集号与段号匹配提示词。</span>
                     </div>
-                    <Button type="text" icon={<X className="size-4" />} aria-label={_creationText("common.close")} disabled={importing} onClick={close} />
+                    <Button type="text" icon={<X className="size-4" />} aria-label="关闭" disabled={importing} onClick={close} />
                 </header>
                 <div className="drama-transfer-body thin-scrollbar">
                     <input
@@ -213,38 +205,33 @@ export function AssetImportModal({ open, projectId, onClose }: { open: boolean; 
                                 <>
                                     <strong title={fileName}>{fileName}</strong>
                                     <span>
-                                        {_creationText("creation.13b186b0ffa7a310")}
-                                        {pkg.manifest.drama.name}」 · {pkg.manifest.cast.length}
-                                        {_creationText("creation.2a54271f6424512b")}
-                                        {pkg.manifest.episodes.length}
-                                        {_creationText("creation.5bbadd8f8c4f781d")}
-                                        {prompts ? _creationText("creation.62ca10bfd30ebcbf") : _creationText("creation.c3b739ada1c4c484")}
+                                        来自「{pkg.manifest.drama.name}」 · {pkg.manifest.cast.length} 个设定 · {pkg.manifest.episodes.length} 集{prompts ? " · 含提示词" : " · 不含提示词"}
                                     </span>
                                 </>
                             ) : (
                                 <>
-                                    <strong>{_creationText("creation.3b45ddea375cbc26")}</strong>
-                                    <span>{_creationText("creation.bf5829d17bc12ee9")}</span>
+                                    <strong>选择资产包（.zip）</strong>
+                                    <span>只读取资产清单和需要的图片，大文件也不会整包载入。</span>
                                 </>
                             )}
                         </div>
                         <Button loading={opening} disabled={importing} onClick={() => inputRef.current?.click()}>
-                            {pkg ? _creationText("creation.9b904c0e2fafe983") : _creationText("creation.822fb37dba29381a")}
+                            {pkg ? "重新选择" : "选择文件"}
                         </Button>
                     </div>
                     {pkg ? (
                         <>
                             <div className="drama-transfer-options">
-                                <Checkbox {...option("castImages")}>{_creationText("creation.b0ab030580a4a69d")}</Checkbox>
-                                <Checkbox {...option("castText")}>{_creationText("creation.cbb6ddabd175d8f0")}</Checkbox>
+                                <Checkbox {...option("castImages")}>设定参考图：替换同名设定的当前参考图（旧图保留在版本记录里）</Checkbox>
+                                <Checkbox {...option("castText")}>导入同名设定的创作分类、外观与简介</Checkbox>
                                 <Checkbox {...option("segmentPrompts")} disabled={!prompts || importing || Boolean(result)}>
-                                    {_creationText("creation.26ff60a4cb28344c")}
+                                    剧情段视频提示词：写入为同集同段的自定义提示词
                                 </Checkbox>
                                 <Checkbox {...option("shotPrompts")} disabled={!prompts || importing || Boolean(result)}>
-                                    {_creationText("creation.99359203b6457a9e")}
+                                    镜头画面与运动描述：仅分镜数量一致的集
                                 </Checkbox>
                             </div>
-                            <p className="drama-transfer-note">{_creationText("creation.acc84feaf8a09df3")}</p>
+                            <p className="drama-transfer-note">已生成的剧情段视频不会自动重做；提示词里的「参考图N」编号沿用原作品，导入后请核对。视频与声音样本不导入。</p>
                             <div className="drama-transfer-plan" role="status">
                                 {currentPlan?.error ? (
                                     <span className="drama-transfer-problem">
@@ -252,14 +239,16 @@ export function AssetImportModal({ open, projectId, onClose }: { open: boolean; 
                                         {currentPlan.error}
                                     </span>
                                 ) : !currentPlan ? (
-                                    <span>{_creationText("creation.a4121110978b1c8d")}</span>
+                                    <span>正在对照当前作品…</span>
                                 ) : (
-                                    <span>{_creationText("creation.d8fad4bd67187902", { value1: currentPlan.value!.operations.length, value2: counts.images, value3: counts.texts, value4: counts.segments, value5: counts.shots })}</span>
+                                    <span>
+                                        将写入 {currentPlan.value!.operations.length} 项：参考图 {counts.images} · 设定文字 {counts.texts} · 段提示词 {counts.segments} · 镜头提示词 {counts.shots}
+                                    </span>
                                 )}
                                 {progress ? <Progress percent={Math.round((progress.done / Math.max(progress.total, 1)) * 100)} size="small" /> : null}
                                 {currentPlan?.value?.skipped.length ? (
                                     <details>
-                                        <summary>{_creationText("creation.a3c2e787a5df3a31", { value1: currentPlan.value.skipped.length })}</summary>
+                                        <summary>跳过 {currentPlan.value.skipped.length} 项</summary>
                                         <ul>
                                             {currentPlan.value.skipped.map((item) => (
                                                 <li key={item}>{item}</li>
@@ -269,7 +258,7 @@ export function AssetImportModal({ open, projectId, onClose }: { open: boolean; 
                                 ) : null}
                                 {result?.failed.length ? (
                                     <details open>
-                                        <summary>{_creationText("creation.8646147736cb1d12", { value1: result.failed.length })}</summary>
+                                        <summary>失败 {result.failed.length} 项</summary>
                                         <ul>
                                             {result.failed.map((item) => (
                                                 <li key={item.label}>
@@ -284,25 +273,19 @@ export function AssetImportModal({ open, projectId, onClose }: { open: boolean; 
                     ) : null}
                 </div>
                 <footer className="drama-composer-foot">
-                    <span className="drama-composer-count">
-                        {result
-                            ? _creationText("creation.79c5810be861c0d2", { value1: result.succeeded, value2: result.failed.length ? _creationText("creation.11af39cf036f7c34", { value1: result.failed.length }) : "" })
-                            : progress
-                              ? _creationText("creation.917de3c1444a4057", { value1: progress.done, value2: progress.total })
-                              : ""}
-                    </span>
+                    <span className="drama-composer-count">{result ? `完成：成功 ${result.succeeded} 项${result.failed.length ? `，失败 ${result.failed.length} 项` : ""}` : progress ? `正在导入 ${progress.done}/${progress.total}` : ""}</span>
                     <span className="flex-1" />
                     {result ? (
                         <Button type="primary" onClick={close}>
-                            {_creationText("settings.channel_complete_btn")}
+                            完成
                         </Button>
                     ) : (
                         <>
                             <Button disabled={importing} onClick={close}>
-                                {_creationText("common.cancel")}
+                                取消
                             </Button>
                             <Button type="primary" loading={importing} disabled={!currentPlan?.value?.operations.length} onClick={() => void run()}>
-                                {_creationText("creation.bb8aa0ddaaf3e6d1")}
+                                开始导入
                             </Button>
                         </>
                     )}
@@ -313,8 +296,7 @@ export function AssetImportModal({ open, projectId, onClose }: { open: boolean; 
 }
 
 /** 先检查媒体与导入目录，再交给浏览器流式下载；页面无法观察附件下载完成。 */
-export function JianyingDraftModal({ open, projectId, episodeId, episodeLabel, onClose }: { open: boolean; projectId: string; episodeId: string; episodeLabel: string; onClose: () => void }) {
-    _useCreationLocale();
+export function JianyingDraftPanel({ projectId, episodeId, episodeLabel, onClose }: { projectId: string; episodeId: string; episodeLabel: string; onClose: () => void }) {
     const [root, setRoot] = useState(() => savedJianyingDraftRoot() || defaultJianyingDraftRoot());
     const [captions, setCaptions] = useState(true);
     const [preview, setPreview] = useState<JianyingDraftPreview | null>(null);
@@ -341,7 +323,7 @@ export function JianyingDraftModal({ open, projectId, episodeId, episodeLabel, o
             request.current?.abort();
             download.current?.stopObserving();
         };
-    }, [projectId, episodeId, open]);
+    }, [projectId, episodeId]);
     const problem = jianyingDraftRootProblem(root);
     const invalidate = () => {
         submitted.current = false;
@@ -366,7 +348,7 @@ export function JianyingDraftModal({ open, projectId, episodeId, episodeLabel, o
             setRoot(result.draftRoot);
             setPreview(result);
         } catch (cause) {
-            if (!controller.signal.aborted && alive.current) setError(cause instanceof Error ? cause.message : _creationText("creation.jianying.checkFailed"));
+            if (!controller.signal.aborted && alive.current) setError(cause instanceof Error ? cause.message : "检查失败，请重试");
         } finally {
             if (request.current === controller) {
                 lock.current = false;
@@ -393,157 +375,143 @@ export function JianyingDraftModal({ open, projectId, episodeId, episodeLabel, o
         try {
             download.current = exportDramaJianyingDraft(projectId, episodeId, { draftRoot: preview.draftRoot, captions, revision: preview.revision, allowIncomplete, allowStale }, fail);
         } catch (cause) {
-            fail(cause instanceof Error ? cause.message : _creationText("creation.jianying.submitFailed"));
+            fail(cause instanceof Error ? cause.message : "浏览器没有提交下载，请重新检查后重试");
         } finally {
             lock.current = false;
         }
     };
     return (
-        <AppModal open={open} onCancel={onClose} footer={null} title={null} closable={false} flush centered width="min(720px, calc(100vw - 32px))" rootClassName="drama-root" aria-label={_creationText("projects.export_draft")}>
-            <div className="drama-composer drama-transfer">
-                <header className="drama-composer-head">
-                    <div className="min-w-0">
-                        <strong>{_creationText("creation.3115e0921d5d71aa", { value1: episodeLabel })}</strong>
-                        <span>{_creationText("creation.jianying.subtitle")}</span>
-                    </div>
-                    <Button type="text" icon={<X className="size-4" />} aria-label={_creationText("common.close")} onClick={onClose} />
-                </header>
-                <div className="drama-transfer-body thin-scrollbar">
-                    <label className="drama-composer-field">
-                        <span className="drama-composer-label">{_creationText("creation.0b9effef94991935")}</span>
-                        <Input
-                            aria-label={_creationText("creation.0b9effef94991935")}
-                            value={root}
-                            disabled={checking || requested}
-                            onChange={(event) => {
-                                setRoot(event.target.value);
-                                invalidate();
-                            }}
-                            status={problem ? "warning" : undefined}
-                            spellCheck={false}
-                        />
-                        <span className={problem ? "drama-transfer-problem" : "drama-transfer-note"}>{problem || _creationText("creation.jianying.pathPrivacy")}</span>
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                        <Button
-                            size="small"
-                            disabled={checking || requested}
-                            onClick={() => {
-                                setRoot(defaultJianyingDraftRoot("windows"));
-                                invalidate();
-                            }}
-                        >
-                            {_creationText("creation.jianying.windowsExample")}
-                        </Button>
-                        <Button
-                            size="small"
-                            disabled={checking || requested}
-                            onClick={() => {
-                                setRoot(defaultJianyingDraftRoot("macos"));
-                                invalidate();
-                            }}
-                        >
-                            {_creationText("creation.jianying.macosExample")}
-                        </Button>
-                    </div>
-                    <div className="drama-transfer-options">
-                        <Checkbox
-                            checked={captions}
-                            disabled={checking || requested}
-                            onChange={(event) => {
-                                setCaptions(event.target.checked);
-                                invalidate();
-                            }}
-                        >
-                            {_creationText("creation.1b5aa162b70d4cb6")}
-                        </Checkbox>
-                    </div>
-                    {error ? (
-                        <p className="drama-transfer-problem" role="alert">
-                            {error}
-                        </p>
-                    ) : null}
-                    {preview ? (
-                        <div className="drama-transfer-plan" role="status">
-                            <strong>
-                                {_creationText("creation.jianying.previewSummary", {
-                                    available: preview.availableSegments,
-                                    total: preview.totalSegments,
-                                    duration: (preview.durationMs / 1000).toFixed(1),
-                                    size: formatBytes(preview.mediaBytes),
-                                })}
-                            </strong>
-                            {!preview.availableSegments ? <p className="drama-transfer-problem">{_creationText("creation.jianying.noAvailable")}</p> : null}
-                            {preview.warnings.length ? (
-                                <ul>
-                                    {preview.warnings.map((warning) => (
-                                        <li key={warning}>{warning}</li>
-                                    ))}
-                                </ul>
-                            ) : (
-                                <p>{_creationText("creation.jianying.checked")}</p>
-                            )}
-                            <details open={preview.missingSegments > 0 || preview.staleSegments > 0}>
-                                <summary>{_creationText("creation.jianying.segmentList")}</summary>
-                                <ul>
-                                    {preview.segments.map((segment) => (
-                                        <li key={segment.index}>
-                                            {_creationText("creation.jianying.segment", { index: segment.index + 1, title: segment.title })}
-                                            {segment.included
-                                                ? _creationText("creation.jianying.segmentIncluded", {
-                                                      duration: (segment.durationMs / 1000).toFixed(1),
-                                                      stale: segment.stale ? _creationText("creation.jianying.stale") : "",
-                                                      estimated: segment.durationEstimated ? _creationText("creation.jianying.estimated") : "",
-                                                  })
-                                                : segment.reason}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </details>
-                            <div className="drama-transfer-options">
-                                {preview.missingSegments > 0 ? (
-                                    <Checkbox checked={allowIncomplete} disabled={requested} onChange={(event) => setAllowIncomplete(event.target.checked)}>
-                                        {_creationText("creation.jianying.skipIncomplete", { count: preview.missingSegments })}
-                                    </Checkbox>
-                                ) : null}
-                                {preview.staleSegments > 0 ? (
-                                    <Checkbox checked={allowStale} disabled={requested} onChange={(event) => setAllowStale(event.target.checked)}>
-                                        {_creationText("creation.jianying.useStale", { count: preview.staleSegments })}
-                                    </Checkbox>
-                                ) : null}
-                            </div>
-                        </div>
-                    ) : null}
-                    {requested ? (
-                        <p className="drama-transfer-note" role="status">
-                            {_creationText("creation.jianying.downloadRequested")}
-                        </p>
-                    ) : null}
-                    <ol className="drama-transfer-steps">
-                        <li>{_creationText("creation.jianying.step1")}</li>
-                        <li>{_creationText("creation.jianying.step2")}</li>
-                        <li>{_creationText("creation.jianying.step3")}</li>
-                    </ol>
+        <section className="drama-composer drama-transfer" aria-label="导出剪映草稿">
+            <header className="drama-composer-head">
+                <div className="min-w-0">
+                    <strong>导出剪映草稿 · {episodeLabel}</strong>
+                    <span>先检查可用视频、缺段和旧版本，再按剧情段顺序交给剪映继续剪辑。</span>
                 </div>
-                <footer className="drama-composer-foot">
-                    <span className="flex-1" />
-                    <Button onClick={onClose}>{requested ? _creationText("common.close") : _creationText("common.cancel")}</Button>
-                    {requested ? (
-                        <Button onClick={() => void inspect()}>{_creationText("creation.jianying.retryCheck")}</Button>
-                    ) : preview ? (
-                        <>
-                            <Button onClick={() => void inspect()}>{_creationText("creation.jianying.recheck")}</Button>
-                            <Button type="primary" disabled={!canDownload} onClick={submit}>
-                                {_creationText("creation.jianying.confirmDownload")}
-                            </Button>
-                        </>
-                    ) : (
-                        <Button type="primary" loading={checking} disabled={Boolean(problem)} onClick={() => void inspect()}>
-                            {_creationText("creation.jianying.inspect")}
-                        </Button>
-                    )}
-                </footer>
+                <Button type="text" icon={<X className="size-4" />} aria-label="关闭" onClick={onClose} />
+            </header>
+            <div className="drama-transfer-body thin-scrollbar">
+                <label className="drama-composer-field">
+                    <span className="drama-composer-label">本机剪映草稿目录</span>
+                    <Input
+                        aria-label="本机剪映草稿目录"
+                        value={root}
+                        disabled={checking || requested}
+                        onChange={(event) => {
+                            setRoot(event.target.value);
+                            invalidate();
+                        }}
+                        status={problem ? "warning" : undefined}
+                        spellCheck={false}
+                    />
+                    <span className={problem ? "drama-transfer-problem" : "drama-transfer-note"}>{problem || "从剪映设置中复制实际草稿位置。此路径会随导出请求发送，用于生成素材引用；服务器不会访问你的电脑，也不保存该目录配置。"}</span>
+                </label>
+                <div className="flex flex-wrap gap-2">
+                    <Button
+                        size="small"
+                        disabled={checking || requested}
+                        onClick={() => {
+                            setRoot(defaultJianyingDraftRoot("windows"));
+                            invalidate();
+                        }}
+                    >
+                        Windows 路径示例
+                    </Button>
+                    <Button
+                        size="small"
+                        disabled={checking || requested}
+                        onClick={() => {
+                            setRoot(defaultJianyingDraftRoot("macos"));
+                            invalidate();
+                        }}
+                    >
+                        macOS 路径示例
+                    </Button>
+                </div>
+                <div className="drama-transfer-options">
+                    <Checkbox
+                        checked={captions}
+                        disabled={checking || requested}
+                        onChange={(event) => {
+                            setCaptions(event.target.checked);
+                            invalidate();
+                        }}
+                    >
+                        附带台词字幕轨及 SRT（分镜估时，导入后需核对）
+                    </Checkbox>
+                </div>
+                {error ? (
+                    <p className="drama-transfer-problem" role="alert">
+                        {error}
+                    </p>
+                ) : null}
+                {preview ? (
+                    <div className="drama-transfer-plan" role="status">
+                        <strong>
+                            可导出 {preview.availableSegments} / {preview.totalSegments} 段 · {(preview.durationMs / 1000).toFixed(1)} 秒 · 媒体约 {formatBytes(preview.mediaBytes)}
+                        </strong>
+                        {!preview.availableSegments ? <p className="drama-transfer-problem">没有可导出的视频，请先生成或修复下列素材后重新检查。</p> : null}
+                        {preview.warnings.length ? (
+                            <ul>
+                                {preview.warnings.map((warning) => (
+                                    <li key={warning}>{warning}</li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p>已检查所选视频的资源记录与读取状态。下载时仍会再次核对。</p>
+                        )}
+                        <details open={preview.missingSegments > 0 || preview.staleSegments > 0}>
+                            <summary>查看剧情段清单</summary>
+                            <ul>
+                                {preview.segments.map((segment) => (
+                                    <li key={segment.index}>
+                                        第 {segment.index + 1} 段 · {segment.title}：{segment.included ? `${(segment.durationMs / 1000).toFixed(1)} 秒${segment.stale ? " · 旧版本" : ""}${segment.durationEstimated ? " · 时长估算" : ""}` : segment.reason}
+                                    </li>
+                                ))}
+                            </ul>
+                        </details>
+                        <div className="drama-transfer-options">
+                            {preview.missingSegments > 0 ? (
+                                <Checkbox checked={allowIncomplete} disabled={requested} onChange={(event) => setAllowIncomplete(event.target.checked)}>
+                                    确认跳过 {preview.missingSegments} 个不可用剧情段，仅导出当前可用片段
+                                </Checkbox>
+                            ) : null}
+                            {preview.staleSegments > 0 ? (
+                                <Checkbox checked={allowStale} disabled={requested} onChange={(event) => setAllowStale(event.target.checked)}>
+                                    确认使用 {preview.staleSegments} 个剧情段的旧版本视频
+                                </Checkbox>
+                            ) : null}
+                        </div>
+                    </div>
+                ) : null}
+                {requested ? (
+                    <p className="drama-transfer-note" role="status">
+                        已提交下载请求。请在浏览器下载列表确认是否开始、进度和最终结果；页面无法确认文件已下载完成。可以关闭此窗口，下载仍由浏览器处理。
+                    </p>
+                ) : null}
+                <ol className="drama-transfer-steps">
+                    <li>下载完成后关闭剪映，将 ZIP 解压到填写的目录；导出的草稿文件夹直接放在该目录下，不要改名，也不要多套一层文件夹。</li>
+                    <li>重新打开剪映，尝试从草稿列表打开同名草稿。不同客户端版本可能不识别外部草稿，尚未保证全部版本兼容。</li>
+                    <li>若提示素材丢失，重新链接草稿内 materials 文件夹；若草稿无法识别，仍可按文件名顺序导入其中的视频及台词字幕.srt。</li>
+                </ol>
             </div>
-        </AppModal>
+            <footer className="drama-composer-foot">
+                <span className="flex-1" />
+                <Button onClick={onClose}>{requested ? "关闭" : "取消"}</Button>
+                {requested ? (
+                    <Button onClick={() => void inspect()}>未收到下载，重新检查</Button>
+                ) : preview ? (
+                    <>
+                        <Button onClick={() => void inspect()}>重新检查</Button>
+                        <Button type="primary" disabled={!canDownload} onClick={submit}>
+                            确认并请求下载
+                        </Button>
+                    </>
+                ) : (
+                    <Button type="primary" loading={checking} disabled={Boolean(problem)} onClick={() => void inspect()}>
+                        检查导出内容
+                    </Button>
+                )}
+            </footer>
+        </section>
     );
 }

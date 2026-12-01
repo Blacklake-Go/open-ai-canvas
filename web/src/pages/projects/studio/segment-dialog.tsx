@@ -1,5 +1,3 @@
-import { creationOptions as _creationOptions, creationLabel as _creationLabel } from "@/supdance/plugins/i18n/creation-text";
-import { creationText as _creationText, useCreationLocale as _useCreationLocale } from "@/supdance/plugins/i18n/creation-text";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { App, Button, Dropdown, Input, InputNumber, Popover, Select } from "antd";
 import { CachedResourceImage } from "@/components/cached-resource-image";
@@ -20,14 +18,14 @@ import { useUserStore } from "@/stores/use-user-store";
 import { dramaSegmentQuoteMissing, dramaSegmentVideoRequirements, dramaVideoOptionFor, SEGMENT_NO_QUOTE_HINT } from "./segment-quote";
 
 import { CAST_KIND_LABEL, formatCredits, mediaBusy, MediaThumb } from "../drama-shared";
-import { promptReady, secondsLabel, SegmentStatus, SegmentVideo, videoWaitLabel } from "./segment-parts";
+import { promptReady, secondsLabel, segmentCutDurationLabel, SegmentStatus, SegmentVideo, videoWaitLabel } from "./segment-parts";
 import { DramaTakeList, shortModelName } from "./take-list";
 import { CanvasResourceMentionTextarea } from "@/components/canvas/canvas-resource-mention-textarea";
-import { buildDramaPromptReferences, DRAMA_ASSET_KIND_LABEL } from "@/lib/drama/asset-references";
+import { buildDramaPromptReferences, DRAMA_ASSET_KIND_LABEL, DRAMA_IMAGE_REFERENCE_TOKEN } from "@/lib/drama/asset-references";
 import "./asset-kind.css";
 
 const SHOT_SIZES = ["特写", "近景", "中景", "全景", "远景"];
-const CAMERAS = ["固定", "推", "拉", "摇", "跟", "环绕", "升降", "手持"];
+const CAMERAS = ["固定", "推", "拉", "摇", "横移", "跟", "环绕", "升降", "手持"];
 
 const PROMPT_NOTICE: Record<DramaSegment["promptStatus"], string> = {
     none: "还没有撰写本段视频提示词",
@@ -38,6 +36,7 @@ const PROMPT_NOTICE: Record<DramaSegment["promptStatus"], string> = {
     conflict: "分镜与提示词需要核对",
     review: "AI 新稿待采用",
     failed: "撰写失败",
+    skipped: "已撤出撰写队列，可重新提交",
 };
 
 const OPERATION_LABEL: Record<DramaSegment["request"]["operation"], string> = {
@@ -50,10 +49,12 @@ const OPERATION_LABEL: Record<DramaSegment["request"]["operation"], string> = {
 type Props = {
     detail?: DramaEpisodeDetail;
     segmentIndex?: number;
+    focusPrompt?: boolean;
     shotId?: string;
     castById: Map<string, DramaCast>;
     aspectRatio: string;
     busy: boolean;
+    videoBlockedReason?: string;
     writing: boolean;
     onClose: () => void;
     onNavigate: (segmentIndex: number, shotId?: string) => void;
@@ -89,10 +90,12 @@ type Props = {
 export function SegmentDialog({
     detail,
     segmentIndex,
+    focusPrompt,
     shotId,
     castById,
     aspectRatio,
     busy,
+    videoBlockedReason,
     writing,
     reprocessing,
     defaultVideoModel,
@@ -114,19 +117,25 @@ export function SegmentDialog({
     onOpenCanvas,
     canvasOpening,
 }: Props) {
-    _useCreationLocale();
     const segments = detail?.segments || [];
     const position = segments.findIndex((item) => item.index === segmentIndex);
     const segment = position >= 0 ? segments[position] : undefined;
     const shots = segment ? (detail?.shots || []).filter((shot) => shot.segmentIndex === segment.index) : [];
     const [previewTake, setPreviewTake] = useState<DramaTake>();
+    const contentRef = useRef<HTMLElement>(null);
     useEffect(() => {
         setPreviewTake(undefined);
     }, [segment?.id]);
-    const previewResourceId = previewTake && segment && previewTake.resourceId !== segment.videoResourceId ? previewTake.resourceId : undefined;
+    const previewResourceId = previewTake && !previewTake.current ? previewTake.resourceId : undefined;
     return (
         <AppModal
             open={Boolean(segment)}
+            afterOpenChange={(open) => {
+                if (!open || !focusPrompt) return;
+                const target = contentRef.current?.querySelector<HTMLElement>('.drama-sdx-editor [role="textbox"], .drama-sdx-editor textarea') ?? contentRef.current?.querySelector<HTMLElement>(".drama-sdx-prompt");
+                target?.scrollIntoView({ block: "center" });
+                target?.focus({ preventScroll: true });
+            }}
             onCancel={onClose}
             footer={null}
             title={null}
@@ -135,7 +144,7 @@ export function SegmentDialog({
             centered
             width="min(1360px, calc(100vw - 48px))"
             rootClassName="drama-root drama-sd-root"
-            aria-label={segment ? _creationText("creation.83db323ec59ca39a", { value1: segment.index + 1 }) : _creationText("creation.7c4175f6609bc3c7")}
+            aria-label={segment ? `第 ${segment.index + 1} 段` : "剧情段"}
         >
             {segment && detail ? (
                 // 整棵内容树用本段 id 做 key：左右切换时一次卸掉旧段。不要给同级子组件复用同一个 segment.id，React 会把旧卡片留在树上。
@@ -143,19 +152,11 @@ export function SegmentDialog({
                     <header className="drama-sd-head">
                         <div className="min-w-0">
                             <div className="drama-eyebrow">
-                                {_creationText("creation.af50a0fe2a50a3d1")}
-                                {detail.episode.number}
-                                {_creationText("creation.355a2c8cd7808a99")}
-                                {segment.index + 1} / {segments.length}
-                                {_creationText("creation.c74bcc4f599c8549")}
-                                {shots.length ? `${shots[0].position + 1}–${shots[shots.length - 1].position + 1}` : "—"}
+                                第 {detail.episode.number} 集 · 第 {segment.index + 1} / {segments.length} 段 · 镜头 {shots.length ? `${shots[0].position + 1}–${shots[shots.length - 1].position + 1}` : "—"}
                             </div>
                             <div className="drama-sd-title">
-                                <h2 data-i18n-user-content>{segment.title}</h2>
-                                <span className="drama-sdx-total">
-                                    {_creationText("creation.9b1830480c8008b8")}
-                                    {secondsLabel(segment.durationMs)}
-                                </span>
+                                <h2>{segment.title}</h2>
+                                <span className="drama-sdx-total">总时长 {secondsLabel(segment.durationMs)}</span>
                                 <SegmentStatus segment={segment} />
                             </div>
                         </div>
@@ -171,30 +172,31 @@ export function SegmentDialog({
                                 }}
                             >
                                 <Button icon={<Brush className="size-4" />} loading={canvasOpening}>
-                                    {_creationText("creation.269475951c920826")}
-                                    <ChevronDown className="size-3.5" />
+                                    精修镜头 <ChevronDown className="size-3.5" />
                                 </Button>
                             </Dropdown>
-                            <Tooltip title={_creationText("creation.5c73eb92d825f81f")}>
-                                <Button icon={<ChevronLeft className="size-4" />} aria-label={_creationText("creation.5c73eb92d825f81f")} disabled={position <= 0} onClick={() => onNavigate(segments[position - 1].index)} />
+                            <Tooltip title="上一段">
+                                <Button icon={<ChevronLeft className="size-4" />} aria-label="上一段" disabled={position <= 0} onClick={() => onNavigate(segments[position - 1].index)} />
                             </Tooltip>
-                            <Tooltip title={_creationText("creation.4cd4dc1f03d6dce3")}>
-                                <Button icon={<ChevronRight className="size-4" />} aria-label={_creationText("creation.4cd4dc1f03d6dce3")} disabled={position >= segments.length - 1} onClick={() => onNavigate(segments[position + 1].index)} />
+                            <Tooltip title="下一段">
+                                <Button icon={<ChevronRight className="size-4" />} aria-label="下一段" disabled={position >= segments.length - 1} onClick={() => onNavigate(segments[position + 1].index)} />
                             </Tooltip>
-                            <Button type="text" icon={<X className="size-4" />} aria-label={_creationText("common.close")} onClick={onClose} />
+                            <Button type="text" icon={<X className="size-4" />} aria-label="关闭" onClick={onClose} />
                         </div>
                     </header>
                     <div className="drama-sdx-body">
-                        <main className="drama-sdx-main thin-scrollbar">
+                        <main className="drama-sdx-main thin-scrollbar" ref={contentRef}>
                             <SegmentToolbar
                                 segment={segment}
                                 aspectRatio={aspectRatio}
                                 busy={busy}
+                                videoBlockedReason={videoBlockedReason}
                                 writing={writing}
                                 defaultVideoModel={defaultVideoModel}
                                 videoResolution={videoResolution}
                                 onGenerate={(model) => onGenerate(segment, model)}
                                 onWritePrompt={() => onWritePrompt(segment)}
+                                onViewEpisode={onClose}
                             />
                             <ReferenceBoard projectId={detail.episode.projectId} segment={segment} shots={shots} castById={castById} busy={busy} onSave={(patch) => onSaveReferences(segment, patch)} onOpenCast={onOpenCast} onOpenAssets={onOpenAssets} />
                             <SegmentPrompt
@@ -209,10 +211,10 @@ export function SegmentDialog({
                                 onWrite={() => onWritePrompt(segment)}
                             />
                             <SegmentReceipt segment={segment} />
-                            <section className="drama-sdx-section" aria-label={_creationText("creation.5327351b5844372b")}>
+                            <section className="drama-sdx-section" aria-label="本段镜头">
                                 <div className="drama-sdx-section-head">
-                                    <strong>{_creationText("creation.5327351b5844372b")}</strong>
-                                    <small>{_creationText("creation.2f9969e4bb0b79bd")}</small>
+                                    <strong>本段镜头</strong>
+                                    <small>对白小改自动同步；有冲突时保留提示词并提示核对</small>
                                 </div>
                                 <ol className="drama-sdx-shots">
                                     {shots.map((item, index) => (
@@ -235,36 +237,35 @@ export function SegmentDialog({
                                 </ol>
                             </section>
                         </main>
-                        <aside className="drama-sdx-side thin-scrollbar" aria-label={_creationText("creation.44bd0fc799b223fa")}>
+                        <aside className="drama-sdx-side thin-scrollbar" aria-label="本段视频">
                             <div className="drama-sdx-side-head">
-                                <strong>{_creationText("creation.5ecbd1b33b344e52", { value1: segment.index + 1 })}</strong>
+                                <strong>第 {segment.index + 1} 段视频</strong>
                                 <SegmentStatus segment={segment} />
                             </div>
                             <SegmentVideo segment={segment} aspectRatio={aspectRatio} previewResourceId={previewResourceId} />
                             {previewResourceId && previewTake ? (
                                 <div className="drama-sdx-preview-banner" role="status">
                                     <span>
-                                        {_creationText("creation.ce1c95ee12b000c9")}
-                                        {previewTake.version}
-                                        {previewTake.durationMs ? ` · ${secondsLabel(previewTake.durationMs).replace(/s$/, " 秒")}` : ""}
+                                        正在预览 V{previewTake.version}
+                                        {previewTake.contentDurationMs ? ` · 正片标记 ${previewTake.contentDurationMs / 1000} 秒` : " · 全段素材"}
                                         {previewTake.model ? ` · ${shortModelName(previewTake.model)}` : ""}
-                                        {_creationText("creation.06956123093bb0ab")}
+                                        ，当前版本未改
                                     </span>
                                     <Button size="small" onClick={() => setPreviewTake(undefined)}>
-                                        {_creationText("creation.ed6efdb1ae8c5e3f")}
+                                        回到当前版本
                                     </Button>
                                 </div>
                             ) : null}
                             {segment.videoStatus === "failed" && segment.videoError ? (
                                 <div className="drama-sd-error">
-                                    <strong>{segment.videoReprocessable ? _creationText("creation.cb5dcb93c12ddbc4") : _creationText("creation.5a586025ef2c7f6f")}</strong>
+                                    <strong>{segment.videoReprocessable ? "视频已生成，后处理失败" : "视频生成失败"}</strong>
                                     <span>{segment.videoError}</span>
                                     {segment.videoReprocessable ? (
                                         <>
-                                            <span>{_creationText("creation.17322000f7ee7616")}</span>
+                                            <span>重新处理只针对这条已生成的视频，不会重新生成或扣费。</span>
                                             <div className="drama-sd-error-actions">
                                                 <Button size="small" icon={<RotateCcw className="size-3.5" />} loading={reprocessing} disabled={busy} onClick={() => onReprocess(segment)}>
-                                                    {_creationText("creation.1c6614af61520f96")}
+                                                    重新处理视频
                                                 </Button>
                                             </div>
                                         </>
@@ -273,18 +274,18 @@ export function SegmentDialog({
                             ) : null}
                             {segment.videoStatus === "queued" && segment.videoWait ? (
                                 <div className="drama-sd-error is-wait" role="status">
-                                    <strong>{_creationText("creation.25e00a4083c8d52c")}</strong>
+                                    <strong>视频尚未提交</strong>
                                     <span>{segment.videoWait}</span>
                                 </div>
                             ) : null}
                             <dl className="drama-sdx-facts">
                                 <div>
-                                    <dt>{_creationText("creation.3f94f7b4263e5b00")}</dt>
-                                    <dd>{segment.videoSeconds ? _creationText("creation.8e9c8e4d3e4205c7", { value1: segment.videoSeconds }) : "—"}</dd>
+                                    <dt>当前版默认入片</dt>
+                                    <dd>{segmentCutDurationLabel(segment)}</dd>
                                 </div>
                                 <div>
-                                    <dt>{_creationText("creation.ae7c2a86010c6eeb")}</dt>
-                                    <dd>{segment.videoJob ? _creationText("creation.d901f70479c8f61f", { value1: formatCredits(segment.videoJob.costMicrocredits) }) : "—"}</dd>
+                                    <dt>上次花费</dt>
+                                    <dd>{segment.videoJob ? `${formatCredits(segment.videoJob.costMicrocredits)} 积分` : "—"}</dd>
                                 </div>
                             </dl>
                             <DramaTakeList
@@ -308,22 +309,25 @@ function SegmentToolbar({
     segment,
     aspectRatio,
     busy,
+    videoBlockedReason,
     writing,
     defaultVideoModel,
     videoResolution,
     onGenerate,
     onWritePrompt,
+    onViewEpisode,
 }: {
     segment: DramaSegment;
     aspectRatio: string;
     busy: boolean;
+    videoBlockedReason?: string;
     writing: boolean;
     defaultVideoModel: DramaModelChoice;
     videoResolution?: string;
     onGenerate: (model?: DramaModelChoice) => void;
     onWritePrompt: () => void;
+    onViewEpisode: () => void;
 }) {
-    _useCreationLocale();
     const { message } = App.useApp();
     const baseline = segment.videoModel?.logicalModelId || segment.videoModel?.modelKey ? segment.videoModel : defaultVideoModel;
     const [choice, setChoice] = useState<DramaModelChoice>(baseline);
@@ -342,6 +346,7 @@ function SegmentToolbar({
     const running = mediaBusy(segment.videoStatus);
     const writingNow = segment.promptStatus === "queued" || segment.promptStatus === "running";
     const sent = [segment.request.header, segment.videoPrompt.trim()].filter(Boolean).join("\n\n");
+    const unsupportedNumbers = segment.request.referenceAttachmentsOnly && referenceUsage(segment.videoPrompt, 0).unknown.length > 0;
     const generateLabel = running
         ? segment.videoStatus === "queued" && segment.videoWait
             ? videoWaitLabel(segment.videoWait)
@@ -352,33 +357,23 @@ function SegmentToolbar({
           ? "重新生成视频"
           : "生成本段视频";
     return (
-        <section className="drama-sdx-toolbar" aria-label={_creationText("workbench.generation_settings")}>
+        <section className="drama-sdx-toolbar" aria-label="生成设置">
             <div className="drama-sdx-toolbar-row">
-                <DramaModelPicker
-                    capability="video"
-                    size="sm"
-                    value={choice}
-                    onChange={setChoice}
-                    placeholder={_creationText("creation.a0afda31af337fd1")}
-                    className="drama-sdx-model"
-                    aspectRatio={aspectRatio}
-                    videoResolution={videoResolution}
-                    requirements={requirements}
-                />
-                <Tooltip title={segment.request.maxVideoSeconds ? _creationText("creation.6b0bff4f372e6c4f", { value1: segment.request.maxVideoSeconds }) : _creationText("creation.e69b906d413df03e")}>
+                <DramaModelPicker capability="video" size="sm" value={choice} onChange={setChoice} placeholder="视频模型" className="drama-sdx-model" aspectRatio={aspectRatio} requirements={requirements} />
+                <Tooltip title={segment.request.maxVideoSeconds ? `按本段镜头时长生成；模型单次最长 ${segment.request.maxVideoSeconds} 秒` : "按本段镜头时长生成"}>
                     <span className="drama-sdx-chip">{segment.request.seconds ? `${segment.request.seconds}s` : secondsLabel(segment.durationMs)}</span>
                 </Tooltip>
-                <Tooltip title={_creationText("creation.a2a5967203246f06")}>
+                <Tooltip title="画幅随作品设置，开工后不能修改">
                     <span className="drama-sdx-chip">{aspectRatio}</span>
                 </Tooltip>
-                {changed ? <span className="drama-sdx-chip is-accent">{_creationText("creation.f1644c09a4ca6f70")}</span> : null}
-                <Tooltip title={_creationText("creation.drama.effectiveResolutionTitle")}>
-                    <span className="drama-sdx-chip">{effectiveResolution ? formatVideoResolutionLabel(effectiveResolution) : _creationText("creation.drama.modelDefaultResolution")}</span>
+                <Tooltip title="本段实际出片分辨率">
+                    <span className="drama-sdx-chip">{effectiveResolution ? formatVideoResolutionLabel(effectiveResolution) : "模型默认"}</span>
                 </Tooltip>
+                {changed ? <span className="drama-sdx-chip is-accent">本段换模型</span> : null}
             </div>
             <div className="drama-sdx-toolbar-row">
                 <Button size="small" icon={<PenLine className="size-3.5" />} loading={writing} disabled={busy || writingNow} onClick={onWritePrompt}>
-                    {segment.promptStatus === "none" ? _creationText("creation.ae924664cacd3732") : _creationText("creation.8bf26df8f7981efa")}
+                    {segment.promptStatus === "none" ? "AI 撰写提示词" : "AI 重新撰写（可选）"}
                 </Button>
                 <Button
                     size="small"
@@ -386,48 +381,42 @@ function SegmentToolbar({
                     disabled={!segment.videoPrompt}
                     onClick={() =>
                         void navigator.clipboard.writeText(sent).then(
-                            () => message.success(_creationText("creation.f0839b18103409c7")),
-                            () => message.error(_creationText("creation.753d8bb0da9913ce")),
+                            () => message.success("已复制提示词"),
+                            () => message.error("复制失败"),
                         )
                     }
                 >
-                    {_creationText("creation.c36f24e737314811")}
+                    复制提示词
                 </Button>
                 <span className="drama-sdx-spacer" />
                 <Button
-                    type="primary"
+                    type={videoBlockedReason ? "default" : "primary"}
                     size="small"
                     icon={running ? <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" /> : <Play className="size-3.5" />}
-                    disabled={busy || !promptReady(segment) || running || Boolean(segment.request.unknownReferences?.length) || quoteMissing}
+                    disabled={busy || Boolean(videoBlockedReason) || !promptReady(segment) || running || Boolean(segment.request.unknownReferences?.length) || (!changed && unsupportedNumbers) || quoteMissing}
                     onClick={() => onGenerate(changed ? choice : undefined)}
                 >
                     {generateLabel}
                 </Button>
             </div>
-            {!promptReady(segment) && !running ? <p className="drama-sdx-hint">{_creationText("creation.6180f55293c362ec")}</p> : null}
-            {changed && chosenAudioLimit !== undefined ? (
-                <p className="drama-sdx-hint">
-                    {_creationText("creation.75fdd01c2979146c")}
-                    {chosenAudioLimit ? _creationText("creation.17c83b5ba7bf3685", { value1: chosenAudioLimit }) : _creationText("creation.cbbbc5550af11ffb")}
-                    {_creationText("creation.a2140bfd2ccf8ad6")}
+            {videoBlockedReason ? (
+                <p className="drama-sdx-hint flex items-center gap-2">
+                    {videoBlockedReason}
+                    <button type="button" className="drama-text-action" onClick={onViewEpisode}>
+                        查看本集处理进度
+                    </button>
                 </p>
+            ) : !promptReady(segment) && !running ? (
+                <p className="drama-sdx-hint">提示词就绪后才能生成视频</p>
             ) : null}
+            {changed && chosenAudioLimit !== undefined ? <p className="drama-sdx-hint">所选模型{chosenAudioLimit ? `最多支持 ${chosenAudioLimit} 个参考音色` : "不支持参考音色"}；参考面板的发送状态在模型应用后更新。</p> : null}
             {resolutionFallback ? (
                 <p className="drama-sdx-hint">
-                    {_creationText("creation.drama.segmentResolutionFallback", {
-                        requested: videoResolution ? formatVideoResolutionLabel(videoResolution) : _creationText("creation.drama.modelDefaultResolution"),
-                        actual: chosenOption?.defaultVideoResolution ? formatVideoResolutionLabel(chosenOption.defaultVideoResolution) : _creationText("creation.drama.modelDefaultResolution"),
-                    })}
+                    新模型不支持 {videoResolution ? formatVideoResolutionLabel(videoResolution) : ""}，本段按模型默认{chosenOption?.defaultVideoResolution ? ` ${formatVideoResolutionLabel(chosenOption.defaultVideoResolution)}` : ""}出片。
                 </p>
             ) : null}
             {quoteMissing && !running ? <p className="drama-sdx-hint is-error">{SEGMENT_NO_QUOTE_HINT}</p> : null}
-            {segment.request.unknownReferences?.length ? (
-                <p className="drama-sdx-hint is-error">
-                    {_creationText("creation.83c942cfc6b026ac")}
-                    {segment.request.unknownReferences.join("、")}
-                    {_creationText("creation.24f95068a48ae791")}
-                </p>
-            ) : null}
+            {!segment.request.referenceAttachmentsOnly && segment.request.unknownReferences?.length ? <p className="drama-sdx-hint is-error">提示词里的 {segment.request.unknownReferences.join("、")} 不是本段的参考图，改正编号后才能生成视频</p> : null}
         </section>
     );
 }
@@ -436,17 +425,16 @@ type ReceiptRow = { tone: "ok" | "warn" | "info"; label: string; value: ReactNod
 
 /** 生成依据回执：本段实际会发送什么、按什么方式生成；与提交时同一函数计算。 */
 function SegmentReceipt({ segment }: { segment: DramaSegment }) {
-    _useCreationLocale();
     const { request } = segment;
     const references = request.references.length;
     const sent = request.references.filter((ref) => ref.sent).length;
-    const first = segment.index === 0 && !request.firstFrameResourceId && !request.firstFramePending;
+    const independent = !request.firstFrameResourceId && !request.firstFramePending;
     const promptText =
         segment.promptStatus === "conflict" || segment.promptStatus === "review"
             ? "需要核对"
             : segment.custom
               ? "已手动改写"
-              : { none: "未撰写", queued: "排队撰写", running: "撰写中", ready: "已就绪", stale: "需要核对", failed: "撰写失败" }[segment.promptStatus];
+              : { none: "未撰写", queued: "排队撰写", running: "撰写中", ready: "已就绪", stale: "需要核对", failed: "撰写失败", skipped: "已撤出撰写队列" }[segment.promptStatus];
     // 读到视频模型能力时才有画面与声音参数（aspectRatio 与它们一起填写）。
     const outputRows: ReceiptRow[] = request.aspectRatio
         ? [
@@ -461,9 +449,9 @@ function SegmentReceipt({ segment }: { segment: DramaSegment }) {
     const rows: ReceiptRow[] = [
         { tone: sent === references ? "ok" : "warn", label: "参考图实发", value: `${sent}/${references} 张${references > sent ? "（未附图的按文字设定生成）" : ""}` },
         {
-            tone: first || request.firstFrameResourceId ? "ok" : "warn",
-            label: _creationText(request.tailFrameAsReference ? "projects.opening_reference" : "workbench.first_frame"),
-            value: first ? "开场段，无首帧" : request.firstFrameResourceId ? `第 ${segment.index} 段视频最后一帧` : `等第 ${segment.index} 段视频生成`,
+            tone: request.firstFramePending ? "warn" : "ok",
+            label: request.tailFrameAsReference ? "开场参考" : "首帧",
+            value: independent ? (segment.index === 0 ? "开场段，无首帧" : "本段独立生成，无首帧") : request.firstFrameResourceId ? `第 ${segment.index} 段正片尾帧` : `等待第 ${segment.index} 段正片尾帧`,
         },
         { tone: "info", label: "生成方式", value: OPERATION_LABEL[request.operation] },
         { tone: "info", label: "时长", value: `${request.seconds || Math.round(segment.durationMs / 1000)} 秒${request.maxVideoSeconds ? `（模型单次最长 ${request.maxVideoSeconds} 秒）` : ""}` },
@@ -472,14 +460,21 @@ function SegmentReceipt({ segment }: { segment: DramaSegment }) {
         { tone: promptReady(segment) ? "ok" : "warn", label: "提示词", value: promptText },
     ];
     return (
-        <section className="drama-sdx-receipt" aria-label={_creationText("creation.056ff5e9562a293c")}>
-            <strong>{_creationText("creation.056ff5e9562a293c")}</strong>
+        <section className="drama-sdx-receipt" aria-label="生成依据回执">
+            <strong>生成依据回执</strong>
             <ul>
                 {rows.map((row) => (
                     <li key={row.label} className={`is-${row.tone}`}>
                         {row.tone === "ok" ? <Check className="size-3.5" aria-hidden /> : row.tone === "warn" ? <AlertTriangle className="size-3.5" aria-hidden /> : <Info className="size-3.5" aria-hidden />}
-                        <span>{_creationLabel(row.label)}：</span>
+                        <span>{row.label}：</span>
                         <b>{row.value}</b>
+                    </li>
+                ))}
+                {request.reviewNotes?.map((note) => (
+                    <li key={note} className="is-info">
+                        <Info className="size-3.5" aria-hidden />
+                        <span>审片提示</span>
+                        <b>{note}</b>
                     </li>
                 ))}
                 {request.warning ? (
@@ -495,7 +490,6 @@ function SegmentReceipt({ segment }: { segment: DramaSegment }) {
 
 /** 文本里出现的设定名高亮显示，方便核对镜头里的人物、道具与场景。 */
 function HighlightCast({ text, names }: { text: string; names: string[] }) {
-    _useCreationLocale();
     if (!text || !names.length) return <>{text}</>;
     const pattern = new RegExp(`(${names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "g");
     return (
@@ -541,7 +535,6 @@ function ShotCard({
     onDelete?: () => void;
     onDiscuss?: () => void;
 }) {
-    _useCreationLocale();
     const { modal } = App.useApp();
     const names = useMemo(
         () =>
@@ -563,9 +556,7 @@ function ShotCard({
         <li className={`drama-sdx-shot ${editing ? "is-editing" : ""}`}>
             <div className="drama-sdx-shot-head">
                 <b className="drama-sdx-shot-index">{number}</b>
-                <span data-i18n-user-content className="drama-sdx-chip">
-                    {shot.dialogue ? _creationText("creation.271f256b3cb9cd3b") : _creationText("creation.e58e8ce8ad3025ac")}
-                </span>
+                <span className="drama-sdx-chip">{shot.dialogue ? "对话镜头" : "动作镜头"}</span>
                 <span className="drama-sdx-shot-time">
                     {secondsLabel(startMs)}–{secondsLabel(startMs + shot.durationMs)}
                 </span>
@@ -573,22 +564,22 @@ function ShotCard({
                 <span className="drama-sdx-spacer" />
                 {onDiscuss ? (
                     <Button size="small" type="text" icon={<MessageCircle className="size-3.5" />} disabled={busy} onClick={onDiscuss}>
-                        {_creationText("creation.22948061b91baadc")}
+                        与小影讨论
                     </Button>
                 ) : null}
                 {onInsert ? (
-                    <Tooltip title={_creationText("creation.fbc909b7baa01d67")}>
+                    <Tooltip title="在后面插入空镜头">
                         <Button size="small" icon={<Plus className="size-3.5" />} disabled={busy} onClick={() => onInsert("after")}>
-                            {_creationText("creation.601e41f3ade62c01")}
+                            镜
                         </Button>
                     </Tooltip>
                 ) : null}
                 {onDelete ? (
-                    <Tooltip title={deletable ? _creationText("creation.382c8d6e426ce8cd") : _creationText("creation.563407e151db7ecc")}>
+                    <Tooltip title={deletable ? "删除镜头" : "剧情段唯一的镜头不能删"}>
                         <Button
                             size="small"
                             icon={<Trash2 className="size-3.5" />}
-                            aria-label={_creationText("creation.382c8d6e426ce8cd")}
+                            aria-label="删除镜头"
                             disabled={busy || !deletable}
                             onClick={() =>
                                 modal.confirm({
@@ -605,7 +596,7 @@ function ShotCard({
                     </Tooltip>
                 ) : null}
                 <Button size="small" type={editing ? "primary" : "default"} icon={<Pencil className="size-3.5" />} aria-pressed={editing} onClick={onEdit}>
-                    {editing ? _creationText("settings.channel_complete_btn") : _creationText("common.edit")}
+                    {editing ? "完成" : "编辑"}
                 </Button>
             </div>
             {editing ? (
@@ -616,7 +607,7 @@ function ShotCard({
                         .filter(([, value]) => value)
                         .map(([label, value]) => (
                             <div key={label}>
-                                <dt>{_creationLabel(label)}</dt>
+                                <dt>{label}</dt>
                                 <dd>
                                     <HighlightCast text={value} names={names} />
                                 </dd>
@@ -628,14 +619,11 @@ function ShotCard({
     );
 }
 
-// 与服务端 production.referenceTokenPattern 一致：“@参考图1”“参考图 1”保存时都会归一成“参考图1”。
-const REFERENCE_TOKEN = /@?参考图\s*(\d+)/g;
-
 /** 正文里引用到的参考图编号，以及不属于本段的编号（超出参考图数量）。 */
 function referenceUsage(text: string, count: number) {
     const used = new Set<number>();
     const unknown: string[] = [];
-    for (const match of text.matchAll(REFERENCE_TOKEN)) {
+    for (const match of text.matchAll(DRAMA_IMAGE_REFERENCE_TOKEN)) {
         const number = Number(match[1]);
         if (number >= 1 && number <= count) used.add(number);
         else if (!unknown.includes(`参考图${match[1]}`)) unknown.push(`参考图${match[1]}`);
@@ -671,7 +659,6 @@ function SegmentPrompt({
     onSave: (override: string) => Promise<unknown>;
     onWrite: () => void;
 }) {
-    _useCreationLocale();
     const [draft, setDraft] = useState(segment.videoPrompt);
     const [editorHeight, setEditorHeight] = useState(PROMPT_EDITOR_MIN);
     const [showHeader, setShowHeader] = useState(false);
@@ -685,9 +672,10 @@ function SegmentPrompt({
     const notice = segment.custom && segment.promptStatus === "stale" ? "" : PROMPT_NOTICE[segment.promptStatus];
     const dirty = draft.trim() !== segment.videoPrompt.trim();
     const { request } = segment;
-    const references = useMemo(() => buildDramaPromptReferences(request.references, castById), [castById, request.references]);
-    const usage = useMemo(() => referenceUsage(draft, request.references.length), [draft, request.references.length]);
-    // 与服务端一致按字符（码点）计：参考图说明 + 空行 + 正文。
+    const attachmentsOnly = request.referenceAttachmentsOnly;
+    const references = useMemo(() => (attachmentsOnly ? [] : buildDramaPromptReferences(request.references, castById)), [attachmentsOnly, castById, request.references]);
+    const usage = useMemo(() => referenceUsage(draft, attachmentsOnly ? 0 : request.references.length), [attachmentsOnly, draft, request.references.length]);
+    // 与服务端一致按字符（码点）计入请求头、分隔空行和正文。
     const sentChars = Array.from([request.header, draft.trim()].filter(Boolean).join("\n\n")).length;
     const overLimit = Boolean(request.promptMaxChars && sentChars > request.promptMaxChars);
     const unmentioned = request.references.filter((_, index) => !usage.used.has(index + 1));
@@ -702,7 +690,7 @@ function SegmentPrompt({
         }
     };
     const savePrompt = (next: string) => saveOverride(next === segment.generated.trim() ? "" : next);
-    const reportSaveError = (reason: unknown) => setSaveError(reason instanceof Error ? reason.message : _creationText("creation.f42a1238b44a4858"));
+    const reportSaveError = (reason: unknown) => setSaveError(reason instanceof Error ? reason.message : "保存失败，请重试");
     const commit = () => {
         const next = draft.trim();
         if (!dirty || editingDisabled) return;
@@ -713,62 +701,64 @@ function SegmentPrompt({
         void savePrompt(next).catch(reportSaveError);
     };
     return (
-        <section className="drama-sdx-section drama-sdx-prompt" aria-label={_creationText("creation.c9667afc7e406330")}>
+        <section className="drama-sdx-section drama-sdx-prompt" aria-label="完整视频提示词" tabIndex={-1}>
             <div className="drama-sdx-section-head">
-                <strong>{_creationText("creation.c9667afc7e406330")}</strong>
-                {segment.custom ? <span className="drama-sdx-chip is-accent">{_creationText("creation.bf4dd6b2a365d439")}</span> : null}
-                <small>{_creationText("creation.1d5e4b75f52d7fbb")}</small>
+                <strong>完整视频提示词</strong>
+                {segment.custom ? <span className="drama-sdx-chip is-accent">已手动改写</span> : null}
+                <small>{attachmentsOnly ? "用人物、造型或道具名称描述画面，所选图片随段发送。" : "输入 @ 按名称引用资产，双击引用查看原图；资产名称对应当前参考图编号"}</small>
                 {segment.custom ? (
                     <Button size="small" type="text" icon={<RotateCcw className="size-3.5" />} disabled={editingDisabled} onClick={() => void saveOverride("").catch(reportSaveError)}>
-                        {segment.promptStatus === "review" ? _creationText("creation.459b87c450fa3365") : _creationText("creation.4d2e5ee624a18410")}
+                        {segment.promptStatus === "review" ? "采用 AI 版本" : "恢复模型版本"}
                     </Button>
                 ) : null}
             </div>
-            <div className="drama-asset-legend" aria-label={_creationText("creation.684b6a472fda18db")}>
+            <div className="drama-asset-legend" aria-label="资产类型颜色">
                 {Object.entries(DRAMA_ASSET_KIND_LABEL).map(([kind, label]) => (
                     <span key={kind} className="drama-asset-kind" data-asset-kind={kind}>
                         {label}
                     </span>
                 ))}
-                <small>{_creationText("creation.d1694f8bee5cd34b")}</small>
+                <small>正文可直接修改</small>
             </div>
             {promptModel ? <SegmentPromptRewrite projectId={projectId} episodeId={episodeId} segment={segment} prompt={draft} model={promptModel} disabled={editingDisabled} onApply={savePrompt} /> : null}
             {notice && segment.videoPrompt ? <PromptNotice segment={segment} text={notice} /> : null}
             {segment.promptStatus === "review" ? (
                 <details className="drama-sdx-prefix">
-                    <summary> {_creationText("creation.d95a721345fedc7d")}</summary>
+                    <summary>查看 AI 新稿</summary>
                     <pre>{segment.generated}</pre>
                 </details>
             ) : null}
             {segment.promptStatus === "conflict" || segment.promptStatus === "review" || (segment.promptStatus === "stale" && !segment.custom) ? (
                 <Button size="small" disabled={!draft.trim() || overLimit || usage.unknown.length > 0 || editingDisabled} onClick={() => void saveOverride(draft.trim()).catch(reportSaveError)}>
-                    {_creationText("creation.1583e1d97dec15fb")}
+                    确认使用当前提示词
                 </Button>
             ) : null}
             {request.header ? (
-                <div className="drama-sdx-prefix" aria-label={_creationText("creation.baf62892393711ae")}>
+                <div className="drama-sdx-prefix" aria-label="提交时附上的作品设定、声音和素材说明">
                     <div className="drama-sdx-prefix-head">
-                        <span>{_creationText("creation.4693268e02fbc877")}</span>
+                        <span>{attachmentsOnly ? "提交时附上作品设定、声音策略及图片说明" : "提交时附上作品设定、声音策略与参考编号"}</span>
                         <button type="button" className="drama-sdx-link" aria-expanded={showHeader} onClick={() => setShowHeader((value) => !value)}>
-                            {showHeader ? _creationText("creation.b5269ef5aea2bd68") : _creationText("creation.e8952ea03f9173f3")}
+                            {showHeader ? "收起原文" : "查看原文"}
                         </button>
                     </div>
                     <div className="drama-sdx-prefix-refs">
-                        {segment.index > 0 ? <span className="drama-sdx-prefix-ref is-frame">{_creationText("creation.859b4d5247209e00")}</span> : null}
+                        {request.firstFramePending || request.firstFrameResourceId ? <span className="drama-sdx-prefix-ref is-frame">{request.tailFrameAsReference ? "开场参考" : "首帧"} · 上一段正片尾帧</span> : null}
                         {request.references.map((ref, index) => {
                             const resourceId = ref.resourceId || castById.get(ref.castId)?.imageResourceId;
-                            const caption = ref.sent ? `${ref.label}：${ref.name}` : `${ref.label}（${ref.name}）未附图，按文字设定生成`;
+                            const caption = `${attachmentsOnly ? ref.name : `${ref.label}：${ref.name}`} · ${ref.sent ? "随请求发送" : "未附图，按文字设定生成"}`;
                             const chip = (
                                 <span
                                     key={ref.castId || ref.resourceId}
-                                    className={`drama-sdx-prefix-ref ${ref.sent ? "" : "is-missing"} ${usage.used.has(index + 1) ? "" : "is-unused"}`}
-                                    title={resourceId ? undefined : _creationLabel(caption)}
+                                    className={`drama-sdx-prefix-ref drama-asset-reference ${ref.sent ? "" : "is-missing"} ${attachmentsOnly || usage.used.has(index + 1) ? "" : "is-unused"}`}
+                                    data-asset-kind={ref.kind}
+                                    title={resourceId ? undefined : caption}
                                     tabIndex={resourceId ? 0 : undefined}
                                     aria-label={caption}
                                 >
                                     <span className="drama-sdx-prefix-thumb">{resourceId ? <MediaThumb resourceId={resourceId} alt="" /> : null}</span>
-                                    <b>{_creationLabel(ref.label)}</b>
-                                    {ref.name}
+                                    <b>{DRAMA_ASSET_KIND_LABEL[ref.kind]}</b>
+                                    {attachmentsOnly ? ref.name : references[index].displayLabel}
+                                    <small>{attachmentsOnly ? (ref.sent ? "随请求发送" : "未附图") : ref.label}</small>
                                 </span>
                             );
                             if (!resourceId) return chip;
@@ -800,7 +790,7 @@ function SegmentPrompt({
                         {segment.promptStatus === "failed" && segment.promptError ? `：${segment.promptError}` : ""}
                     </span>
                     <Button size="small" type="primary" icon={<PenLine className="size-3.5" />} loading={writing} onClick={onWrite}>
-                        {segment.promptStatus === "none" ? _creationText("creation.81baad7cfd5f89c7") : _creationText("creation.a952766ec558060d")}
+                        {segment.promptStatus === "none" ? "让模型撰写" : "重新撰写"}
                     </Button>
                 </div>
             ) : null}
@@ -818,9 +808,9 @@ function SegmentPrompt({
                         onContentSizeChange={setEditorHeight}
                         mentionMenuLabels={{ connected: "本段参考图" }}
                         className="drama-sdx-editor-input thin-scrollbar"
-                        style={{ color: "var(--foreground)" }}
-                        aria-label={_creationText("creation.c9667afc7e406330")}
-                        placeholder={_creationText("creation.db91c75e3a824387")}
+                        style={{ color: "var(--text-primary)" }}
+                        aria-label="完整视频提示词"
+                        placeholder={attachmentsOnly ? "在这里写本段视频提示词，用资产名称或造型描述画面。失焦自动保存。" : "写下本段视频提示词，输入 @ 引用参考图。失焦自动保存。"}
                         onBlur={commit}
                         onKeyDown={(event) => {
                             if (event.key === "Escape" && dirty && !editingDisabled) {
@@ -834,32 +824,22 @@ function SegmentPrompt({
                 <div className="drama-sd-empty">
                     <Loader2 className="size-5 animate-spin" aria-hidden />
                     <span>{notice}</span>
-                    <small>{_creationText("creation.1bd6362fa0c985b2")}</small>
+                    <small>写好后自动显示</small>
                 </div>
             )}
             {usage.unknown.length ? (
                 <p className="drama-sg-note is-error" role="alert">
-                    {_creationText("creation.810303952c181221")}
-                    {usage.unknown.join("、")}
-                    {_creationText("creation.9c7e89bfc92072c8")}
-                    {request.references.length}
-                    {_creationText("creation.c62d39d8f0d80d86")}
+                    {attachmentsOnly
+                        ? `当前协议按附件发送图片，请将正文里的 ${usage.unknown.join("、")} 改为对应的人物、造型或素材名称。`
+                        : `正文里的 ${usage.unknown.join("、")} 不是本段的参考图（本段共 ${request.references.length} 张），生成视频前请改成正确的编号或用 @ 重新插入。`}
                 </p>
-            ) : draft && unmentioned.length ? (
-                <p className="drama-sg-note">
-                    {_creationText("creation.2c19bd763a63f329")}
-                    {unmentioned.map((ref) => `${ref.label}（${ref.name}）`).join("、")}
-                    {_creationText("creation.d16c1fbaf89b5b36")}
-                </p>
+            ) : !attachmentsOnly && draft && unmentioned.length ? (
+                <p className="drama-sg-note">正文还没有引用 {unmentioned.map((ref) => `${ref.label}（${ref.name}）`).join("、")}；参考图仍会随请求发送，在正文里写明谁是谁，视频模型才不会认错。</p>
             ) : null}
             {overLimit ? (
                 <p className="drama-sg-note is-error" role="alert">
-                    {_creationText("creation.a5e03fe42d1b25dd")}
-                    {sentChars}
-                    {_creationText("creation.7b7a2dab242c167c")}
-                    {request.promptMaxChars}
-                    {_creationText("creation.4667c13f0417dac6")}
-                    {segment.custom ? _creationText("creation.4db7952c5b59ee6f") : _creationText("creation.5a1c6e12dcfb51a8")}
+                    加上作品设定、声音和素材说明共 {sentChars} 个字符，超过视频模型上限 {request.promptMaxChars} 个字符。
+                    {segment.custom ? "手动改写的版本需要精简后才能生成视频。" : "生成视频时会按上限自动重新撰写，不会截断。"}
                 </p>
             ) : null}
             {saveError ? (
@@ -868,12 +848,10 @@ function SegmentPrompt({
                 </p>
             ) : null}
             <div className="drama-sd-pane-foot">
-                {saving ? <span role="status">{_creationText("creation.5110640086b8db25")}</span> : dirty ? <span className="is-dirty">{_creationText("creation.da8f43267001c38b")}</span> : <span>{_creationText("creation.01170d728a5fe595")}</span>}
-                <span className={overLimit ? "is-over" : undefined} title={_creationText("creation.3ee6bf03176e4a13")}>
-                    {_creationText("creation.093c8e41624b1c08")}
-                    {sentChars}
-                    {request.promptMaxChars ? ` / ${request.promptMaxChars}` : ""}
-                    {_creationText("creation.c55038b272b109b8")}
+                {saving ? <span role="status">正在保存提示词…</span> : dirty ? <span className="is-dirty">未保存 · 失焦或 ⌘↵ 保存，Esc 放弃</span> : <span>直接修改正文，失焦自动保存</span>}
+                <span className={overLimit ? "is-over" : undefined} title="包含正文及实际提交的作品设定、声音和素材说明">
+                    提示词 {sentChars}
+                    {request.promptMaxChars ? ` / ${request.promptMaxChars}` : ""} 字
                 </span>
             </div>
         </section>
@@ -881,7 +859,6 @@ function SegmentPrompt({
 }
 
 function PromptNotice({ segment, text }: { segment: DramaSegment; text: ReactNode }) {
-    _useCreationLocale();
     const busy = segment.promptStatus === "queued" || segment.promptStatus === "running";
     return (
         <div className={`drama-sd-notice is-${segment.promptStatus === "conflict" || segment.promptStatus === "review" ? "stale" : segment.promptStatus}`}>
@@ -896,20 +873,19 @@ function PromptNotice({ segment, text }: { segment: DramaSegment; text: ReactNod
 
 /** 单个镜头的剧本内容；镜头是撰写段提示词的素材，不再单独生成媒体。 */
 export function ShotEditor({ shot, onPatch }: { shot: DramaShot; onPatch: (patch: DramaShotPatch) => void }) {
-    _useCreationLocale();
     return (
         <div className="drama-sd-form">
-            <FieldText label={_creationText("creation.e7447595378ab413")} value={shot.dialogue} placeholder={_creationText("creation.f993fa0eaff535b8")} onSave={(value) => onPatch({ dialogue: value })} />
+            <FieldText label="台词" value={shot.dialogue} placeholder="无台词" onSave={(value) => onPatch({ dialogue: value })} />
             <div className="drama-sd-row">
                 <label className="drama-sd-field">
                     <span className="drama-sd-label">
-                        <span>{_creationText("creation.0ac45e5afa719ca6")}</span>
+                        <span>说话人</span>
                     </span>
                     <Input
                         defaultValue={shot.speaker}
                         key={`${shot.id}-speaker-${shot.speaker}`}
-                        placeholder={_creationText("projects.narration")}
-                        aria-label={_creationText("creation.0ac45e5afa719ca6")}
+                        placeholder="旁白"
+                        aria-label="说话人"
                         onBlur={(event) => {
                             if (event.target.value.trim() !== shot.speaker) onPatch({ speaker: event.target.value });
                         }}
@@ -917,7 +893,7 @@ export function ShotEditor({ shot, onPatch }: { shot: DramaShot; onPatch: (patch
                 </label>
                 <label className="drama-sd-field">
                     <span className="drama-sd-label">
-                        <span>{_creationText("workbench.duration")}</span>
+                        <span>时长</span>
                     </span>
                     <InputNumber
                         key={`${shot.id}-${shot.durationMs}`}
@@ -928,7 +904,7 @@ export function ShotEditor({ shot, onPatch }: { shot: DramaShot; onPatch: (patch
                         precision={1}
                         defaultValue={shot.durationMs / 1000}
                         suffix="秒"
-                        aria-label={_creationText("creation.bbec874fe996c5df")}
+                        aria-label="镜头时长"
                         onBlur={(event) => {
                             const seconds = Number(event.target.value);
                             if (Number.isFinite(seconds) && Math.abs(seconds * 1000 - shot.durationMs) >= 50) onPatch({ durationSeconds: seconds });
@@ -940,52 +916,38 @@ export function ShotEditor({ shot, onPatch }: { shot: DramaShot; onPatch: (patch
             <div className="drama-sd-row is-three">
                 <label className="drama-sd-field">
                     <span className="drama-sd-label">
-                        <span>{_creationText("canvas.shot_scale")}</span>
+                        <span>景别</span>
                     </span>
-                    <Select
-                        className="w-full"
-                        value={shot.shotSize || undefined}
-                        placeholder={_creationText("settings.oss_path_style_auto")}
-                        aria-label={_creationText("canvas.shot_scale")}
-                        options={_creationOptions(SHOT_SIZES.map((value) => ({ value, label: value })))}
-                        onChange={(value) => onPatch({ shotSize: value })}
-                    />
+                    <Select className="w-full" value={shot.shotSize || undefined} placeholder="自动" aria-label="景别" options={SHOT_SIZES.map((value) => ({ value, label: value }))} onChange={(value) => onPatch({ shotSize: value })} />
                 </label>
                 <label className="drama-sd-field">
                     <span className="drama-sd-label">
-                        <span>{_creationText("canvas.camera_movement")}</span>
+                        <span>运镜</span>
                     </span>
-                    <Select
-                        className="w-full"
-                        value={shot.camera || undefined}
-                        placeholder={_creationText("settings.oss_path_style_auto")}
-                        aria-label={_creationText("canvas.camera_movement")}
-                        options={_creationOptions(CAMERAS.map((value) => ({ value, label: value })))}
-                        onChange={(value) => onPatch({ camera: value })}
-                    />
+                    <Select className="w-full" value={shot.camera || undefined} placeholder="自动" aria-label="运镜" options={CAMERAS.map((value) => ({ value, label: value }))} onChange={(value) => onPatch({ camera: value })} />
                 </label>
                 <label className="drama-sd-field">
                     <span className="drama-sd-label">
-                        <span>{_creationText("creation.12bb64579c1966c4")}</span>
+                        <span>转场</span>
                     </span>
                     <Select
                         className="w-full"
                         value={(shot.transition || "cut") as DramaTransition}
-                        aria-label={_creationText("creation.12bb64579c1966c4")}
-                        options={_creationOptions((Object.keys(TRANSITION_LABEL) as DramaTransition[]).map((value) => ({ value, label: TRANSITION_LABEL[value] })))}
+                        aria-label="转场"
+                        options={(Object.keys(TRANSITION_LABEL) as DramaTransition[]).map((value) => ({ value, label: TRANSITION_LABEL[value] }))}
                         disabled={shot.position === 0}
                         onChange={(value) => onPatch({ transition: value })}
                     />
                 </label>
             </div>
-            <FieldText label={_creationText("creation.be37d84119d6b71f")} value={shot.action} rows={2} onSave={(value) => onPatch({ action: value })} />
-            <FieldText label={_creationText("creation.f877fd93b5ecbd6a")} value={shot.imagePrompt} rows={2} onSave={(value) => onPatch({ imagePrompt: value })} />
+            <FieldText label="动作" value={shot.action} rows={2} onSave={(value) => onPatch({ action: value })} />
+            <FieldText label="起幅画面" value={shot.imagePrompt} rows={2} onSave={(value) => onPatch({ imagePrompt: value })} />
             {shot.sourceQuote ? (
-                <div className="drama-sd-quote" data-i18n-user-content>
+                <div className="drama-sd-quote">
                     <span className="drama-sd-label">
-                        <span>{_creationText("creation.354b28c853334568")}</span>
+                        <span>原文</span>
                     </span>
-                    <p data-i18n-user-content>「{shot.sourceQuote}」</p>
+                    <p>「{shot.sourceQuote}」</p>
                 </div>
             ) : null}
         </div>
@@ -993,14 +955,13 @@ export function ShotEditor({ shot, onPatch }: { shot: DramaShot; onPatch: (patch
 }
 
 function FieldText({ label, value, placeholder, rows = 1, onSave }: { label: string; value: string; placeholder?: string; rows?: number; onSave: (value: string) => void }) {
-    _useCreationLocale();
     const [draft, setDraft] = useState(value);
     useEffect(() => setDraft(value), [value]);
     return (
         <label className="drama-sd-field">
             <span className="drama-sd-label">
-                <span>{_creationLabel(label)}</span>
-                {draft !== value ? <small className="is-dirty">{_creationText("settings.prompts_unsaved")}</small> : null}
+                <span>{label}</span>
+                {draft !== value ? <small className="is-dirty">未保存</small> : null}
             </span>
             <Input.TextArea
                 value={draft}

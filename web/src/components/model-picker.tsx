@@ -1,6 +1,6 @@
 import { interfaceText } from "@/i18n/interface-text";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { Check, ChevronDown, Coins } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, Coins } from "lucide-react";
 import { Popover } from "antd";
 import { useTranslation } from "react-i18next";
 import { usePopoverAnchorAlign } from "@/hooks/use-popover-anchor-align";
@@ -105,7 +105,11 @@ export function ModelPicker({
     const storedCurrent = value?.trim() || "";
     // 参数档位会在选中模型后由调用方归一到其能力配置，不能因为旧模型留下的参数而禁止切换。
     const selectionRequirements = useMemo(() => (requirements ? { ...requirements, videoSeconds: undefined, imageSize: undefined, options: undefined } : undefined), [requirements]);
-    const optionGroups = useMemo(() => groupModelsForPicker(config, options, selectionRequirements), [config, options, selectionRequirements]);
+    const getOptionGroups = useMemo(() => {
+        let groups: ModelPickerGroup[] | undefined;
+        return () => (groups ??= groupModelsForPicker(config, options, selectionRequirements));
+    }, [config, options, selectionRequirements]);
+    const optionGroups = open ? getOptionGroups() : [];
     const visibleGroupKey = compact.enabled ? (optionGroups.find((group) => group.key === activeGroupKey)?.key ?? optionGroups[0]?.key ?? null) : activeGroupKey;
     const resolvedCurrent = isDirectSystemModel(config, storedCurrent) ? storedCurrent : resolveCompatibleModel(config, storedCurrent, selectionRequirements) || storedCurrent;
     // 旧画布可能保存过已下架或前端历史内置模型；它们不能重新进入当前可选目录。
@@ -117,9 +121,6 @@ export function ModelPicker({
     const creationVariant = variant === "creation";
     const currentChannel = current ? resolveModelChannel(config, current) : undefined;
     const isCurrentCustomChannel = Boolean(current && currentChannel && currentChannel.scope !== "system");
-    // 触发器文案拆两段：primary 是模型显示名，secondary 是「· 渠道标签 /（渠道名）」。
-    // 仅 adaptiveTrigger 入口使用（其余入口仍走原来的 pickerModelDisplayName/pickerModelOptionLabel 整串）。
-    // 收纳本身由 canvas-cloud-agent.css 的容器查询完成，与同排「自动/技能/默认」控件同一套写法。
     const currentLabelParts = adaptiveTrigger && current ? triggerLabelParts(config, current, creationVariant, showConfiguredModelName) : null;
 
     useLayoutEffect(() => {
@@ -180,6 +181,7 @@ export function ModelPicker({
         if (nextOpen && !options.length && !catalogPending) onMissingConfig?.();
         if (nextOpen) window.dispatchEvent(new CustomEvent("model-picker-open", { detail: pickerId }));
         if (nextOpen) {
+            const optionGroups = getOptionGroups();
             setActiveGroupKey(optionGroups.find((group) => group.models.some((item) => item.models.includes(current)))?.key ?? null);
         }
         setOpen(nextOpen);
@@ -197,6 +199,10 @@ export function ModelPicker({
         setPickerOpen(true);
         focusMenuOption(event.key === "ArrowUp");
     };
+    const showModelGroups = () => {
+        setActiveGroupKey(null);
+        focusMenuOption();
+    };
     const handleMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         if (event.key === "Escape") {
             event.preventDefault();
@@ -210,8 +216,7 @@ export function ModelPicker({
                 menuRef.current?.querySelector<HTMLButtonElement>('.canvas-model-picker-brand[aria-pressed="true"]')?.focus({ preventScroll: true });
                 return;
             }
-            setActiveGroupKey(null);
-            focusMenuOption();
+            showModelGroups();
             return;
         }
         if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
@@ -222,7 +227,7 @@ export function ModelPicker({
         const nextIndex = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : event.key === "ArrowUp" ? Math.max(0, activeIndex - 1) : Math.min(buttons.length - 1, activeIndex + 1);
         focusPickerOption(buttons[nextIndex]);
     };
-    const content = (
+    const renderMenu = () => (
         <div
             ref={menuRef}
             data-canvas-no-zoom
@@ -331,6 +336,10 @@ export function ModelPicker({
                             .filter((group) => group.key === visibleGroupKey)
                             .map((group) => (
                                 <section key={group.key} className="canvas-model-picker-group canvas-model-picker-model-pane min-w-0">
+                                    <button type="button" className="canvas-model-picker-return" onClick={showModelGroups}>
+                                        <ChevronLeft aria-hidden="true" />
+                                        返回模型列表
+                                    </button>
                                     <div className="grid min-w-0 gap-1">
                                         {group.models.map((modelGroup) => {
                                             const selected = modelGroup.models.includes(current);
@@ -413,7 +422,8 @@ export function ModelPicker({
                 align={{ overflow: { adjustY: true, shiftX: true } }}
                 arrow={false}
                 motion={{ motionName: "" }}
-                content={content}
+                destroyOnHidden
+                content={open ? renderMenu() : <></>}
                 classNames={{
                     root: cn("canvas-model-picker-popover", "creation-model-picker-popover", popoverClassName),
                     container: cn("canvas-composer-popover-surface", "creation-model-picker-surface"),

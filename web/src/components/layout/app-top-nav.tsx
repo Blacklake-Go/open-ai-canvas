@@ -27,7 +27,7 @@ function subscribeMobileWorkspace(onChange: () => void) {
 
 export function AppWorkspaceShell({ children, hideModelSetupGuide = false, defaultSidebarCollapsed = false }: { children: ReactNode; hideModelSetupGuide?: boolean; defaultSidebarCollapsed?: boolean }) {
     const { t } = useTranslation();
-    const { pathname } = useLocation();
+    const { pathname, search } = useLocation();
     const navigate = useNavigate();
     const [mobileSidebarExpanded, setMobileSidebarExpanded] = useState(false);
     const [savedSidebarCollapsed, setSavedSidebarCollapsed] = useState(readWorkspaceSidebarCollapsed);
@@ -36,7 +36,10 @@ export function AppWorkspaceShell({ children, hideModelSetupGuide = false, defau
     useWorkspaceDocumentTitle();
 
     const pagePath = workspacePagePath(pathname);
-    const hideChrome = pathname.startsWith("/admin") || /^\/canvas\/[^/]+/.test(pagePath) || /^\/workspace\/image(?:\/|$)/.test(pagePath);
+    const dramaStudio = pagePath !== "/projects/new" && /^\/projects\/[^/]+(?:\/e\/[^/]+)?$/.test(pagePath);
+    const params = new URLSearchParams(search);
+    const episodeCut = dramaStudio && pagePath.includes("/e/") && params.get("tab") === "final" && !["cast", "inbox", "settings"].includes(params.get("view") ?? "");
+    const hideChrome = pathname.startsWith("/admin") || /^\/canvas\/[^/]+/.test(pagePath) || /^\/workspace\/image(?:\/|$)/.test(pagePath) || dramaStudio;
     const showGlobalTopBar = !hideChrome;
     const spatialWorkbench = isSpatialWorkbenchPath(pathname);
     const creationWorkspace = pagePath === "/" || pagePath === "/create";
@@ -47,6 +50,9 @@ export function AppWorkspaceShell({ children, hideModelSetupGuide = false, defau
         () => window.matchMedia(mobileWorkspaceQuery).matches,
         () => false,
     );
+    useEffect(() => {
+        if (dramaStudio) setMobileSidebarExpanded(false);
+    }, [dramaStudio]);
     if (!defaultSidebarCollapsed && sidebarExpandedForVisit) setSidebarExpandedForVisit(false);
     const desktopSidebarCollapsed = defaultSidebarCollapsed ? !sidebarExpandedForVisit : savedSidebarCollapsed;
     const sidebarCollapsed = !mobileViewport && desktopSidebarCollapsed;
@@ -130,7 +136,7 @@ export function AppWorkspaceShell({ children, hideModelSetupGuide = false, defau
             <WorkspaceWalletHost />
             <WorkspaceStorageLimitNotice />
             <GenerationSuccessNotifier />
-            <ModelSetupGuide hidden={hideModelSetupGuide || creationWorkspace || pathname === "/login" || pathname === "/register" || pathname.startsWith("/admin") || pathname.startsWith("/teams")} />
+            <ModelSetupGuide hidden={hideModelSetupGuide || episodeCut || creationWorkspace || pathname === "/login" || pathname === "/register" || pathname.startsWith("/admin") || pathname.startsWith("/teams")} />
         </>
     );
 }

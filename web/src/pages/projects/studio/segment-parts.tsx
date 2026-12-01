@@ -1,17 +1,22 @@
-import { creationLabel as _creationLabel } from "@/supdance/plugins/i18n/creation-text";
-import { creationText as _creationText, useCreationLocale as _useCreationLocale } from "@/supdance/plugins/i18n/creation-text";
-import { AntTooltip as Tooltip } from "@/components/ui/base/tooltip/ant-tooltip";
 import { AlertCircle, Check, Film, Loader2 } from "lucide-react";
+import { initialCutOutMs } from "@/lib/drama/episode-cut";
 
 import type { DramaCast, DramaSegment } from "@/services/api/drama";
 
-import { aspectRatioValue, CAST_KIND_LABEL, mediaBusy, MediaThumb, useResourceMediaUrl } from "../drama-shared";
+import { aspectRatioValue, CAST_KIND_LABEL, mediaBusy, useResourceMediaUrl } from "../drama-shared";
+import { StoryboardThumbnail } from "./storyboard-thumbnail";
 
-// 剧情段的共用展示：状态、视频、生成依据（首帧 + 参考图）。分镜卡片与镜头弹窗共用，保证两处说法一致。
+// 剧情段的状态、视频与分镜卡片中的生成依据（首帧 + 参考图）。
 
 export function secondsLabel(ms: number) {
     const seconds = Math.round(ms / 100) / 10;
     return `${Number.isInteger(seconds) ? seconds : seconds.toFixed(1)}s`;
+}
+
+export function segmentCutDurationLabel(segment: DramaSegment) {
+    if (!segment.videoResourceId) return "—";
+    if (!segment.videoDurationMs) return segment.videoContentDurationMs ? `已标记 ${segment.videoContentDurationMs / 1000} 秒（素材实长待测）` : "素材实长待测";
+    return `${initialCutOutMs(segment.videoDurationMs, segment.videoContentDurationMs) / 1000} 秒`;
 }
 
 export type SegmentTone = "idle" | "busy" | "ready" | "stale" | "failed" | "blocked";
@@ -32,6 +37,7 @@ export function segmentState(segment: DramaSegment): { tone: SegmentTone; label:
     // 撰写作业已排队但还没提交（同时生成数或账号上限已满）：显示真实原因，不冒充“撰写中”。
     if (writing && segment.promptJob?.status === "queued" && segment.promptJob.wait) return { tone: "blocked", label: videoWaitLabel(segment.promptJob.wait), detail: segment.promptJob.wait };
     if (writing) return { tone: "busy", label: "撰写提示词中" };
+    if (segment.promptStatus === "skipped") return { tone: "idle", label: "已撤出撰写队列" };
     if (segment.promptStatus === "none") return { tone: "idle", label: "待撰写提示词" };
     if (segment.promptStatus === "stale" && !segment.custom) return { tone: "stale", label: "提示词已过期" };
     // 已请求但调度还没提交：显示真实的等待原因，不冒充“生成中”。
@@ -45,20 +51,20 @@ export function segmentState(segment: DramaSegment): { tone: SegmentTone; label:
     }
     if (segment.videoStatus === "ready") return { tone: "ready", label: "视频已生成" };
     if (segment.videoStatus === "stale") return { tone: "stale", label: "视频需重新生成" };
+    if (segment.videoStatus === "skipped") return { tone: "idle", label: "已撤出生成队列" };
     return { tone: "idle", label: "待生成视频" };
 }
 
 export function promptReady(segment: DramaSegment) {
-    return segment.promptStatus === "ready" || (segment.promptStatus === "stale" && segment.custom);
+    return Boolean(segment.videoPrompt.trim()) && (segment.promptStatus === "ready" || (segment.promptStatus === "stale" && segment.custom));
 }
 
 export function SegmentStatus({ segment }: { segment: DramaSegment }) {
-    _useCreationLocale();
     const state = segmentState(segment);
     return (
         <span className={`drama-sg-status is-${state.tone}`} title={state.detail}>
             {state.tone === "busy" ? (
-                <Loader2 className="size-3 animate-spin" aria-hidden />
+                <Loader2 className="size-3 motion-safe:animate-spin" aria-hidden />
             ) : state.tone === "failed" ? (
                 <AlertCircle className="size-3" aria-hidden />
             ) : state.tone === "ready" ? (
@@ -66,13 +72,12 @@ export function SegmentStatus({ segment }: { segment: DramaSegment }) {
             ) : (
                 <i aria-hidden />
             )}
-            {_creationLabel(state.label)}
+            {state.label}
         </span>
     );
 }
 
 export function SegmentVideo({ segment, aspectRatio, className = "", previewResourceId }: { segment: DramaSegment; aspectRatio: string; className?: string; previewResourceId?: string }) {
-    _useCreationLocale();
     const viewable = segment.videoStatus === "ready" || segment.videoStatus === "stale" || segment.videoStatus === "failed";
     const resourceId = previewResourceId || (viewable ? segment.videoResourceId : undefined);
     const url = useResourceMediaUrl(resourceId, "playback");
@@ -84,11 +89,8 @@ export function SegmentVideo({ segment, aspectRatio, className = "", previewReso
             ) : (
                 <span className={`drama-sg-video-empty ${state.tone === "busy" ? "is-busy" : ""}`}>
                     <Film className="size-5" aria-hidden />
-                    <span>{_creationLabel(state.label)}</span>
-                    <small>
-                        {secondsLabel(segment.durationMs)}
-                        {_creationText("creation.dd95af8ef1034d36")}
-                    </small>
+                    <span>{state.label}</span>
+                    <small>{secondsLabel(segment.durationMs)} · 对白与音效由视频模型生成</small>
                 </span>
             )}
         </div>
@@ -96,7 +98,7 @@ export function SegmentVideo({ segment, aspectRatio, className = "", previewReso
 }
 
 /**
- * 生成依据：首帧（第 2 段起是上一段视频的最后一帧）和随请求发送的参考图。
+ * 生成依据：本段续接使用的正片尾帧和随请求发送的参考图。
  * 参考图编号与提示词里的“参考图N”一致；未附图的设定说明原因。
  */
 /** 参考图未随请求发送的原因；与后端 prepareDramaSegment 的判断一致。 */
@@ -110,69 +112,35 @@ export function referenceMissingReason(segment: DramaSegment, cast: DramaCast | 
     return segment.request.referenceLimited ? "超出每段参考图上限" : "超出模型参考图上限";
 }
 
-export function SegmentInputs({ segment, castById, compact = false, frameOnly = false, onOpenCast }: { segment: DramaSegment; castById: Map<string, DramaCast>; compact?: boolean; frameOnly?: boolean; onOpenCast?: (id: string) => void }) {
-    _useCreationLocale();
+export function SegmentInputs({ segment, castById, thumbnailsVisible }: { segment: DramaSegment; castById: Map<string, DramaCast>; thumbnailsVisible: boolean }) {
     const { request } = segment;
-    const first = segment.index === 0 && !request.firstFrameResourceId && !request.firstFramePending;
-    const frameLabel = _creationText(request.tailFrameAsReference ? "projects.opening_reference" : "workbench.first_frame");
+    const frameLabel = request.tailFrameAsReference ? "开场参考" : "首帧";
+    const opening = segment.index === 0 ? "开场段" : "本段独立生成";
+    const frameSource = request.firstFrameResourceId ? `第 ${segment.index} 段正片尾帧` : request.firstFramePending ? `等待第 ${segment.index} 段正片尾帧` : `${opening}，按提示词与参考图生成`;
     return (
-        <div className={`drama-sg-inputs ${compact ? "is-compact" : ""}`}>
-            <Tooltip
-                title={`${frameLabel} · ${first ? _creationText("creation.b49ab8abf92f68e2") : request.firstFrameResourceId ? _creationText("creation.a932f4da7bc101ba", { value1: segment.index }) : _creationText("creation.95cfa4d2b8826add", { value1: segment.index })}`}
-                mouseEnterDelay={0.3}
-            >
-                <div className="drama-sg-input is-frame">
-                    <span className="drama-sg-thumb is-frame">
-                        {request.firstFrameResourceId ? (
-                            <MediaThumb resourceId={request.firstFrameResourceId} alt={_creationText("creation.64e647790eec1dcf")} />
-                        ) : (
-                            <span className="drama-sg-thumb-empty">{first ? _creationText("creation.fd0d4b7258c28a99") : _creationText("creation.251bc40e7027dfc0")}</span>
-                        )}
-                        <em>{frameLabel}</em>
-                    </span>
-                    {compact ? null : (
-                        <span className="drama-sg-input-text">
-                            <b>{frameLabel}</b>
-                            <small>
-                                {first
-                                    ? _creationText("creation.a6b5c993a5d1d1bf")
-                                    : request.firstFrameResourceId
-                                      ? _creationText("creation.ca297505560ce0ef", { value1: segment.index })
-                                      : _creationText("creation.d02d1848637deaca", { value1: segment.index })}
-                            </small>
-                        </span>
+        <div className="drama-sg-inputs">
+            <span className="drama-sg-input is-frame" title={`${frameLabel}：${frameSource}`}>
+                <span className="drama-sg-thumb is-frame">
+                    {request.firstFrameResourceId ? (
+                        <StoryboardThumbnail resourceId={request.firstFrameResourceId} alt="上一段正片尾帧" visible={thumbnailsVisible} />
+                    ) : (
+                        <span className="drama-sg-thumb-empty">{request.firstFramePending ? "等待" : "开场"}</span>
                     )}
-                </div>
-            </Tooltip>
-            {(frameOnly ? [] : request.references).map((ref) => {
+                    <em>{frameLabel}</em>
+                </span>
+            </span>
+            {request.references.map((ref) => {
                 const cast = castById.get(ref.castId);
+                const resourceId = ref.resourceId || cast?.imageResourceId;
                 const reason = ref.sent ? "" : referenceMissingReason(segment, cast, ref.resourceId);
-                const body = (
-                    <>
-                        <span className={`drama-sg-thumb is-wide ${ref.sent ? "" : "is-missing"}`}>
-                            {ref.resourceId || cast?.imageResourceId ? <MediaThumb resourceId={ref.resourceId || cast!.imageResourceId!} alt={ref.name} /> : <span className="drama-sg-thumb-empty">{CAST_KIND_LABEL[ref.kind]}</span>}
-                            <em>{ref.label.replace("参考图", "图")}</em>
-                        </span>
-                        {compact ? null : (
-                            <span className="drama-sg-input-text">
-                                <b>{ref.name}</b>
-                                <small>
-                                    {CAST_KIND_LABEL[ref.kind]} · {ref.sent ? _creationText("creation.af8c2506f22459d0") : _creationText("creation.a2e57aa084835a47", { value1: reason })}
-                                </small>
-                            </span>
-                        )}
-                    </>
-                );
+                const title = `${request.referenceAttachmentsOnly ? "" : `${ref.label} · `}${CAST_KIND_LABEL[ref.kind]} · ${ref.name}${ref.sent ? "" : `（未附图：${reason}，按文字设定生成）`}`;
                 return (
-                    <Tooltip key={ref.castId || ref.resourceId} title={`${ref.label} · ${CAST_KIND_LABEL[ref.kind]} · ${ref.name}${ref.sent ? "" : _creationText("creation.69bfcdcb7c617979", { value1: reason })}`} mouseEnterDelay={0.3}>
-                        {onOpenCast && ref.castId ? (
-                            <button type="button" className={`drama-sg-input ${ref.sent ? "" : "is-missing"}`} onClick={() => onOpenCast(ref.castId)}>
-                                {body}
-                            </button>
-                        ) : (
-                            <span className={`drama-sg-input ${ref.sent ? "" : "is-missing"}`}>{body}</span>
-                        )}
-                    </Tooltip>
+                    <span key={ref.castId || ref.resourceId} className="drama-sg-input" title={title}>
+                        <span className={`drama-sg-thumb is-wide ${ref.sent ? "" : "is-missing"}`}>
+                            {resourceId ? <StoryboardThumbnail resourceId={resourceId} alt={ref.name} visible={thumbnailsVisible} /> : <span className="drama-sg-thumb-empty">{CAST_KIND_LABEL[ref.kind]}</span>}
+                            <em>{request.referenceAttachmentsOnly ? ref.name : ref.label.replace("参考图", "图")}</em>
+                        </span>
+                    </span>
                 );
             })}
         </div>

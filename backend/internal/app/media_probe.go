@@ -70,7 +70,7 @@ func probeMediaFileAs(ctx context.Context, path, audioDemuxer string) (mediaProb
 	}
 	ctx, cancel := context.WithTimeout(ctx, mediaProbeTimeout)
 	defer cancel()
-	args := []string{"-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:stream_side_data=rotation:format=duration:format_tags"}
+	args := []string{"-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:stream_side_data_list:format=duration:format_tags"}
 	if audioDemuxer != "" {
 		// Treat input as the supported audio container only. No playlist or network resolution is permitted.
 		args = []string{"-v", "error", "-protocol_whitelist", "file", "-f", audioDemuxer, "-show_entries", "stream=codec_type:stream_disposition=attached_pic:format=duration"}

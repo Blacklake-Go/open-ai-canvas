@@ -1,9 +1,7 @@
-import { useEffect, useMemo } from "react";
+import { memo, useEffect, useMemo } from "react";
+import { useRecommendedDramaSettingsPreset } from "@/lib/drama/platform-preset";
 import { useSkillLibraryAccess } from "@/lib/skill-access";
 import { useUserStore } from "@/stores/use-user-store";
-import { creationLabel as _creationLabel } from "@/supdance/plugins/i18n/creation-text";
-import { creationText as _creationText, useCreationLocale as _useCreationLocale } from "@/supdance/plugins/i18n/creation-text";
-
 import { Button, Select } from "antd";
 import { TriangleAlert } from "lucide-react";
 
@@ -24,16 +22,16 @@ const TEXT_STEPS: Array<{ step: DramaSkillStep; override: DramaModelOverride; la
     { step: "prompt", override: "promptText", label: "视频提示词", hint: "按镜头表把每个剧情段写成完整视频提示词" },
 ];
 
-const IMAGE_KINDS: Array<{ kind: DramaCastKind; override: DramaModelOverride; resolution: "resolution" | "propResolution" | "sceneResolution"; label: string; hint: string }> = [
+export type DramaAssetResolutionField = "resolution" | "propResolution" | "sceneResolution";
+
+const IMAGE_KINDS: Array<{ kind: DramaCastKind; override: DramaModelOverride; resolution: DramaAssetResolutionField; label: string; hint: string }> = [
     { kind: "character", override: "characterImage", resolution: "resolution", label: "角色", hint: "画幅按参考图方案" },
     { kind: "prop", override: "propImage", resolution: "propResolution", label: "道具", hint: "16:9 单件展示" },
     { kind: "scene", override: "sceneImage", resolution: "sceneResolution", label: "场景", hint: "16:9 空间全景" },
 ];
 
-export type DramaStepSkills = { bible?: DramaSkillRef; script?: DramaSkillRef; prompt?: DramaSkillRef };
+export type DramaStepSkills = Partial<Record<DramaSkillStep, DramaSkillRef>>;
 type DramaTextStep = keyof NonNullable<DramaTextThinking>;
-
-const SKILL_FIELD: Record<DramaSkillStep, keyof DramaStepSkills> = { bible: "bible", script: "script", prompt: "prompt" };
 
 function overrideOf(models: Partial<DramaModels> | undefined, key: DramaModelOverride) {
     const choice = models?.[key];
@@ -46,13 +44,12 @@ function tierLabel(tier: string) {
 
 /** 一行里的模型选择：未单独指定时占位显示默认模型，指定后可一键恢复跟随默认。 */
 function OverridePicker({ capability, value, fallback, onChange }: { capability: "text" | "image"; value?: DramaModelChoice; fallback?: DramaModelChoice; onChange: (choice?: DramaModelChoice) => void }) {
-    _useCreationLocale();
     return (
         <div className="drama-step-model">
-            <DramaModelPicker capability={capability} size="sm" showPrice={false} value={value} placeholder={_creationText("creation.4e91c2981d902055", { value1: fallback?.label ? ` · ${fallback.label}` : "" })} onChange={onChange} />
+            <DramaModelPicker capability={capability} size="sm" showPrice={false} value={value} placeholder={`跟随默认${fallback?.label ? ` · ${fallback.label}` : ""}`} onChange={onChange} />
             {value ? (
                 <Button size="small" type="text" onClick={() => onChange(undefined)}>
-                    {_creationText("creation.a44f9f9fcaca2f42")}
+                    跟随默认
                 </Button>
             ) : null}
         </div>
@@ -60,11 +57,12 @@ function OverridePicker({ capability, value, fallback, onChange }: { capability:
 }
 
 /** 文字步骤：资产提取、分镜拆分、视频提示词各自的文本模型与写作技能。 */
-export function DramaTextSteps({
+export const DramaTextSteps = memo(function DramaTextSteps({
     models,
     onModelsChange,
     skills,
     onSkillChange,
+    onDirectorPreset,
     textThinking,
     onThinkingChange,
 }: {
@@ -72,125 +70,133 @@ export function DramaTextSteps({
     onModelsChange: (patch: Partial<DramaModels>) => void;
     skills: DramaStepSkills;
     onSkillChange: (step: DramaSkillStep, value?: DramaSkillRef) => void;
+    onDirectorPreset: (preset: DramaStepSkills) => void;
     textThinking: DramaTextThinking;
     onThinkingChange: (step: DramaTextStep, value: ThinkingRequest) => void;
 }) {
-    _useCreationLocale();
     const canUseSkills = useSkillLibraryAccess();
     const hydrated = useUserStore((state) => state.hydrated);
+    const recommendation = useRecommendedDramaSettingsPreset(false);
+    async function applyDirectorSkills() {
+        const result = await recommendation.refetch();
+        if (!result.isSuccess) return;
+        const { bibleSkill, scriptSkill, promptSkill } = result.data.settings;
+        onDirectorPreset({ bible: bibleSkill, script: scriptSkill, prompt: promptSkill });
+    }
     useEffect(() => {
         if (!hydrated || canUseSkills) return;
-        const selected = TEXT_STEPS.find((item) => skills[SKILL_FIELD[item.step]]);
-        if (selected) onSkillChange(selected.step, undefined);
+        const selected = (Object.keys(skills) as DramaSkillStep[]).find((step) => skills[step]);
+        if (selected) onSkillChange(selected, undefined);
     }, [canUseSkills, hydrated, skills, onSkillChange]);
     return (
-        <div className="drama-steps" role="list" aria-label={_creationText("creation.f074a508d31551f1")}>
+        <div className="drama-steps" role="list" aria-label="文字步骤">
+            {canUseSkills && (
+                <div className="drama-step-field">
+                    <Button size="small" loading={recommendation.isFetching} onClick={applyDirectorSkills}>
+                        应用短剧导演预设
+                    </Button>
+                    <small className="drama-step-note">{recommendation.isError ? "平台推荐读取失败，可重试或单独选择技能。" : "按平台推荐设置这四步的写作技能。"}</small>
+                </div>
+            )}
             <div className="drama-step-row" role="listitem">
                 <div className="drama-step-label">
-                    <strong>{_creationText("creation.ea9cc0590e2b3b82")}</strong>
-                    <small>{_creationText("creation.820f28522f34d271")}</small>
+                    <strong>分集规划</strong>
+                    <small>小说自动分集时把章节组织为连续剧集</small>
                 </div>
                 <div className="drama-step-field">
-                    <span className="drama-step-caption">{_creationText("creation.d027815844af8e27")}</span>
-                    <small className="drama-step-note">
-                        {_creationText("creation.03f1ed062a800e91")}
-                        {models?.text?.label ? ` · ${models.text.label}` : ""}
-                    </small>
+                    <span className="drama-step-caption">文本模型</span>
+                    <small className="drama-step-note">跟随制作模型{models?.text?.label ? ` · ${models.text.label}` : ""}</small>
                 </div>
                 {canUseSkills && (
                     <div className="drama-step-field">
-                        <span className="drama-step-caption">{_creationText("nav.skills")}</span>
-                        <small className="drama-step-note">{_creationText("creation.9866388fd74ef110")}</small>
+                        <span className="drama-step-caption">技能</span>
+                        <PromptSkillField compact step="plan" value={skills.plan} onChange={(value) => onSkillChange("plan", value)} />
                     </div>
                 )}
                 <div className="drama-step-field">
-                    <span className="drama-step-caption">{_creationText("creation.a431bcd0ae892523")}</span>
-                    <Select aria-label={_creationText("creation.2dc50a9b8d8508d9")} value={textThinking.plan || "auto"} options={THINKING_REQUEST_OPTIONS} onChange={(value) => onThinkingChange("plan", value)} />
+                    <span className="drama-step-caption">思考等级</span>
+                    <Select aria-label="分集规划思考等级" value={textThinking.plan || "auto"} options={THINKING_REQUEST_OPTIONS} onChange={(value) => onThinkingChange("plan", value)} />
                 </div>
             </div>
             {TEXT_STEPS.map((item) => (
                 <div key={item.step} className="drama-step-row" role="listitem">
                     <div className="drama-step-label">
-                        <strong>{_creationLabel(item.label)}</strong>
+                        <strong>{item.label}</strong>
                         <small>{item.hint}</small>
                     </div>
                     <div className="drama-step-field">
-                        <span className="drama-step-caption">{_creationText("creation.d027815844af8e27")}</span>
+                        <span className="drama-step-caption">文本模型</span>
                         <OverridePicker capability="text" value={overrideOf(models, item.override)} fallback={models?.text} onChange={(choice) => onModelsChange({ [item.override]: choice || {} })} />
                     </div>
                     {canUseSkills && (
                         <div className="drama-step-field">
-                            <span className="drama-step-caption">{_creationText("nav.skills")}</span>
-                            <PromptSkillField compact step={item.step} value={skills[SKILL_FIELD[item.step]]} onChange={(value) => onSkillChange(item.step, value)} />
+                            <span className="drama-step-caption">技能</span>
+                            <PromptSkillField compact step={item.step} value={skills[item.step]} onChange={(value) => onSkillChange(item.step, value)} />
                         </div>
                     )}
                     <div className="drama-step-field">
-                        <span className="drama-step-caption">{_creationText("creation.a431bcd0ae892523")}</span>
-                        <Select aria-label={_creationText("creation.2cca8acf81fc70be", { value1: item.label })} value={textThinking[item.step] || "auto"} options={THINKING_REQUEST_OPTIONS} onChange={(value) => onThinkingChange(item.step, value)} />
+                        <span className="drama-step-caption">思考等级</span>
+                        <Select aria-label={`${item.label}思考等级`} value={textThinking[item.step] || "auto"} options={THINKING_REQUEST_OPTIONS} onChange={(value) => onThinkingChange(item.step, value)} />
                     </div>
                 </div>
             ))}
         </div>
     );
-}
+});
 
 /** 参考图：角色、道具、场景各自的图片模型与分辨率。分辨率档位取自该类实际使用的图片模型。 */
-export function DramaAssetImageModels({
+export const DramaAssetImageModels = memo(function DramaAssetImageModels({
     models,
     onModelsChange,
-    assets,
-    onAssetsChange,
+    resolutions,
+    onResolutionChange,
 }: {
     models?: Partial<DramaModels>;
     onModelsChange: (patch: Partial<DramaModels>) => void;
-    assets?: DramaAssetSettings;
-    onAssetsChange: (assets: DramaAssetSettings) => void;
+    resolutions?: Pick<DramaAssetSettings, DramaAssetResolutionField>;
+    onResolutionChange: (field: DramaAssetResolutionField, value?: string) => void;
 }) {
-    _useCreationLocale();
     const catalog = useDramaModelCatalog().data;
     const optionFor = (choice?: DramaModelChoice) => catalog?.options.image?.find((option) => dramaChoiceKey(option.choice) === dramaChoiceKey(choice));
     return (
-        <div className="drama-steps" role="list" aria-label={_creationText("creation.e3b7e2e088c01958")}>
+        <div className="drama-steps" role="list" aria-label="参考图模型与分辨率">
             {IMAGE_KINDS.map((item) => {
                 const override = overrideOf(models, item.override);
                 const option = optionFor(override || models?.image);
                 const tiers = option?.imageResolutions || [];
-                const value = assets?.[item.resolution] || "";
+                const value = resolutions?.[item.resolution] || "";
                 return (
                     <div key={item.kind} className="drama-step-row is-image" role="listitem">
                         <div className="drama-step-label">
-                            <strong>{_creationLabel(item.label)}</strong>
+                            <strong>{item.label}</strong>
                             <small>{item.hint}</small>
                         </div>
                         <div className="drama-step-field">
-                            <span className="drama-step-caption">{_creationText("creation.48156e412e6b80bf")}</span>
+                            <span className="drama-step-caption">图片模型</span>
                             <OverridePicker capability="image" value={override} fallback={models?.image} onChange={(choice) => onModelsChange({ [item.override]: choice || {} })} />
                         </div>
                         <div className="drama-step-field">
-                            <span className="drama-step-caption">{_creationText("canvas.resolution")}</span>
+                            <span className="drama-step-caption">分辨率</span>
                             {!option ? (
-                                <small className="drama-step-note">{_creationText("creation.63db60c10986de50")}</small>
+                                <small className="drama-step-note">选好图片模型后可选</small>
                             ) : tiers.length ? (
-                                <div className="drama-tabs drama-res-tabs" role="radiogroup" aria-label={_creationText("creation.7995487c33c2ffa1", { value1: item.label })}>
-                                    <button type="button" role="radio" className="drama-tab" aria-checked={!value} disabled={!assets} onClick={() => assets && onAssetsChange({ ...assets, [item.resolution]: undefined })}>
-                                        {_creationText("projects.default_preset")}
-                                        {option.defaultImageResolution ? ` · ${tierLabel(option.defaultImageResolution)}` : ""}
+                                <div className="drama-tabs drama-res-tabs" role="radiogroup" aria-label={`${item.label}参考图分辨率`}>
+                                    <button type="button" role="radio" className="drama-tab" aria-checked={!value} disabled={!resolutions} onClick={() => onResolutionChange(item.resolution)}>
+                                        默认{option.defaultImageResolution ? ` · ${tierLabel(option.defaultImageResolution)}` : ""}
                                     </button>
                                     {tiers.map((tier) => (
-                                        <button key={tier} type="button" role="radio" className="drama-tab" aria-checked={value === tier} disabled={!assets} onClick={() => assets && onAssetsChange({ ...assets, [item.resolution]: tier })}>
+                                        <button key={tier} type="button" role="radio" className="drama-tab" aria-checked={value === tier} disabled={!resolutions} onClick={() => onResolutionChange(item.resolution, tier)}>
                                             {tierLabel(tier)}
                                         </button>
                                     ))}
                                 </div>
                             ) : (
-                                <small className="drama-step-note">{_creationText("creation.c55b97ea31e18b58")}</small>
+                                <small className="drama-step-note">该模型不提供分辨率档位，按默认尺寸出图</small>
                             )}
                             {value && option && !tiers.includes(value) ? (
                                 <p className="drama-step-warn" role="alert">
                                     <TriangleAlert className="size-3.5" />
-                                    {_creationText("creation.0444e91b43d2f7ed")}
-                                    {tierLabel(value)}
-                                    {_creationText("creation.5e59b5b93383e7ab")}
+                                    该模型不支持 {tierLabel(value)}，保存时会被拒绝，请改选
                                 </p>
                             ) : null}
                         </div>
@@ -199,39 +205,24 @@ export function DramaAssetImageModels({
             })}
         </div>
     );
-}
+});
 
 /**
  * 剧情段视频分辨率：候选档位取当前作用域所有视频模型声明档位的并集，当前模型给不出的置灰。
  * 换模型不需要先改分辨率；“模型默认”不发分辨率，由模型按默认档位出片。
  */
 export function VideoResolutionField({ option, value, onChange, options }: { option?: DramaModelOption; value?: string; onChange: (value?: string) => void; options?: DramaModelOption[] }) {
-    _useCreationLocale();
     const catalog = useDramaModelCatalog().data;
     const scope = options || catalog?.options.video || [];
     const tiers = useMemo(() => dramaVideoResolutionTiers(scope, value), [scope, value]);
     const fallback = option?.defaultVideoResolution || "";
     const supported = dramaVideoResolutionValue(option, value);
     const ignored = Boolean(value) && Boolean(option) && !supported;
-    if (!option && value) {
-        return (
-            <div className="drama-step-model">
-                <small className="drama-step-note">
-                    {_creationText("creation.76a5e558f85e688f")}
-                    {formatVideoResolutionLabel(value)}
-                </small>
-                <Button size="small" type="text" onClick={() => onChange(undefined)}>
-                    {_creationText("creation.278671b0b5fe13b4")}
-                </Button>
-            </div>
-        );
-    }
     return (
         <div className="drama-step-field">
-            <div className="drama-tabs drama-res-tabs" role="radiogroup" aria-label={_creationText("creation.458920ec58f79783")}>
+            <div className="drama-tabs drama-res-tabs" role="radiogroup" aria-label="视频分辨率">
                 <button type="button" role="radio" className="drama-tab" aria-checked={!value || ignored} onClick={() => onChange(undefined)}>
-                    {_creationText("projects.default_preset")}
-                    {fallback ? ` · ${formatVideoResolutionLabel(fallback)}` : ""}
+                    默认{fallback ? ` · ${formatVideoResolutionLabel(fallback)}` : ""}
                 </button>
                 {tiers.map((tier) => {
                     const actual = dramaVideoResolutionValue(option, tier);
@@ -244,7 +235,7 @@ export function VideoResolutionField({ option, value, onChange, options }: { opt
                             className="drama-tab"
                             aria-checked={active}
                             disabled={!option || !actual}
-                            title={!option ? _creationText("creation.e84358361c72791e") : !actual ? _creationText("creation.upstream_v1841_resolutionUnsupported") : undefined}
+                            title={!option ? "选好视频模型后可选" : !actual ? "当前模型不支持这个档位" : undefined}
                             onClick={() => actual && onChange(actual)}
                         >
                             {formatVideoResolutionLabel(tier)}
@@ -253,20 +244,18 @@ export function VideoResolutionField({ option, value, onChange, options }: { opt
                 })}
             </div>
             {!option ? (
-                <small className="drama-step-note">
-                    {_creationText("creation.e84358361c72791e")}；{_creationText("creation.upstream_v1841_resolutionCatalogHint")}
-                </small>
+                <small className="drama-step-note">选好视频模型后可选；档位来自当前已加载的视频模型</small>
             ) : ignored ? (
                 <p className="drama-step-warn" role="alert">
                     <TriangleAlert className="size-3.5" />
-                    {_creationText("creation.upstream_v1841_resolutionFallback")}
+                    当前视频模型不支持 {formatVideoResolutionLabel(value)}，实际按模型默认{fallback ? ` ${formatVideoResolutionLabel(fallback)}` : ""}出片
                 </p>
             ) : !(option.videoResolutions || []).length ? (
-                <small className="drama-step-note">{_creationText("creation.7cb6760f579b3959")}</small>
+                <small className="drama-step-note">该模型未声明可选分辨率，按模型默认出片；档位以实际出片为准</small>
             ) : !fallback ? (
-                <small className="drama-step-note">{_creationText("creation.upstream_v1841_resolutionDefaultUnspecified")}</small>
+                <small className="drama-step-note">该模型未声明默认分辨率；不选档位时按上游默认出片</small>
             ) : (
-                <small className="drama-step-note">{_creationText("creation.43c6912a7a2118c7")}</small>
+                <small className="drama-step-note">分辨率越高越清晰，单段越贵；横竖由作品画幅决定</small>
             )}
         </div>
     );

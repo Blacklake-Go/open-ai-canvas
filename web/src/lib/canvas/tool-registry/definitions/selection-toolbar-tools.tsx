@@ -13,6 +13,7 @@ import {
     Columns2,
     Film,
     FolderTree,
+    Grid2X2,
     Grid3X3,
     LayoutTemplate,
     LoaderCircle,
@@ -124,6 +125,17 @@ export const selectionToolbarTools: ToolDefinition[] = [
         applicable: (ctx) => ctx.selectedVideoCount >= 2 && Boolean(ctx.handlers.onMergeVideos),
         disabled: (ctx) => ctx.mergingVideos,
         run: (ctx) => ctx.handlers.onMergeVideos?.(),
+    },
+    {
+        id: "selection-create-image-collage",
+        toolbar: "selection",
+        category: "selection",
+        label: () => translate("canvasPage.imageCollage.title"),
+        icon: <Grid2X2 />,
+        defaultVisible: true,
+        defaultOrder: 156,
+        applicable: (ctx) => Boolean(ctx.handlers.onCreateImageCollage),
+        run: (ctx) => ctx.handlers.onCreateImageCollage?.(),
     },
 ];
 

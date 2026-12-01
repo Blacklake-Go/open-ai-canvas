@@ -15,6 +15,8 @@ function renderResult(item: Partial<CreationMessage>) {
             onRetryFailure={noop}
             onRefreshResult={noop}
             onRecoverMedia={noop}
+            onCreateVariant={noop}
+            onUseImageReference={noop}
             onContinueCanvas={noop}
             openingCanvas={false}
         />,

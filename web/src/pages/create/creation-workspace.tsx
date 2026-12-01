@@ -364,6 +364,7 @@ export function CreationComposer(props: ComposerProps) {
     const { t, locale } = useI18n();
     const [referenceDragOver, setReferenceDragOver] = useState(false);
     const [previewUrl, setPreviewUrl] = useState("");
+    const [previewStorageKey, setPreviewStorageKey] = useState<string | undefined>(undefined);
     const [previewType, setPreviewType] = useState<"image" | "video">("image");
     const [promptOptimizerOpen, setPromptOptimizerOpen] = useState(false);
     const [lyricsModalOpen, setLyricsModalOpen] = useState(false);
@@ -531,9 +532,10 @@ export function CreationComposer(props: ComposerProps) {
         drag.moved = true;
         setTrackState((current) => ({ ...current, isDragging: true, isExpanded: true }));
     };
-    const previewAttachment = (type: "image" | "video", url: string) => {
+    const previewAttachment = (type: "image" | "video", url: string, storageKey?: string) => {
         if (suppressAttachmentClickRef.current || cardDragRef.current?.moved) return;
         setPreviewType(type);
+        setPreviewStorageKey(storageKey);
         setPreviewUrl(url);
     };
     const reorderVisibleAttachments = useCallback(
@@ -861,7 +863,15 @@ export function CreationComposer(props: ComposerProps) {
                     }}
                 />
             ) : null}
-            <CreationMediaPreviewModal url={previewUrl} type={previewType} onClose={() => setPreviewUrl("")} />
+            <CreationMediaPreviewModal
+                url={previewUrl}
+                storageKey={previewStorageKey}
+                type={previewType}
+                onClose={() => {
+                    setPreviewUrl("");
+                    setPreviewStorageKey(undefined);
+                }}
+            />
             <LyricsEditorModal open={lyricsModalOpen} lyrics={props.musicLyrics || ""} config={props.config} instrumental={props.musicInstrumental} onClose={() => setLyricsModalOpen(false)} onChange={(value) => props.onMusicLyricsChange?.(value)} />
         </SpotlightSurface>
     );

@@ -7,10 +7,12 @@ import { useAgentPanelDock } from "@/components/canvas/use-agent-panel-dock";
 import { cn } from "@/lib/utils";
 import { isSpatialWorkbenchPath, workspacePagePath } from "@/lib/workspace-routes";
 import { getWorkspaceAntThemeConfig } from "@/lib/app-theme";
+import { workspaceAgentPage } from "@/lib/agent-page-context";
 import { useGlobalAgentStore } from "@/stores/use-global-agent-store";
 import { useUserStore } from "@/stores/use-user-store";
 import { TeamInvitationCenter } from "@/components/layout/team-invitation-center";
 import { TeamSpaceDirectoryHost } from "@/components/layout/team-space-directory";
+import { AgentPageActivity } from "@/components/layout/agent-page-activity";
 import { getFeatureAvailability, getPublicWorkspaceTools } from "@/services/api/auth";
 import "@/styles/workspace-product.css";
 import "@/styles/workspace-menus.css";
@@ -20,7 +22,7 @@ const workspaceTheme = getWorkspaceAntThemeConfig();
 const GlobalAgentPanel = lazy(() => import("@/components/canvas/canvas-cloud-agent-panel").then((module) => ({ default: module.CanvasCloudAgentPanel })));
 
 export default function UserLayout({ children }: { children: ReactNode }) {
-    const { pathname, search, key } = useLocation();
+    const { pathname, search, key, state: routeState } = useLocation();
     const handles = useMatches().map(({ handle }) => handle as { focusedPlayback?: boolean; hideFloatingAgent?: boolean; defaultSidebarCollapsed?: boolean } | undefined);
     const focusedPlayback = handles.some((handle) => handle?.focusedPlayback);
     const hideFloatingAgent = focusedPlayback || handles.some((handle) => handle?.hideFloatingAgent);
@@ -31,6 +33,23 @@ export default function UserLayout({ children }: { children: ReactNode }) {
     const canvasEditor = /^\/canvas\/[^/]+(?:\/|$)/.test(workspacePagePath(pathname));
     const productWorkspace = !adminWorkspace && !canvasEditor;
     const userId = useUserStore((state) => state.user?.id);
+    const admin = useUserStore((state) => state.user?.role === "admin");
+    const features = useUserStore((state) => state.features);
+    const referralAvailable = useUserStore((state) => state.referralAvailable);
+    const pageActivity = useGlobalAgentStore((state) => state.pageActivity);
+    useEffect(() => {
+        if (pageActivity?.status !== "running" || pageActivity.kind !== "navigation" || !pageActivity.target) return;
+        if (`${pathname}${search}` === pageActivity.target) useGlobalAgentStore.getState().finishPageActivity(pageActivity.id, "success");
+    }, [pageActivity, pathname, search]);
+    useLayoutEffect(() => {
+        const binding = userId && workspaceAgentPage(pathname, { admin, features, referralAvailable });
+        if (!binding) return;
+        useGlobalAgentStore.getState().setPage(binding);
+        return () => {
+            const current = useGlobalAgentStore.getState().page?.context;
+            if (current?.kind === "workspace" && current.pageId === binding.context.pageId) useGlobalAgentStore.getState().setPage(null);
+        };
+    }, [pathname, userId, admin, features, referralAvailable]);
     const teamsEnabled = useUserStore((state) => state.features.teamsEnabled);
     useEffect(() => {
         if (adminWorkspace) return;
@@ -56,6 +75,7 @@ export default function UserLayout({ children }: { children: ReactNode }) {
     const agentDocked = Boolean(userId) && canvasEditor && agentDock.active;
     const creationWorkspace = pathname === "/" || pathname === "/create";
     const previousLocation = useRef(key);
+    const wasCanvasEditorRef = useRef(canvasEditor);
     useLayoutEffect(() => {
         if (teamWorkspace) useGlobalAgentStore.getState().reset();
     }, [teamWorkspace]);
@@ -63,8 +83,12 @@ export default function UserLayout({ children }: { children: ReactNode }) {
     useLayoutEffect(() => {
         const navigated = previousLocation.current !== key;
         previousLocation.current = key;
-        if (navigated && (hideFloatingAgent || (creationWorkspace && !new URLSearchParams(search).has("conversation")))) useGlobalAgentStore.getState().closeAgent();
-    }, [key, search, creationWorkspace, hideFloatingAgent]);
+        const leftCanvasEditor = wasCanvasEditorRef.current && !canvasEditor;
+        wasCanvasEditorRef.current = canvasEditor;
+        if ((navigated && (hideFloatingAgent || (creationWorkspace && !new URLSearchParams(search).has("conversation") && !routeState?.agentNavigation))) || (leftCanvasEditor && creationWorkspace && !routeState?.agentNavigation)) {
+            useGlobalAgentStore.getState().closeAgent();
+        }
+    }, [key, search, canvasEditor, creationWorkspace, hideFloatingAgent, routeState]);
 
     useLayoutEffect(() => {
         // Ant Design 浮层挂载在 body，必须用路由级标记隔离用户工作台与画布编辑器、运营后台。
@@ -86,14 +110,6 @@ export default function UserLayout({ children }: { children: ReactNode }) {
             </Suspense>
         ) : null;
 
-    if (adminWorkspace)
-        return (
-            <>
-                {children}
-                {globalAgent}
-            </>
-        );
-
     return (
         <ConfigProvider
             theme={productWorkspace ? workspaceTheme : undefined}
@@ -101,17 +117,22 @@ export default function UserLayout({ children }: { children: ReactNode }) {
             dropdown={productWorkspace ? { classNames: { root: "workspace-quiet-popup" } } : undefined}
             popover={productWorkspace ? { classNames: { root: "workspace-quiet-popup" } } : undefined}
         >
-            <div
-                className={cn("app-user-workspace h-dvh overflow-hidden text-foreground", spatialWorkbench && "app-spatial-workspace", productWorkspace && "app-product-workspace")}
-                style={agentDocked ? { paddingRight: agentDock.width } : undefined}
-                data-agent-docked={agentDocked || undefined}
-            >
-                <AppWorkspaceShell hideModelSetupGuide={focusedPlayback} defaultSidebarCollapsed={defaultSidebarCollapsed}>
-                    {children}
-                </AppWorkspaceShell>
-            </div>
+            {adminWorkspace ? (
+                children
+            ) : (
+                <div
+                    className={cn("app-user-workspace h-dvh overflow-hidden text-foreground", spatialWorkbench && "app-spatial-workspace", productWorkspace && "app-product-workspace")}
+                    style={agentDocked ? { paddingRight: agentDock.width } : undefined}
+                    data-agent-docked={agentDocked || undefined}
+                >
+                    <AppWorkspaceShell hideModelSetupGuide={focusedPlayback} defaultSidebarCollapsed={defaultSidebarCollapsed}>
+                        {children}
+                    </AppWorkspaceShell>
+                </div>
+            )}
             {globalAgent}
-            {userId && teamsEnabled ? (
+            {userId ? <AgentPageActivity /> : null}
+            {!adminWorkspace && userId && teamsEnabled ? (
                 <>
                     <TeamSpaceDirectoryHost key={`directory:${userId}`} userId={userId} />
                     <TeamInvitationCenter key={userId} />
