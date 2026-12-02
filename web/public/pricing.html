@@ -168,7 +168,11 @@
                 background-color: var(--card);
                 color: var(--fg);
                 cursor: pointer;
-                transition: background-color 0.2s ease, border-color 0.28s ease, color 0.28s ease, transform 0.15s ease;
+                transition:
+                    background-color 0.2s ease,
+                    border-color 0.28s ease,
+                    color 0.28s ease,
+                    transform 0.15s ease;
             }
             .language-menu-auth-trigger:hover {
                 background-color: rgba(255, 255, 255, 0.12);
@@ -219,8 +223,14 @@
                 animation: menuFadeIn 0.16s cubic-bezier(0.2, 0, 0, 1);
             }
             @keyframes menuFadeIn {
-                from { opacity: 0; transform: translateY(-4px); }
-                to { opacity: 1; transform: translateY(0); }
+                from {
+                    opacity: 0;
+                    transform: translateY(-4px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
             }
             .language-menu-option {
                 width: 100%;
@@ -809,16 +819,7 @@
             </nav>
             <div class="controls">
                 <div class="language-switcher-wrap" id="lang-switcher">
-                    <button
-                        type="button"
-                        class="language-menu-auth-trigger"
-                        id="lang-trigger"
-                        aria-haspopup="listbox"
-                        aria-expanded="false"
-                        aria-controls="lang-dropdown"
-                        aria-label="Language"
-                        title="Language"
-                    >
+                    <button type="button" class="language-menu-auth-trigger" id="lang-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="lang-dropdown" aria-label="Language" title="Language">
                         <svg class="language-menu-trigger-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="10"></circle>
                             <path d="M2 12h20"></path>

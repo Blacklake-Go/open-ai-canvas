@@ -53,7 +53,8 @@ const HERO_COPY = {
     subtitle: {
         "zh-CN": "SupDance MCP 协议与服务端正在研发构建中。未来无论身处 Cursor、Claude Desktop 还是自研 Agent 运行时，都能通过统一上下文协议直连短剧分镜、图像、视频与多轨音乐引擎。",
         "zh-TW": "SupDance MCP 協議與伺服端正研發建構中。未來無論身處 Cursor、Claude Desktop 還是自研 Agent 執行階段，都能透過統一上下文協議直連短劇分鏡、圖像、影片與多軌音樂引擎。",
-        "en-US": "The SupDance MCP server and protocol layer are under active engineering. Soon, whether in Cursor, Claude Desktop, or custom Agent runtimes, you will connect directly to storyboard, image, video, and music engines through one unified context protocol.",
+        "en-US":
+            "The SupDance MCP server and protocol layer are under active engineering. Soon, whether in Cursor, Claude Desktop, or custom Agent runtimes, you will connect directly to storyboard, image, video, and music engines through one unified context protocol.",
         "ja-JP": "SupDance MCP プロトコルおよびサーバーは現在構築中です。Cursor、Claude Desktop、自作 Agent から、絵コンテ・画像・動画・音楽エンジンへ統一プロトコルで直接接続できます。",
         "ko-KR": "SupDance MCP 프로토콜과 서버가 활발히 구축 중입니다. Cursor, Claude Desktop 또는 자체 Agent 런타임에서 스토리보드, 이미지, 비디오, 오디오 엔진에 직접 연결할 수 있습니다.",
         "es-ES": "El protocolo y servidor MCP de SupDance se encuentran en desarrollo activo para conectar directamente Cursor, Claude Desktop o agentes propios con nuestros motores creativos.",
@@ -86,9 +87,14 @@ const ARCHITECTURE_PILLARS: ArchItem[] = [
     {
         num: "01",
         title: {
-            "zh-CN": "标准化协议层", "zh-TW": "標準化協議層", "en-US": "Standardized Protocol Layer",
-            "es-ES": "Capa de Protocolo Estándar", "fr-FR": "Couche Protocole Standard", "de-DE": "Standardisierte Protokollschicht",
-            "ja-JP": "標準プロトコル層", "ko-KR": "표준 프로토콜 계층",
+            "zh-CN": "标准化协议层",
+            "zh-TW": "標準化協議層",
+            "en-US": "Standardized Protocol Layer",
+            "es-ES": "Capa de Protocolo Estándar",
+            "fr-FR": "Couche Protocole Standard",
+            "de-DE": "Standardisierte Protokollschicht",
+            "ja-JP": "標準プロトコル層",
+            "ko-KR": "표준 프로토콜 계층",
         },
         desc: {
             "zh-CN": "严格遵循 Anthropic Model Context Protocol 规范，统一工具发现（tools/list）、结构化入参校验与标准 JSON-RPC 调用响应。",
@@ -105,9 +111,14 @@ const ARCHITECTURE_PILLARS: ArchItem[] = [
     {
         num: "02",
         title: {
-            "zh-CN": "创作级异步管线", "zh-TW": "創作級非同步管線", "en-US": "Production Async Pipelines",
-            "es-ES": "Pipelines Asíncronos", "fr-FR": "Pipelines Asynchrones", "de-DE": "Asynchrone Produktions-Pipelines",
-            "ja-JP": "制作向け非同期パイプライン", "ko-KR": "프로덕션 비동기 파이프라인",
+            "zh-CN": "创作级异步管线",
+            "zh-TW": "創作級非同步管線",
+            "en-US": "Production Async Pipelines",
+            "es-ES": "Pipelines Asíncronos",
+            "fr-FR": "Pipelines Asynchrones",
+            "de-DE": "Asynchrone Produktions-Pipelines",
+            "ja-JP": "制作向け非同期パイプライン",
+            "ko-KR": "프로덕션 비동기 파이프라인",
         },
         desc: {
             "zh-CN": "针对影视视频与多轨音频生成长耗时场景内建任务轮询、断点状态恢复与资产直链回写，不阻塞客户端对话流。",
@@ -124,9 +135,14 @@ const ARCHITECTURE_PILLARS: ArchItem[] = [
     {
         num: "03",
         title: {
-            "zh-CN": "统一身份与额度隔离", "zh-TW": "統一身份與額度隔離", "en-US": "Unified Identity & Quota Guard",
-            "es-ES": "Identidad y Cuotas Aisladas", "fr-FR": "Identité & Quotas Isolés", "de-DE": "Identität & Kontingentschutz",
-            "ja-JP": "統合認証とクォータ保護", "ko-KR": "통합 인증 및 할당량 보호",
+            "zh-CN": "统一身份与额度隔离",
+            "zh-TW": "統一身份與額度隔離",
+            "en-US": "Unified Identity & Quota Guard",
+            "es-ES": "Identidad y Cuotas Aisladas",
+            "fr-FR": "Identité & Quotas Isolés",
+            "de-DE": "Identität & Kontingentschutz",
+            "ja-JP": "統合認証とクォータ保護",
+            "ko-KR": "통합 인증 및 할당량 보호",
         },
         desc: {
             "zh-CN": "复用生产环境同源沙盒、Scoped Token 鉴权、单日用量上限与积分预留核算，外部工具调用与主站共用安全审计边界。",
@@ -267,9 +283,7 @@ export default function McpPage() {
     }, [location.hash]);
 
     useEffect(() => {
-        document.title = locale.startsWith("zh")
-            ? "SupDance MCP — 开放创作协议与 Agent 扩展中心"
-            : "SupDance MCP — Model Context Protocol & Agent Hub";
+        document.title = locale.startsWith("zh") ? "SupDance MCP — 开放创作协议与 Agent 扩展中心" : "SupDance MCP — Model Context Protocol & Agent Hub";
     }, [locale]);
 
     const handleScrollToTools = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -308,9 +322,7 @@ export default function McpPage() {
                         {pickCopy(locale, HERO_COPY.title2)}
                     </h1>
 
-                    <p className="mcp-hero-subtitle">
-                        {pickCopy(locale, HERO_COPY.subtitle)}
-                    </p>
+                    <p className="mcp-hero-subtitle">{pickCopy(locale, HERO_COPY.subtitle)}</p>
 
                     <div className="mcp-hero-actions">
                         <a href="#tools-schema" onClick={handleScrollToTools} className="mcp-btn-pill-light">
@@ -354,9 +366,7 @@ export default function McpPage() {
                     <div className="mcp-section-head">
                         <span className="mcp-eyebrow mcp-eyebrow--light">ARCHITECTURE & PRINCIPLES</span>
                         <h2 className="mcp-section-h2">为全模态影视工作流而生的开放协议层</h2>
-                        <p className="mcp-section-lead">
-                            不同于简单的文本推理封装，SupDance MCP 从一开始便针对重资产、长耗时、多步骤的创作管线进行工程设计，确保每次外部调用都能稳定沉淀为画布中的可控作品。
-                        </p>
+                        <p className="mcp-section-lead">不同于简单的文本推理封装，SupDance MCP 从一开始便针对重资产、长耗时、多步骤的创作管线进行工程设计，确保每次外部调用都能稳定沉淀为画布中的可控作品。</p>
                     </div>
 
                     <div className="mcp-arch-grid">

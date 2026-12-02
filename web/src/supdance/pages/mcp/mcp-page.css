@@ -269,7 +269,10 @@ html.is-mcp-page .ant-app {
     color: var(--mcp-ink-on-dark);
     border: 1px solid rgba(245, 244, 240, 0.18);
     background-color: rgba(255, 255, 255, 0.04);
-    transition: background-color 0.2s ease, border-color 0.28s ease, color 0.28s ease;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.28s ease,
+        color 0.28s ease;
 }
 
 .mcp-header .legal-theme-toggler svg {

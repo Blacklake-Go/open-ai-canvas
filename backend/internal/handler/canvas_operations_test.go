@@ -192,7 +192,12 @@ func TestCanvasOperationsHTTPFailureDiagnostics(t *testing.T) {
 			if err := json.Unmarshal(bytes.TrimSpace(logs.Bytes()), &entry); err != nil {
 				t.Fatalf("missing structured rejection log: %v: %s", err, logs.String())
 			}
-			if entry.Message != "canvas operations rejected" || entry.Stage != test.stage || entry.CanvasID != "rejected" || entry.Status != http.StatusBadRequest || entry.Field != test.field || !strings.Contains(entry.Error, test.want) {
+			fieldMatches := entry.Field == test.field
+			if test.field == "operations.patch" {
+				// Newer encoding/json versions include the array index in the field path.
+				fieldMatches = fieldMatches || entry.Field == "operations.0.patch"
+			}
+			if entry.Message != "canvas operations rejected" || entry.Stage != test.stage || entry.CanvasID != "rejected" || entry.Status != http.StatusBadRequest || !fieldMatches || !strings.Contains(entry.Error, test.want) {
 				t.Fatalf("incomplete rejection diagnostics: %+v", entry)
 			}
 			if entry.RequestID == "" || entry.RequestID != out.Header().Get("X-Request-ID") {

@@ -191,7 +191,7 @@ export function useLogColumns(view: LogView, onDetail: (id: string) => void, onP
     ];
 
     const all = view === "all";
-    const diagnostics: LogColumn[] = [
+    const diagnosticColumns: LogColumn[] = [
         {
             key: "resolution",
             title: "分辨率",
@@ -208,9 +208,9 @@ export function useLogColumns(view: LogView, onDetail: (id: string) => void, onP
         { key: "duration", title: "耗时", width: 98, render: (_, log) => <DurationCell milliseconds={log.durationMs} /> },
         { key: "preview", title: "预览", width: all ? 116 : 78, render: (_, log) => <MediaResult log={log} onPreview={onPreview} showDownload={all} /> },
     ];
-    return [
+    const columns: LogColumn[] = [
         ...identityColumns,
-        ...(view === "billing" ? [] : diagnostics),
+        ...(view === "billing" ? [] : diagnosticColumns),
         { key: "result", title: "结果", width: 190, render: (_, log) => <ResultCell log={log} showDelivery={all} /> },
         ...(view === "troubleshoot" ? [] : billingColumns),
         {
@@ -229,4 +229,5 @@ export function useLogColumns(view: LogView, onDetail: (id: string) => void, onP
             },
         },
     ];
+    return columns;
 }
