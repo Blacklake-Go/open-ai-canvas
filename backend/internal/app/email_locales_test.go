@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"html"
 	"image"
 	"image/color"
 	"image/png"
@@ -189,6 +190,9 @@ func TestEmailCenterSupDanceUsesFooterArtwork(t *testing.T) {
 	if err != nil || !strings.Contains(preview.HTML, `src="`+brand.LogoURL+`"`) {
 		t.Fatalf("SMTP test template did not render the footer logo: %v", err)
 	}
+	if strings.Contains(preview.HTML, "/toolbox/image") {
+		t.Fatal("generic SMTP test unexpectedly included verification feature links")
+	}
 	if len(brand.Profile.Links) != 9 {
 		t.Fatalf("want nine official social links, got %d", len(brand.Profile.Links))
 	}
@@ -227,6 +231,23 @@ func TestEmailCenterSupDanceUsesFooterArtwork(t *testing.T) {
 		for _, imageURL := range imageURLs {
 			if !strings.Contains(out.HTML, `src="`+imageURL+`"`) {
 				t.Fatalf("%s verification email omitted %s", locale, imageURL)
+			}
+		}
+		for _, feature := range []struct{ key, path string }{
+			{"canvas", "/canvas"},
+			{"image", "/toolbox/image"},
+			{"video", "/toolbox/video"},
+			{"music", "/toolbox/music"},
+			{"world", "/canvas"},
+			{"drama", "/projects"},
+		} {
+			label := maillocale.Text(locale, "brand_feature_"+feature.key)
+			detail := maillocale.Text(locale, "brand_feature_"+feature.key+"_detail")
+			url := "https://mail.example.com" + feature.path
+			if !strings.Contains(out.HTML, `href="`+url+`"`) ||
+				!strings.Contains(out.HTML, ">"+html.EscapeString(label)+"</a>") ||
+				!strings.Contains(out.Text, label+" · "+detail+"\n"+url) {
+				t.Fatalf("%s verification email omitted the %s feature link or copy", locale, feature.key)
 			}
 		}
 	}

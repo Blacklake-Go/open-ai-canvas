@@ -24,6 +24,19 @@ const brandFooterHTML = `{{define "brand-footer"}}
 </p>
 <p style="margin:18px 0 0;max-width:340px;font-size:13.5px;line-height:23px;color:` + footerMuted + `;">{{if .Profile.Slogan}}{{.Profile.Slogan}} · {{end}}{{.Profile.Description}}</p>
 {{if .SupportEmail}}<p style="margin:14px 0 0;font:12px/19px ` + footerMono + `;"><a href="mailto:{{.SupportEmail}}" style="color:` + footerSand + `;text-decoration:none;">{{.SupportEmail}}</a></p>{{end}}
+{{if .Profile.Features}}
+<p style="margin:22px 0 12px;padding-top:16px;border-top:1px solid ` + footerLine + `;font-size:14px;line-height:20px;font-weight:600;color:` + footerInk + `;">{{.Profile.FeatureHeading}}</p>
+<div style="font-size:0;">
+{{- range .Profile.Features -}}
+<div style="display:inline-block;vertical-align:top;width:100%;max-width:264px;">
+<p style="margin:0 16px 14px 0;font-size:13px;line-height:20px;">
+<a href="{{.URL}}" style="font-weight:600;color:` + footerInk + `;text-decoration:underline;">{{.Label}}</a><br>
+<span style="color:` + footerMuted + `;">{{.Description}}</span>
+</p>
+</div><wbr>
+{{- end -}}
+</div>
+{{end}}
 {{if .Profile.Links}}<p style="margin:24px 0 0;font:11px/18px ` + footerMono + `;letter-spacing:.66px;text-transform:uppercase;color:` + footerSubtle + `;">{{.Profile.Community}}</p>
 <div style="margin-top:10px;font-size:0;line-height:0;">
 {{- range socialGroups .Profile.Links -}}

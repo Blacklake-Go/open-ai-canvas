@@ -315,10 +315,21 @@ func Render(e Event, d Document, b Brand, p Payload) (emailtpl.Rendered, error) 
 			*field.value = t(field.key)
 		}
 	}
+	if unifiedCard && b.Name == "SupDance" {
+		b.Profile.Description = t("brand_studio_intro")
+		b.Profile.FeatureHeading = t("brand_studio_explore")
+		b.Profile.Features = studioFooterFeatures(b.SiteURL, e.Locale)
+	}
 	htmlBody, err := emailtpl.RenderMessage(emailtpl.Message{Locale: maillocale.Resolve(e.Locale), Brand: b.Name, LogoURL: b.LogoURL, SupportEmail: b.SupportEmail, Footer: b.Footer, Title: subject, Preheader: preheader, Body: body.String(), FooterNote: footer, Profile: b.Profile, UnifiedCard: unifiedCard})
 	plain := strings.TrimSpace(text.String()) + "\n\n" + footer + "\n— " + b.Name
 	if b.Profile.Description != "" {
 		plain += "\n" + b.Profile.Slogan + "\n" + b.Profile.Description + "\n" + b.SupportEmail
+		if len(b.Profile.Features) > 0 {
+			plain += "\n\n" + b.Profile.FeatureHeading
+			for _, feature := range b.Profile.Features {
+				plain += "\n" + feature.Label + " · " + feature.Description + "\n" + feature.URL
+			}
+		}
 		if len(b.Profile.Links) > 0 {
 			plain += "\n" + b.Profile.Community
 			for _, link := range b.Profile.Links {
