@@ -9,7 +9,7 @@ import { agentCopyText } from "@/lib/canvas/agent-composer-attachments";
 import type { CloudAgentInterjectionState } from "@/services/cloud-agent-conversations";
 
 import { canvasThemes } from "@/lib/canvas-theme";
-import { AIMessageMarkdown } from "@/components/ai/ai-message-markdown";
+import AIMessageMarkdown from "@/components/ai/ai-message-markdown-renderer";
 import { AgentMemoryUpdateCard, AgentSkillSuggestionCard } from "./canvas-cloud-agent-memory-cards";
 import { AgentReplyOptionCards } from "./canvas-agent-reply-options";
 import { extractAgentReplyOptions, type AgentReplyOptions } from "@/lib/canvas/agent-reply-options";
