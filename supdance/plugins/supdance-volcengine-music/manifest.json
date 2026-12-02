@@ -3,6 +3,7 @@
   "id": "supdance-volcengine-music",
   "name": "火山引擎 · 豆包音乐",
   "version": "1.0.0",
+  "minHostVersion": "1.8.7.2",
   "author": "SupDance",
   "description": "豆包音乐 v5.0 人声歌曲生成，系统渠道使用火山引擎 AK/SK 签名。",
   "enabled": false,
