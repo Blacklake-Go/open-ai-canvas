@@ -302,8 +302,33 @@ func Render(e Event, d Document, b Brand, p Payload) (emailtpl.Rendered, error) 
 	if b.LogoURL != "" && !SafeURL(b.LogoURL, b, true) {
 		return emailtpl.Rendered{}, errors.New("unsafe brand logo URL")
 	}
-	htmlBody, err := emailtpl.RenderMessage(emailtpl.Message{Locale: maillocale.Resolve(e.Locale), Brand: b.Name, LogoURL: b.LogoURL, SupportEmail: b.SupportEmail, Footer: b.Footer, Title: subject, Preheader: preheader, Body: body.String(), FooterNote: footer})
-	return emailtpl.Rendered{Subject: subject, HTML: htmlBody, BrandVersion: b.Version, Text: strings.TrimSpace(text.String()) + "\n\n" + footer + "\n— " + b.Name + "\n" + b.Footer + "\n" + b.SupportEmail}, err
+	for _, field := range []struct {
+		value *string
+		key   string
+	}{
+		{&b.Profile.Slogan, "brand_footer_slogan"},
+		{&b.Profile.Description, "brand_footer_description"},
+		{&b.Profile.Community, "brand_footer_community"},
+	} {
+		if *field.value == maillocale.Text(Locale, field.key) {
+			*field.value = t(field.key)
+		}
+	}
+	htmlBody, err := emailtpl.RenderMessage(emailtpl.Message{Locale: maillocale.Resolve(e.Locale), Brand: b.Name, LogoURL: b.LogoURL, SupportEmail: b.SupportEmail, Footer: b.Footer, Title: subject, Preheader: preheader, Body: body.String(), FooterNote: footer, Profile: b.Profile})
+	plain := strings.TrimSpace(text.String()) + "\n\n" + footer + "\n— " + b.Name
+	if b.Profile.Description != "" {
+		plain += "\n" + b.Profile.Slogan + "\n" + b.Profile.Description + "\n" + b.SupportEmail
+		if len(b.Profile.Links) > 0 {
+			plain += "\n" + b.Profile.Community
+			for _, link := range b.Profile.Links {
+				plain += "\n" + link.Label + ": " + link.URL
+			}
+		}
+		plain += "\n" + b.Footer
+	} else {
+		plain += "\n" + b.Footer + "\n" + b.SupportEmail
+	}
+	return emailtpl.Rendered{Subject: subject, HTML: htmlBody, BrandVersion: b.Version, Text: plain}, err
 }
 
 var bodyTemplate = template.Must(template.New("modules").Parse(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;overflow-wrap:anywhere;word-break:break-word;">

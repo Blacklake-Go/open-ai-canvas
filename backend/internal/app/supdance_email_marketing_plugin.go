@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"slices"
 	"strings"
 	"time"
 	"yingce/backend/internal/auth"
@@ -138,8 +139,13 @@ func (s *Service) emailCenterBrand() (emailcenter.Brand, error) {
 		}
 	}
 	var logo []byte
+	var assets []model.SupDanceEmailBrandAsset
 	if brand.Name == "SupDance" {
 		logo = supDanceFooterMailLogo
+		brand.Profile, err = emailFooterProfile(footer, brand.SiteURL, &assets)
+		if err != nil {
+			return brand, err
+		}
 	} else if public.LogoConfigured {
 		slot := AppearanceAssetLogo
 		if value.LogoResourceID == "" {
@@ -163,17 +169,18 @@ func (s *Service) emailCenterBrand() (emailcenter.Brand, error) {
 		if err != nil {
 			return brand, err
 		}
-		hash := sha256.Sum256(data)
-		id := hex.EncodeToString(hash[:])
-		if err := s.repo.StoreEmailBrandAsset(&model.SupDanceEmailBrandAsset{ID: id, ContentType: kind, Data: data, CreatedAt: time.Now()}); err != nil {
+		brand.LogoURL = addEmailBrandImage(&assets, brand.SiteURL, data, kind)
+	}
+	if len(assets) > 0 {
+		if err := s.repo.StoreEmailBrandAssets(assets); err != nil {
 			return brand, err
-		}
-		if brand.SiteURL != "" {
-			brand.LogoURL = brand.SiteURL + "/api/public/email-center/brand/" + id
 		}
 	}
 	brand.Version = ""
-	payload, err := json.Marshal(brand)
+	payload, err := json.Marshal(struct {
+		emailcenter.Brand
+		Profile emailtpl.FooterProfile `json:"profile,omitzero"`
+	}{Brand: brand, Profile: brand.Profile})
 	if err != nil {
 		return brand, err
 	}
@@ -183,6 +190,69 @@ func (s *Service) emailCenterBrand() (emailcenter.Brand, error) {
 		return brand, err
 	}
 	return brand, nil
+}
+
+func emailFooterProfile(footer HtmlSiteFooterConfig, siteURL string, assets *[]model.SupDanceEmailBrandAsset) (emailtpl.FooterProfile, error) {
+	profile := emailtpl.FooterProfile{
+		HomeURL:     siteURL,
+		Slogan:      strings.TrimSpace(footer.BrandSlogan),
+		Description: strings.TrimSpace(footer.BrandVision),
+		Community:   strings.TrimSpace(footer.OfficialChannelsText),
+	}
+	if profile.Description == DefaultHtmlSiteFooterConfig().BrandVision {
+		profile.Description = maillocale.Text(emailcenter.Locale, "brand_footer_description")
+	}
+	assetURL := func(name string) (string, error) {
+		if siteURL == "" {
+			return "", nil
+		}
+		data, err := supDanceEmailFooterImages.ReadFile("email_footer_icons/" + name + ".png")
+		if err != nil {
+			return "", err
+		}
+		return addEmailBrandImage(assets, siteURL, data, "image/png"), nil
+	}
+	if siteURL != "" {
+		logo, err := supDanceDarkFooterLogo()
+		if err != nil {
+			return profile, err
+		}
+		profile.WordmarkURL = addEmailBrandImage(assets, siteURL, logo, "image/png")
+	}
+	// These links are owned by the site footer configuration, not by editable email templates.
+	hosts := map[string][]string{
+		"x":           {"x.com", "twitter.com", "www.twitter.com"},
+		"youtube":     {"youtube.com", "www.youtube.com"},
+		"instagram":   {"instagram.com", "www.instagram.com"},
+		"xiaohongshu": {"xiaohongshu.com", "www.xiaohongshu.com", "xhslink.com"},
+		"qq":          {"qm.qq.com"},
+		"threads":     {"threads.com", "www.threads.com", "threads.net", "www.threads.net"},
+		"discord":     {"discord.gg", "discord.com"},
+		"reddit":      {"reddit.com", "www.reddit.com"},
+		"tiktok":      {"tiktok.com", "www.tiktok.com"},
+	}
+	links := footer.SocialLinks
+	if !slices.ContainsFunc(links, func(link HtmlFooterSocialLink) bool {
+		return strings.EqualFold(strings.TrimSpace(link.ID), "tiktok")
+	}) {
+		// Older stored footer configurations predate the official TikTok entry.
+		links = append(slices.Clone(links), HtmlFooterSocialLink{ID: "tiktok", Name: "TikTok", Href: "https://www.tiktok.com/@supdance_ai"})
+	}
+	for _, link := range links {
+		id, label := strings.ToLower(strings.TrimSpace(link.ID)), strings.TrimSpace(link.Name)
+		u, err := url.Parse(strings.TrimSpace(link.Href))
+		if err != nil || label == "" || u.Scheme != "https" || u.User != nil || (u.Port() != "" && u.Port() != "443") ||
+			!slices.Contains(hosts[id], strings.ToLower(u.Hostname())) {
+			continue
+		}
+		iconURL, err := assetURL(id)
+		if err != nil {
+			return profile, err
+		}
+		profile.Links = append(profile.Links, emailtpl.SocialLink{Label: label, URL: u.String(), IconURL: iconURL})
+		delete(hosts, id)
+	}
+	return profile, nil
 }
 
 func (h authHost) EmailBrand() (emailcenter.Brand, error) { return h.svc.emailCenterBrand() }
