@@ -1,8 +1,11 @@
 # CHANGELOG
 
-## 未发布
+## v1.9.0-supdance.1
 
 - 新增 SupDance AI Connect 公开集成目录，显示候选平台、对应创作场景、安装指南与带来源的创作入口。
+- 合入影策 v1.9.0 及后续修复，保留 SupDance 的 Stripe、Waffo、火山音乐、MCP、八语和公开页面定制。
+- 统一验证码邮件的品牌卡片、社交入口和正文排版，补齐请求日志译文。
+- PostgreSQL Schema 从 114 升级至 123，包含兑换码配额、短剧制作、请求日志协议快照和 MCP 市场模板迁移。
 
 ## v1.8.7.2-supdance.22
 
