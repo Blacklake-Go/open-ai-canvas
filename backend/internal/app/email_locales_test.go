@@ -219,16 +219,12 @@ func TestEmailCenterSupDanceUsesFooterArtwork(t *testing.T) {
 			!strings.Contains(out.HTML, "border-radius:0 0 16px 16px") ||
 			!strings.Contains(out.HTML, maillocale.Text(locale, "brand_footer_community")) ||
 			!strings.Contains(out.HTML, `data-protected-code="true"`) ||
-			strings.Contains(out.HTML, `src="`+brand.Profile.WordmarkURL+`"`) ||
-			strings.Count(out.HTML, `src="`+brand.LogoURL+`"`) != 1 ||
+			!strings.Contains(out.HTML, "font-size:32px;letter-spacing:6px;") ||
 			strings.Contains(out.HTML, "padding-left:10px;font-size:15px;font-weight:600") ||
 			strings.Contains(out.Subject, "073941") {
 			t.Fatalf("%s verification email lost the branded layout or protected code contract", locale)
 		}
 		for _, imageURL := range imageURLs {
-			if imageURL == brand.Profile.WordmarkURL {
-				continue
-			}
 			if !strings.Contains(out.HTML, `src="`+imageURL+`"`) {
 				t.Fatalf("%s verification email omitted %s", locale, imageURL)
 			}
