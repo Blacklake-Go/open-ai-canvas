@@ -178,11 +178,13 @@ func Render(e Event, d Document, b Brand, p Payload) (emailtpl.Rendered, error) 
 			return v
 		})
 	}
+	unifiedCard := e.ProtectedModule == "code" && b.Profile.Description != ""
 	view := struct {
-		Heading string
-		Blocks  []Block
-		Accent  string
-	}{Heading: expand(d.Heading), Accent: b.Color}
+		Heading     string
+		Blocks      []Block
+		Accent      string
+		UnifiedCard bool
+	}{Heading: expand(d.Heading), Accent: b.Color, UnifiedCard: unifiedCard}
 	if !color.MatchString(view.Accent) {
 		view.Accent = "#b72d6a"
 	}
@@ -314,7 +316,7 @@ func Render(e Event, d Document, b Brand, p Payload) (emailtpl.Rendered, error) 
 			*field.value = t(field.key)
 		}
 	}
-	htmlBody, err := emailtpl.RenderMessage(emailtpl.Message{Locale: maillocale.Resolve(e.Locale), Brand: b.Name, LogoURL: b.LogoURL, SupportEmail: b.SupportEmail, Footer: b.Footer, Title: subject, Preheader: preheader, Body: body.String(), FooterNote: footer, Profile: b.Profile})
+	htmlBody, err := emailtpl.RenderMessage(emailtpl.Message{Locale: maillocale.Resolve(e.Locale), Brand: b.Name, LogoURL: b.LogoURL, SupportEmail: b.SupportEmail, Footer: b.Footer, Title: subject, Preheader: preheader, Body: body.String(), FooterNote: footer, Profile: b.Profile, UnifiedCard: unifiedCard})
 	plain := strings.TrimSpace(text.String()) + "\n\n" + footer + "\n— " + b.Name
 	if b.Profile.Description != "" {
 		plain += "\n" + b.Profile.Slogan + "\n" + b.Profile.Description + "\n" + b.SupportEmail
@@ -332,11 +334,11 @@ func Render(e Event, d Document, b Brand, p Payload) (emailtpl.Rendered, error) 
 }
 
 var bodyTemplate = template.Must(template.New("modules").Parse(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;overflow-wrap:anywhere;word-break:break-word;">
-<tr><td style="padding:24px;font-size:24px;font-weight:700;">{{.Heading}}</td></tr>
-{{range .Blocks}}<tr><td style="padding:12px 24px;font-size:15px;line-height:1.7;">
+<tr><td style="padding:{{if .UnifiedCard}}2px 24px 10px;line-height:32px;{{else}}24px;{{end}}font-size:24px;font-weight:700;">{{.Heading}}</td></tr>
+{{range .Blocks}}<tr><td style="padding:{{if $.UnifiedCard}}6px 24px{{else}}12px 24px{{end}};font-size:15px;line-height:1.7;">
 {{if .Image}}<img src="{{.Image}}" alt="{{.Alt}}" width="504" style="width:100%;max-width:504px;height:auto;display:block;">{{end}}
 {{if .Title}}<p style="margin:0 0 8px;font-weight:600;">{{.Title}}</p>{{end}}
-{{if eq .Type "html"}}{{.SafeHTML}}{{else if eq .Type "code"}}<p data-protected-code="true" style="font-family:Consolas,monospace;font-size:32px;letter-spacing:6px;">{{.Text}}</p>{{else}}<p style="margin:0;white-space:pre-line;">{{.Text}}</p>{{end}}
+{{if eq .Type "html"}}{{.SafeHTML}}{{else if eq .Type "code"}}<p data-protected-code="true" style="font-family:Consolas,monospace;{{if $.UnifiedCard}}display:inline-block;margin:0 0 4px;padding:8px 14px;background:#f6f6f8;border:1px solid #e6e6eb;border-radius:8px;font-size:30px;line-height:36px;letter-spacing:5px;white-space:nowrap;{{else}}font-size:32px;letter-spacing:6px;{{end}}">{{.Text}}</p>{{else}}<p style="margin:0;white-space:pre-line;">{{.Text}}</p>{{end}}
 {{if .Items}}<ul>{{range .Items}}<li>{{.}}</li>{{end}}</ul>{{end}}
 {{if .URL}}<a href="{{.URL}}" style="display:inline-block;padding:12px 20px;background:{{$.Accent}};color:#ffffff;text-decoration:none;border-radius:8px;">{{if .Text}}{{.Text}}{{else}}{{.Title}}{{end}}</a>{{end}}
 </td></tr>{{end}}</table>`))
