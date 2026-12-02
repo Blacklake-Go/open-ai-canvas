@@ -69,6 +69,7 @@ export const DEFAULT_HTML_SITE_FOOTER_CONFIG: HtmlSiteFooterConfig = {
         { path: "/mcp", title: "MCP 协议与插件生态 (MCP Center)", description: "开源 MCP 工具清单、CLI 安装指南与插件市场", pageType: "spa", showFooter: true },
         { path: "/pricing.html", title: "公开价目表 (Pricing HTML)", description: "积分套餐、云存储与全量 AI 模型参考价目表", pageType: "static-html", showFooter: true },
         { path: "/welcome/credits.html", title: "素材鸣谢 (Credits)", description: "", pageType: "static-html", showFooter: true },
+        { path: "/integrations", title: "Integrations", description: "", pageType: "spa", showFooter: true },
     ],
     updatedAt: new Date(0).toISOString(),
 };

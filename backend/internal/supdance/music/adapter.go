@@ -103,6 +103,7 @@ type ModelCapabilities struct {
 	Formats                   []string `json:"formats"`
 	MaxPromptChars            int      `json:"maxPromptChars"`
 	MaxLyricsChars            int      `json:"maxLyricsChars"`
+	MinInputChars             int      `json:"-"`
 	CostPerSecondMicrocredits int64    `json:"costPerSecondMicrocredits"`
 	VocalGenders              []string `json:"vocalGenders,omitempty"`
 	StemSeparation            bool     `json:"stemSeparation"`

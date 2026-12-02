@@ -132,24 +132,32 @@ func (s *Service) StudioMusicCreate(ctx context.Context, userID string, secret [
 	if previous, err := s.StudioMusicOperation(userID, key, input); err == nil || !studioNotFound(err) {
 		return previous, err
 	}
-	quote := input.Quote
-	if quote.ExpiresAt <= time.Now().UnixMilli() || !hmac.Equal([]byte(quote.ID), []byte(studioMusicQuoteSignature(userID, secret, input.Generation, quote))) {
-		return StudioTask{}, studioError(http.StatusConflict, "studio_quote_changed")
-	}
-	current, err := s.StudioMusicEstimate(ctx, userID, secret, input.Generation)
-	if err != nil {
+	if err := s.StudioMusicValidateQuote(ctx, userID, secret, input); err != nil {
 		return StudioTask{}, err
 	}
-	if current.Microcredits != quote.Microcredits || current.Estimated != quote.Estimated {
-		return StudioTask{}, studioError(http.StatusConflict, "studio_quote_changed")
-	}
 	req := input.Generation.request()
-	req.IdempotencyNonce, req.QuotedMicrocredits = key, &quote.Microcredits
+	req.IdempotencyNonce, req.QuotedMicrocredits = key, &input.Quote.Microcredits
 	receipt, err := s.SubmitMusicTask(ctx, userID, req)
 	if err != nil {
 		return StudioTask{}, err
 	}
 	return s.StudioTask(userID, receipt.TaskID)
+}
+
+// StudioMusicValidateQuote checks the exact account, draft and current price without creating a task.
+func (s *Service) StudioMusicValidateQuote(ctx context.Context, userID string, secret []byte, input StudioMusicSubmit) error {
+	quote := input.Quote
+	if quote.ExpiresAt <= time.Now().UnixMilli() || !hmac.Equal([]byte(quote.ID), []byte(studioMusicQuoteSignature(userID, secret, input.Generation, quote))) {
+		return studioError(http.StatusConflict, "studio_quote_changed")
+	}
+	current, err := s.StudioMusicEstimate(ctx, userID, secret, input.Generation)
+	if err != nil {
+		return err
+	}
+	if current.Microcredits != quote.Microcredits || current.Estimated != quote.Estimated {
+		return studioError(http.StatusConflict, "studio_quote_changed")
+	}
+	return nil
 }
 
 func isStudioMusicTask(taskType, input string) bool {

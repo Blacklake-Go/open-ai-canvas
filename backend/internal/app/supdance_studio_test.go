@@ -16,6 +16,9 @@ func TestStudioProductQuoteReservationAndReferences(t *testing.T) {
 	if err := db.Model(&model.ModelChannel{}).Where("id = ?", "channel").Updates(map[string]any{"base_url": "https://model-fixture.invalid/v1", "api_key": "fixture"}).Error; err != nil {
 		t.Fatal(err)
 	}
+	if err := db.Model(&model.ChannelModel{}).Where("id = ?", "pixel-cm").Update("display_name", "未分类").Error; err != nil {
+		t.Fatal(err)
+	}
 	providerModel, err := svc.repo.ChannelModel("pixel-cm")
 	if err != nil {
 		t.Fatal(err)
@@ -67,6 +70,9 @@ func TestStudioProductQuoteReservationAndReferences(t *testing.T) {
 	models, err := svc.StudioModels("user", "image")
 	if err != nil || len(models) != 1 || models[0].MaxReferences == 0 || len(models[0].Sizes) == 0 {
 		t.Fatalf("catalog: %+v %v", models, err)
+	}
+	if models[0].ID != "channel-pixel-cm" || models[0].Name != providerModel.ModelKey {
+		t.Fatalf("studio should identify an unclassified model by its public key: %+v", models[0])
 	}
 	quote, err := svc.StudioEstimate("user", secret, request)
 	if err != nil || quote.Microcredits != 100 || quote.ExpiresAt <= time.Now().UnixMilli() {
