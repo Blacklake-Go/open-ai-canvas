@@ -5,10 +5,11 @@ import { runInNewContext } from "node:vm";
 import { Window } from "happy-dom";
 
 describe("index.html boot recovery", () => {
-    test("has boot recovery timeout handler in index.html", () => {
+    test("uses one app root and a status notice during startup", () => {
         const html = readFileSync(resolve(import.meta.dir, "../index.html"), "utf8");
         expect(html).toContain("boot-recovery");
         expect(html).toContain("MutationObserver");
+        expect(html).not.toMatch(/data-home-start|data-home-first-screen/);
     });
 
     test("等待时长、真实失败和已发布新入口分别处理", async () => {
@@ -63,7 +64,8 @@ describe("index.html boot recovery", () => {
             expect(notice.textContent).toContain("Loading is taking longer than usual");
             const button = notice.querySelector("button")!;
             expect(button.textContent).toBe("Reload");
-            expect(button.hidden).toBe(true);
+            expect(button.hidden).toBe(false);
+            expect(destination).toBe("");
             listeners.get("starai:startup-load-failure")!({ detail: { status: 503 } });
             expect(versionChecks).toBe(0);
             expect(button.hidden).toBe(false);

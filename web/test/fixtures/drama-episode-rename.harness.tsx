@@ -62,6 +62,8 @@ const { EpisodeRewriteModal } = await import("../../src/pages/projects/studio/ep
 const { useUserStore } = await import("../../src/stores/use-user-store");
 const { createModelChannel, defaultConfig, normalizeConfigSnapshot, useConfigStore } = await import("../../src/stores/use-config-store");
 const { useModelCatalogStore } = await import("../../src/stores/use-model-catalog-store");
+// Load the real route after installing the DOM, before Bun starts timing individual interactions.
+const [{ default: DramaStudioPage }, { MemoryRouter, Route, Routes }] = await Promise.all([import("../../src/pages/projects/detail"), import("react-router")]);
 
 const promptModel = { channelId: "studio", modelKey: "writer", label: "项目提示词模型" };
 const defaultModel = { channelId: "studio", modelKey: "base", label: "项目默认模型" };
@@ -394,8 +396,6 @@ async function mountRewriteStudio(
     initialSegments: DramaSegment[],
     options: { mode?: "auto" | "manual"; reviewMode?: DramaSettings["reviewMode"]; scriptJob?: DramaJob; jobs?: DramaJob[]; queue?: DramaJob[]; search?: string; rewriteReviewRequired?: boolean } = {},
 ) {
-    const { default: DramaStudioPage } = await import("../../src/pages/projects/detail");
-    const { MemoryRouter, Route, Routes } = await import("react-router");
     const { mode = "auto", reviewMode = "auto", scriptJob, jobs = [], search = "", rewriteReviewRequired = true } = options;
     const path = `/dramas/p1/episodes/${episodeRow.id}`;
     const previous = episodes.filter((episode) => episode.number < episodeRow.number);
