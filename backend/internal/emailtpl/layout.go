@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"html/template"
 	"strings"
+
 	"yingce/backend/internal/supdance/maillocale"
 )
 
@@ -23,7 +24,8 @@ const (
 )
 
 var funcs = template.FuncMap{
-	"upper": strings.ToUpper,
+	"upper":        strings.ToUpper,
+	"socialGroups": socialGroups,
 }
 
 const layoutHTML = `<!DOCTYPE html>
@@ -42,23 +44,24 @@ const layoutHTML = `<!DOCTYPE html>
 <table role="presentation" width="{{.Width}}" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:{{.Width}}px;">
 <tr><td style="padding:0 4px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',Helvetica,Arial,sans-serif;">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-{{if .LogoURL}}<td style="background:#ffffff;padding:8px;"><img src="{{.LogoURL}}" alt="{{.Brand}} Logo" height="32" style="height:32px;width:auto;max-width:160px;display:block;"></td>{{end}}
-<td style="padding-left:10px;font-size:15px;font-weight:600;color:` + colorText + `;letter-spacing:0.2px;">{{.Brand}}</td>
+{{if .LogoURL}}<td style="padding:0 0 0 4px;"><img src="{{.LogoURL}}"{{if .Profile.WordmarkURL}} data-email-brand-image="true"{{end}} alt="{{.Brand}} Logo" height="32" style="height:32px;width:auto;max-width:160px;display:block;"></td>{{end}}
+{{if or (not .LogoURL) (not .Profile.WordmarkURL)}}<td style="font-size:15px;font-weight:600;color:` + colorText + `;letter-spacing:0.2px;">{{.Brand}}</td>{{end}}
 </tr></table>
 </td></tr>
 <tr><td bgcolor="` + colorCard + `" style="background:` + colorCard + `;border:1px solid ` + colorLine + `;border-radius:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',Helvetica,Arial,sans-serif;color:` + colorText + `;">
 {{.Body}}
 </td></tr>
 <tr><td style="padding:24px 8px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif;font-size:12px;line-height:20px;color:` + colorFaint + `;text-align:center;">
-{{.FooterNote}}<br>{{if .SupportEmail}}<a href="mailto:{{.SupportEmail}}" style="color:` + colorMuted + `;">{{.SupportEmail}}</a><br>{{end}}{{if .Footer}}{{.Footer}}{{else}}&copy; {{.Brand}}{{end}}
+{{.FooterNote}}{{if not .Profile.Description}}<br>{{if .SupportEmail}}<a href="mailto:{{.SupportEmail}}" style="color:` + colorMuted + `;">{{.SupportEmail}}</a><br>{{end}}{{if .Footer}}{{.Footer}}{{else}}&copy; {{.Brand}}{{end}}{{end}}
 </td></tr>
+{{if .Profile.Description}}{{template "brand-footer" .}}{{end}}
 </table>
 </td></tr>
 </table>
 </body>
 </html>`
 
-var layoutTemplate = template.Must(template.New("layout").Funcs(funcs).Parse(layoutHTML))
+var layoutTemplate = template.Must(template.New("layout").Funcs(funcs).Parse(layoutHTML + brandFooterHTML))
 
 type layoutData struct {
 	Locale       string
@@ -72,13 +75,32 @@ type layoutData struct {
 	LogoURL      string
 	SupportEmail string
 	Footer       string
+	Profile      FooterProfile
+}
+
+type SocialLink struct {
+	Label   string `json:"label"`
+	URL     string `json:"url"`
+	IconURL string `json:"iconUrl,omitempty"`
+}
+
+type FooterProfile struct {
+	WordmarkURL string       `json:"wordmarkUrl,omitempty"`
+	HomeURL     string       `json:"homeUrl,omitempty"`
+	Slogan      string       `json:"slogan"`
+	Description string       `json:"description"`
+	Community   string       `json:"community"`
+	Links       []SocialLink `json:"links,omitempty"`
 }
 
 // Message accepts only server-rendered, escaped body fragments. Never pass operator HTML.
-type Message struct{ Locale, Brand, LogoURL, SupportEmail, Footer, Title, Preheader, Body, FooterNote string }
+type Message struct {
+	Locale, Brand, LogoURL, SupportEmail, Footer, Title, Preheader, Body, FooterNote string
+	Profile                                                                          FooterProfile
+}
 
 func RenderMessage(m Message) (string, error) {
-	return renderLayout(layoutData{Locale: m.Locale, Brand: m.Brand, LogoURL: m.LogoURL, SupportEmail: m.SupportEmail, Footer: m.Footer, Title: m.Title, Preheader: m.Preheader, Body: template.HTML(m.Body), FooterNote: m.FooterNote, Width: 600})
+	return renderLayout(layoutData{Locale: m.Locale, Brand: m.Brand, LogoURL: m.LogoURL, SupportEmail: m.SupportEmail, Footer: m.Footer, Title: m.Title, Preheader: m.Preheader, Body: template.HTML(m.Body), FooterNote: m.FooterNote, Profile: m.Profile, Width: 600})
 }
 
 func renderLayout(data layoutData) (string, error) {

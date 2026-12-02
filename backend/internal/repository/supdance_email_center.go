@@ -137,6 +137,10 @@ func (r *Repository) StoreEmailBrandAsset(row *model.SupDanceEmailBrandAsset) er
 	return r.db.Clauses(clause.OnConflict{DoNothing: true}).Create(row).Error
 }
 
+func (r *Repository) StoreEmailBrandAssets(rows []model.SupDanceEmailBrandAsset) error {
+	return r.db.Clauses(clause.OnConflict{DoNothing: true}).Create(&rows).Error
+}
+
 func (r *Repository) StoreEmailBrandSnapshot(id, payload string) error {
 	return r.db.Clauses(clause.OnConflict{DoNothing: true}).Create(&model.SystemSetting{Key: "sd.email.brand." + id, ValueJSON: payload, UpdatedAt: time.Now()}).Error
 }

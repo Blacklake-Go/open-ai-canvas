@@ -4,6 +4,8 @@ package emailcenter
 import (
 	"html/template"
 	"time"
+
+	"yingce/backend/internal/emailtpl"
 	"yingce/backend/internal/supdance/maillocale"
 )
 
@@ -43,13 +45,14 @@ type Document struct {
 	Blocks    []Block `json:"blocks"`
 }
 type Brand struct {
-	Name         string `json:"name"`
-	LogoURL      string `json:"logoUrl"`
-	SiteURL      string `json:"siteUrl"`
-	SupportEmail string `json:"supportEmail"`
-	Footer       string `json:"footer"`
-	Color        string `json:"color"`
-	Version      string `json:"version"`
+	Name         string                 `json:"name"`
+	LogoURL      string                 `json:"logoUrl"`
+	SiteURL      string                 `json:"siteUrl"`
+	SupportEmail string                 `json:"supportEmail"`
+	Footer       string                 `json:"footer"`
+	Color        string                 `json:"color"`
+	Version      string                 `json:"version"`
+	Profile      emailtpl.FooterProfile `json:"-"`
 }
 
 // Payload is constructed by the business caller. It never comes from template operators.

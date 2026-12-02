@@ -13,6 +13,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 	"yingce/backend/internal/auth"
 	"yingce/backend/internal/model"
 	"yingce/backend/internal/supdance/emailcenter"
@@ -187,6 +188,44 @@ func TestEmailCenterSupDanceUsesFooterArtwork(t *testing.T) {
 	preview, err := s.PreviewEmailCenter(actor, event.Key, EmailCenterEditRequest{Locale: event.Locale, Document: emailcenter.DefaultDocument(event)})
 	if err != nil || !strings.Contains(preview.HTML, `src="`+brand.LogoURL+`"`) {
 		t.Fatalf("SMTP test template did not render the footer logo: %v", err)
+	}
+	if len(brand.Profile.Links) != 9 {
+		t.Fatalf("want nine official social links, got %d", len(brand.Profile.Links))
+	}
+	imageURLs := []string{brand.LogoURL, brand.Profile.WordmarkURL}
+	for _, link := range brand.Profile.Links {
+		imageURLs = append(imageURLs, link.IconURL)
+	}
+	for _, imageURL := range imageURLs {
+		id, ok := strings.CutPrefix(imageURL, "https://mail.example.com/api/public/email-center/brand/")
+		if !ok {
+			t.Fatalf("brand image URL is missing or invalid: %q", imageURL)
+		}
+		asset, err := s.EmailCenterBrandAsset(id)
+		if err != nil || asset.ContentType != "image/png" {
+			t.Fatalf("brand PNG did not resolve: %v", err)
+		}
+	}
+	for _, locale := range maillocale.Supported() {
+		event, _ := emailcenter.LocalizedEvent("verification", locale)
+		out, err := emailcenter.Render(event, emailcenter.DefaultDocument(event), brand, emailcenter.Payload{
+			Code: "073941", Action: "register", Recipient: "reader@example.com", ExpiresAt: time.Now().Add(time.Minute),
+		})
+		if err != nil {
+			t.Fatalf("%s verification render failed: %v", locale, err)
+		}
+		if !strings.Contains(out.HTML, `class="mail-brand-footer"`) ||
+			!strings.Contains(out.HTML, maillocale.Text(locale, "brand_footer_community")) ||
+			!strings.Contains(out.HTML, `data-protected-code="true"`) ||
+			strings.Contains(out.HTML, "padding-left:10px;font-size:15px;font-weight:600") ||
+			strings.Contains(out.Subject, "073941") {
+			t.Fatalf("%s verification email lost the branded layout or protected code contract", locale)
+		}
+		for _, imageURL := range imageURLs {
+			if !strings.Contains(out.HTML, `src="`+imageURL+`"`) {
+				t.Fatalf("%s verification email omitted %s", locale, imageURL)
+			}
+		}
 	}
 }
 
