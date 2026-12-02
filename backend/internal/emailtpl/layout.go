@@ -101,13 +101,21 @@ type SocialLink struct {
 	IconURL string `json:"iconUrl,omitempty"`
 }
 
+type FooterFeature struct {
+	Label       string
+	Description string
+	URL         string
+}
+
 type FooterProfile struct {
-	WordmarkURL string       `json:"wordmarkUrl,omitempty"`
-	HomeURL     string       `json:"homeUrl,omitempty"`
-	Slogan      string       `json:"slogan"`
-	Description string       `json:"description"`
-	Community   string       `json:"community"`
-	Links       []SocialLink `json:"links,omitempty"`
+	WordmarkURL    string          `json:"wordmarkUrl,omitempty"`
+	HomeURL        string          `json:"homeUrl,omitempty"`
+	Slogan         string          `json:"slogan"`
+	Description    string          `json:"description"`
+	Community      string          `json:"community"`
+	Links          []SocialLink    `json:"links,omitempty"`
+	FeatureHeading string          `json:"-"`
+	Features       []FooterFeature `json:"-"`
 }
 
 // Message accepts only server-rendered, escaped body fragments. Never pass operator HTML.
