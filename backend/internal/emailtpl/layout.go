@@ -40,16 +40,16 @@ const layoutHTML = `<!DOCTYPE html>
 <body style="margin:0;padding:0;background:` + colorPage + `;-webkit-text-size-adjust:100%;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all;">{{.Preheader}}&#8203;&#160;&#8203;&#160;&#8203;&#160;&#8203;&#160;&#8203;&#160;&#8203;&#160;&#8203;&#160;&#8203;&#160;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="` + colorPage + `" style="background:` + colorPage + `;">
-<tr><td align="center" style="padding:{{if .UnifiedCard}}28px 12px{{else}}40px 16px{{end}};">
+<tr><td align="center" style="padding:40px 16px;">
 <table{{if .UnifiedCard}} class="mail-unified-card"{{end}} role="presentation" width="{{.Width}}" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:{{.Width}}px;">
 {{if .UnifiedCard}}
-<tr><td bgcolor="` + colorCard + `" style="padding:20px 24px 12px;border:1px solid ` + colorLine + `;border-bottom:0;border-radius:16px 16px 0 0;font-family:Arial,sans-serif;">
+<tr><td bgcolor="` + colorCard + `" style="padding:20px 24px 0;border:1px solid ` + colorLine + `;border-bottom:0;border-radius:16px 16px 0 0;font-family:Arial,sans-serif;">
 {{template "mail-logo" .}}
 </td></tr>
 <tr><td bgcolor="` + colorCard + `" style="border-right:1px solid ` + colorLine + `;border-left:1px solid ` + colorLine + `;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif;color:` + colorText + `;">
 {{.Body}}
 </td></tr>
-<tr><td bgcolor="` + colorCard + `" style="padding:4px 24px 20px;border-right:1px solid ` + colorLine + `;border-left:1px solid ` + colorLine + `;font-family:Arial,'Microsoft YaHei',sans-serif;font-size:12px;line-height:19px;color:` + colorFaint + `;">
+<tr><td bgcolor="` + colorCard + `" style="padding:24px 24px 20px;border-right:1px solid ` + colorLine + `;border-left:1px solid ` + colorLine + `;font-family:Arial,'Microsoft YaHei',sans-serif;font-size:12px;line-height:20px;color:` + colorFaint + `;">
 {{.FooterNote}}
 </td></tr>
 {{template "brand-footer" .}}
