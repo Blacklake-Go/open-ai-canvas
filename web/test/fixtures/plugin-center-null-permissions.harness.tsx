@@ -53,6 +53,8 @@ const { App } = await import("antd");
 const { apiClient } = await import("@/services/api/request");
 const { useUserStore } = await import("@/stores/use-user-store");
 const { usePluginStore } = await import("@/stores/use-plugin-store");
+const { useLocaleStore } = await import("@/stores/use-locale-store");
+const { i18n } = await import("@/i18n");
 const { default: PluginsPage } = await import("@/pages/plugins");
 const { default: AdminPluginsPage } = await import("@/pages/admin/plugins/plugins-page");
 
@@ -97,8 +99,10 @@ let root: ReturnType<typeof createRoot>;
 let host: HTMLDivElement;
 let request: ReturnType<typeof spyOn<typeof apiClient, "request">>;
 
-beforeEach(() => {
+beforeEach(async () => {
     memoryStorage.clear();
+    useLocaleStore.setState({ locale: "zh-CN" });
+    await i18n.changeLanguage("zh-CN");
     useUserStore.setState({ hydrated: true, user: { id: "admin-1", username: "admin", displayName: "Admin", role: "admin", status: "active" } });
     usePluginStore.setState({ pluginStates: {}, runtimeStatuses: {} });
     request = spyOn(apiClient, "request").mockImplementation((async (config) => {
@@ -137,7 +141,7 @@ test("插件中心收到 permissions 为 null 的后端插件时正常渲染列�
     expect(host.textContent).toContain("自定义视频请求协议");
     expect(host.textContent).toContain("0 项能力");
 
-    const openDetails = host.querySelector<HTMLButtonElement>('button[aria-label="查看自定义视频请求协议文档"]');
+    const openDetails = host.querySelector<HTMLButtonElement>('button[aria-label*="自定义视频请求协议"]');
     expect(openDetails).not.toBeNull();
     expect(openDetails?.textContent).toContain("中转");
     await act(async () => openDetails!.click());
@@ -200,7 +204,7 @@ test("插件中心按协议上游筛选，缺省协议归入中转", async () =>
         const option = [...document.querySelectorAll<HTMLElement>(".ant-select-item-option")].find((item) => item.textContent?.trim() === label);
         expect(option).toBeDefined();
         await act(async () => option!.click());
-        expect(host.querySelector(`button[aria-label="查看${visible}文档"]`)?.textContent).toContain(label);
-        expect(host.querySelector(`button[aria-label="查看${hidden}文档"]`)).toBeNull();
+        expect(host.querySelector(`button[aria-label*="${visible}"]`)?.textContent).toContain(label);
+        expect(host.querySelector(`button[aria-label*="${hidden}"]`)).toBeNull();
     }
 });

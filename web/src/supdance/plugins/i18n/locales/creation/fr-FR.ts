@@ -2828,5 +2828,8 @@ const pack: Record<string, string> = {
     "creation.1583e1d97dec15fb": "Confirmation de l'utilisation actuelle de la parole d'avis",
     "creation.f16f1c0fc6a2f03f": "Les mots à vérifier",
     "creation.9e07e3c0532d4976": "Téléverser",
+    "creation.0530878e9dba56ad": "Marque du montage final {value1} s",
+    "creation.69244d621459a973": "Source complète",
+    "creation.4c6e717a4123bf40": "Enregistré {value1}",
 };
 export default pack;

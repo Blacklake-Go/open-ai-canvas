@@ -698,8 +698,7 @@ export default function AdminPaymentsPage() {
             dataIndex: "status",
             width: 110,
             align: "center",
-            render: (value: PaymentReconciliationRun["status"]) =>
-                value === "unsupported" ? <AdminStatusBadge label={translate("admin.payment.billUnsupported")} tone="neutral" /> : <AdminStatusBadge {...reconciliationStatus[value]} />,
+            render: (value: PaymentReconciliationRun["status"]) => (value === "unsupported" ? <AdminStatusBadge label={translate("admin.payment.billUnsupported")} tone="neutral" /> : <AdminStatusBadge {...reconciliationStatus[value]} />),
         },
         { title: "一致", dataIndex: "matchItems", width: 80, align: "right" },
         { title: "自动补发", dataIndex: "recoveredItems", width: 100, align: "right", render: (value) => <span className={value ? "font-medium text-status-success" : ""}>{value}</span> },
@@ -1247,7 +1246,11 @@ export default function AdminPaymentsPage() {
             >
                 {detailRun && (
                     <div className="admin-record-layout">
-                        {detailRun.status === "unsupported" ? <Callout className="mb-4" tone="info" title={translate("admin.payment.billUnsupported")}>{translate("admin.payment.billUnsupportedHint")}</Callout> : null}
+                        {detailRun.status === "unsupported" ? (
+                            <Callout className="mb-4" tone="info" title={translate("admin.payment.billUnsupported")}>
+                                {translate("admin.payment.billUnsupportedHint")}
+                            </Callout>
+                        ) : null}
                         <AdminRecordFacts
                             title="账单概要"
                             entries={[

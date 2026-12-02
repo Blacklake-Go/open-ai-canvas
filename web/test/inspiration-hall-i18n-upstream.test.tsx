@@ -1,17 +1,20 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { catalogIdOf, type CreationInspiration } from "../src/lib/inspirations/catalog";
 import curatedInspirations from "../../backend/internal/supdance/gallery/originals.json";
 import { resolveInspirationCategoryLabel } from "../src/lib/inspirations/category-i18n";
 import { resolveInspirationItem, setInspirationTranslations } from "../src/lib/inspirations/inspiration-i18n";
 import type { SupDanceLocaleCode } from "../src/supdance/plugins/i18n/types";
+import { loadInspirationFiles } from "../scripts/inspiration-content.mjs";
 
 const LOCALES: SupDanceLocaleCode[] = ["zh-CN", "en-US", "zh-TW", "ja-JP", "ko-KR", "es-ES"];
 
-function loadCatalogData(): { all: CreationInspiration[]; seedance: CreationInspiration[]; haohaoxue: CreationInspiration[]; youmind: CreationInspiration[]; curated: CreationInspiration[] } {
-    const seedancePack = JSON.parse(readFileSync(new URL("../public/inspirations/seedance.json", import.meta.url), "utf8"));
-    const haohaoxuePack = JSON.parse(readFileSync(new URL("../public/inspirations/haohaoxue.json", import.meta.url), "utf8"));
-    const youmindPack = JSON.parse(readFileSync(new URL("../public/inspirations/youmind.json", import.meta.url), "utf8"));
+async function loadCatalogData(): Promise<{ all: CreationInspiration[]; seedance: CreationInspiration[]; haohaoxue: CreationInspiration[]; youmind: CreationInspiration[]; curated: CreationInspiration[] }> {
+    const files = await loadInspirationFiles(fileURLToPath(new URL("..", import.meta.url)));
+    const seedancePack = JSON.parse(new TextDecoder().decode(files["inspirations/seedance.json"]));
+    const haohaoxuePack = JSON.parse(new TextDecoder().decode(files["inspirations/haohaoxue.json"]));
+    const youmindPack = JSON.parse(new TextDecoder().decode(files["inspirations/youmind.json"]));
 
     const seedance = seedancePack.entries as CreationInspiration[];
     const haohaoxue = haohaoxuePack.entries as CreationInspiration[];
@@ -27,9 +30,9 @@ function loadCatalogData(): { all: CreationInspiration[]; seedance: CreationInsp
     };
 }
 
-describe("Inspiration Hall Upstream Links & Material Retention", () => {
-    const catalog = loadCatalogData();
+const catalog = await loadCatalogData();
 
+describe("Inspiration Hall Upstream Links & Material Retention", () => {
     test("100% material retention: total assets count is exactly 1341 and none are deleted", () => {
         expect(catalog.curated.length).toBe(22);
         expect(catalog.seedance.length).toBe(767);

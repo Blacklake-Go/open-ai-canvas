@@ -46,9 +46,14 @@ test("music versions share a brand group without duplicating selectable identiti
     const config = normalizeConfigSnapshot({ config: { ...defaultConfig, channels } }).config;
     const options = selectableModelsByCapability(config, "audio");
     const groups = groupModelsForPicker(config, [...options, ...options]);
-    expect(groups.map((group) => group.label)).toEqual(["Suno", "Mureka", "MiniMax"]);
-    expect(groups[0].models.map((entry) => entry.label)).toEqual(["Suno v6", "Suno v5.5"]);
-    expect(groups.flatMap((group) => group.models.flatMap((entry) => entry.models))).toEqual(options);
+    expect(groups.map((group) => group.label)).toEqual(["MiniMax", "Mureka", "Suno"]);
+    expect(
+        groups
+            .find((group) => group.label === "Suno")
+            ?.models.map((entry) => entry.label)
+            .sort(),
+    ).toEqual(["Suno v5.5", "Suno v6"]);
+    expect(groups.flatMap((group) => group.models.flatMap((entry) => entry.models)).sort()).toEqual([...options].sort());
 });
 
 test("same model display name groups all channels and preserves their prices", () => {

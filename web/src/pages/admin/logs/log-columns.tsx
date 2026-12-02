@@ -123,73 +123,73 @@ function ResultCell({ log, showDelivery }: { log: ApiCallLog; showDelivery: bool
     );
 }
 
-const identityColumns: LogColumn[] = [
-    {
-        key: "time",
-        title: (
-            <span className="admin-log-time-heading" title="按记录时间从新到旧">
-                时间 <ArrowDown size={12} aria-hidden="true" />
-            </span>
-        ),
-        width: 112,
-        onHeaderCell: () => ({ "aria-sort": "descending" }),
-        render: (_, log) => <AdminRecordTime value={log.createdAt} />,
-    },
-    { key: "request", title: "请求", width: 230, render: (_, log) => <RequestCell log={log} /> },
-    { key: "execution", title: "执行", width: 160, render: (_, log) => <ExecutionCell log={log} /> },
-    {
-        key: "protocol",
-        title: "协议插件",
-        width: 156,
-        render: (_, log) =>
-            log.protocolPluginId ? (
-                <AdminRecordCell primary={log.protocolPluginName || log.protocolPluginId} secondary={[log.protocolPluginVersion, log.protocolProviderId].filter(Boolean).join(" · ")} />
-            ) : (
-                <span className="admin-log-missing">未记录</span>
+export function useLogColumns(view: LogView, onDetail: (id: string) => void, onPreview: (log: ApiCallLog) => void, pinActions = true): LogColumn[] {
+    const identityColumns: LogColumn[] = [
+        {
+            key: "time",
+            title: (
+                <span className="admin-log-time-heading" title="按记录时间从新到旧">
+                    时间 <ArrowDown size={12} aria-hidden="true" />
+                </span>
             ),
-    },
-];
-
-const billingColumns: LogColumn[] = [
-    { key: "reserved", title: "预授权", align: "right", width: 96, render: (_, log) => (log.billable && log.billingAvailable ? formatCredits(log.billingReservedMicrocredits) : missing) },
-    { key: "settled", title: "实收", align: "right", width: 96, render: (_, log) => (log.billable && log.billingAvailable && log.billingSettledMicrocredits !== undefined ? formatCredits(log.billingSettledMicrocredits) : missing) },
-    {
-        key: "cost",
-        title: "成本积分",
-        align: "right",
-        width: 100,
-        render: (_, log) => (log.creditCostMicrocredits !== undefined ? formatCredits(log.creditCostMicrocredits) : log.creditCostConfigured ? "待核算" : <span className="admin-log-secondary">未配置</span>),
-    },
-    {
-        key: "billingStatus",
-        title: "账务状态",
-        width: 100,
-        render: (_, log) => {
-            const status = log.billable && log.billingAvailable ? log.billingStatus : undefined;
-            return <AdminStatusBadge label={logBillingLabel(log)} tone={status === "settled" ? "success" : status === "uncertain" ? "warning" : "neutral"} />;
+            width: 112,
+            onHeaderCell: () => ({ "aria-sort": "descending" }),
+            render: (_, log) => <AdminRecordTime value={log.createdAt} />,
         },
-    },
-    {
-        key: "usage",
-        title: "Tokens 入 / 出",
-        align: "right",
-        width: 154,
-        render: (_, log) =>
-            log.usageAvailable ? (
-                <div className="admin-log-stack">
-                    <span>
-                        {log.inputTokens.toLocaleString()} / {log.outputTokens.toLocaleString()}
-                    </span>
-                    {log.cachedTokens > 0 && <span className="admin-log-secondary">缓存命中 {log.cachedTokens.toLocaleString()}</span>}
-                    {!!log.cacheWriteTokens && <span className="admin-log-secondary">缓存写入 {log.cacheWriteTokens.toLocaleString()}</span>}
-                </div>
-            ) : (
-                <span className="admin-log-secondary">未返回</span>
-            ),
-    },
-];
+        { key: "request", title: "请求", width: 230, render: (_, log) => <RequestCell log={log} /> },
+        { key: "execution", title: "执行", width: 160, render: (_, log) => <ExecutionCell log={log} /> },
+        {
+            key: "protocol",
+            title: "协议插件",
+            width: 156,
+            render: (_, log) =>
+                log.protocolPluginId ? (
+                    <AdminRecordCell primary={log.protocolPluginName || log.protocolPluginId} secondary={[log.protocolPluginVersion, log.protocolProviderId].filter(Boolean).join(" · ")} />
+                ) : (
+                    <span className="admin-log-missing">未记录</span>
+                ),
+        },
+    ];
 
-export function getLogColumns(view: LogView, onDetail: (id: string) => void, onPreview: (log: ApiCallLog) => void, pinActions = true): LogColumn[] {
+    const billingColumns: LogColumn[] = [
+        { key: "reserved", title: "预授权", align: "right", width: 96, render: (_, log) => (log.billable && log.billingAvailable ? formatCredits(log.billingReservedMicrocredits) : missing) },
+        { key: "settled", title: "实收", align: "right", width: 96, render: (_, log) => (log.billable && log.billingAvailable && log.billingSettledMicrocredits !== undefined ? formatCredits(log.billingSettledMicrocredits) : missing) },
+        {
+            key: "cost",
+            title: "成本积分",
+            align: "right",
+            width: 100,
+            render: (_, log) => (log.creditCostMicrocredits !== undefined ? formatCredits(log.creditCostMicrocredits) : log.creditCostConfigured ? "待核算" : <span className="admin-log-secondary">未配置</span>),
+        },
+        {
+            key: "billingStatus",
+            title: "账务状态",
+            width: 100,
+            render: (_, log) => {
+                const status = log.billable && log.billingAvailable ? log.billingStatus : undefined;
+                return <AdminStatusBadge label={logBillingLabel(log)} tone={status === "settled" ? "success" : status === "uncertain" ? "warning" : "neutral"} />;
+            },
+        },
+        {
+            key: "usage",
+            title: "Tokens 入 / 出",
+            align: "right",
+            width: 154,
+            render: (_, log) =>
+                log.usageAvailable ? (
+                    <div className="admin-log-stack">
+                        <span>
+                            {log.inputTokens.toLocaleString()} / {log.outputTokens.toLocaleString()}
+                        </span>
+                        {log.cachedTokens > 0 && <span className="admin-log-secondary">缓存命中 {log.cachedTokens.toLocaleString()}</span>}
+                        {!!log.cacheWriteTokens && <span className="admin-log-secondary">缓存写入 {log.cacheWriteTokens.toLocaleString()}</span>}
+                    </div>
+                ) : (
+                    <span className="admin-log-secondary">未返回</span>
+                ),
+        },
+    ];
+
     const all = view === "all";
     const diagnostics: LogColumn[] = [
         {

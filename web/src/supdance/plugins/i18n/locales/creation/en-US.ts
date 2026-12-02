@@ -2811,5 +2811,8 @@ const pack: Record<string, string> = {
     "creation.1583e1d97dec15fb": "Confirm the use of current indications.",
     "creation.f16f1c0fc6a2f03f": "The word to be checked.",
     "creation.9e07e3c0532d4976": "Upload",
+    "creation.0530878e9dba56ad": "Main cut mark {value1} s",
+    "creation.69244d621459a973": "Full source clip",
+    "creation.4c6e717a4123bf40": "Recorded {value1}",
 };
 export default pack;

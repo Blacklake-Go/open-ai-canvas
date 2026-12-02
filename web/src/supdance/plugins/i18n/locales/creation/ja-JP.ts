@@ -2799,5 +2799,8 @@ const pack: Record<string, string> = {
     "creation.1583e1d97dec15fb": "現在のヒント用語の使用を確認する",
     "creation.f16f1c0fc6a2f03f": "検証のためのアドバイス",
     "creation.9e07e3c0532d4976": "アップロード",
+    "creation.0530878e9dba56ad": "本編マーク {value1} 秒",
+    "creation.69244d621459a973": "全尺素材",
+    "creation.4c6e717a4123bf40": "記録 {value1}",
 };
 export default pack;

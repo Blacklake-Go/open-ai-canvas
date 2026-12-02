@@ -2820,5 +2820,8 @@ const pack: Record<string, string> = {
     "creation.1583e1d97dec15fb": "Bestätigen Sie die aktuelle Anweisung",
     "creation.f16f1c0fc6a2f03f": "Ein Hinweis auf die Überprüfung",
     "creation.9e07e3c0532d4976": "Hochladen",
+    "creation.0530878e9dba56ad": "Schnittmarke {value1} s",
+    "creation.69244d621459a973": "Vollständiges Quellmaterial",
+    "creation.4c6e717a4123bf40": "Aufgezeichnet {value1}",
 };
 export default pack;

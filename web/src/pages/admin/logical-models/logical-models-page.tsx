@@ -90,6 +90,7 @@ export default function LogicalModelsPage() {
     const [simulatingModel, setSimulatingModel] = useState<AdminLogicalModel>();
     const [simulationIntent, setSimulationIntent] = useState<ModelRequestIntent>();
     const [simulationResult, setSimulationResult] = useState<RouteSimulationResult>();
+    const simulationColumns = useSimulationColumns();
     const [simulating, setSimulating] = useState(false);
     const [modelForm] = Form.useForm<LogicalModelFormValues>();
     const modelEnabled = Form.useWatch("enabled", modelForm) !== false;
@@ -275,14 +276,14 @@ export default function LogicalModelsPage() {
                 </div>
             ),
         },
-        { title: "状态", width: 138, render: (_, item) => logicalModelStatusTag(item) },
+        { title: "状态", width: 138, render: (_, item) => <LogicalModelStatusTag item={item} /> },
         {
             title: "供应线路",
             width: 110,
             render: (_, item) => <AdminRecordCell primary={`${(item.routes || []).filter((route) => route.enabled && route.available).length} 条可用`} secondary={`共 ${(item.routes || []).length} 条`} />,
         },
         { title: "创作端能力", width: 275, render: (_, item) => <CapabilitySummary spec={item.capabilitySpec} /> },
-        { title: "用户价格", width: 145, render: (_, item) => logicalPriceLabel(item) },
+        { title: "用户价格", width: 145, render: (_, item) => <LogicalPriceLabel item={item} /> },
         {
             title: "操作",
             width: 198,
@@ -564,7 +565,7 @@ export default function LogicalModelsPage() {
                                     </Tag>
                                 </div>
                                 {simulationResult.productMatch.reasons?.length ? <p className="mb-4 text-sm text-error">{simulationResult.productMatch.reasons.join("；")}</p> : null}
-                                <Table size="small" pagination={false} rowKey="routeId" dataSource={simulationResult.candidates} columns={simulationColumns()} />
+                                <Table size="small" pagination={false} rowKey="routeId" dataSource={simulationResult.candidates} columns={simulationColumns} />
                             </section>
                         ) : null}
                     </div>
@@ -696,7 +697,7 @@ function RouteFields({
     );
 }
 
-function logicalModelStatusTag(item: AdminLogicalModel) {
+function LogicalModelStatusTag({ item }: { item: AdminLogicalModel }) {
     if (!item.enabled) return <AdminStatusBadge label="已停用" tone="neutral" />;
     if (item.configurationError) return <AdminStatusBadge label="能力配置需调整" tone="warning" title={item.configurationError} />;
     if (item.availabilityError) return <AdminStatusBadge label="线路价格需调整" tone="warning" title={item.availabilityError} />;
@@ -719,7 +720,7 @@ function PricingFields() {
     return <div className="rounded-md bg-muted/20 px-3 py-3 text-xs leading-5 text-foreground/55">价格、上游 SKU 和可用规格只在“系统渠道 / 模型管理”配置。前台模型只负责展示、能力范围和故障切换，不再保存第二份价格。</div>;
 }
 
-function logicalPriceLabel(item: AdminLogicalModel) {
+function LogicalPriceLabel({ item }: { item: AdminLogicalModel }) {
     const priceTiers = item.priceTiers || [];
     if (!priceTiers.length) return <span className="text-xs text-foreground/45">待配置系统规格价格</span>;
     return <span className="text-xs">{priceTiers.length} 个系统规格档</span>;
@@ -772,7 +773,7 @@ function hasCapabilityRules(spec?: CapabilitySpec) {
     return Boolean(spec && ((spec.operations?.length || 0) > 0 || Object.keys(spec.inputs || {}).length > 0 || Object.keys(spec.options || {}).length > 0));
 }
 
-function simulationColumns(): ColumnsType<RouteSimulationResult["candidates"][number]> {
+function useSimulationColumns(): ColumnsType<RouteSimulationResult["candidates"][number]> {
     return [
         {
             title: "供应线路",

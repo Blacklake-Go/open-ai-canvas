@@ -138,8 +138,8 @@ export function DramaTakeList({ projectId, ownerId, kind, limit = 6, previewTake
 
 function takeMeta(take: DramaTake) {
     const parts: string[] = [];
-    if (take.kind === "video") parts.push(take.contentDurationMs ? `正片标记 ${take.contentDurationMs / 1000} 秒` : "全段素材");
-    if (take.durationMs) parts.push(`${take.kind === "video" ? "记录 " : ""}${secondsLabel(take.durationMs).replace(/s$/, " 秒")}`);
+    if (take.kind === "video") parts.push(take.contentDurationMs ? _creationText("creation.0530878e9dba56ad", { value1: take.contentDurationMs / 1000 }) : _creationText("creation.69244d621459a973"));
+    if (take.durationMs) parts.push(take.kind === "video" ? _creationText("creation.4c6e717a4123bf40", { value1: secondsLabel(take.durationMs) }) : secondsLabel(take.durationMs));
     if (take.model) parts.push(shortModelName(take.model));
     return parts.join(" · ");
 }

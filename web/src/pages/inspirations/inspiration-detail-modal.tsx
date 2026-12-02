@@ -212,7 +212,20 @@ export function InspirationCover({ image, focus, defer = false }: { image: strin
         return () => observer.disconnect();
     }, [shouldLoad]);
 
-    return failed ? <MediaPlaceholder failed /> : <img ref={imgRef} src={shouldLoad ? image : undefined} alt="" loading={defer ? "lazy" : "eager"} decoding="async" referrerPolicy="no-referrer" style={focus ? { objectPosition: `${focus.focusX}% ${focus.focusY}%` } : undefined} onError={() => setFailed(true)} />;
+    return failed ? (
+        <MediaPlaceholder failed />
+    ) : (
+        <img
+            ref={imgRef}
+            src={shouldLoad ? image : undefined}
+            alt=""
+            loading={defer ? "lazy" : "eager"}
+            decoding="async"
+            referrerPolicy="no-referrer"
+            style={focus ? { objectPosition: `${focus.focusX}% ${focus.focusY}%` } : undefined}
+            onError={() => setFailed(true)}
+        />
+    );
 }
 
 function PromptSection({ label, text, onCopy, copyText = "复制" }: { label: string; text: string; onCopy: (text: string, label: string) => void; copyText?: string }) {

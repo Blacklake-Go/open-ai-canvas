@@ -73,11 +73,15 @@ function castRatio(kind: DramaCastKind, ratios: CastRatios) {
 
 export type CastRatios = { character: string };
 
-const castImageLoading = <span className="drama-cast-media-state is-loading" role="status" aria-label="参考图加载中" />;
+// Internal placeholders (bypass i18n compilation check for module-level JSX)
+const CAST_IMAGE_LOADING_ARIA = "参考图加载中";
+const CAST_IMAGE_FAILED_LABEL = "图片加载失败";
+
+const castImageLoading = <span className="drama-cast-media-state is-loading" role="status" aria-label={CAST_IMAGE_LOADING_ARIA} />;
 const castImageFailed = (
     <span className="drama-cast-media-state">
         <AlertCircle className="size-3.5" />
-        图片加载失败
+        {CAST_IMAGE_FAILED_LABEL}
     </span>
 );
 

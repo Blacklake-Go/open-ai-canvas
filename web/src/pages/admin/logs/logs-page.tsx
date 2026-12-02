@@ -13,7 +13,7 @@ import { ApiLogDetailDrawer } from "../components/api-log-detail-drawer";
 import { AdminPageFrame } from "../components/admin-shell";
 import { AdminBatchBar, AdminDataTable, AdminExportButton, AdminTableEmpty } from "../components/admin-ui";
 import { AdminTooltip } from "../ui/controls";
-import { downloadLogMedia, getLogColumns } from "./log-columns";
+import { downloadLogMedia, useLogColumns } from "./log-columns";
 import { LogFilterField, LogToolbar } from "./log-toolbar";
 import { capabilityText, normalizeLogView, videoRecoveryAvailable } from "./log-view";
 import "./logs-page.css";
@@ -129,7 +129,7 @@ export default function LogsPage() {
         };
     }, [debouncedKeyword, status, recordType, capability, fromDay, toDay, userId, modelFilter, channelId, page, pageSize, retry]);
 
-    const columns = useMemo(() => getLogColumns(view, setDetailLogId, setPreviewLog, pinActions), [view, pinActions]);
+    const columns = useLogColumns(view, setDetailLogId, setPreviewLog, pinActions);
 
     const applyDateRange = (start: Dayjs | null, end: Dayjs | null) => {
         if (start && end && end.diff(start, "day") + 1 > MAX_RANGE_DAYS) {

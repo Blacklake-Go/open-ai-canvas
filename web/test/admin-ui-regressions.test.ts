@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { ReactNode } from "react";
+import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ApiCallLog } from "../src/services/api/auth";
 import { moduleGroupSource } from "./helpers/module-group-source";
@@ -289,13 +289,24 @@ test("admin tables keep requested filters and actions in the intended positions"
     expect(operationColumn).toContain('fixed: "right"');
 });
 
-test("请求日志按记录时间展示，在排障视图直接显示作品尺寸、执行和结果", async () => {
-    const { getLogColumns } = await import("../src/pages/admin/logs/log-columns");
-    const columns = getLogColumns(
-        "troubleshoot",
-        () => {},
-        () => {},
+async function renderLogColumns(view: "troubleshoot" | "billing" | "all") {
+    const { useLogColumns } = await import("../src/pages/admin/logs/log-columns");
+    let columns: ReturnType<typeof useLogColumns> = [];
+    renderToStaticMarkup(
+        createElement(function LogColumnsHarness() {
+            columns = useLogColumns(
+                view,
+                () => {},
+                () => {},
+            );
+            return null;
+        }),
     );
+    return columns;
+}
+
+test("请求日志按记录时间展示，在排障视图直接显示作品尺寸、执行和结果", async () => {
+    const columns = await renderLogColumns("troubleshoot");
     expect(columns.map(({ key }) => key)).toEqual(["time", "request", "execution", "protocol", "resolution", "duration", "preview", "result", "actions"]);
     const render = (key: string, fields: Partial<ApiCallLog>) => renderToStaticMarkup(columns.find((column) => column.key === key)!.render!(undefined, fields as ApiCallLog, 0) as ReactNode);
     const createdAt = "2026-01-10T10:00:00Z";
@@ -313,14 +324,8 @@ test("请求日志按记录时间展示，在排障视图直接显示作品尺�
 });
 
 test("request logs display user credit billing independently from upstream cost", async () => {
-    const { getLogColumns } = await import("../src/pages/admin/logs/log-columns");
-
     for (const view of ["billing", "all"] as const) {
-        const columns = getLogColumns(
-            view,
-            () => {},
-            () => {},
-        );
+        const columns = await renderLogColumns(view);
         const log = { billable: true, billingAvailable: true, billingReservedMicrocredits: 3_000_000, creditCostMicrocredits: 500_000 };
         const render = (key: string, patch: Partial<ApiCallLog> = {}) => renderToStaticMarkup(columns.find((column) => column.key === key)!.render!(undefined, { ...log, ...patch } as ApiCallLog, 0) as ReactNode);
         expect(render("reserved")).toBe("3");

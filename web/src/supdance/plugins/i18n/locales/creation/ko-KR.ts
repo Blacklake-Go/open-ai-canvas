@@ -2797,5 +2797,8 @@ const pack: Record<string, string> = {
     "creation.1583e1d97dec15fb": "현재 사용자 지침을 확인합니다.",
     "creation.f16f1c0fc6a2f03f": "조언은 검토해야 한다.",
     "creation.9e07e3c0532d4976": "업로드",
+    "creation.0530878e9dba56ad": "본편 표시 {value1}초",
+    "creation.69244d621459a973": "전체 소스",
+    "creation.4c6e717a4123bf40": "기록 {value1}",
 };
 export default pack;

@@ -2791,6 +2791,9 @@ export const CREATION_UI_SOURCES: Record<string, string> = {
     "creation.1583e1d97dec15fb": "确认使用当前提示词",
     "creation.f16f1c0fc6a2f03f": "提示词待核对",
     "creation.9e07e3c0532d4976": "上传",
+    "creation.0530878e9dba56ad": "正片标记 {value1} 秒",
+    "creation.69244d621459a973": "全段素材",
+    "creation.4c6e717a4123bf40": "记录 {value1}",
 };
 export const CREATION_UI_KEYS: readonly string[] = [
     "creation.205081e8ec7f361c",
@@ -5311,4 +5314,7 @@ export const CREATION_UI_KEYS: readonly string[] = [
     "creation.26199fe9c06249db",
     "creation.21c86745003a85eb",
     "creation.42e541ce04d6255c",
+    "creation.0530878e9dba56ad",
+    "creation.69244d621459a973",
+    "creation.4c6e717a4123bf40",
 ];

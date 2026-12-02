@@ -46,12 +46,12 @@ func TestCloudAgentWorkspaceAdmissionAndGovernance(t *testing.T) {
 		_, err := cloudAgentWorkspaceOpen(service.repo, "user", &state, cloudAgentStoryboardCall(t, agenttool.WorkspaceOpen, "open", map[string]any{"pageId": pageID}))
 		return err
 	}
-	for _, id := range []string{"channels", "storage", "image", "https://example.invalid"} {
+	for _, id := range []string{"channels", "storage", "ecommerce", "https://example.invalid"} {
 		if open(id) == nil {
 			t.Fatalf("entered %s", id)
 		}
 	}
-	if open("home") != nil || open("canvases") != nil {
+	if open("home") != nil || open("canvases") != nil || open("image") != nil {
 		t.Fatal("ordinary user lost personal routes")
 	}
 	if err = service.authorizeAgentPage("user", &CloudAgentPageContext{Kind: "workspace", PageID: "channels"}); err == nil {
@@ -62,6 +62,21 @@ func TestCloudAgentWorkspaceAdmissionAndGovernance(t *testing.T) {
 	}
 	if err = open("channels"); err != nil {
 		t.Fatal(err)
+	}
+	admin, err := service.repo.User("user")
+	if err != nil {
+		t.Fatal(err)
+	}
+	availability, err := service.FeatureAvailability()
+	if err != nil {
+		t.Fatal(err)
+	}
+	availability.ImageWorkbenchEnabled = false
+	if _, err = service.UpdateFeatureAvailability(admin, availability.FeatureAvailability); err != nil {
+		t.Fatal(err)
+	}
+	if open("image") == nil {
+		t.Fatal("opened the disabled image workbench")
 	}
 	for _, mode := range []string{"auto", "request_approval", "read_only"} {
 		adminReq := CloudAgentRequest{PageContext: home, WorkspaceAdmin: true, PermissionMode: mode}

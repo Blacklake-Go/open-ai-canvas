@@ -446,29 +446,29 @@ export default function StorageSettingsPage() {
                             </Form.Item>
 
                             {draftMode === "local" ? (
-                                    <div className="admin-storage-form-section">
-                                        <FormSectionTitle icon={<Globe2 className="size-4" />} title="公开访问根地址" description="用于生成本地资源的短时签名链接；填写站点根地址，不要附带 /api、查询参数或片段。" />
-                                        <div className="admin-storage-local-field">
-                                            <Form.Item label="服务器访问地址" extra="支持本机、局域网或公网地址，例如 http://192.168.1.10:8080。">
-                                                <div className="admin-storage-address-control">
-                                                    <Form.Item name="publicBaseUrl" noStyle>
-                                                        <Input aria-label="服务器访问地址" autoComplete="off" inputMode="url" placeholder="https://canvas.example.com" prefix={<Globe2 className="size-4 text-foreground/35" />} />
-                                                    </Form.Item>
-                                                    <Button
-                                                        ref={agentCommandRef("storageOrigin")}
-                                                        icon={<LocateFixed className="size-4" />}
-                                                        onClick={() => {
-                                                            const value = window.location.origin;
-                                                            form.setFieldValue("publicBaseUrl", value);
-                                                            setDirty(hasStorageChanges({ ...form.getFieldsValue(true), publicBaseUrl: value }, setting));
-                                                            setSaveError("");
-                                                        }}
-                                                    >
-                                                        使用当前地址
-                                                    </Button>
-                                                </div>
-                                            </Form.Item>
-                                        </div>
+                                <div className="admin-storage-form-section">
+                                    <FormSectionTitle icon={<Globe2 className="size-4" />} title="公开访问根地址" description="用于生成本地资源的短时签名链接；填写站点根地址，不要附带 /api、查询参数或片段。" />
+                                    <div className="admin-storage-local-field">
+                                        <Form.Item label="服务器访问地址" extra="支持本机、局域网或公网地址，例如 http://192.168.1.10:8080。">
+                                            <div className="admin-storage-address-control">
+                                                <Form.Item name="publicBaseUrl" noStyle>
+                                                    <Input aria-label="服务器访问地址" autoComplete="off" inputMode="url" placeholder="https://canvas.example.com" prefix={<Globe2 className="size-4 text-foreground/35" />} />
+                                                </Form.Item>
+                                                <Button
+                                                    ref={agentCommandRef("storageOrigin")}
+                                                    icon={<LocateFixed className="size-4" />}
+                                                    onClick={() => {
+                                                        const value = window.location.origin;
+                                                        form.setFieldValue("publicBaseUrl", value);
+                                                        setDirty(hasStorageChanges({ ...form.getFieldsValue(true), publicBaseUrl: value }, setting));
+                                                        setSaveError("");
+                                                    }}
+                                                >
+                                                    使用当前地址
+                                                </Button>
+                                            </div>
+                                        </Form.Item>
+                                    </div>
                                     <div className="admin-storage-context-note">
                                         <HardDrive className="size-4" aria-hidden="true" />
                                         <span>本地模式适合单机或共享数据卷部署。该地址只决定资源访问链接，不会移动现有文件或改变数据目录。</span>

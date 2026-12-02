@@ -25,7 +25,7 @@ export const userColumnOptions: Array<{ key: UserColumnKey; label: string; locke
     { key: "actions", label: "操作", locked: true },
 ];
 
-export function createUserColumns({
+export function useUserColumns({
     actorId,
     visibleColumns,
     groups,

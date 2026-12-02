@@ -706,24 +706,24 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel({ hideL
                   ? "运行中"
                   : "Codex 已连接"
               : status === "waiting_approval"
-            ? "等待审批"
-            : status === "waiting_user"
-              ? "等待页面回执"
-              : pendingQuestion
-                ? "等待回答"
-                : status === "queued"
-                  ? "等待启动"
-                  : status === "running"
-                    ? "运行中"
-                    : status === "completed"
-                      ? "已完成"
-                      : status === "failed"
-                        ? "异常"
-                        : status === "cancelled"
-                          ? "已停止"
-                          : status === "rejected"
-                            ? "已拒绝"
-                            : "待命";
+                ? "等待审批"
+                : status === "waiting_user"
+                  ? "等待页面回执"
+                  : pendingQuestion
+                    ? "等待回答"
+                    : status === "queued"
+                      ? "等待启动"
+                      : status === "running"
+                        ? "运行中"
+                        : status === "completed"
+                          ? "已完成"
+                          : status === "failed"
+                            ? "异常"
+                            : status === "cancelled"
+                              ? "已停止"
+                              : status === "rejected"
+                                ? "已拒绝"
+                                : "待命";
     // 状态色走语义 token（皮肤和明暗主题自动适配）；停止、拒绝、待命用次要文字色。
     const statusColor = status === "failed" ? "var(--status-error)" : status === "waiting_approval" || status === "waiting_user" ? "var(--status-warning)" : status === "running" || status === "queued" ? "var(--status-success)" : theme.node.muted;
 
@@ -1690,14 +1690,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel({ hideL
         const submitLocationEpoch = currentLocation.current.epoch;
         const outboxItem = options?.outboxItem;
         const composerExtras = outboxItem ? undefined : options?.composerExtras;
-        if (
-            !accountIsCurrent() ||
-            cloudMissing ||
-            cloudOpeningRef.current ||
-            (canvasId && !cloudHistoryReady && !pendingSubmission.current?.request) ||
-            (modelRestoreError && !pendingSubmission.current?.request && !outboxItem)
-        )
-            return "skipped";
+        if (!accountIsCurrent() || cloudMissing || cloudOpeningRef.current || (canvasId && !cloudHistoryReady && !pendingSubmission.current?.request) || (modelRestoreError && !pendingSubmission.current?.request && !outboxItem)) return "skipped";
         const activity = canvasId ? canvasEditLeases.agent(canvasId) : null;
         if (activity && activity.runId !== run?.id && !pendingSubmission.current?.request) return "skipped";
         const draft = (outboxItem ? outboxItem.text : (override ?? prompt)).trim();

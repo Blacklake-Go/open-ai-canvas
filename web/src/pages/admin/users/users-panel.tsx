@@ -3,7 +3,7 @@ import { interfaceText } from "@/i18n/interface-text";
 import { Checkbox } from "@/pages/admin/ui/controls";
 import { Ban, Crown, Search, Settings2, UserPlus } from "lucide-react";
 import { Link } from "react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { PaginationBar } from "@/pages/admin/components/admin-ui";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -13,7 +13,7 @@ import { useUserStore } from "@/stores/use-user-store";
 import { AdminBatchBar, AdminDataTable, AdminTableEmpty } from "../components/admin-ui";
 import { useTableUrlState } from "../lib/use-table-url-state";
 import { AdminUserDetailDrawer } from "../components/admin-user-detail-drawer";
-import { createUserColumns, userColumnOptions, type UserColumnKey } from "./users-columns";
+import { useUserColumns, userColumnOptions, type UserColumnKey } from "./users-columns";
 import { AdminUserCreateModal, AdminUserEditModal } from "./users-modals";
 import { UserCreditAdjustModal } from "./user-credit-adjust-modal";
 import "./users-page.css";
@@ -136,22 +136,18 @@ export default function UsersPanel({ onUserChanged }: { onUserChanged?: (user: L
         [message, replaceUser],
     );
 
-    const columns = useMemo(
-        () =>
-            createUserColumns({
-                actorId: actor?.id,
-                visibleColumns,
-                groups,
-                onView: (user) => setDetailUserId(user.id),
-                onEdit: (user) => {
-                    setCreateUserOpen(false);
-                    setEditingUser(user);
-                },
-                onAdjustCredits: setAdjustingUser,
-                onToggleStatus: toggleStatus,
-            }),
-        [actor?.id, groups, toggleStatus, visibleColumns],
-    );
+    const columns = useUserColumns({
+        actorId: actor?.id,
+        visibleColumns,
+        groups,
+        onView: (user) => setDetailUserId(user.id),
+        onEdit: (user) => {
+            setCreateUserOpen(false);
+            setEditingUser(user);
+        },
+        onAdjustCredits: setAdjustingUser,
+        onToggleStatus: toggleStatus,
+    });
 
     const resetFilters = () => update({ filter: "", role: "all", status: "all", group: "all", page: 1 });
 
