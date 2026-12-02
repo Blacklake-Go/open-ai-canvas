@@ -4,7 +4,7 @@
 
 官网对 `/about` 提供同一份 SPA 的独立 HTML 入口，用于在首个响应声明关于页的规范地址。构建会生成 `_about-entry.html`。主站只覆盖部分静态文件时，使用与 `index.html` 同一构建的产物或调用 `web/build/about-entry.ts` 中的 `renderAboutEntry`，将两个入口文件随同一批次更新。网关只允许从 `/about` 访问该文件，并将 `/html/about`、`/p/about`、`/about.html` 和 `/about/` 永久重定向到 `/about`。
 
-构建镜像和镜像启动发布都会运行 `sh scripts/verify-about-web-entries.sh DIST`。校验要求两个 HTML 仅在 canonical 和 Open Graph URL 上有差别，且 HTML 引用的构建资源全部存在。缺少专用入口时网关返回 404。
+构建镜像和镜像启动发布都会运行 `sh scripts/verify-about-web-entries.sh DIST`。校验要求两个 HTML 保留空的应用挂载点与启动恢复提示，并拒绝已退役的临时首页。两个入口只允许 canonical 和 Open Graph URL 有差别，HTML 标签和内联预加载引用的资源都必须存在。发布时提供资产清单以拒绝其他构建遗留的同站资源。缺少专用入口时网关返回 404。
 
 主站独立发布时，先将候选构建的新增静态资源放进主站 `assets/`，有同名文件时校验哈希。候选目录应包含同一构建的 `index.html`、`_about-entry.html` 和相对路径为 `assets/…` 的 `assets.sha256`（在构建产物目录运行 `find assets -type f -exec sha256sum {} + > assets.sha256`）。生产使用 `bash /opt/y-supdance-canvas/bin/promote-www-about-entries.sh CANDIDATE_ENTRY_DIR` 一起发布两个入口。脚本校验资源哈希，备份旧入口，从公网读回首页、MCP、法律中心和关于页，读回失败恢复旧入口。
 

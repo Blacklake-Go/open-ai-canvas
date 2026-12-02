@@ -4,6 +4,7 @@ import { AxiosHeaders, type AxiosRequestConfig } from "axios";
 import { assertCurrentUserSession, captureUserSession, getActiveUserScope, isUserSessionInvalidated, scopedLocalStorage, setActiveUserScope, subscribeUserSessionInvalidation } from "../src/lib/user-scope";
 import { apiClient, http } from "../src/services/api/request";
 import { getAuthSession, invalidateAuthSessionCache } from "../src/services/api/auth";
+import { beginAuthSessionPrefetch } from "../src/services/api/auth-session-prefetch";
 import { subscribeAgentEvents } from "../src/services/api/agent";
 
 const scopeKey = "yingce:active-user-scope";
@@ -31,6 +32,7 @@ function switchOtherTab(scope: string, notify = true) {
 beforeEach(() => {
     const values = new Map<string, string>();
     browser = Object.assign(new EventTarget(), {
+        location: new URL("https://www.supdance.com/"),
         localStorage: {
             getItem: (key: string) => values.get(key) ?? null,
             setItem: (key: string, value: string) => void values.set(key, value),
@@ -189,6 +191,24 @@ describe("account identity across browser tabs", () => {
         await expect(nextSession).resolves.toMatchObject({ user: { id: "new-user" } });
         await expect(getAuthSession()).resolves.toMatchObject({ user: { id: "new-user" } });
         expect(calls).toBe(2);
+    });
+
+    test("reuses a prefetched auth session for the current account", async () => {
+        globalThis.fetch = (async () => Response.json({ code: 0, data: { user: { id: "user-a" } } })) as typeof fetch;
+        apiClient.request = (async () => {
+            throw new Error("Unexpected second session request");
+        }) as typeof apiClient.request;
+        beginAuthSessionPrefetch();
+        await expect(getAuthSession()).resolves.toMatchObject({ user: { id: "user-a" } });
+    });
+
+    test("rejects a completed prefetch after the active account changes", async () => {
+        globalThis.fetch = (async () => Response.json({ code: 0, data: { user: { id: "user-a" } } })) as typeof fetch;
+        apiClient.request = (async () => response({ user: { id: "user-b" } })) as typeof apiClient.request;
+        beginAuthSessionPrefetch();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        switchOtherTab("user-b");
+        await expect(getAuthSession()).resolves.toMatchObject({ user: { id: "user-b" } });
     });
 
     test("cancels an open Agent SSE reader on account change without delivering events or reconnecting", async () => {

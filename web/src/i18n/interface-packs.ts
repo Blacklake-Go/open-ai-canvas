@@ -6,12 +6,13 @@ export type InterfacePack = Record<AppLocale, string>;
 
 const packs = new Set<InterfacePack>();
 const downloads = new Map<string, Promise<void>>();
+const preloaded = new Map<string, Promise<Record<string, string>>>();
 const pendingDownloads = new Set<Promise<void>>();
 const builtin = new Map<AppLocale, Record<string, string>>();
 const published = new Map<AppLocale, Record<string, string>>();
 
 function applyInterfaceMessages(i18n: I18n, locale: AppLocale) {
-    i18n.addResourceBundle(locale, INTERFACE_NAMESPACE, { managedUi: { ...builtin.get(locale), ...published.get(locale) } });
+    i18n.addResourceBundle(locale, INTERFACE_NAMESPACE, { managedUi: { ...builtin.get(locale), ...published.get(locale) } }, false, false, { skipCopy: true });
 }
 
 export function setPublishedInterfaceMessages(i18n: I18n, locale: AppLocale, messages: Record<string, string>) {
@@ -20,15 +21,31 @@ export function setPublishedInterfaceMessages(i18n: I18n, locale: AppLocale, mes
     applyInterfaceMessages(i18n, locale);
 }
 
+async function fetchInterfaceMessages(url: string): Promise<Record<string, string>> {
+    const response = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return (await response.json()) as Record<string, string>;
+}
+
+export function preloadInterfacePack(pack: InterfacePack, locale: AppLocale) {
+    const url = pack[locale];
+    if (preloaded.has(url) || downloads.has(url)) return;
+    const reading = fetchInterfaceMessages(url);
+    preloaded.set(url, reading);
+    void reading.catch(() => {
+        if (preloaded.get(url) === reading) preloaded.delete(url);
+    });
+}
+
 function loadInterfacePack(i18n: I18n, pack: InterfacePack, locale: AppLocale) {
     const url = pack[locale];
     const existing = downloads.get(url);
     if (existing) return existing;
 
+    const reading = preloaded.get(url);
+    preloaded.delete(url);
     const download = (async () => {
-        const response = await fetch(url, { signal: AbortSignal.timeout(6000) });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const messages = (await response.json()) as Record<string, string>;
+        const messages = await (reading ?? fetchInterfaceMessages(url));
         const current = builtin.get(locale) ?? {};
         Object.assign(current, messages);
         builtin.set(locale, current);

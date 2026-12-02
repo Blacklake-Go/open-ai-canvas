@@ -1,19 +1,25 @@
-import { NATIVE_CATALOGS } from "@/i18n/catalogs";
-import { SUPPORTED_LOCALES } from "@/i18n/locales";
-import { CREATION_CATALOGS, CREATION_NAMESPACE } from "./creation-catalogs";
-import { MODEL_CATALOGS, MODEL_NAMESPACE } from "./model-catalogs";
+import { CREATION_NAMESPACE, MODEL_NAMESPACE } from "@/i18n/catalog-namespaces";
+import { SUPPORTED_LOCALES, type AppLocale } from "@/i18n/locales";
+import { runtimeCatalogs, type LocaleCatalog } from "@/i18n/runtime-catalogs";
 import type { SupDanceI18nEntry } from "./types";
 
 export type ManagedTranslationTarget = { namespace: string; key: string };
 export const MANAGED_TRANSLATION_TARGETS = new Map<string, ManagedTranslationTarget>();
 const singleBraces = (text: string) => text.replace(/\{\{([a-zA-Z0-9_]+)\}\}/g, "{$1}");
 export const MANAGED_UI_ENTRIES: SupDanceI18nEntry[] = [];
-for (const [prefix, namespace, catalogs, category] of [
-    ["upstream", "translation", NATIVE_CATALOGS, "upstreamUI"],
-    ["creation", CREATION_NAMESPACE, CREATION_CATALOGS, "creationUI"],
-    ["model", MODEL_NAMESPACE, MODEL_CATALOGS, "modelUI"],
+const fields = {
+    translation: "native",
+    [CREATION_NAMESPACE]: "creation",
+    [MODEL_NAMESPACE]: "model",
+} satisfies Record<string, keyof LocaleCatalog>;
+
+for (const [prefix, namespace, category] of [
+    ["upstream", "translation", "upstreamUI"],
+    ["creation", CREATION_NAMESPACE, "creationUI"],
+    ["model", MODEL_NAMESPACE, "modelUI"],
 ] as const) {
-    for (const [runtimeKey, source] of Object.entries(catalogs["zh-CN"])) {
+    const field = fields[namespace];
+    for (const [runtimeKey, source] of Object.entries(runtimeCatalogs["zh-CN"]?.[field] ?? {})) {
         if (!source.trim()) continue;
         const key = `${prefix}.${runtimeKey}`;
         MANAGED_TRANSLATION_TARGETS.set(key, { namespace, key: runtimeKey });
@@ -23,7 +29,16 @@ for (const [prefix, namespace, catalogs, category] of [
             sourceText: singleBraces(source),
             description: `${namespace}: ${runtimeKey}`,
             origin: "builtin",
-            translations: Object.fromEntries(SUPPORTED_LOCALES.map(({ code }) => [code, singleBraces(catalogs[code][runtimeKey] ?? "")])) as SupDanceI18nEntry["translations"],
+            translations: Object.fromEntries(SUPPORTED_LOCALES.map(({ code }) => [code, singleBraces(runtimeCatalogs[code]?.[field][runtimeKey] ?? "")])) as SupDanceI18nEntry["translations"],
         });
+    }
+}
+
+export function installManagedLocale(locale: AppLocale) {
+    const catalog = runtimeCatalogs[locale];
+    if (!catalog) return;
+    for (const entry of MANAGED_UI_ENTRIES) {
+        const target = MANAGED_TRANSLATION_TARGETS.get(entry.key)!;
+        entry.translations[locale] = singleBraces(catalog[fields[target.namespace as keyof typeof fields]][target.key] ?? "");
     }
 }

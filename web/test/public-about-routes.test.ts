@@ -9,7 +9,8 @@ import { renderAboutEntry } from "../build/about-entry";
 
 test("release guard rejects stale HTML, missing assets and incomplete build manifests", () => {
     const root = mkdtempSync(join(tmpdir(), "about-entry-guard-"));
-    const index = '<link rel="canonical" href="https://www.supdance.com/">\n<meta property="og:url" content="https://www.supdance.com/">\n<script type="module" crossorigin src="/assets/index-fresh.js"></script>';
+    const index =
+        '<link rel="canonical" href="https://www.supdance.com/">\n<meta property="og:url" content="https://www.supdance.com/">\n<script type="module" crossorigin src="/assets/index-fresh.js"></script>\n<div id="root"></div>\n<section id="boot-recovery" role="status"></section>';
     const verifyScript = new URL("../../scripts/verify-about-web-entries.sh", import.meta.url).pathname;
     const verify = (...args: string[]) => Bun.spawnSync(["sh", verifyScript, root, ...args]);
     try {
@@ -37,6 +38,24 @@ test("release guard rejects stale HTML, missing assets and incomplete build mani
         expect(verify(root, manifest).exitCode).toBe(0);
         writeFileSync(manifest, `${validManifest}${hash}  assets/../index.html\n`);
         expect(verify(root, manifest).stderr.toString()).toContain("invalid build asset manifest");
+        writeFileSync(manifest, validManifest);
+        const staleInline = `${index}\n<script>const preloads = ["assets/index-stale.js"];</script>`;
+        writeFileSync(join(root, "index.html"), staleInline);
+        writeFileSync(about, renderAboutEntry(staleInline));
+        expect(verify(root, manifest).stderr.toString()).toContain("missing asset: /assets/index-stale.js");
+        writeFileSync(join(root, "assets/index-stale.js"), "export {};");
+        expect(verify(root, manifest).stderr.toString()).toContain("asset not in build manifest: /assets/index-stale.js");
+        for (const [legacy, diagnostic] of [
+            [`${index}\n<div data-home-start></div>`, "retired startup draft screen"],
+            [`${index}\n<div data-home-first-screen></div>`, "retired startup draft screen"],
+            [`${index}\n<div>Talk through your ideas with SupDance</div>`, "retired startup draft screen"],
+            [index.replace('<div id="root"></div>', '<div id="root">Placeholder</div>'), "empty application mount"],
+            [index.replace('id="boot-recovery"', 'id="old-notice"'), "missing the startup recovery notice"],
+        ]) {
+            writeFileSync(join(root, "index.html"), legacy);
+            writeFileSync(about, renderAboutEntry(legacy));
+            expect(verify(root, manifest).stderr.toString()).toContain(diagnostic);
+        }
     } finally {
         rmSync(root, { recursive: true, force: true });
     }

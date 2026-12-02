@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { i18n } from "@/i18n";
 import { CREATION_UI_SOURCES } from "./locales/creation-sources";
-import { CREATION_NAMESPACE } from "./creation-catalogs";
-export { CREATION_CATALOGS, CREATION_NAMESPACE } from "./creation-catalogs";
+import { CREATION_NAMESPACE } from "@/i18n/catalog-namespaces";
 import { interpolateTemplate } from "./engine/translator";
 
 type TextParams = Record<string, string | number | boolean | null | undefined>;

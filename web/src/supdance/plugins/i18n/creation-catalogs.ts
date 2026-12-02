@@ -8,7 +8,7 @@ import zhTW from "./locales/creation/zh-TW.json";
 import esES from "./locales/creation/es-ES.json";
 import type { AppLocale } from "@/i18n/locales";
 
-export const CREATION_NAMESPACE = "supdance-creation";
+export { CREATION_NAMESPACE } from "../../../i18n/catalog-namespaces";
 export const CREATION_CATALOGS: Record<AppLocale, Record<string, string>> = {
     "zh-CN": CREATION_UI_SOURCES,
     "en-US": enUS,

@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { creationSurfaceFiles, creationSurfaceTexts } from "../scripts/i18n/creation-surfaces.mjs";
 import { validateTranslation } from "../scripts/i18n/source-scanner.mjs";
 import { SUPPORTED_LOCALES } from "../src/i18n/locales";
-import { CREATION_CATALOGS } from "../src/supdance/plugins/i18n/creation-text";
+import { CREATION_CATALOGS } from "../src/supdance/plugins/i18n/creation-catalogs";
 import { CREATION_UI_SOURCES } from "../src/supdance/plugins/i18n/locales/creation-sources";
 
 const sources = new Map(Object.entries(CREATION_UI_SOURCES).map(([key, source]) => [source, key]));
