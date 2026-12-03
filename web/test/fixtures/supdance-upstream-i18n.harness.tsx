@@ -45,7 +45,7 @@ function Fixture() {
 
 afterAll(async () => dom.happyDOM.close());
 
-test("native locale controls all six languages independently of legacy settings and entries", async () => {
+test("native locale controls all eight languages independently of legacy settings and entries", async () => {
     const state = useSupDanceI18nStore.getState();
     const host = document.createElement("div");
     document.body.append(host);
@@ -60,10 +60,13 @@ test("native locale controls all six languages independently of legacy settings 
     try {
         useSupDanceI18nStore.getState().upsertLocalEntries([entry, { ...entry, key: "nav.tools.canvas", sourceText: nativeLabels["zh-CN"], translations: { ...entry.translations, "en-US": "Must never override native canvas" } }]);
         await act(async () => root.render(<Fixture />));
+        expect(i18n.hasResourceBundle("ja-JP", "supdance")).toBe(false);
         for (const { code } of SUPPORTED_LOCALES) {
             await act(async () => useLocaleStore.getState().setLocale(code));
             expect(i18n.language).toBe(code);
             expect(host.querySelector("[data-core]")?.textContent).toBe(nativeLabels[code]);
+            const extensionText = entry.translations[code as keyof typeof entry.translations] ?? entry.translations["en-US"];
+            expect(host.querySelector("[data-extension]")?.textContent).toBe(extensionText.replace("{name}", "Canvas"));
             expect(useLocaleStore.getState().locale).toBe(code);
         }
         await act(async () => useLocaleStore.getState().setLocale("en-US"));

@@ -1,13 +1,14 @@
 import { useMemo } from "react";
 import { create } from "zustand";
-import { i18n } from "@/i18n";
-import { SUPPORTED_LOCALES } from "@/i18n/locales";
+import { i18n, prepareCoreLocale } from "@/i18n";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@/i18n/locales";
 import { useTranslation } from "react-i18next";
 import { useLocaleStore } from "@/stores/use-locale-store";
-import { registerSupDanceTranslations, SUPDANCE_TRANSLATION_NAMESPACE } from "@/supdance/adapters/upstream-i18n";
+import { registerSupDancePluginLocale, registerSupDanceTranslations, SUPDANCE_TRANSLATION_NAMESPACE } from "@/supdance/adapters/upstream-i18n";
 import { usePluginStore, selectPluginEffectivelyEnabled } from "@/stores/use-plugin-store";
 import { compileI18nDictionary, isCandidateUntranslatedChinese, translateByKey, translateSourceText, type CompiledI18nDictionary } from "./engine/translator";
-import { BUILTIN_I18N_ENTRIES, DEFAULT_SUPDANCE_I18N_SETTINGS, mergeI18nEntries } from "./locales";
+import { installManagedLocale } from "./managed-catalog";
+import { BUILTIN_I18N_ENTRIES, DEFAULT_SUPDANCE_I18N_SETTINGS, loadLocalePack, mergeI18nEntries } from "./locales";
 import { SUPDANCE_I18N_PLUGIN_ID, type SupDanceDiscoveredTextItem, type SupDanceI18nEntry, type SupDanceI18nPublicBundle, type SupDanceI18nSettings, type SupDanceLanguageItem, type SupDanceLocaleCode } from "./types";
 
 export const SUPDANCE_I18N_LOCALE_STORAGE_KEY = "supdance:i18n:locale";
@@ -70,8 +71,8 @@ const initialCache = readStoredCache();
 const initialSettings = initialCache?.settings ?? DEFAULT_SUPDANCE_I18N_SETTINGS;
 const initialCustomEntries = initialCache?.customEntries ?? {};
 const initialPluginEnabled = typeof initialCache?.pluginEnabled === "boolean" ? initialCache.pluginEnabled : true;
-const builtinEntries = mergeI18nEntries({});
-const builtinDictionary = compileI18nDictionary(builtinEntries);
+let builtinEntries = mergeI18nEntries({});
+let builtinDictionary = compileI18nDictionary(builtinEntries);
 
 function compilePublishedEntries(custom: Record<string, SupDanceI18nEntry>) {
     if (!Object.keys(custom).length) return { entries: builtinEntries, dictionary: builtinDictionary };
@@ -282,8 +283,32 @@ registerSupDanceTranslations(activeEntries(useSupDanceI18nStore.getState()));
 useSupDanceI18nStore.subscribe((state, previous) => {
     if (activeEntries(state) !== activeEntries(previous)) registerSupDanceTranslations(activeEntries(state));
 });
+
+const preparedLocales = new Set<SupDanceLocaleCode>(["zh-CN", DEFAULT_LOCALE]);
+
+export async function prepareSupDanceLocales(locales: readonly SupDanceLocaleCode[] = [useLocaleStore.getState().locale]) {
+    const needed = locales.filter((locale) => !preparedLocales.has(locale));
+    if (!needed.length) return;
+    await Promise.all(needed.flatMap((locale) => [loadLocalePack(locale), prepareCoreLocale(locale)]));
+    if (needed.every((locale) => preparedLocales.has(locale))) return;
+    for (const locale of needed) {
+        preparedLocales.add(locale);
+        installManagedLocale(locale);
+    }
+
+    builtinEntries = mergeI18nEntries({});
+    builtinDictionary = compileI18nDictionary(builtinEntries);
+    const { customEntries, discoveredUntranslated } = useSupDanceI18nStore.getState();
+    const compiled = compilePublishedEntries(customEntries);
+    useSupDanceI18nStore.setState({ ...compiled, discoveredUntranslated: filterOutTranslatedDiscovered(discoveredUntranslated, compiled.dictionary) });
+    registerSupDanceTranslations(activeEntries(useSupDanceI18nStore.getState()));
+}
+
 useLocaleStore.subscribe((state, previous) => {
-    if (state.locale !== previous.locale) useSupDanceI18nStore.setState({ locale: state.locale });
+    if (state.locale === previous.locale) return;
+    registerSupDancePluginLocale(state.locale);
+    useSupDanceI18nStore.setState({ locale: state.locale });
+    void prepareSupDanceLocales([state.locale]).catch((error: unknown) => console.warn("Could not prepare SupDance translations", error));
 });
 
 /**

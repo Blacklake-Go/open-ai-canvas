@@ -4,7 +4,7 @@ declare const __APP_VERSION__: string;
 declare const __APP_CHANGELOG__: string;
 
 declare module "virtual:supdance-interface:common" {
-    export function prepareStartupInterface(): Promise<void>;
+    export function prepareStartupInterface(locale: import("./i18n/locales").AppLocale, catalogsReady?: Promise<unknown>, isCreation?: boolean): Promise<void>;
 }
 
 interface ImportMetaEnv {

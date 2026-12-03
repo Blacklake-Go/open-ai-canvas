@@ -5,13 +5,8 @@ import { EMAIL_CENTER_I18N_ENTRIES } from "@/supdance/plugins/email-marketing/me
 import { FEDERATION_I18N_ENTRIES } from "./federation";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@/i18n/locales";
 import { MANAGED_UI_ENTRIES } from "../managed-catalog";
+import { packLoaders } from "../locale-pack-loaders";
 import enUSPack from "./packs/en-US";
-import zhTWPack from "./packs/zh-TW";
-import esESPack from "./packs/es-ES";
-import frFRPack from "./packs/fr-FR";
-import deDEPack from "./packs/de-DE";
-import jaJPPack from "./packs/ja-JP";
-import koKRPack from "./packs/ko-KR";
 import type { SupDanceI18nEntry, SupDanceI18nSettings, SupDanceLanguageItem, SupDanceLocaleCode } from "../types";
 import { MUSIC_SITE_I18N_ENTRIES } from "./music-site";
 import { PAYMENT_RECONCILIATION_I18N_ENTRIES } from "./payment-reconciliation";
@@ -2090,16 +2085,6 @@ export const BUILTIN_SUPDANCE_I18N_ENTRIES: readonly SupDanceI18nEntry[] = [
     e("inspiration.filter_by_category", "inspiration", "按分类筛选灵感", "按分类筛选无障碍标签"),
 ];
 
-export const packLoaders: Record<Exclude<SupDanceLocaleCode, "zh-CN">, () => Promise<{ default: Record<string, string> }>> = {
-    "en-US": () => import("./packs/en-US"),
-    "zh-TW": () => import("./packs/zh-TW"),
-    "ja-JP": () => import("./packs/ja-JP"),
-    "ko-KR": () => import("./packs/ko-KR"),
-    "es-ES": () => import("./packs/es-ES"),
-    "fr-FR": () => import("./packs/fr-FR"),
-    "de-DE": () => import("./packs/de-DE"),
-};
-
 const loadedPacks: Partial<Record<SupDanceLocaleCode, Record<string, string>>> = {};
 
 export function applyPackToBuiltinEntries(locale: SupDanceLocaleCode, pack: Record<string, string>): void {
@@ -2138,10 +2123,8 @@ export function isSupportedLocaleCode(value: unknown): value is SupDanceLocaleCo
 
 export const BUILTIN_I18N_ENTRIES = [...BUILTIN_SUPDANCE_I18N_ENTRIES, ...MANAGED_UI_ENTRIES];
 
-// Keep the active dictionary ready before React renders; no Chinese frame while a pack loads.
-for (const [code, pack] of Object.entries({ "en-US": enUSPack, "zh-TW": zhTWPack, "es-ES": esESPack, "fr-FR": frFRPack, "de-DE": deDEPack, "ja-JP": jaJPPack, "ko-KR": koKRPack })) {
-    applyPackToBuiltinEntries(code as SupDanceLocaleCode, pack);
-}
+// The default language is also the fallback for incomplete packs in every locale.
+applyPackToBuiltinEntries(DEFAULT_LOCALE, enUSPack);
 
 export function mergeI18nEntries(customEntries: Record<string, SupDanceI18nEntry> = {}, builtins = BUILTIN_I18N_ENTRIES): SupDanceI18nEntry[] {
     const builtinKeySet = new Set<string>();

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
+import { runtimeCatalogAssets } from "./build/runtime-catalogs";
 import { startupChunks } from "./build/startup-chunks";
 import { resilientPreload } from "./build/resilient-preload";
 import { privateInspirations } from "./build/private-inspirations";
@@ -18,7 +19,7 @@ const appChangelog = readFileSync(resolve(webDir, "../CHANGELOG.md"), "utf8");
 const apiProxyTarget = process.env.VITE_API_PROXY_TARGET?.trim() || "http://127.0.0.1:8080";
 
 export default defineConfig({
-    plugins: [staticUiI18n(), react(), resilientPreload(), startupChunks(), privateInspirations(), aboutEntry()],
+    plugins: [runtimeCatalogAssets(), staticUiI18n(), react(), resilientPreload(), startupChunks(), privateInspirations(), aboutEntry()],
     define: {
         __APP_VERSION__: JSON.stringify(appVersion),
         __APP_CHANGELOG__: JSON.stringify(appChangelog),

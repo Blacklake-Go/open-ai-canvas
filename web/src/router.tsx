@@ -9,7 +9,7 @@ import { RequireSkillAdmin } from "@/components/auth/require-skill-admin";
 // 功能开关守卫包在页面 Suspense 之外，懒加载会让整个工作区退回全屏加载页；体积很小，直接静态引入。
 import { RequireFeature } from "@/components/auth/require-feature";
 import { FullScreenLoader, WorkspaceRouteLoader } from "@/components/ui/aceternity/full-screen-loader";
-import { StudioOpening } from "@/pages/projects/studio/studio-opening";
+import { SUPPORTED_LOCALES } from "@/i18n/locales";
 import { workspaceRoutePages } from "@/lib/workspace-route-modules";
 import { preloadableLazy } from "@/lib/preloadable-lazy";
 import { CanvasRefreshShell } from "@/pages/canvas/canvas-refresh-shell";
@@ -24,6 +24,7 @@ import { workspacePagePath, workspaceTeamId } from "@/lib/workspace-routes";
 import { musicTrackRoute } from "@/supdance/plugins/music-generation/services/music-track-route";
 
 const AdminPage = preloadableLazy(() => import("@/pages/admin"));
+const StudioOpening = lazy(() => import("@/pages/projects/studio/studio-opening").then((module) => ({ default: module.StudioOpening })));
 const ConnectOnePage = lazy(() => import("@/supdance/federation/connect-one"));
 const EcommerceManagementPage = lazyAdminPage(() => import("@/pages/admin/ecommerce-management-page"));
 const EcommerceAgentConfigPage = lazyAdminPage(() => import("@/pages/admin/ecommerce-agent-config-page"));
@@ -68,7 +69,11 @@ const AdminFeedbacksPage = lazyAdminPage(() => import("@/pages/admin/feedbacks/f
 const UsersPage = lazyAdminPage(() => import("@/pages/admin/users/users-page"));
 const UserGroupsPage = lazyAdminPage(() => import("@/pages/admin/user-groups/user-groups-page"));
 const SupDanceI18nSettingsPage = lazyAdminPage(() => import("@/supdance/plugins/i18n/admin/i18n-settings-page"));
-const SupDanceI18nEntriesPage = lazyAdminPage(() => import("@/supdance/plugins/i18n/admin/i18n-entries-page"));
+const SupDanceI18nEntriesPage = lazyAdminPage(async () => {
+    const [page, { prepareSupDanceLocales }] = await Promise.all([import("@/supdance/plugins/i18n/admin/i18n-entries-page"), import("@/supdance/plugins/i18n/store")]);
+    await prepareSupDanceLocales(SUPPORTED_LOCALES.map(({ code }) => code));
+    return page;
+});
 const SocialAuthSettingsPage = lazyAdminPage(() => import("@/supdance/plugins/social-auth/admin/social-auth-settings-page"));
 const SocialAuthOperationsPage = lazyAdminPage(() => import("@/supdance/plugins/social-auth/admin/social-auth-operations-page"));
 const MusicWorkbenchPage = workspaceRoutePages.musicWorkbench;
@@ -348,7 +353,7 @@ const routes: RouteObject[] = [
                 path: "/projects/:projectId",
                 element: (
                     <RequireAuth>
-                        <RequireFeature feature="shortDramaEnabled">{deferred(<ProjectDetailPage />, <StudioOpening />)}</RequireFeature>
+                        <RequireFeature feature="shortDramaEnabled">{deferred(<ProjectDetailPage />, deferred(<StudioOpening />))}</RequireFeature>
                     </RequireAuth>
                 ),
             },
@@ -356,7 +361,7 @@ const routes: RouteObject[] = [
                 path: "/projects/:projectId/e/:episodeId",
                 element: (
                     <RequireAuth>
-                        <RequireFeature feature="shortDramaEnabled">{deferred(<ProjectDetailPage />, <StudioOpening />)}</RequireFeature>
+                        <RequireFeature feature="shortDramaEnabled">{deferred(<ProjectDetailPage />, deferred(<StudioOpening />))}</RequireFeature>
                     </RequireAuth>
                 ),
             },

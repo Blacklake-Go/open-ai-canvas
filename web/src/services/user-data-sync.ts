@@ -4,7 +4,6 @@ import { deleteRemoteAssets, deleteRemoteCanvasProject, applyRemoteCanvasOperati
 import type { CanvasOperation, CanvasOperationsRequest } from "@/services/api/user-data";
 import { ApiError } from "@/services/api/request";
 import { canvasContentHash, sameCanvasContent } from "@/lib/canvas/canvas-content";
-import { rebaseCanvasLocalEdits } from "@/lib/canvas/canvas-sync-rebase";
 import { fenceRejectedTaskTimestampMutation, repairLegacyTaskIdFence } from "@/lib/canvas/canvas-task-mutation";
 import { getActiveUserScope } from "@/lib/user-scope";
 import { localForageStorageForScope } from "@/lib/localforage-storage";
@@ -247,7 +246,7 @@ async function persistConfirmedCanvasBaselines() {
     await localForageStorageForScope(getActiveUserScope()).setItem(confirmedCanvasBaselineKey, JSON.stringify([...acknowledgedProjects.values()]));
 }
 
-function rebaseCanvas(baseline: CanvasProject | undefined, remote: CanvasProject, local: CanvasProject) {
+function rebaseCanvas(baseline: CanvasProject | undefined, remote: CanvasProject, local: CanvasProject, rebaseCanvasLocalEdits: typeof import("@/lib/canvas/canvas-sync-rebase").rebaseCanvasLocalEdits) {
     if (sameCanvasContent(local, remote)) return { ...remote, viewport: local.viewport };
     if (!baseline) throw new Error("缺少可信的画布同步基线，已保留本地草稿并暂停提交");
     return rebaseCanvasLocalEdits(baseline, remote, local);
@@ -329,6 +328,8 @@ export async function loadCanvasProjectForEditing(id: string, options: { onLoad?
             scheduleRemoteUserDataSync();
             return pendingLocal;
         }
+        const { rebaseCanvasLocalEdits } = await import("@/lib/canvas/canvas-sync-rebase");
+        if (epoch !== sessionEpoch) throw new Error("账号已切换，请重新打开画布");
         const scope = getActiveUserScope();
         const requireUnchangedLocal = (snapshot: CanvasProject | null | undefined, message: string) => {
             if (epoch !== sessionEpoch || getActiveUserScope() !== scope) throw new Error("账号已切换，请重新打开画布");
@@ -445,7 +446,7 @@ export async function refreshCanvasAfterAgent(id: string, source: "sync" | "agen
             return useCanvasStore.getState().openProject(id) || undefined;
         }
         const knownRemote = verifiedProjects.has(id) ? acknowledgedProjects.get(id) : undefined;
-        const project = await restoreRemoteTextNodeContents((await getRemoteCanvasProject(id, knownRemote)).project);
+        const [project, { rebaseCanvasLocalEdits }] = await Promise.all([getRemoteCanvasProject(id, knownRemote).then(({ project }) => restoreRemoteTextNodeContents(project)), import("@/lib/canvas/canvas-sync-rebase")]);
         if (epoch !== sessionEpoch) throw new Error("账号已切换");
         const current = useCanvasStore.getState().projects.find((candidate) => candidate.id === id);
         const baseline = acknowledgedProjects.get(id);
@@ -1442,7 +1443,7 @@ async function reconcileCanvasLocalEdits(id: string, rejected?: PendingCanvasMut
         if (epoch !== sessionEpoch || scope !== getActiveUserScope()) throw new Error("账号已切换，已停止画布恢复");
     };
     useSyncProgressStore.getState().setProjectProgress(id, { phase: "saving", errorKind: undefined, message: "正在对齐云端画布" });
-    const remote = await restoreRemoteTextNodeContents((await getRemoteCanvasProject(id)).project);
+    const [remote, { rebaseCanvasLocalEdits }] = await Promise.all([getRemoteCanvasProject(id).then(({ project }) => restoreRemoteTextNodeContents(project)), import("@/lib/canvas/canvas-sync-rebase")]);
     ensureSession();
     await loadReferencedAssets(collectCanvasLoadAssetIds(remote));
     const hash = await canvasContentHash(remote);
@@ -1708,6 +1709,8 @@ async function saveRemoteUserDataBatch(uploaded: Map<string, string>, options: {
                 reconciled = true;
                 continue;
             }
+            const { rebaseCanvasLocalEdits } = await import("@/lib/canvas/canvas-sync-rebase");
+            requireCurrentSession();
             let current = useCanvasStore.getState().openProject(source.id);
             if (!current) throw new Error("画布已关闭，停止提交操作");
             const staged = pendingCanvasMutations.get(source.id);
@@ -1801,7 +1804,7 @@ async function saveRemoteUserDataBatch(uploaded: Map<string, string>, options: {
             if (sameCanvasContent(latest, preparedForMutation)) {
                 projected = acknowledged;
             } else {
-                projected = { ...rebaseCanvas(preparedForMutation, acknowledged, latest), remoteContentHash: remoteHash };
+                projected = { ...rebaseCanvas(preparedForMutation, acknowledged, latest, rebaseCanvasLocalEdits), remoteContentHash: remoteHash };
             }
             if (!sameCanvasContent(latest, projected)) {
                 for (const listener of agentCanvasListeners) listener(projected, latest, "sync");

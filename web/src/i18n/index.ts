@@ -2,33 +2,30 @@ import i18next, { type Resource } from "i18next";
 import { initReactI18next } from "react-i18next";
 
 import { useLocaleStore } from "@/stores/use-locale-store";
-import { NATIVE_CATALOGS, expandCatalog } from "./catalogs";
-import { CREATION_CATALOGS, CREATION_NAMESPACE } from "@/supdance/plugins/i18n/creation-catalogs";
-import { MODEL_CATALOGS, MODEL_NAMESPACE } from "@/supdance/plugins/i18n/model-catalogs";
+import { expandCatalog } from "./catalog-utils";
+import { CREATION_NAMESPACE, MODEL_NAMESPACE } from "./catalog-namespaces";
+import { loadRuntimeCatalog, runtimeCatalogs } from "./runtime-catalogs";
 import { walletCheckoutCatalog, WALLET_CHECKOUT_NAMESPACE } from "@/supdance/plugins/i18n/locales/wallet-checkout";
 import { toI18nextTemplate } from "./interpolation";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type AppLocale } from "./locales";
 import { INTERFACE_NAMESPACE, prepareInterfaceLocale, registerInterfacePack, type InterfacePack } from "./interface-packs";
 
-/** 每种语言 = 公共目录 + 各页面区域目录（区域名作为顶级命名空间）。 */
-function buildResources(): Resource {
-    return Object.fromEntries(
-        SUPPORTED_LOCALES.map(({ code }) => [
-            code,
-            {
-                translation: expandCatalog(NATIVE_CATALOGS[code]),
-                [MODEL_NAMESPACE]: { ...MODEL_CATALOGS[code] },
-                [CREATION_NAMESPACE]: Object.fromEntries(Object.entries(CREATION_CATALOGS[code]).map(([key, text]) => [key, toI18nextTemplate(text)])),
-                [WALLET_CHECKOUT_NAMESPACE]: expandCatalog(walletCheckoutCatalog(code)),
-            },
-        ]),
-    );
+function localeResources(locale: AppLocale) {
+    const catalog = runtimeCatalogs[locale];
+    if (!catalog) throw new Error(`Missing catalog for ${locale}`);
+    return {
+        translation: expandCatalog(catalog.native),
+        [MODEL_NAMESPACE]: { ...catalog.model },
+        [CREATION_NAMESPACE]: Object.fromEntries(Object.entries(catalog.creation).map(([key, text]) => [key, toI18nextTemplate(text)])),
+        [WALLET_CHECKOUT_NAMESPACE]: expandCatalog(walletCheckoutCatalog(locale)),
+    };
 }
 
-/**
- * 应用唯一的 i18next 实例。首次使用英语，之后读取本设备偏好。
- * 资源随包内联，初始化同步完成。
- */
+function buildResources(): Resource {
+    return Object.fromEntries(SUPPORTED_LOCALES.filter(({ code }) => runtimeCatalogs[code]).map(({ code }) => [code, localeResources(code)]));
+}
+
+/** The entry loads the active catalog before evaluating modules that translate at import time. */
 export const i18n = i18next.createInstance();
 
 void i18n.use(initReactI18next).init({
@@ -42,14 +39,30 @@ void i18n.use(initReactI18next).init({
     react: { bindI18nStore: "added removed" },
 });
 
+export function prepareCoreLocale(locale: AppLocale): Promise<void> | undefined {
+    if (i18n.hasResourceBundle(locale, "translation")) return;
+    const install = () => {
+        if (i18n.hasResourceBundle(locale, "translation")) return;
+        for (const [namespace, messages] of Object.entries(localeResources(locale))) {
+            i18n.addResourceBundle(locale, namespace, messages, false, false, { skipCopy: true });
+        }
+    };
+    const loading = loadRuntimeCatalog(locale);
+    if (loading) return loading.then(install);
+    install();
+}
+
 useLocaleStore.subscribe((state, previous) => {
     if (state.locale === previous.locale) return;
+    const catalogReady = prepareCoreLocale(state.locale);
     const packsReady = prepareInterfaceLocale(i18n, state.locale);
-    if (!packsReady) void i18n.changeLanguage(state.locale);
+    if (!catalogReady && !packsReady) void i18n.changeLanguage(state.locale);
     else
-        void packsReady.then(() => {
-            if (useLocaleStore.getState().locale === state.locale) void i18n.changeLanguage(state.locale);
-        });
+        void Promise.all([catalogReady, packsReady])
+            .then(() => {
+                if (useLocaleStore.getState().locale === state.locale) void i18n.changeLanguage(state.locale);
+            })
+            .catch((error: unknown) => console.warn("Could not load language resources", error));
 });
 
 export function installInterfacePack(pack: InterfacePack) {

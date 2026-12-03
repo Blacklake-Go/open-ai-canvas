@@ -5,6 +5,7 @@ import type { GenerationTask, TaskStatus } from "@/services/api/task-center";
 import type { CanvasDrawingEngineSetting } from "@/lib/canvas/canvas-drawing-engine";
 import type { FeatureAvailability } from "@/stores/use-user-store";
 import { http, apiBaseURL } from "@/services/api/request";
+import { discardAuthSessionPrefetch, takeAuthSessionPrefetch } from "./auth-session-prefetch";
 import type { OSSConnectionTestInput, OSSConnectionTestResult, OSSProvider, S3Preset } from "@/lib/oss-settings";
 import type { VerificationPolicy } from "./verification";
 import type { AccountFileStorageUsage } from "@/services/api/resources";
@@ -16,6 +17,7 @@ let authSessionGeneration = 0;
 
 export function invalidateAuthSessionCache() {
     authSessionGeneration += 1;
+    discardAuthSessionPrefetch();
     authSessionCache = null;
     authSessionRequest = null;
 }
@@ -529,8 +531,9 @@ export function getAuthSession() {
     if (authSessionCache && authSessionCache.expiresAt > now) return Promise.resolve(authSessionCache.payload);
     if (authSessionRequest) return authSessionRequest;
     const generation = authSessionGeneration;
-    const pending = http
-        .get<AuthSessionPayload>("/auth/session", { session: "public" })
+    const prefetched = takeAuthSessionPrefetch();
+    const requestSession = () => http.get<AuthSessionPayload>("/auth/session", { session: "public" });
+    const pending = (prefetched ? prefetched.then((payload) => payload ?? requestSession()) : requestSession())
         .then((payload) => {
             if (generation !== authSessionGeneration) throw new DOMException("认证会话已变化", "AbortError");
             authSessionCache = { payload, expiresAt: Date.now() + 5_000 };

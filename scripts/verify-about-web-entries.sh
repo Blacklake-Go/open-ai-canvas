@@ -11,9 +11,13 @@ canonical=https://www.supdance.com/about
 fail() { echo "About release check: $*" >&2; exit 1; }
 
 test -s "$index" && test -s "$about" || fail 'both index.html and _about-entry.html are required'
-if grep -Eq 'data-home-start|data-home-first-screen' "$index" "$about"; then
+if grep -Eqi 'data-home-start|data-home-first-screen|talk through your ideas with supdance' "$index" "$about"; then
     fail 'the retired startup draft screen would hide the homepage'
 fi
+for entry in "$index" "$about"; do
+    grep -Eq '<div id="root">[[:space:]]*</div>' "$entry" || fail 'expected an empty application mount in both entries'
+    grep -Eq '<section id="boot-recovery"[[:space:]>]' "$entry" || fail 'missing the startup recovery notice'
+done
 if test -n "$manifest"; then
     test -s "$manifest" || fail 'missing build asset manifest'
     if grep -Eqv '^[0-9a-f]{64}  assets/([a-zA-Z0-9_.~-]+/)*[a-zA-Z0-9_.~-]+$' "$manifest" ||
@@ -34,9 +38,9 @@ module=$(sed -n 's|.*<script type="module" crossorigin src="\(/assets/[^"]*\)".*
 test -n "$module" || fail 'missing the compiled JavaScript entry'
 refs=$(awk '{
     line = $0
-    while (match(line, /(href|src)="\/assets\/[^"]*"/)) {
+    while (match(line, /"\/?assets\/[^"]*"/)) {
         ref = substr(line, RSTART, RLENGTH)
-        sub(/^[^"]*"/, "", ref)
+        sub(/^"\/?/, "/", ref)
         sub(/"$/, "", ref)
         print ref
         line = substr(line, RSTART + RLENGTH)

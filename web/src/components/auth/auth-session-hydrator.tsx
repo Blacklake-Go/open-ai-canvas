@@ -5,7 +5,8 @@ import { getAuthSession, invalidateAuthSessionCache } from "@/services/api/auth"
 import { FullScreenLoader } from "@/components/ui/aceternity/full-screen-loader";
 import { WorkspaceErrorState } from "@/components/layout/workspace-state";
 import { appQueryClient } from "@/lib/query-client";
-import { PageResourceError } from "@/lib/module-preload";
+import { isGuestWorkspacePath } from "@/lib/guest-workspace";
+import { PageResourceError, withModuleLoadPriority } from "@/lib/module-preload";
 import { PageResourceErrorState } from "@/components/layout/page-resource-error-state";
 import { assertCurrentUserSession, captureUserSession, isUserSessionInvalidated, subscribeUserSessionInvalidation } from "@/lib/user-scope";
 import { preloadWorkspaceRoute } from "@/lib/workspace-route-modules";
@@ -52,7 +53,7 @@ export function AuthSessionHydrator({ children, fallback }: { children: ReactNod
                     durationMs: performance.now() - startedAt,
                 });
                 // 账号数据、画布和素材持久化只属于已登录工作区，登录页不下载这些模块。
-                const { applyUserSession } = await import("@/lib/user-session");
+                const { applyUserSession } = await withModuleLoadPriority({ foreground: true, useNativePreloads: current === 1 && retry === 0 && !externalChange && isGuestWorkspacePath(window.location.pathname) }, () => import("@/lib/user-session"));
                 if (!isCurrent()) return;
                 assertCurrentUserSession(session, true);
                 await applyUserSession(payload, session);

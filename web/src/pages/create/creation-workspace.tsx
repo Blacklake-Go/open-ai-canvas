@@ -5,7 +5,6 @@ import { imageResolutionUsesQuality, imageSizePresets } from "@/lib/image-size-p
 import { createPortal } from "react-dom";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { Button, Popover, Slider } from "antd";
-import { AppModal } from "@/components/ui/product/app-modal";
 import { useWorkspaceTopBarMount } from "@/components/layout/workspace-top-bar-extension";
 import { Tooltip } from "@/components/ui/base/tooltip";
 import { Reorder, LayoutGroup, motion, useReducedMotion } from "motion/react";
@@ -63,8 +62,6 @@ import { useI18n } from "@/supdance/plugins/i18n";
 import { useUserStore } from "@/stores/use-user-store";
 import { selectPluginEffectivelyEnabled, usePluginStore } from "@/stores/use-plugin-store";
 import { SUPDANCE_MUSIC_PLUGIN_ID } from "@/supdance/plugins/music-generation/types";
-import { LyricsIsland } from "@/supdance/plugins/music-generation/components/lyrics-editor";
-import { generateLyrics, isLyricsAIRuntimeConfigured, type LyricAIRequest } from "@/supdance/plugins/music-generation/services/lyrics-ai";
 import { useGenerationBatchLimit, batchQuoteTotal } from "@/lib/generation-batch-limit";
 import type { PromptOptimizerProvider } from "@/lib/plugins/plugin-types";
 import { type CreationReference } from "./creation-references";
@@ -81,6 +78,7 @@ export { CreationMessageView } from "./creation-workspace-messages";
 export { CreationEmptyBanner, CreationEmptySuggest, CreationFeaturedWorks } from "./creation-workspace-empty";
 
 const CanvasPromptOptimizerDrawer = lazy(() => import("@/components/canvas/canvas-prompt-optimizer-drawer").then((module) => ({ default: module.CanvasPromptOptimizerDrawer })));
+const LyricsEditorModal = lazy(() => import("./creation-lyrics-editor-modal"));
 
 export const creationAssetCategoryLabels: Record<string, string> = { all: "全部素材", ...ASSET_CATEGORY_LABELS };
 
@@ -302,54 +300,6 @@ function MusicDurationMenu({ duration, maxDuration, onChange, disabled }: { dura
                 <ChevronDown className={open ? "is-open size-3 opacity-60" : "size-3 opacity-60"} />
             </button>
         </Popover>
-    );
-}
-
-// 创作岛歌词弹窗：复用音乐插件的歌词输入岛（图 2 卡片），不再维护第二套歌词交互。
-// 弹窗内包一层 .plugin-music-generation 让 island 的 scoped 样式生效。
-const CREATION_LYRICS_SOFT_LIMIT = 5000;
-
-function LyricsEditorModal({ open, lyrics, onClose, onChange, config, instrumental }: { open: boolean; lyrics: string; onClose: () => void; onChange: (val: string) => void; config: AiConfig; instrumental?: boolean }) {
-    const { t } = useI18n();
-    const [draftLyrics, setDraftLyrics] = useState(lyrics);
-    useEffect(() => {
-        if (open) setDraftLyrics(lyrics);
-    }, [open, lyrics]);
-
-    const signedIn = useUserStore((s) => Boolean(s.user));
-    const lyricsAIEnabled = signedIn && isLyricsAIRuntimeConfigured(config);
-    const runLyricsAI = (request: LyricAIRequest) => generateLyrics(request, { config });
-
-    return (
-        <AppModal
-            open={open}
-            onCancel={onClose}
-            title={
-                <div className="flex items-center gap-2">
-                    <Mic2 className="size-4 text-primary" />
-                    <span>{t("music.lyric_island_label", undefined, "歌词")}</span>
-                </div>
-            }
-            footer={
-                <div className="flex items-center justify-end gap-2">
-                    <Button onClick={onClose}>{t("common.cancel", undefined, "取消")}</Button>
-                    <Button
-                        type="primary"
-                        onClick={() => {
-                            onChange(draftLyrics);
-                            onClose();
-                        }}
-                    >
-                        {t("music.lyric_island_continue", undefined, "保存歌词")}
-                    </Button>
-                </div>
-            }
-            width={560}
-        >
-            <div className="plugin-music-generation py-2">
-                <LyricsIsland value={draftLyrics} onChange={setDraftLyrics} maxChars={CREATION_LYRICS_SOFT_LIMIT} instrumental={instrumental} showHeading onAIAction={lyricsAIEnabled ? runLyricsAI : undefined} />
-            </div>
-        </AppModal>
     );
 }
 
@@ -872,7 +822,11 @@ export function CreationComposer(props: ComposerProps) {
                     setPreviewStorageKey(undefined);
                 }}
             />
-            <LyricsEditorModal open={lyricsModalOpen} lyrics={props.musicLyrics || ""} config={props.config} instrumental={props.musicInstrumental} onClose={() => setLyricsModalOpen(false)} onChange={(value) => props.onMusicLyricsChange?.(value)} />
+            {lyricsModalOpen ? (
+                <Suspense fallback={null}>
+                    <LyricsEditorModal lyrics={props.musicLyrics || ""} config={props.config} instrumental={props.musicInstrumental} onClose={() => setLyricsModalOpen(false)} onChange={(value) => props.onMusicLyricsChange?.(value)} />
+                </Suspense>
+            ) : null}
         </SpotlightSurface>
     );
     const composer = embedded ? (

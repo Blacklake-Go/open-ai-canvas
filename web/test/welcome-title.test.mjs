@@ -11,6 +11,7 @@ test("welcome entry loads configured appearance", async () => {
     const main = source("../src/main.tsx")
         .replace(/^import .*;\r?\n/gm, "")
         .replace(/import\.meta\.env\.DEV/g, "false")
+        .replace(/import\.meta\.env\.PROD/g, "true")
         .replace(/import\(/g, "loadModule(");
     vm.runInNewContext(main, {
         window: { location: { pathname: "/welcome" } },
@@ -18,17 +19,23 @@ test("welcome entry loads configured appearance", async () => {
             throw error;
         },
         isIsolatedPrevisRepro: () => false,
+        isGuestWorkspacePath: () => false,
+        DEFAULT_LOCALE: "en-US",
+        readLocalePreference: () => "en-US",
+        loadRuntimeCatalog: () => undefined,
+        preloadSupDanceLocalePack: () => undefined,
         prepareStartupInterface: () => Promise.resolve(),
         withModuleLoadPriority: (_priority, load) => load(),
         loadModule: async (name) => {
             imports.push(name);
+            if (name === "@/supdance/plugins/i18n/store") return { prepareSupDanceLocales() {} };
             if (name === "@/services/appearance-bootstrap") return { bootstrapAppearance: () => calls++ };
             return { startApplication() {} };
         },
     });
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.equal(calls, 1, "welcome entry must bootstrap appearance");
-    assert.deepEqual(imports, ["./welcome-application", "@/services/appearance-bootstrap"]);
+    assert.deepEqual(imports, ["@/supdance/plugins/i18n/store", "./welcome-application", "@/services/appearance-bootstrap"]);
 });
 
 test("welcome effects preserve configured SEO title", () => {

@@ -3,7 +3,7 @@ import * as t from "@babel/types";
 import { createHash } from "node:crypto";
 import type { Plugin } from "vite";
 import { interfaceTextKey } from "../src/i18n/message-key";
-import { SUPPORTED_LOCALES } from "../src/i18n/locales";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "../src/i18n/locales";
 import { toI18nextTemplate } from "../src/i18n/interpolation";
 import catalog from "../src/i18n/messages/interface.json";
 
@@ -255,6 +255,7 @@ const compactCatalogId = "\0supdance:compact-interface-catalog";
 const emptyCatalogId = "\0supdance:empty-interface-catalog";
 const packPrefix = "virtual:supdance-interface:";
 const commonPack = "common";
+const creationStartupPacks = ["shared", "page-create", "canvas", "plugin-social-auth", "plugin-html-page-manager"];
 const packMarker = (name: string, code: string) => `__supdance_ui_pack:${name}:${code}__`;
 
 function interfacePackName(file: string) {
@@ -293,12 +294,22 @@ export function staticUiI18n(): Plugin {
     const assignedKeys = new Set<string>();
     const commonKeys = new Set<string>();
     let productionBuild = false;
+    let base = "/";
     const startupInterfaceId = packPrefix + commonPack;
     return {
         name: "supdance-static-ui-i18n",
         enforce: "pre",
         configResolved(config) {
             productionBuild = config.command === "build";
+            base = config.base;
+        },
+        transformIndexHtml: {
+            order: "post",
+            handler() {
+                const path = packPaths.get(packMarker(commonPack, DEFAULT_LOCALE));
+                if (!path) return;
+                return [{ tag: "link", attrs: { rel: "preload", as: "fetch", crossorigin: "anonymous", href: `${base}assets/${path.slice(2)}` }, injectTo: "head-prepend" }];
+            },
         },
         resolveId(source, importer) {
             if (source === startupInterfaceId) return "\0" + source;
@@ -316,10 +327,24 @@ export function staticUiI18n(): Plugin {
             const name = id.slice(packPrefix.length + 1);
             if (!productionBuild) return "export const prepareStartupInterface = () => Promise.resolve();";
             requestedPacks.add(name);
-            const urls = SUPPORTED_LOCALES.map(({ code }) => `${JSON.stringify(code)}: new URL(/* @vite-ignore */ ${JSON.stringify(packMarker(name, code))}, import.meta.url).href`);
-            const pack = `{${urls.join(",")}}`;
+            const packFor = (group: string) => {
+                requestedPacks.add(group);
+                const urls = SUPPORTED_LOCALES.map(({ code }) => `${JSON.stringify(code)}: new URL(/* @vite-ignore */ ${JSON.stringify(packMarker(group, code))}, import.meta.url).href`);
+                return `{${urls.join(",")}}`;
+            };
+            const pack = packFor(name);
             if (name === commonPack) {
-                return `const pack = ${pack}; export const prepareStartupInterface = () => import("@/i18n").then(({ installInterfacePack }) => installInterfacePack(pack));`;
+                return `import { preloadInterfacePack } from "@/i18n/interface-packs";
+                    import { withModuleLoadPriority } from "@/lib/module-preload";
+                    const pack = ${pack};
+                    const creationPacks = [${creationStartupPacks.map(packFor).join(",")}];
+                    export const prepareStartupInterface = (locale, catalogsReady, isCreation) => {
+                        preloadInterfacePack(pack, locale);
+                        if (isCreation) for (const creationPack of creationPacks) preloadInterfacePack(creationPack, locale);
+                        return Promise.resolve(catalogsReady)
+                            .then(() => withModuleLoadPriority({ foreground: true, useNativePreloads: true }, () => import("@/i18n")))
+                            .then(({ installInterfacePack }) => installInterfacePack(pack));
+                    };`;
             }
             // Async module initializers can wait on one another in circular production chunks.
             return `import { installInterfacePack } from "@/i18n"; void installInterfacePack(${pack});`;
@@ -352,7 +377,7 @@ export function staticUiI18n(): Plugin {
             for (const key of knownKeys) if (!assignedKeys.has(key)) commonKeys.add(key);
             packKeys.set(commonPack, commonKeys);
             for (const name of requestedPacks) {
-                const keys = packKeys.get(name)!;
+                const keys = packKeys.get(name) ?? [];
                 for (const { code } of SUPPORTED_LOCALES) {
                     const messages = Object.fromEntries(Array.from(keys, (key) => [key.slice("managedUi.".length), toI18nextTemplate(catalogs[code][key])]));
                     const source = JSON.stringify(messages);
