@@ -1,0 +1,40 @@
+.auth-card--signin { width: min(100%, 448px); }
+.connector-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+.app-badge { display: inline-flex; align-items: center; justify-content: center; }
+.connector-header .app-icon { width: 44px; height: 44px; margin: 0; color: var(--text); }
+.connector-link { display: inline-flex; color: var(--muted); }
+.subtitle { margin: 0 0 20px; color: var(--muted); }
+.account-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--page);
+  font-weight: 600;
+}
+.account-name-label { color: var(--muted); font-size: 12px; }
+.account-name { font-size: 14px; font-weight: 600; }
+.account-switch, .security-content { color: var(--muted); font-size: 13px; }
+.account-switch { margin: -10px 0 20px; }
+.permissions-container { margin-bottom: 16px; }
+.permissions-container .scope-list { margin-bottom: 0; }
+.scope-icon-wrap { flex: none; }
+.scope-icon-wrap svg { display: block; }
+.scope-desc { margin-top: 2px; color: var(--muted); font-size: 13px; }
+.security-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: var(--raised);
+}
+.security-icon { display: inline-flex; flex: none; margin-top: 1px; color: var(--focus); }
+.auth-actions > .btn-block { grid-column: 1 / -1; }
+.auth-actions--stack { grid-template-columns: 1fr; }
+.auth-card--connections .scope-item { align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.auth-card--connections .scope-item form { margin: 0; }
