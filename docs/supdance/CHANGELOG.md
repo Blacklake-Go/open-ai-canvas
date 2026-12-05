@@ -1,5 +1,9 @@
 # SupDance Canvas — 定制维护变更日志 (CHANGELOG.md)
 
+## OAuth 授权页源码归档
+
+- 保存独立 OpenID/MCP 授权页的模板、样式、交互和应用/用户图标映射。范围与运行边界见 [源码说明](../../tools/supdance/oauth-ui/README.md)。不接入主站 Web/Backend，也不包含生成 bundle 或生产部署材料。
+
 ## WorkBuddy 火山音乐候选
 
 - Studio 模型列表对「未分类」条目显示公开模型键，便于客户端匹配真实型号。

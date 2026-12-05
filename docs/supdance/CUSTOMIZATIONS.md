@@ -1,3 +1,7 @@
+## OpenID 与 MCP 授权页源码
+
+外部授权页源码与站点图标映射归档于 [oauth-ui](../../tools/supdance/oauth-ui/README.md)。页面由独立 OpenID/MCP issuer 服务渲染，不接入本仓库 Web/Backend；仅保留可维护的 EJS/CSS/JS 和 issuer 补丁源，生成 bundle、生产清单及远程部署/回滚脚本不入库。本次源码归档不代表线上部署变化。
+
 ## 官网关于页路由
 
 官网规范地址为 `/about`。Web 网关和客户端路由都会将旧的 `/html/about`、`/p/about` 与 `/about.html` 归并到该地址，保留语言查询和章节锚点。网关在关于页首个 HTML 响应里声明规范地址。站内入口指向规范地址，侧栏也会处理已有后台快链配置中的旧地址。
