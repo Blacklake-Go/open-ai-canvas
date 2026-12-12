@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { BUILTIN_I18N_ENTRIES } from "../src/supdance/plugins/i18n/locales";
+import { BUILTIN_I18N_ENTRIES, loadAllLocalePacks } from "../src/supdance/plugins/i18n/locales";
 import { musicIslandDefinitions } from "../src/supdance/plugins/i18n/locales/music-island";
 import { LyricsIsland } from "../src/supdance/plugins/music-generation/components/lyrics-editor";
 import { MusicCreationControls } from "../src/supdance/plugins/music-generation/components/music-creation-controls";
@@ -303,7 +303,8 @@ describe("music generation island modes & backend constraints", () => {
         expect(cssSource).toContain('.music-island-pill-btn:not(:disabled)[data-active="true"]');
     });
 
-    test("gives the + trigger and WandSparkles builder distinct semantic 8-locale aria-labels", () => {
+    test("gives the + trigger and WandSparkles builder distinct semantic 8-locale aria-labels", async () => {
+        await loadAllLocalePacks();
         const islandSource = readFileSync(resolve(import.meta.dir, "../src/supdance/plugins/music-generation/components/music-generation-island.tsx"), "utf8");
         expect(islandSource).toContain('className="music-island-plus-btn"');
         expect(islandSource).toContain('aria-label={t("music.island_insert_menu")}');

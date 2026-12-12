@@ -9,7 +9,6 @@ import { packLoaders } from "../locale-pack-loaders";
 import enUSPack from "./packs/en-US";
 import type { SupDanceI18nEntry, SupDanceI18nSettings, SupDanceLanguageItem, SupDanceLocaleCode } from "../types";
 import { MUSIC_SITE_I18N_ENTRIES } from "./music-site";
-import { MUSIC_DISCOVERY_I18N_ENTRIES } from "./music-discovery";
 import { PAYMENT_RECONCILIATION_I18N_ENTRIES } from "./payment-reconciliation";
 import { MARKETING_I18N_ENTRIES } from "@/supdance/marketing/translations";
 
@@ -88,7 +87,6 @@ export const BUILTIN_SUPDANCE_I18N_ENTRIES: readonly SupDanceI18nEntry[] = [
     ...FEDERATION_I18N_ENTRIES,
     ...MARKETING_I18N_ENTRIES,
     ...MUSIC_SITE_I18N_ENTRIES,
-    ...MUSIC_DISCOVERY_I18N_ENTRIES,
     ...HTML_ADMIN_I18N_ENTRIES,
     ...SIGNUP_PROMO_I18N_ENTRIES,
     e("public.integrations.setup.workbuddyToken.title", "plugins", "获取 WorkBuddy 访问令牌"),

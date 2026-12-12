@@ -1,12 +1,10 @@
-import type { SupDanceI18nEntry } from "../types";
-
 /**
  * Copy for the homepage music discovery section.
  *
  * Kept in its own definition list (namespace `music`) so the eight shipped
  * locales stay in lockstep with the source strings.
  */
-const definitions: [string, string, string, string, string, string, string, string, string][] = [
+export const musicDiscoveryDefinitions: [string, string, string, string, string, string, string, string, string][] = [
     ["discovery.section_label", "音乐发现", "Music discovery", "音樂發現", "音楽ディスカバリー", "음악 탐색", "Descubrir música", "Découverte musicale", "Musik entdecken"],
     [
         "discovery.section_title",
@@ -688,21 +686,3 @@ const definitions: [string, string, string, string, string, string, string, stri
     ["discovery.category.pov-continuous-take", "第一视角一镜到底", "POV continuous take", "第一視角一鏡到底", "主観ワンカット連続撮影", "1인칭 롱테이크", "Plano secuencia POV", "Plan-séquence POV", "POV-Plansequenz"],
     ["discovery.category.product-marketing", "产品营销视觉", "Product marketing", "產品行銷視覺", "製品マーケティング", "제품 마케팅", "Marketing de producto", "Marketing produit", "Produktmarketing"],
 ];
-
-export const MUSIC_DISCOVERY_I18N_ENTRIES: SupDanceI18nEntry[] = definitions.map(([key, zhCN, enUS, zhTW, jaJP, koKR, esES, frFR, deDE]) => ({
-    key: `music.${key}`,
-    namespace: "music",
-    sourceText: zhCN,
-    description: "",
-    origin: "builtin",
-    translations: {
-        "zh-CN": zhCN,
-        "en-US": enUS,
-        "zh-TW": zhTW,
-        "ja-JP": jaJP,
-        "ko-KR": koKR,
-        "es-ES": esES,
-        "fr-FR": frFR,
-        "de-DE": deDE,
-    },
-}));

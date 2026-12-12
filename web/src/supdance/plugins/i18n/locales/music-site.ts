@@ -6,6 +6,7 @@ import { musicLyricsDefinitions } from "./music-lyrics";
 import { musicTrackDefinitions } from "./music-track";
 import { musicCreationGuideDefinitions } from "./music-creation-guide";
 import { musicIslandDefinitions } from "./music-island";
+import { musicDiscoveryDefinitions } from "./music-discovery";
 
 export const MUSIC_SITE_DESCRIPTION = "音乐工作台使用后台配置的平台音乐模型、统一音频生成任务与实时报价，提供简单和歌词创作、目标时长、原始 MP3 播放下载及共享任务历史。模型与版本由渠道配置决定。";
 
@@ -479,6 +480,7 @@ const definitions = [
         "목표 {seconds}초, 실제 길이는 오디오에 따라 달라집니다",
         "Objetivo: {seconds}s; la duración real depende del audio",
     ],
+    ...musicDiscoveryDefinitions,
 ];
 
 export const MUSIC_SITE_I18N_ENTRIES: SupDanceI18nEntry[] = definitions.map(([key, zhCN, enUS, zhTW, jaJP, koKR, esES, frFR, deDE]) => ({
