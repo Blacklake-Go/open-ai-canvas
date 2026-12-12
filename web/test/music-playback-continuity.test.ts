@@ -11,7 +11,7 @@ import { MemoryRouter } from "react-router";
 import { CachedResourceImage } from "../src/components/cached-resource-image";
 import { MusicTrackPlayer } from "../src/supdance/plugins/music-generation/components/music-track-player";
 import * as api from "../src/supdance/plugins/music-generation/services/music-api";
-import { selectPlayerWork, useMusicStore, type MusicDraft } from "../src/supdance/plugins/music-generation/stores/use-music-store";
+import { resetMusicDraftStorageForTest, selectPlayerWork, useMusicStore, type MusicDraft } from "../src/supdance/plugins/music-generation/stores/use-music-store";
 
 class TestAudio {
     currentTime = 0;
@@ -154,6 +154,7 @@ describe("music account lifecycle and explicit playback", () => {
     });
 
     test("draft hydration is once per scope, never overwrites an edit or accepts a late account response", async () => {
+        resetMusicDraftStorageForTest();
         const storage = localforage.createInstance({ name: "supdance_music_drafts", storeName: "drafts" });
         const factory = spyOn(localforage, "createInstance").mockReturnValue(storage);
         const first = Promise.withResolvers<MusicDraft | null>();
@@ -178,6 +179,7 @@ describe("music account lifecycle and explicit playback", () => {
         } finally {
             read.mockRestore();
             factory.mockRestore();
+            resetMusicDraftStorageForTest();
         }
     });
 
