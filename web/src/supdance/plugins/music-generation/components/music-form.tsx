@@ -17,9 +17,11 @@ import { useUserStore } from "@/stores/use-user-store";
 import type { LogicalModelQuote } from "@/services/api/logical-models";
 import { useMusicStore } from "../stores/use-music-store";
 import { siteMusicQuote } from "../services/music-site-api";
+import { musicModelUnavailableKey } from "../services/music-model-availability";
 import { LyricsEditor } from "./lyrics-editor";
 import { PromptBuilder, SavedPrompts, StyleTemplates } from "./style-templates";
-import { appendStyle, sharedMusicPromptLength } from "./composer-patterns";
+import { appendStyle } from "./composer-patterns";
+import { musicSharedPromptLength, validateMusicInput } from "../services/music-input-validation";
 import { generateLyrics, isLyricsAIRuntimeConfigured, type LyricAIRequest } from "../services/lyrics-ai";
 import { useMusicCoverOptions } from "./music-cover-controls";
 import "../styles/music-composer.css";
@@ -35,6 +37,8 @@ const styleTools = [
 ] as const;
 
 export function MusicForm({ userId, onSubmitted, admin = false }: { userId: string; onSubmitted?: (taskId: string) => void; admin?: boolean }) {
+    const userScope = useRef({ userId });
+    if (userScope.current.userId !== userId) userScope.current = { userId };
     const ModeSelector = admin ? AdminSegmented : SegmentedControl;
     const InstrumentalSwitch = admin ? AntSwitch : Switch;
     const { t, locale } = useI18n();
@@ -42,13 +46,15 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
     const draft = useMusicStore((s) => s.draft);
     const capabilities = useMusicStore((s) => s.capabilities).filter((cap) => !cap.operations?.length);
     const loading = useMusicStore((s) => s.loadingCaps);
+    const loadError = useMusicStore((s) => s.loadError);
+    const loadCapabilities = useMusicStore((s) => s.loadCapabilities);
     const submitting = useMusicStore((s) => s.submitting);
     const setField = useMusicStore((s) => s.setDraftField);
     const setModel = useMusicStore((s) => s.setModel);
     const submit = useMusicStore((s) => s.submitGeneration);
     const selected = capabilities.find((cap) => cap.id === draft.model);
-    const [pricing, setPricing] = useState<{ model: string; user: string; quote: LogicalModelQuote } | null>(null);
-    const quote = pricing?.model === selected?.id && pricing?.user === userId ? pricing.quote : null;
+    const [pricing, setPricing] = useState<{ model: string; capability: typeof selected; user: string; quote: LogicalModelQuote } | null>(null);
+    const quote = pricing?.capability === selected && pricing?.model === selected?.id && pricing?.user === userId ? pricing.quote : null;
     const [panel, setPanel] = useState<{ kind: (typeof styleTools)[number]["kind"]; workspace: boolean } | null>(null);
     const opener = useRef<HTMLElement | null>(null);
     const [styleAdded, setStyleAdded] = useState(false);
@@ -77,23 +83,28 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
         if (selected?.available) {
             void siteMusicQuote(selected.id, 0, controller.signal)
                 .then((value) => {
-                    if (!controller.signal.aborted) setPricing({ model: selected.id, user: userId, quote: value });
+                    if (!controller.signal.aborted) setPricing({ model: selected.id, capability: selected, user: userId, quote: value });
                 })
                 .catch((cause: unknown) => {
                     if (!controller.signal.aborted) setQuoteError(cause instanceof Error ? cause.message : String(cause));
                 });
         }
         return () => controller.abort();
-    }, [selected?.id, selected?.available, userId, quoteRevision]);
+    }, [selected, userId, quoteRevision]);
+
+    useEffect(() => {
+        setError("");
+        setConfirmCover(false);
+    }, [userId]);
 
     const enough = (!includeCover || Boolean(coverSelection)) && total !== undefined && (!creditsEnabled || (wallet.availableMicrocredits != null && wallet.availableMicrocredits >= total));
     const mainField = draft.mode === "simple" ? "prompt" : "tags";
     const styleField = draft.mode === "simple" ? "simpleTags" : "tags";
-    const styleLength = Array.from(draft[styleField]).length;
-    const combinedTooLong = Boolean(selected?.styleSharesPromptLimit && sharedMusicPromptLength(draft.mode === "simple" ? draft.prompt : "", draft[styleField], draft.songLanguage) > selected.maxPromptChars);
-    const input = draft.mode === "simple" ? draft.prompt : draft.lyrics;
-    const limit = draft.mode === "simple" ? selected?.maxPromptChars : selected?.maxLyricsChars;
-    const valid = selected?.available && selected.modes.includes(draft.mode) && input.trim() && Array.from(input).length <= (limit ?? 0) && (!selected.styleSupported || styleLength <= selected.maxPromptChars) && !combinedTooLong;
+    const validation = validateMusicInput(selected, { ...draft, tags: draft[styleField] });
+    const styleLength = validation.styleLength;
+    const combinedTooLong = validation.issues.includes("shared_prompt_too_long");
+    const tooShort = validation.issues.includes("input_too_short");
+    const valid = !loading && validation.valid;
     const canUseStyles = Boolean(selected?.available && (draft.mode === "simple" || selected.styleSupported));
     function addStyle(style: string) {
         const { draft: current, capabilities: models } = useMusicStore.getState();
@@ -102,7 +113,7 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
         const field = current.mode === "simple" ? "prompt" : "tags";
         const updated = appendStyle(current[field], style, model.maxPromptChars);
         if (updated === null) return false;
-        if (model.styleSharesPromptLimit && sharedMusicPromptLength(field === "prompt" ? updated : "", field === "tags" ? updated : current.simpleTags, current.songLanguage) > model.maxPromptChars) return false;
+        if (model.styleSharesPromptLimit && musicSharedPromptLength(field === "prompt" ? updated : "", field === "tags" ? updated : current.simpleTags, current.songLanguage) > model.maxPromptChars) return false;
         setField(field, updated, userId);
         setStyleAdded(true);
         return true;
@@ -125,12 +136,15 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
     }
     async function submitSong() {
         if (!valid || !enough || !quote || submitting) return;
+        const scope = userScope.current;
+        const isCurrentUser = () => userScope.current === scope;
         setConfirmCover(false);
         setError("");
         try {
             const result = await submit(userId, quote.amountMicrocredits, coverSelection);
-            if (result) onSubmitted?.(result.taskId);
+            if (isCurrentUser() && result) onSubmitted?.(result.taskId);
         } catch (cause) {
+            if (!isCurrentUser()) return;
             if (cause instanceof ApiError && ["music_quote_changed", "music_cover_quote_changed"].includes(cause.reason || "")) {
                 setError(t("music.quote_changed"));
                 setQuoteRevision((value) => value + 1);
@@ -139,7 +153,7 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
                 setError(cause instanceof Error ? cause.message : String(cause));
             }
         } finally {
-            if (creditsEnabled) await wallet.refresh();
+            if (isCurrentUser() && creditsEnabled) await wallet.refresh();
         }
     }
     const coverBreakdown = coverSelection && (
@@ -296,7 +310,7 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
                             modelFilter={(model) => capabilities.some((cap) => cap.id === model)}
                             modelDisabledReason={(model) => {
                                 const cap = capabilities.find((item) => item.id === model);
-                                return cap?.available ? "" : cap?.unavailableReason || t("music.no_models");
+                                return cap?.available ? "" : t(musicModelUnavailableKey(cap?.unavailableReason));
                             }}
                             onChange={(v) => {
                                 if (loading || submitting || !capabilities.some((cap) => cap.id === v && cap.available)) return;
@@ -321,7 +335,7 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
                             id="music-song-description"
                             rows={admin ? 5 : 3}
                             value={draft.prompt}
-                            aria-invalid={!!selected && (Array.from(draft.prompt).length > selected.maxPromptChars || combinedTooLong)}
+                            aria-invalid={!!selected && (validation.issues.includes("input_too_long") || combinedTooLong || tooShort)}
                             onChange={(e) => {
                                 setField("prompt", e.target.value, userId);
                                 setStyleAdded(false);
@@ -331,6 +345,11 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
                         {selected && (Array.from(draft.prompt).length > selected.maxPromptChars || combinedTooLong) && (
                             <p role="alert" className="text-xs text-destructive">
                                 {t("music.limit_hint")}
+                            </p>
+                        )}
+                        {tooShort && (
+                            <p role="alert" className="text-xs text-destructive">
+                                {t("music.input_min_hint", { min: validation.minInputChars })}
                             </p>
                         )}
                         {renderStyleActions()}
@@ -363,6 +382,11 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
                             }
                         }}
                     />
+                )}
+                {draft.mode === "custom" && tooShort && (
+                    <p role="alert" className="text-xs text-destructive">
+                        {t("music.input_min_hint", { min: validation.minInputChars })}
+                    </p>
                 )}
                 {(admin || draft.mode === "custom") && renderStyleEditor()}
                 {renderInstrumentalSetting()}
@@ -401,7 +425,15 @@ export function MusicForm({ userId, onSubmitted, admin = false }: { userId: stri
                         {t("music.refresh_quote")}
                     </button>
                 )}
-                {!loading && !capabilities.length && (
+                {loadError && (
+                    <div role="alert" className="text-sm text-destructive">
+                        <p>{loadError}</p>
+                        <button type="button" className="music-quote-retry min-h-11 rounded-lg border border-border px-3" disabled={loading} onClick={() => void loadCapabilities()}>
+                            {t("common.retry")}
+                        </button>
+                    </div>
+                )}
+                {!loading && !loadError && !capabilities.length && (
                     <p role="status" className="text-sm text-muted-foreground">
                         {t("music.no_models")}
                     </p>

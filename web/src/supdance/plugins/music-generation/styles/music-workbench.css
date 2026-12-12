@@ -71,7 +71,14 @@
 }
 
 .music-workbench-page .music-stage .creation-music-card,
+.music-workbench-library-drawer .music-stage .creation-music-card,
 .plugin-music-track-page .creation-music-card {
+    --creation-bg: var(--music-bg-canvas);
+    --creation-surface: var(--music-bg-surface);
+    --creation-surface-raised: var(--music-bg-surface-raised);
+    --creation-border: var(--music-border-subtle);
+    --creation-text: var(--music-text-primary);
+    --creation-muted: var(--music-text-secondary);
     --creation-accent: var(--creation-text, var(--foreground));
 }
 
@@ -739,6 +746,11 @@
     padding: var(--space-3) var(--space-4);
 }
 
+.music-workbench-page .music-player[data-workspace-bottom-bar] {
+    position: relative;
+    z-index: 310;
+}
+
 .plugin-music-generation .music-player-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
@@ -935,6 +947,11 @@
 }
 
 @container music-player (max-width: 49rem) {
+    .music-workbench-page .music-player[data-workspace-bottom-bar] {
+        position: relative;
+        z-index: 310;
+    }
+
     .plugin-music-generation .music-player-layout {
         grid-template-columns: minmax(0, 1fr) auto;
         grid-template-areas: "song tools" "transport transport";

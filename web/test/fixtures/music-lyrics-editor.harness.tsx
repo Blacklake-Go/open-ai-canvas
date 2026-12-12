@@ -81,6 +81,22 @@ function workspace() {
     return dialog;
 }
 
+test("confirming IME candidates never starts an AI lyrics request", async () => {
+    await withEditor(async ({ container, requests }) => {
+        const input = container.querySelector(".music-lyrics-ai-row input")!;
+        await act(async () => {
+            const composing = new dom.KeyboardEvent("keydown", { key: "Enter", bubbles: true });
+            Object.defineProperty(composing, "isComposing", { value: true });
+            input.dispatchEvent(composing);
+        });
+        expect(requests).toHaveLength(0);
+        await act(async () => {
+            input.dispatchEvent(new dom.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        });
+        expect(requests).toHaveLength(1);
+    });
+});
+
 test("closing the expanded editor keeps the original request alive and appends its result once", async () => {
     await withEditor(async ({ container, label, requests, result }) => {
         await act(async () => button(container, label("music.lyric_workspace_open")).click());

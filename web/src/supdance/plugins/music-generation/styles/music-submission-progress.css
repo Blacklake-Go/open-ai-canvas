@@ -1,0 +1,71 @@
+.plugin-music-generation .music-submission-progress {
+    width: 100%;
+    max-width: 1040px;
+    margin: 20px auto 0;
+    padding: 20px;
+    border: 1px solid var(--music-border-subtle);
+    border-radius: var(--music-radius-lg);
+    background: var(--music-bg-surface);
+    color: var(--music-text-primary);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.plugin-music-generation .music-submission-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.plugin-music-generation .music-submission-heading > div {
+    flex: 1;
+    min-width: 0;
+}
+.plugin-music-generation .music-submission-heading strong {
+    font-size: 14px;
+}
+.plugin-music-generation .music-submission-heading p,
+.plugin-music-generation .music-submission-hint {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--music-text-secondary);
+}
+.plugin-music-generation .music-submission-progress h3 {
+    margin: 12px 0 0;
+    font-size: 16px;
+}
+.plugin-music-generation .music-submission-actions,
+.plugin-music-generation .music-submission-actions > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.plugin-music-generation .music-submission-actions:not(:empty) {
+    margin-top: 12px;
+}
+.plugin-music-generation .music-submission-actions button,
+.plugin-music-generation .music-submission-dismiss {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--music-border-subtle);
+    border-radius: var(--music-radius-sm);
+    background: var(--music-bg-surface-raised);
+    font-size: 13px;
+}
+.plugin-music-generation .music-submission-progress button:focus-visible {
+    outline: 2px solid var(--music-ring);
+    outline-offset: 2px;
+}
+.plugin-music-generation .music-submission-progress button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+@media (max-width: 640px) {
+    .plugin-music-generation .music-submission-progress {
+        padding: 16px;
+    }
+}

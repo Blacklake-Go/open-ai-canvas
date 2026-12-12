@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Bot, ChevronRight, Disc3, FolderOpen } from "lucide-react";
@@ -73,6 +73,9 @@ function MusicTrackContent({ userId, taskId, outputIndex, dock }: { userId: stri
     const [savedHref, setSavedHref] = useState("");
     const enabled = usePluginStore(musicEnabled);
     const favorites = useMusicFavorites(userId);
+    useEffect(() => {
+        useMusicStore.getState().ensureUser(userId);
+    }, [userId]);
     const history = useQuery({ queryKey: ["music-playback-queue", userId], queryFn: () => listSiteMusicTasks(1, 20), staleTime: 60_000 });
     const query = useQuery({
         queryKey: ["music-track", userId, taskId],
@@ -87,6 +90,10 @@ function MusicTrackContent({ userId, taskId, outputIndex, dock }: { userId: stri
         initialData: () => history.data?.items.find((work) => work.taskId === taskId && work.userId === userId && work.status === "completed"),
     });
     const task = query.data;
+    const refreshTrackAudio = () => {
+        refreshAudio.current = taskId;
+        return query.refetch();
+    };
 
     if (query.isPending) return <WorkspaceLoadingState label={t("music.player_title")} rows={2} />;
     const denied = query.error instanceof ApiError && [403, 404].includes(query.error.status || 0);
@@ -102,7 +109,7 @@ function MusicTrackContent({ userId, taskId, outputIndex, dock }: { userId: stri
     const currentIndex = items.findIndex((item) => item.output.id === output.id);
     const play = ({ task: work, output: take }: MusicQueueItem) => {
         if (!take.audioUrl) return;
-        useMusicStore.getState().togglePlayback(take.id, take.audioUrl);
+        useMusicStore.getState().togglePlayback(take.id, take.audioUrl, work);
         if (take.id !== output.id) void navigate(musicTrackHref({ taskId: work.taskId, outputIndex: take.outputIndex }), { replace: true, state });
     };
     const openAction = (type: "details" | "trim" | "advanced", item: MusicQueueItem) => {
@@ -142,34 +149,26 @@ function MusicTrackContent({ userId, taskId, outputIndex, dock }: { userId: stri
                     {t("music.track_load_failed")}
                 </p>
             )}
-            <MusicTrackPlayer
-                key={output.id}
-                task={task}
-                output={output}
-                refreshing={query.isFetching}
-                trackActions={queue.actions}
-                onExpand={() => setLyricsExpanded(true)}
-                onRefresh={() => {
-                    refreshAudio.current = taskId;
-                    void query.refetch();
-                }}
-            />
+            <MusicTrackPlayer key={output.id} task={task} output={output} refreshing={query.isFetching} trackActions={queue.actions} onExpand={() => setLyricsExpanded(true)} onRefresh={() => void refreshTrackAudio()} />
             {dock &&
                 createPortal(
                     <WaveformPlayer
+                        work={task}
+                        onRefreshAudio={refreshTrackAudio}
                         taskId={output.id}
                         audioUrl={output.audioUrl}
                         title={task.title}
                         coverKey={task.cover?.storageKey}
                         durationSeconds={(output.durationMs || 0) / 1000}
                         output={output}
+                        showPlaybackRate
                         queue={queue}
                         favorites={favorites}
                         onToggleLyrics={() => setLyricsExpanded(true)}
                     />,
                     dock,
                 )}
-            <MusicExpandedPlayer task={task} output={output} open={lyricsExpanded} onClose={() => setLyricsExpanded(false)} queue={queue} favorites={favorites} />
+            <MusicExpandedPlayer task={task} output={output} open={lyricsExpanded} onClose={() => setLyricsExpanded(false)} queue={queue} favorites={favorites} onRefreshAudio={refreshTrackAudio} />
             {savedHref && (
                 <div className="music-saved-clip" role="status">
                     {t("music.clip_saved")}
@@ -193,7 +192,10 @@ function MusicTrackContent({ userId, taskId, outputIndex, dock }: { userId: stri
                     initialOp="remix"
                     initialLyrics={action.item.task.lyrics}
                     onClose={() => setAction(null)}
-                    onSubmitted={() => void navigate(musicLibraryPath)}
+                    onSubmitted={(submittedTaskId) => {
+                        if (submittedTaskId) useMusicStore.getState().setSubmittedTask(submittedTaskId);
+                        void navigate(musicLibraryPath);
+                    }}
                 />
             )}
             {action?.type === "trim" && (

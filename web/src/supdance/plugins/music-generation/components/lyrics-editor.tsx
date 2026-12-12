@@ -26,6 +26,8 @@ export type LyricsIslandProps = {
     onAIAction?: (request: LyricAIRequest) => LyricAIJob;
     /** 图 2 Continue 的语义回调：不传时按钮不渲染（工作台由底部 Create 负责提交）。 */
     onContinue?: () => void;
+    inlineCounter?: boolean;
+    minimumHint?: string;
     headerAction?: ReactNode;
     className?: string;
 };
@@ -127,7 +129,21 @@ export function LyricsIsland(props: LyricsIslandProps) {
     return <LyricsIslandFields {...props} ai={ai} />;
 }
 
-function LyricsIslandFields({ value, onChange, maxChars, disabled, showHeading = true, instrumental, onAIAction, onContinue, headerAction, className = "", ai }: LyricsIslandProps & { ai: ReturnType<typeof useLyricsAI> }) {
+function LyricsIslandFields({
+    value,
+    onChange,
+    maxChars,
+    disabled,
+    showHeading = true,
+    instrumental,
+    onAIAction,
+    onContinue,
+    inlineCounter = false,
+    minimumHint,
+    headerAction,
+    className = "",
+    ai,
+}: LyricsIslandProps & { ai: ReturnType<typeof useLyricsAI> }) {
     const { t } = useI18n();
     const textarea = useRef<HTMLTextAreaElement>(null);
     const textareaId = useId();
@@ -201,6 +217,11 @@ function LyricsIslandFields({ value, onChange, maxChars, disabled, showHeading =
                         {t("music.lyric_island_label")}
                     </label>
                     <div className="music-lyrics-card-actions">
+                        {inlineCounter && (
+                            <span className="music-lyrics-count">
+                                {structure.charCount} / {maxChars}
+                            </span>
+                        )}
                         {onAIAction && !instrumental && (
                             <button type="button" className="music-lyrics-magic" aria-label={t("music.lyric_ai")} title={t("music.lyric_ai")} disabled={disabled || !!aiRunning} onClick={() => void runAI("generate", aiTopic || t(lyricTopics[0].labelKey))}>
                                 <WandSparkles size={16} />
@@ -229,7 +250,8 @@ function LyricsIslandFields({ value, onChange, maxChars, disabled, showHeading =
                     rows={6}
                     value={value}
                     disabled={disabled}
-                    aria-invalid={structure.charCount > maxChars}
+                    aria-invalid={structure.charCount > maxChars || Boolean(value && minimumHint)}
+                    aria-describedby={minimumHint ? `${textareaId}-hint` : undefined}
                     onChange={(e) => {
                         onChange(e.target.value);
                         setConfirmingClear(false);
@@ -311,7 +333,7 @@ function LyricsIslandFields({ value, onChange, maxChars, disabled, showHeading =
                             placeholder={t("music.lyric_ai_topic_placeholder")}
                             onChange={(event) => setAiTopic(event.target.value)}
                             onKeyDown={(event) => {
-                                if (event.key === "Enter") {
+                                if (event.key === "Enter" && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) {
                                     event.preventDefault();
                                     void runAI("generate", aiTopic.trim());
                                 }
@@ -353,14 +375,16 @@ function LyricsIslandFields({ value, onChange, maxChars, disabled, showHeading =
                     {t("music.limit_hint")}
                 </p>
             )}
-            {issueText && (
-                <p role="status" className="music-lyrics-check">
-                    {issueText}
+            {(minimumHint || issueText) && (
+                <p id={`${textareaId}-hint`} role="status" className="music-lyrics-check">
+                    {minimumHint || issueText}
                 </p>
             )}
-            <p className="music-lyrics-count">
-                {structure.charCount} / {maxChars}
-            </p>
+            {!inlineCounter && (
+                <p className="music-lyrics-count">
+                    {structure.charCount} / {maxChars}
+                </p>
+            )}
             {onContinue && (
                 <button type="button" className="music-lyrics-continue" disabled={disabled || !value.trim()} onClick={onContinue}>
                     {t("music.lyric_island_continue")}
@@ -423,16 +447,26 @@ function LyricsIslandFields({ value, onChange, maxChars, disabled, showHeading =
     );
 }
 
-type LyricsEditorProps = Pick<LyricsIslandProps, "value" | "onChange" | "maxChars" | "disabled" | "instrumental" | "language" | "onAIAction"> & {
+type LyricsEditorProps = Pick<LyricsIslandProps, "value" | "onChange" | "maxChars" | "disabled" | "instrumental" | "language" | "onAIAction" | "inlineCounter" | "minimumHint"> & {
     settings?: ReactNode;
     toolDialog?: ReactNode;
     onClose?: () => void;
+    /** Optional controlled workspace expansion; existing inline callers remain uncontrolled. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    afterClose?: () => void;
+    hideInline?: boolean;
 };
 
-export function LyricsEditor({ settings, toolDialog, onClose, ...props }: LyricsEditorProps) {
+export function LyricsEditor({ settings, toolDialog, onClose, open, onOpenChange, afterClose, hideInline = false, inlineCounter = false, ...props }: LyricsEditorProps) {
     const { t } = useI18n();
     const ai = useLyricsAI(props);
-    const [expanded, setExpanded] = useState(false);
+    const [internalExpanded, setInternalExpanded] = useState(false);
+    const expanded = open ?? internalExpanded;
+    const setExpanded = (next: boolean) => {
+        setInternalExpanded(next);
+        onOpenChange?.(next);
+    };
     const opener = useRef<HTMLElement | null>(null);
     const editor = useRef<HTMLDivElement>(null);
     const close = () => {
@@ -441,27 +475,30 @@ export function LyricsEditor({ settings, toolDialog, onClose, ...props }: Lyrics
     };
     return (
         <>
-            <LyricsIslandFields
-                {...props}
-                ai={ai}
-                disabled={props.disabled || expanded}
-                headerAction={
-                    <Button
-                        htmlType="button"
-                        type="text"
-                        className="music-lyrics-expand-editor"
-                        icon={<Maximize2 size={15} />}
-                        aria-haspopup="dialog"
-                        disabled={props.disabled}
-                        onClick={(event) => {
-                            opener.current = event.currentTarget;
-                            setExpanded(true);
-                        }}
-                    >
-                        {t("music.lyric_workspace_open")}
-                    </Button>
-                }
-            />
+            {!hideInline && (
+                <LyricsIslandFields
+                    {...props}
+                    ai={ai}
+                    inlineCounter={inlineCounter}
+                    disabled={props.disabled || expanded}
+                    headerAction={
+                        <Button
+                            htmlType="button"
+                            type="text"
+                            className="music-lyrics-expand-editor"
+                            icon={<Maximize2 size={15} />}
+                            aria-haspopup="dialog"
+                            disabled={props.disabled}
+                            onClick={(event) => {
+                                opener.current = event.currentTarget;
+                                setExpanded(true);
+                            }}
+                        >
+                            {t("music.lyric_workspace_open")}
+                        </Button>
+                    }
+                />
+            )}
             <AppModal
                 rootClassName="plugin-music-generation music-lyrics-workspace-modal"
                 open={expanded}
@@ -471,6 +508,7 @@ export function LyricsEditor({ settings, toolDialog, onClose, ...props }: Lyrics
                 width={960}
                 mask={{ closable: false }}
                 onCancel={close}
+                afterClose={afterClose}
                 afterOpenChange={(open) => {
                     if (open) editor.current?.querySelector("textarea")?.focus({ preventScroll: true });
                     else opener.current?.focus({ preventScroll: true });

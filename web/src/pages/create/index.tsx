@@ -5,7 +5,7 @@ import { App, Button, Spin } from "antd";
 import { Tooltip } from "@/components/ui/base/tooltip";
 import { ChevronDown, History, Maximize2, PenLine } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import type { AssetLibraryPickerItem } from "@/components/assets/asset-library-picker-modal";
@@ -202,6 +202,17 @@ export default function CreatePage() {
         return preferred === "image" && !imageWorkbenchEnabled ? "text" : preferred;
     });
     const [prompt, setPrompt] = useState("");
+    const location = useLocation();
+    const receivedMusicKey = useRef<string | null>(null);
+    useEffect(() => {
+        const incoming = location.state?.musicVideoPrompt;
+        if (workspaceTeamId || validUrlMode !== "video" || typeof incoming !== "string" || !incoming.trim() || receivedMusicKey.current === location.key) return;
+        receivedMusicKey.current = location.key;
+        setPrompt((current) => (current ? `${current}\n\n${incoming}` : incoming));
+        const state = { ...location.state };
+        delete state.musicVideoPrompt;
+        void navigate({ pathname: location.pathname, search: location.search, hash: location.hash }, { replace: true, state });
+    }, [location, navigate, validUrlMode]);
     const [attachments, setAttachments] = useState<CreationAttachment[]>([]);
     const promptRef = useRef(prompt);
     const attachmentsRef = useRef(attachments);

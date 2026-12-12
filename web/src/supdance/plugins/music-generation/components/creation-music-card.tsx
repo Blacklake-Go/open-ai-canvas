@@ -7,6 +7,7 @@ import { Tooltip } from "@/components/ui/base/tooltip";
 import { translate } from "@/i18n";
 import { loadAudioWaveform } from "@/lib/canvas/canvas-audio-waveform";
 import { useI18n } from "@/supdance/plugins/i18n";
+import type { MusicTask } from "../services/music-api";
 import { useMusicStore } from "../stores/use-music-store";
 import { musicTrackHref, type MusicTrackIdentity } from "../services/music-track-route";
 import { MusicDownloadButton } from "./music-download-button";
@@ -16,6 +17,8 @@ const INLINE_WAVEFORM_BARS = 56;
 
 export type CreationMusicTrackEntry = {
     key: string;
+    trackId?: string;
+    work?: MusicTask;
     url: string;
     storageKey?: string;
     durationMs?: number;
@@ -34,9 +37,13 @@ export type CreationMusicCardProps = {
     refreshingResult?: boolean;
     pageTitle?: boolean;
     coverStorageKey?: string;
+    coverUrl?: string;
     metadata?: string[];
     children?: ReactNode;
     hidePlaybackControls?: boolean;
+    hidePlayButton?: boolean;
+    hideSecondaryControls?: boolean;
+    onTogglePlay?: (trackId: string, track: CreationMusicTrackEntry) => void;
 };
 
 function formatClock(seconds: number): string {
@@ -88,7 +95,9 @@ function CreationMusicTrackRow({
     targetDurationSeconds,
     onRefreshResult,
     refreshingResult,
-    hidePlaybackControls,
+    hidePlayButton,
+    hideSecondaryControls,
+    onTogglePlay,
 }: {
     trackId: string;
     track: CreationMusicTrackEntry;
@@ -98,7 +107,9 @@ function CreationMusicTrackRow({
     targetDurationSeconds?: number;
     onRefreshResult?: () => void;
     refreshingResult?: boolean;
-    hidePlaybackControls?: boolean;
+    hidePlayButton?: boolean;
+    hideSecondaryControls?: boolean;
+    onTogglePlay?: (trackId: string, track: CreationMusicTrackEntry) => void;
 }) {
     const { t } = useI18n();
     const isCurrentTrack = useMusicStore((s) => s.playingTaskId === trackId);
@@ -248,7 +259,7 @@ function CreationMusicTrackRow({
             pendingSeekPctRef.current = pct;
         } else {
             pendingSeekPctRef.current = pct;
-            playAudio(trackId, track.url);
+            playAudio(trackId, track.url, undefined, track.work);
         }
     };
 
@@ -316,18 +327,20 @@ function CreationMusicTrackRow({
             ) : null}
 
             <div className="creation-music-track-controls">
-                {!hidePlaybackControls && (
+                {!hidePlayButton && (
                     <button
                         type="button"
                         className="creation-music-play-btn"
                         disabled={!track.url}
                         onClick={() => {
                             if (!track.url) return;
-                            if (isPlaying) pauseAudio();
-                            else if (playbackError) playAudio(trackId, track.url);
-                            else togglePlayback(trackId, track.url);
+                            if (onTogglePlay) onTogglePlay(trackId, track);
+                            else if (isPlaying) pauseAudio();
+                            else if (playbackError) playAudio(trackId, track.url, undefined, track.work);
+                            else togglePlayback(trackId, track.url, track.work);
                         }}
                         aria-label={t(isPlaying ? "music.player_pause" : "music.player_play", undefined, isPlaying ? "暂停播放" : "开始播放")}
+                        aria-pressed={isPlaying}
                     >
                         {isBuffering ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : isPlaying ? <Pause className="size-4 fill-current" aria-hidden="true" /> : <Play className="ml-0.5 size-4 fill-current" aria-hidden="true" />}
                     </button>
@@ -369,7 +382,7 @@ function CreationMusicTrackRow({
                         </span>
                     )}
 
-                    {!hidePlaybackControls && (
+                    {!hideSecondaryControls && (
                         <>
                             <Tooltip title={t("music.loop_one", undefined, "单曲循环")}>
                                 <button type="button" className="creation-music-util-btn" aria-pressed={isLoop} aria-label={t("music.loop_one", undefined, "单曲循环")} onClick={toggleAudioLoop}>
@@ -413,14 +426,20 @@ export function CreationMusicCard({
     refreshingResult,
     pageTitle,
     coverStorageKey,
+    coverUrl,
     metadata = [],
     children,
     hidePlaybackControls,
+    hidePlayButton,
+    hideSecondaryControls,
+    onTogglePlay,
 }: CreationMusicCardProps) {
     const { t } = useI18n();
     const playingTaskId = useMusicStore((s) => (s.isPlaying ? s.playingTaskId : null));
-    const trackIds = tracks.map(({ identity, key }, index) => (identity ? `${identity.taskId}:${identity.outputIndex}` : resolveInlineTrackId(messageId, taskIds?.[index] || taskIds?.[0], key, index)));
+    const trackIds = tracks.map(({ trackId, identity, key }, index) => trackId || (identity ? `${identity.taskId}:${identity.outputIndex}` : resolveInlineTrackId(messageId, taskIds?.[index] || taskIds?.[0], key, index)));
     const anyPlaying = Boolean(playingTaskId && trackIds.includes(playingTaskId));
+    const effectiveHidePlayButton = hidePlayButton ?? hidePlaybackControls;
+    const effectiveHideSecondaryControls = hideSecondaryControls ?? hidePlaybackControls;
 
     const metaParts = [modelLabel?.trim(), ...metadata].filter((part): part is string => Boolean(part));
 
@@ -429,7 +448,7 @@ export function CreationMusicCard({
     const heading = (
         <div className="creation-music-card-identity">
             <span className={`creation-music-card-cover${anyPlaying ? " is-playing" : ""}`} aria-hidden="true">
-                {coverStorageKey ? <CachedResourceImage storageKey={coverStorageKey} alt="" className="size-full object-cover" fallback={<Disc3 />} /> : <Disc3 />}
+                {coverStorageKey?.trim() || coverUrl?.trim() ? <CachedResourceImage storageKey={coverStorageKey} src={coverUrl} alt="" className="size-full object-cover" fallback={<Disc3 />} /> : <Disc3 />}
             </span>
             <div className="creation-music-card-title-group">
                 <Title className="creation-music-card-title" title={title} translate="no">
@@ -479,7 +498,9 @@ export function CreationMusicCard({
                         targetDurationSeconds={targetDurationSeconds}
                         onRefreshResult={onRefreshResult}
                         refreshingResult={refreshingResult}
-                        hidePlaybackControls={hidePlaybackControls}
+                        hidePlayButton={effectiveHidePlayButton}
+                        hideSecondaryControls={effectiveHideSecondaryControls}
+                        onTogglePlay={onTogglePlay}
                     />
                 ))}
             </div>

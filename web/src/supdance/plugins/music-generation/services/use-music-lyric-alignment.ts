@@ -3,7 +3,7 @@ import { http } from "@/services/api/request";
 import type { MusicOutput } from "./music-api";
 import { readMusicLyricCues } from "./music-lyric-timeline";
 
-type AlignmentResponse = { status: "unavailable" | "idle" | "queued" | "running" | "succeeded" | "failed" | "cancelled"; cues?: unknown };
+type AlignmentResponse = { status: "unavailable" | "idle" | "queued" | "running" | "succeeded" | "failed" | "cancelled"; reason?: "runtime_unavailable" | "admission_disabled"; cues?: unknown };
 
 function awaitingAlignment(status?: AlignmentResponse["status"]) {
     return status === "queued" || status === "running";
@@ -18,7 +18,7 @@ export function useMusicLyricAlignment(userId: string, taskId: string, output: M
         enabled: enabled && Boolean(userId && taskId),
         queryFn: async ({ signal }) => {
             const result = await http.get<AlignmentResponse>(path, { signal });
-            return { status: result.status, cues: readMusicLyricCues(result.cues) };
+            return { ...result, cues: readMusicLyricCues(result.cues) };
         },
         refetchInterval: (query) => (awaitingAlignment(query.state.data?.status) ? 2500 : false),
         staleTime: 1000,
@@ -28,13 +28,15 @@ export function useMusicLyricAlignment(userId: string, taskId: string, output: M
             await queryClient.cancelQueries({ queryKey });
             return http.post<AlignmentResponse>(path, {});
         },
-        onSuccess: (result) => queryClient.setQueryData(queryKey, { status: result.status, cues: readMusicLyricCues(result.cues) }),
+        onSuccess: (result) => queryClient.setQueryData(queryKey, { ...result, cues: readMusicLyricCues(result.cues) }),
+        onError: () => queryClient.invalidateQueries({ queryKey }),
     });
     const status = query.data?.status;
     return {
         cues: query.data?.cues ?? output.lyricsCues,
         aligning: mutation.isPending || awaitingAlignment(status),
-        failed: mutation.isError || status === "failed" || status === "cancelled",
+        failed: (mutation.isError && status !== "unavailable") || status === "failed" || status === "cancelled",
+        unavailableReason: query.data?.reason,
         canAlign: status === "idle" || status === "failed" || status === "cancelled",
         align: mutation.mutate,
     };

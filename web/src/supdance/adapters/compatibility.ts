@@ -949,6 +949,21 @@ export const SUPDANCE_UPSTREAM_PATCH_REGISTRY: readonly UpstreamPatchRecord[] = 
         upgradeRisk: "LOW",
     },
     {
+        id: "supdance-music-island-workflow",
+        upstreamBaseline: "v1.9.0",
+        feature: "音乐生成岛的账号隔离、封面加载与视频创作回填",
+        coupledUpstreamFiles: ["web/src/components/cached-resource-image.tsx", "web/src/lib/user-session.ts", "web/src/pages/create/index.tsx"],
+        files: [
+            "web/src/components/cached-resource-image.tsx",
+            "web/src/lib/user-session.ts",
+            "web/src/pages/create/index.tsx",
+            "web/src/supdance/plugins/music-generation/components/music-generation-island.tsx",
+            "web/test/music-playback-continuity.test.ts",
+        ],
+        reason: "切换账号时停止旧任务和播放，封面未就绪时保留加载状态，MV 创作只回填文本。",
+        upgradeRisk: "MEDIUM",
+    },
+    {
         id: "supdance-music-player-docking",
         upstreamBaseline: "v1.7.3.5",
         feature: "宿主浮动助手避让音乐播放器",

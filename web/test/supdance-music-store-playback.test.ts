@@ -26,8 +26,8 @@ describe("SupDance Music Plugin — Real Store & Controller Integration Suite", 
         const a = Promise.withResolvers<Receipt>();
         const b = Promise.withResolvers<Receipt>();
         const api = spyOn(musicApi, "submitMusicTask").mockReturnValueOnce(a.promise).mockReturnValueOnce(b.promise).mockRejectedValueOnce(new Error("offline"));
-        const enterAccount = () => {
-            useMusicStore.getState().resetUser();
+        const enterAccount = (userId: string) => {
+            useMusicStore.getState().ensureUser(userId);
             const capability: musicApi.ModelCapabilities = {
                 id: "model",
                 name: "Model",
@@ -47,9 +47,9 @@ describe("SupDance Music Plugin — Real Store & Controller Integration Suite", 
             useMusicStore.getState().setDraftField("prompt", "piano");
         };
         try {
-            enterAccount();
+            enterAccount("a");
             const old = useMusicStore.getState().submitGeneration("a", 10);
-            enterAccount();
+            enterAccount("b");
             const current = useMusicStore.getState().submitGeneration("b", 10);
             if (settlement === "success") a.resolve({ taskId: "old", status: "queued" });
             else a.reject(new Error("old network error"));

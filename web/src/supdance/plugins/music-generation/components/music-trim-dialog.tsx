@@ -11,7 +11,7 @@ import { assertEditableAudio, encodeTrimWav, previewWindow, trimFrames, waveform
 import "../styles/music-trim.css";
 
 export type MusicTrimResult = { blob: Blob; start: number; end: number; title: string };
-type Props = { url: string | Blob; storageKey?: string; title: string; initialRangeMs?: readonly [number, number]; returnFocusTo?: HTMLElement | null; onClose: () => void; onPreviewStart?: () => void } & (
+type Props = { open?: boolean; url: string | Blob; storageKey?: string; title: string; initialRangeMs?: readonly [number, number]; returnFocusTo?: HTMLElement | null; onClose: () => void; onPreviewStart?: () => void } & (
     { onSave: (result: MusicTrimResult) => Promise<void> | void; onSelectRange?: never } | { onSelectRange: (startMs: number, endMs: number) => void; onSave?: never }
 );
 const edges = ["start", "end"] as const;
@@ -45,9 +45,10 @@ function TimeField({ label, seconds, min, max, commit }: { label: string; second
     );
 }
 
-export function MusicTrimDialog({ url, storageKey, title, initialRangeMs, returnFocusTo, onClose, onPreviewStart, onSave, onSelectRange }: Props) {
+export function MusicTrimDialog({ open = true, url, storageKey, title, initialRangeMs, returnFocusTo, onClose, onPreviewStart, onSave, onSelectRange }: Props) {
     const { t } = useI18n();
-    const [initialRange] = useState(initialRangeMs);
+    const initialStartMs = initialRangeMs?.[0];
+    const initialEndMs = initialRangeMs?.[1];
     const [opener] = useState(() => (document.activeElement instanceof HTMLElement ? document.activeElement : null));
     function dismiss() {
         onClose();
@@ -91,6 +92,7 @@ export function MusicTrimDialog({ url, storageKey, title, initialRangeMs, return
         setPlaying(false);
     }
     useEffect(() => {
+        if (!open) return;
         const abort = new AbortController();
         pauseHost();
         setBuffer(undefined);
@@ -116,8 +118,8 @@ export function MusicTrimDialog({ url, storageKey, title, initialRangeMs, return
                 const audio = await ctx.decodeAudioData(bytes);
                 if (abort.signal.aborted) return;
                 assertEditableAudio(audio);
-                const left = initialRange ? Math.round((initialRange[0] * audio.sampleRate) / 1000) : 0;
-                const right = initialRange ? Math.round((initialRange[1] * audio.sampleRate) / 1000) : audio.length;
+                const left = initialStartMs !== undefined ? Math.round((initialStartMs * audio.sampleRate) / 1000) : 0;
+                const right = initialEndMs !== undefined ? Math.round((initialEndMs * audio.sampleRate) / 1000) : audio.length;
                 if (left >= 0 && right <= audio.length && right > left) {
                     setRange([left, right]);
                     setCursor(left);
@@ -134,7 +136,7 @@ export function MusicTrimDialog({ url, storageKey, title, initialRangeMs, return
             if (context.current) void context.current.close().catch(() => {});
             context.current = null;
         };
-    }, [url, storageKey, attempt, initialRange]);
+    }, [open, url, storageKey, attempt, initialStartMs, initialEndMs]);
     const path = useMemo(() => {
         if (!buffer) return "";
         const peaks = waveformPeaks(buffer);
@@ -229,7 +231,13 @@ export function MusicTrimDialog({ url, storageKey, title, initialRangeMs, return
     const minimum = Math.min(length, Math.ceil(rate * 0.05));
     return (
         <AppModal
-            open
+            open={open}
+            afterClose={() => {
+                // Keep the waveform through the exit animation, then release decoded PCM.
+                setBuffer(undefined);
+                if (document.activeElement && document.activeElement !== document.body) return;
+                if (returnFocusTo?.isConnected) returnFocusTo.focus({ preventScroll: true });
+            }}
             centered
             rootClassName="plugin-music-generation music-trim-overlay"
             width={740}

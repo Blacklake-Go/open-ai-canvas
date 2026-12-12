@@ -4,7 +4,7 @@ import { Dropdown } from "antd";
 import { CachedResourceImage } from "@/components/cached-resource-image";
 import { useI18n } from "@/supdance/plugins/i18n";
 import { useMusicStore } from "../stores/use-music-store";
-import type { MusicOutput } from "../services/music-api";
+import type { MusicOutput, MusicTask } from "../services/music-api";
 import { MusicDownloadButton } from "./music-download-button";
 import { MusicSeekControl } from "./music-seek-control";
 import { MusicPlaybackQueue, type MusicFavorites, type MusicQueueActions, type MusicQueueItem } from "./music-playback-queue";
@@ -60,9 +60,12 @@ export function WaveformPlayer({
     queue,
     favorites,
     coverKey,
+    coverUrl,
     docked = true,
     onToggleLyrics,
     showPlaybackRate = false,
+    work,
+    onRefreshAudio,
 }: {
     taskId: string;
     audioUrl?: string;
@@ -72,9 +75,12 @@ export function WaveformPlayer({
     queue?: MusicPlayerQueue;
     favorites?: MusicFavorites;
     coverKey?: string;
+    coverUrl?: string;
     docked?: boolean;
     onToggleLyrics?: () => void;
     showPlaybackRate?: boolean;
+    work?: MusicTask;
+    onRefreshAudio?: () => void | Promise<unknown>;
 }) {
     const { t } = useI18n();
     const lyricsLabel = docked ? t("music.track_expand_lyrics", undefined, "Expand lyrics") : t("common.close");
@@ -105,7 +111,6 @@ export function WaveformPlayer({
     const toggle = useMusicStore((s) => s.togglePlayback);
     const setVolume = useMusicStore((s) => s.setAudioVolume);
     const mute = useMusicStore((s) => s.toggleAudioMute);
-    const loadTasks = useMusicStore((s) => s.loadTasks);
     const legacyTasks = useMusicStore((s) => (queue ? null : s.tasks));
     const duration = measuredDuration || durationSeconds;
     const legacyQueue = legacyTasks?.flatMap((task) => task.outputs ?? []).filter((item) => item.audioUrl) ?? [];
@@ -133,7 +138,7 @@ export function WaveformPlayer({
         <div ref={playerRef} data-workspace-bottom-bar={docked ? "" : undefined} className="music-player" role="region" translate="no" data-i18n-ignore="true" aria-label={t("music.player_title", undefined, "Music player")}>
             <div className="music-player-layout">
                 <div className="music-player-title">
-                    <div className="music-player-thumbnail">{coverKey ? <CachedResourceImage storageKey={coverKey} variant="thumbnail" alt="" className="size-full object-cover" fallback={placeholder} /> : placeholder}</div>
+                    <div className="music-player-thumbnail">{coverKey || coverUrl ? <CachedResourceImage storageKey={coverKey} src={coverUrl} variant="thumbnail" alt="" className="size-full object-cover" fallback={placeholder} /> : placeholder}</div>
                     <div className="music-player-meta">
                         <strong>{title || t("music.default_track_title")}</strong>
                         <span>
@@ -150,7 +155,7 @@ export function WaveformPlayer({
                     <button type="button" disabled={!previous} onClick={previous} aria-label={t("music.previous_track", undefined, "Previous track")}>
                         <SkipBack size={18} />
                     </button>
-                    <button type="button" className="music-main-play" disabled={!audioUrl} onClick={() => audioUrl && toggle(taskId, audioUrl)} aria-label={t(playing ? "music.player_pause" : "music.player_play")} aria-busy={buffering || undefined}>
+                    <button type="button" className="music-main-play" disabled={!audioUrl} onClick={() => audioUrl && toggle(taskId, audioUrl, work)} aria-label={t(playing ? "music.player_pause" : "music.player_play")} aria-busy={buffering || undefined}>
                         {buffering ? <LoaderCircle size={20} className="animate-spin motion-reduce:animate-none" aria-hidden /> : playing ? <Pause size={20} /> : <Play size={20} />}
                     </button>
                     <button type="button" disabled={!next} onClick={next} aria-label={t("music.next_track", undefined, "Next track")}>
@@ -207,9 +212,18 @@ export function WaveformPlayer({
             {error && (
                 <div role="alert">
                     {t(error, undefined, "Audio could not be played.")}{" "}
-                    <button type="button" onClick={() => void loadTasks()}>
-                        {t("music.refresh_audio", undefined, "Refresh audio link")}
-                    </button>
+                    {onRefreshAudio && (
+                        <button
+                            type="button"
+                            onClick={() =>
+                                void Promise.resolve()
+                                    .then(onRefreshAudio)
+                                    .catch((cause: unknown) => setDownloadError(cause instanceof Error ? cause.message : t("music.playback_failed")))
+                            }
+                        >
+                            {t("music.refresh_audio", undefined, "Refresh audio link")}
+                        </button>
+                    )}
                 </div>
             )}
             {queue && favorites && <MusicPlaybackQueue open={queueOpen} onClose={() => setQueueOpen(false)} items={queue.items} onPlay={queue.play} selectedId={taskId} favorites={favorites} actions={queue.actions} />}

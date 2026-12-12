@@ -110,10 +110,12 @@ export function CachedResourceImage({ storageKey, src = "", fallback = null, loa
                 .then((url) => {
                     if (url && url !== cachedSrc) {
                         const controller = new AbortController();
-                        void prepareCanvasImage(url, controller.signal).then(() => setDisplayed({ identity, src: url })).catch(() => {
-                            setFailedIdentity(identity);
-                            onError?.(e);
-                        });
+                        void prepareCanvasImage(url, controller.signal)
+                            .then(() => setDisplayed({ identity, src: url }))
+                            .catch(() => {
+                                setFailedIdentity(identity);
+                                onError?.(e);
+                            });
                         return;
                     }
                     setFailedIdentity(identity);
@@ -130,7 +132,9 @@ export function CachedResourceImage({ storageKey, src = "", fallback = null, loa
     };
 
     if (failedIdentity === identity && fallback) return <>{fallback}</>;
-    if (!remoteResource) return <img {...props} src={cachedSrc || undefined} onError={handleImgError} />;
+    if (!remoteResource) {
+        return cachedSrc ? <img {...props} src={cachedSrc} onError={handleImgError} /> : <>{failedIdentity === identity ? fallback : loadingFallback}</>;
+    }
     return (
         <span ref={targetRef} className="cached-resource-image-shell">
             {cachedSrc ? <img {...props} src={cachedSrc} onError={handleImgError} /> : failedIdentity === identity ? fallback : loadingFallback}

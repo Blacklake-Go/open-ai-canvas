@@ -26,6 +26,7 @@ export type ModelCapabilities = {
     minDuration: number;
     maxDuration: number;
     formats: AudioFormat[];
+    minInputChars?: number;
     maxPromptChars: number;
     maxLyricsChars: number;
     costPerSecondMicrocredits: number;
@@ -39,11 +40,14 @@ export type ModelCapabilities = {
     highFidelityVocal?: boolean;
     available: boolean;
     unavailableReason?: string;
+    unavailableReasonCode?: string;
 };
 
 export type MusicTask = {
     coverSupported?: boolean;
     cover?: MusicCoverView;
+    coverUrl?: string;
+    author?: string;
     outputs?: MusicOutput[];
     mediaStage?: string;
     canRecoverMedia?: boolean;

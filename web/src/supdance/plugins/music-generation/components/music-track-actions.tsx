@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { Dropdown, type MenuProps } from "antd";
-import { Download, ExternalLink, FileAudio, FolderOpen, Heart, Info, MoreHorizontal, Scissors, Share2, SlidersHorizontal } from "lucide-react";
+import { Download, ExternalLink, FileAudio, FolderOpen, Heart, Info, MoreHorizontal, Scissors, Share2, SlidersHorizontal, Sparkles, Video } from "lucide-react";
 import { IconButton } from "@/components/ui/base/buttons";
+import { MUSIC_STUDIO_PATH, buildTrackCreationState, discoverySharePath } from "@/supdance/music-discovery/utils/discovery-actions";
 import { useI18n } from "@/supdance/plugins/i18n";
 import type { MusicOutput, MusicTask } from "../services/music-api";
 import { canLocateMusicAsset } from "../services/music-assets";
@@ -18,6 +19,7 @@ export function MusicTrackActions({
     onTrim,
     onAsset,
     onAdvanced,
+    onCreateStyle,
     onOpenPage,
     onMenuOpenChange,
     label,
@@ -30,6 +32,7 @@ export function MusicTrackActions({
     onTrim: () => void;
     onAsset: () => Promise<void>;
     onAdvanced?: () => void;
+    onCreateStyle?: () => void;
     onOpenPage?: () => void;
     onMenuOpenChange?: (open: boolean) => void;
     label?: string;
@@ -42,10 +45,20 @@ export function MusicTrackActions({
     useEffect(() => () => exportRequest.current?.abort(), []);
     const [busy, setBusy] = useState(false);
     const [feedback, setFeedback] = useState<{ status: "error" | "copied"; message: string }>();
+    const isShowcase = task.model === "showcase";
     const title = task.title || t("music.default_track_title");
-    const canLocate = canLocateMusicAsset(output);
+    const canLocate = !isShowcase && canLocateMusicAsset(output);
     const hasAudio = Boolean(output.audioUrl || output.storageKey);
-    const href = musicTrackHref({ taskId: task.taskId, outputIndex: output.outputIndex });
+    const href = isShowcase ? discoverySharePath(task.id, MUSIC_STUDIO_PATH) : musicTrackHref({ taskId: task.taskId, outputIndex: output.outputIndex });
+    const sendToCreation = (mode: "music" | "video") => {
+        const seed = {
+            prompt: task.prompt || title,
+            style: task.tags || "",
+            instrumental: task.instrumental,
+            durationSec: output.durationMs ? Math.round(output.durationMs / 1000) : task.durationTargetSeconds,
+        };
+        void navigate(`/create?mode=${mode}`, { state: buildTrackCreationState(seed, title, mode) });
+    };
     const changeMenu = (next: boolean) => {
         setOpen(next);
         onMenuOpenChange?.(next);
@@ -71,21 +84,42 @@ export function MusicTrackActions({
         }
     };
     const items: MenuProps["items"] = [
+        ...(!isShowcase
+            ? [
+                  {
+                      key: "open",
+                      icon: <ExternalLink size={16} />,
+                      label: t("music.track_open_page"),
+                      onClick: () => {
+                          onOpenPage?.();
+                          void navigate(href);
+                      },
+                  },
+              ]
+            : []),
         {
-            key: "open",
-            icon: <ExternalLink size={16} />,
-            label: t("music.track_open_page"),
-            onClick: () => {
-                onOpenPage?.();
-                void navigate(href);
-            },
+            key: "favorite",
+            icon: <Heart size={16} fill={favorite ? "currentColor" : "none"} />,
+            label: t(isShowcase ? (favorite ? "music.discovery.unfavorite" : "music.discovery.favorite") : favorite ? "music.track_unfavorite" : "music.favorite_local"),
+            onClick: onFavorite,
         },
-        { key: "favorite", icon: <Heart size={16} fill={favorite ? "currentColor" : "none"} />, label: t(favorite ? "music.track_unfavorite" : "music.favorite_local"), onClick: onFavorite },
         { key: "copy", icon: <Share2 size={16} />, label: t("music.track_copy"), onClick: () => void copy() },
         { key: "details", icon: <Info size={16} />, label: t("music.track_details"), onClick: onDetails },
-        ...(onAdvanced ? [{ key: "tools", icon: <SlidersHorizontal size={16} />, label: t("music.adv_tools"), disabled: !canLocate, onClick: onAdvanced }] : []),
-        { key: "trim", icon: <Scissors size={16} />, label: t("music.trim_track"), disabled: !hasAudio, onClick: onTrim },
-        { key: "asset", icon: <FolderOpen size={16} />, label: t("music.manage_in_assets"), disabled: !canLocate || busy, onClick: () => void run(onAsset, "music.asset_unavailable") },
+        {
+            key: "create",
+            icon: <Sparkles size={16} />,
+            label: t("music.discovery.create_from_style"),
+            onClick: () => (onCreateStyle ? onCreateStyle() : sendToCreation("music")),
+        },
+        {
+            key: "mv",
+            icon: <Video size={16} />,
+            label: t("music.discovery.use_for_mv"),
+            onClick: () => sendToCreation("video"),
+        },
+        ...(!isShowcase && onAdvanced ? [{ key: "tools", icon: <SlidersHorizontal size={16} />, label: t("music.adv_tools"), disabled: !canLocate, onClick: onAdvanced }] : []),
+        ...(!isShowcase ? [{ key: "trim", icon: <Scissors size={16} />, label: t("music.trim_track"), disabled: !hasAudio, onClick: onTrim }] : []),
+        ...(!isShowcase ? [{ key: "asset", icon: <FolderOpen size={16} />, label: t("music.manage_in_assets"), disabled: !canLocate || busy, onClick: () => void run(onAsset, "music.asset_unavailable") }] : []),
         {
             key: "download",
             icon: <Download size={16} />,

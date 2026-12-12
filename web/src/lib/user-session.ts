@@ -3,7 +3,7 @@ import { projectImageParameters, imageParametersForSpec } from "./image-paramete
 import { getModelCatalog, type CapabilitySpec, type ModelCatalogResponse, type OptionConstraint, type PublicChannelCatalog, type PublicLogicalModel } from "@/services/api/logical-models";
 import { localForageStorage } from "@/lib/localforage-storage";
 import { appQueryClient } from "@/lib/query-client";
-import { assertCurrentUserSession, captureUserSession, isUserSessionInvalidated, scopedLocalStorage, setActiveUserScope, withUserScopedPersistenceSuppressed, type UserSessionSnapshot } from "@/lib/user-scope";
+import { assertCurrentUserSession, captureUserSession, isUserSessionInvalidated, scopedLocalStorage, setActiveUserScope, subscribeUserSessionInvalidation, withUserScopedPersistenceSuppressed, type UserSessionSnapshot } from "@/lib/user-scope";
 import { CANVAS_STORE_KEY, flushCanvasStorePersistence, useCanvasStore, withCanvasStorePersistenceSuppressed } from "@/stores/canvas/use-canvas-store";
 import { CANVAS_HISTORY_STORE_KEY, useCanvasHistoryStore } from "@/stores/canvas/use-canvas-history-store";
 import { ASSET_STORE_KEY, flushAssetStorePersistence, useAssetStore, withAssetStorePersistenceSuppressed } from "@/stores/use-asset-store";
@@ -22,6 +22,18 @@ import { withGenerationConsumersPaused } from "@/services/generation-consumer-li
 import { recordDiagnosticEvent } from "@/services/diagnostics/client-diagnostics";
 import { setSessionRecoveryStage } from "@/lib/session-recovery";
 import { useModelCatalogStore } from "@/stores/use-model-catalog-store";
+import { useMusicStore } from "@/supdance/plugins/music-generation/stores/use-music-store";
+import { clearAllMusicToolDrafts } from "@/supdance/plugins/music-generation/services/music-tool-drafts";
+
+// Synchronous invalidation also protects playback while outside music routes.
+function clearPreviousMusicScope(nextUserId?: string) {
+    const previousUserId = useMusicStore.getState().userId;
+    if (previousUserId && previousUserId !== nextUserId) clearAllMusicToolDrafts(previousUserId);
+}
+subscribeUserSessionInvalidation(() => {
+    clearPreviousMusicScope();
+    useMusicStore.getState().resetUser();
+});
 
 export async function switchUserStorageScope(userId?: string | null, expectedSession = captureUserSession(true), isCurrent = () => true) {
     return withGenerationConsumersPaused(async () => {
@@ -49,6 +61,9 @@ function resetModelCatalog() {
 }
 
 export function suspendUserSession() {
+    // Logout must not leave another account's tool drafts on this device.
+    clearPreviousMusicScope();
+    useMusicStore.getState().resetUser();
     sessionGeneration += 1;
     resetModelCatalog();
     useUserStore.getState().setHydrated(false);
@@ -59,6 +74,9 @@ export function suspendUserSession() {
 }
 
 export async function applyUserSession(payload: AuthSessionPayload, expectedSession: UserSessionSnapshot = captureUserSession(true)) {
+    assertCurrentUserSession(expectedSession, true);
+    clearPreviousMusicScope(payload.user?.id);
+    useMusicStore.getState().ensureUser(payload.user?.id);
     const generation = ++sessionGeneration;
     setSessionRecoveryStage("recovering");
     resetModelCatalog();

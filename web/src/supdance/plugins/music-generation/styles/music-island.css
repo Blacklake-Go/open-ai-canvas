@@ -1,0 +1,1988 @@
+/* ==========================================================================
+   SupDance Music Generation Plugin - Floating Music Generation Island Styles
+   Scoped strictly to .plugin-music-generation
+   ========================================================================== */
+
+.plugin-music-generation {
+    /* The homepage composer is one continuous writing surface, not a nested card. */
+    --music-island-height: 180px;
+    --music-island-outer-bg: var(--user-surface, #ffffff);
+    --music-island-outer-border: transparent;
+    --music-island-inner-bg: rgba(255, 255, 255, 0.94);
+    --music-island-inner-border: transparent;
+    --music-island-pill-bg: rgba(15, 23, 42, 0.055);
+    --music-island-pill-hover: rgba(15, 23, 42, 0.095);
+    --music-island-accent: #1d9a9c;
+    --music-island-accent-fg: #ffffff;
+    --music-island-active-ink: #0f172a;
+    --music-island-accent-soft: linear-gradient(135deg, rgba(29, 154, 156, 0.16) 0%, rgba(255, 255, 255, 0.92) 100%);
+    --music-island-accent-border: transparent;
+    --music-island-shadow: 0 22px 54px -22px rgba(15, 23, 42, 0.16), 0 4px 16px -4px rgba(15, 23, 42, 0.07);
+    --music-island-inner-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.08);
+    --music-island-card-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.1), 0 2px 8px -2px rgba(15, 23, 42, 0.05);
+    --music-island-pill-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.12);
+    --music-island-active-shadow: 0 10px 26px -6px rgba(15, 23, 42, 0.16), 0 0 20px -6px rgba(29, 154, 156, 0.24);
+    --music-island-popover-bg: rgba(255, 255, 255, 0.96);
+    --music-island-popover-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.22), 0 6px 20px -6px rgba(15, 23, 42, 0.08);
+}
+
+.dark .plugin-music-generation {
+    --music-island-outer-bg: var(--user-surface, #1c1c1f);
+    --music-island-outer-border: transparent;
+    --music-island-inner-bg: rgba(31, 33, 40, 0.92);
+    --music-island-inner-border: transparent;
+    --music-island-pill-bg: rgba(255, 255, 255, 0.065);
+    --music-island-pill-hover: rgba(255, 255, 255, 0.115);
+    --music-island-accent: #52d1d4;
+    --music-island-accent-fg: #0b1416;
+    --music-island-active-ink: #f8fafc;
+    --music-island-accent-soft: linear-gradient(135deg, rgba(64, 198, 200, 0.24) 0%, rgba(255, 255, 255, 0.08) 100%);
+    --music-island-accent-border: transparent;
+    --music-island-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.8), 0 6px 20px -6px rgba(0, 0, 0, 0.45);
+    --music-island-inner-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.42);
+    --music-island-card-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.6), 0 3px 10px -4px rgba(0, 0, 0, 0.36);
+    --music-island-pill-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.56);
+    --music-island-active-shadow: 0 10px 26px -6px rgba(0, 0, 0, 0.72), 0 0 22px -6px rgba(74, 198, 200, 0.32);
+    --music-island-popover-bg: rgba(25, 27, 33, 0.96);
+    --music-island-popover-shadow: 0 28px 68px -14px rgba(0, 0, 0, 0.86), 0 8px 24px -6px rgba(0, 0, 0, 0.52);
+}
+
+/* ---------- Fused Studio Scroll Body ---------- */
+
+.plugin-music-generation .music-studio-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding: var(--space-5) var(--space-6) var(--space-10);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+/* ---------- Top Hero & Generation Island ---------- */
+
+.plugin-music-generation .music-island-hero {
+    position: relative;
+    z-index: 20;
+    width: min(1040px, 100%);
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.plugin-music-generation .music-island-hero-bar {
+    width: min(1040px, 100%);
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.plugin-music-generation .music-island-hero-bar h1 {
+    margin: 0;
+    font-size: var(--typ-display-sm, var(--fs-title));
+    font-weight: 600;
+    line-height: var(--lh-heading);
+    letter-spacing: -0.02em;
+    color: var(--music-text-primary);
+}
+
+.plugin-music-generation .music-island-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.plugin-music-generation .music-island-works-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    border: 0;
+    background: var(--music-island-pill-bg);
+    box-shadow: var(--music-island-pill-shadow);
+    color: var(--music-text-primary);
+    font-size: var(--fs-ui);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background-color var(--music-motion-fast) var(--music-ease-standard),
+        box-shadow var(--music-motion-fast) var(--music-ease-standard),
+        transform var(--music-motion-fast) var(--music-ease-standard);
+}
+
+.plugin-music-generation .music-island-works-trigger:hover {
+    background: var(--music-island-pill-hover);
+    box-shadow: var(--music-island-active-shadow);
+    transform: translateY(-1px);
+}
+
+.plugin-music-generation .music-island-works-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 9999px;
+    background: var(--music-island-accent-soft);
+    color: var(--music-island-accent);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.plugin-music-generation .music-studio-body > section.supdance-music-discovery {
+    position: relative;
+    z-index: 1;
+    margin-top: 8px;
+}
+
+.plugin-music-generation .music-generation-island-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+/* ---------- Primary composer modes and separate audio tools ---------- */
+
+.plugin-music-generation .music-tool-entrances {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+}
+
+.plugin-music-generation .music-tool-entrances-heading,
+.plugin-music-generation .music-tool-entrances-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.plugin-music-generation .music-tool-entrances-heading {
+    color: var(--music-text-secondary);
+    font-size: var(--fs-caption);
+}
+
+.plugin-music-generation .music-tool-entrances-heading span {
+    color: var(--music-text-muted);
+}
+
+.plugin-music-generation .music-tool-entrances-list button {
+    min-height: 44px;
+}
+
+.plugin-music-generation .music-tool-entrances-list .music-island-pill-btn:not(:disabled) {
+    color: var(--music-text-primary);
+    border: 1px solid color-mix(in srgb, var(--music-text-primary) 12%, transparent);
+}
+
+.plugin-music-generation .music-tool-entrances-list .music-island-pill-btn:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--music-island-accent) 45%, transparent);
+}
+
+.plugin-music-generation .music-tool-entrances-list button:focus-visible {
+    outline: 2px solid var(--music-island-accent);
+    outline-offset: 2px;
+}
+
+/* Mode switcher: a segmented control on the card's own top edge, not a strip floating above
+   the shell. One recessed track reads as a single control belonging to the card; three loose
+   pills at the same spot read as leftover floating UI. It stays outside the scrolling content
+   so switching modes never scrolls away. */
+.plugin-music-generation .music-mode-capsules {
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: safe center;
+    flex-wrap: nowrap;
+    gap: 4px;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: calc(100% - 44px);
+    height: 44px;
+    margin: 10px auto 0;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--user-surface-muted, #f1f1f3);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+.plugin-music-generation .music-mode-capsules::-webkit-scrollbar {
+    display: none;
+}
+
+.plugin-music-generation .music-mode-capsule {
+    position: relative;
+    justify-content: center;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    height: 36px;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: var(--button-radius, 8px);
+    border: 0;
+    background: transparent;
+    color: var(--user-ink-muted, var(--music-text-secondary));
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background-color var(--button-motion, 0.15s cubic-bezier(0.2, 0, 0, 1)),
+        color var(--button-motion, 0.15s cubic-bezier(0.2, 0, 0, 1)),
+        box-shadow var(--button-motion, 0.15s cubic-bezier(0.2, 0, 0, 1));
+}
+
+.plugin-music-generation .music-mode-capsule[data-configured="false"]:not([aria-pressed="true"]) {
+    opacity: 0.72;
+}
+
+.plugin-music-generation .music-mode-capsule:hover {
+    background: transparent;
+    color: var(--user-ink, var(--music-text-primary));
+    opacity: 1;
+}
+
+.plugin-music-generation .music-mode-capsule[aria-pressed="true"] {
+    background: transparent;
+    box-shadow: none;
+    color: var(--user-ink, var(--music-text-primary));
+    font-weight: 500;
+    opacity: 1;
+}
+
+.plugin-music-generation .music-mode-capsule[aria-pressed="true"] svg {
+    color: var(--music-island-accent);
+}
+
+.plugin-music-generation .music-mode-indicator {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--user-surface, #fff);
+    box-shadow: var(--button-secondary-shadow, 0 1px 2px #18181b0d);
+    pointer-events: none;
+}
+
+/* ---------- Layered Floating Island Shell (Reference Image 2) ---------- */
+
+.plugin-music-generation .music-island-shell {
+    --music-shell-shadow: 0 24px 60px rgb(30 41 72 / 8.5%), 0 4px 16px rgb(30 41 72 / 4%), inset 0 1px 0 rgb(255 255 255 / 92%);
+    position: relative;
+    z-index: 20;
+    width: min(1040px, 100%);
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    height: calc(var(--music-island-height) + 60px);
+    min-height: calc(var(--music-island-height) + 60px);
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    border-radius: 22px;
+    border: 0;
+    background: rgb(255 255 255 / 78%);
+    backdrop-filter: blur(34px) saturate(160%);
+    box-shadow: var(--music-shell-shadow);
+    padding: 0;
+    transition:
+        box-shadow var(--user-motion),
+        background-color var(--user-motion);
+}
+
+.dark .plugin-music-generation .music-island-shell {
+    --music-shell-shadow: 0 30px 80px rgb(0 0 0 / 52%), inset 0 1px 0 rgb(255 255 255 / 9%);
+    background: rgb(20 22 32 / 68%);
+}
+
+.plugin-music-generation .music-island-shell:focus-within {
+    box-shadow:
+        var(--music-shell-shadow),
+        0 0 0 1px color-mix(in srgb, var(--workspace-accent, var(--music-island-accent)) 32%, transparent);
+}
+
+/* Top Shelf (Audio attachment / Persona profiles / Region range / Custom style) */
+
+.plugin-music-generation .music-island-shelf {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: 10px 14px 10px;
+}
+
+.plugin-music-generation .music-island-shelf-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.plugin-music-generation .music-island-add-audio-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--music-text-secondary);
+    font-size: var(--fs-ui);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background-color var(--music-motion-fast) var(--music-ease-standard),
+        color var(--music-motion-fast) var(--music-ease-standard);
+}
+
+.plugin-music-generation .music-island-add-audio-trigger:hover:not(:disabled) {
+    background: var(--music-island-pill-bg);
+    color: var(--music-text-primary);
+}
+
+.plugin-music-generation .music-island-audio-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    max-width: min(100%, 28rem);
+    padding: 4px 8px 4px 12px;
+    border-radius: 9999px;
+    background: var(--music-island-accent-soft);
+    border: 0;
+    box-shadow: var(--music-island-pill-shadow);
+    color: var(--music-text-primary);
+    font-size: var(--fs-caption);
+}
+
+.plugin-music-generation .music-island-audio-chip strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.plugin-music-generation .music-island-audio-dur {
+    flex-shrink: 0;
+    color: var(--music-text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.plugin-music-generation .music-island-chip-clear {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 0;
+    background: transparent;
+    color: var(--music-text-secondary);
+    cursor: pointer;
+}
+
+.plugin-music-generation .music-island-chip-clear:hover {
+    background: var(--music-island-pill-hover);
+    color: var(--music-text-primary);
+}
+
+.plugin-music-generation .music-island-shelf-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.plugin-music-generation .music-island-shelf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 9999px;
+    border: 0;
+    background: var(--music-island-pill-bg);
+    color: var(--music-text-secondary);
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background-color var(--music-motion-fast) var(--music-ease-standard),
+        color var(--music-motion-fast) var(--music-ease-standard);
+}
+
+.plugin-music-generation .music-island-shelf-btn:hover:not(:disabled) {
+    background: var(--music-island-pill-hover);
+    color: var(--music-text-primary);
+}
+
+.plugin-music-generation .music-island-shelf-sub {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 0;
+}
+
+.plugin-music-generation .music-island-persona-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--music-text-secondary);
+    min-width: 11rem;
+}
+
+.plugin-music-generation .music-island-persona-save {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1 1 14rem;
+}
+
+.plugin-music-generation .music-island-persona-save input,
+.plugin-music-generation .music-island-region-bar input {
+    min-height: 32px;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    border: 0;
+    background: var(--music-island-pill-bg);
+    box-shadow: var(--music-island-pill-shadow);
+    color: var(--music-text-primary);
+    font-size: var(--fs-caption);
+    min-width: 0;
+}
+
+.plugin-music-generation .music-island-persona-save input {
+    flex: 1 1 9rem;
+}
+
+.plugin-music-generation .music-island-region-bar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-caption);
+    color: var(--music-text-secondary);
+}
+
+.plugin-music-generation .music-island-region-bar input {
+    width: 6.5rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.plugin-music-generation .music-island-shelf-info {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    color: var(--music-text-secondary);
+    font-size: var(--fs-caption);
+}
+
+.plugin-music-generation .music-island-shelf-info svg {
+    flex-shrink: 0;
+    color: var(--music-island-accent);
+}
+
+.plugin-music-generation .music-island-shelf-style {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+}
+
+.plugin-music-generation .music-island-shelf-style label {
+    flex-shrink: 0;
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    color: var(--music-text-secondary);
+}
+
+.plugin-music-generation .music-island-shelf-style input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 32px;
+    border: 0;
+    background: transparent;
+    color: var(--music-text-primary);
+    font-size: var(--fs-ui);
+    outline: none;
+}
+
+.plugin-music-generation .music-island-preload-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    font-size: var(--fs-caption);
+    color: var(--music-island-accent);
+}
+
+.plugin-music-generation .music-island-preload-banner button {
+    margin-inline-start: auto;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--music-text-secondary);
+    cursor: pointer;
+}
+
+/* ---------- Inner Recessed Composer Card ---------- */
+
+.plugin-music-generation .music-island-inner {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 0;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0;
+    border-radius: inherit;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+}
+
+/* Only the writing surface scrolls. Menus and the submission dock stay outside
+   this scroll container, so long lyrics / uploads / notices cannot resize it. */
+.plugin-music-generation .music-island-content {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--music-text-muted) 25%, transparent) transparent;
+    gap: 6px;
+    padding: 10px 22px 4px;
+    border-radius: 22px 22px 0 0;
+    scroll-padding-block: 12px;
+}
+
+.plugin-music-generation .music-island-shell[data-island-mode="instrumental"] .music-island-content {
+    gap: 4px;
+    padding-top: 8px;
+}
+
+.plugin-music-generation .music-island-content .music-island-shelf-info {
+    gap: 6px;
+    line-height: 1.35;
+}
+
+.plugin-music-generation .music-island-content > * {
+    flex-shrink: 0;
+}
+
+.plugin-music-generation .music-island-content .music-island-shelf {
+    padding: 0;
+}
+
+.plugin-music-generation .music-island-prompt-area {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 68px;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.plugin-music-generation .music-island-prompt-area textarea {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: auto;
+    min-height: 68px;
+    max-height: none;
+    align-self: stretch;
+    border: 0;
+    background: transparent;
+    color: var(--music-text-primary);
+    font: inherit;
+    font-size: var(--fs-body);
+    line-height: 1.6;
+    resize: none;
+    padding: 0;
+    outline: none;
+}
+
+.plugin-music-generation .music-island-prompt-area textarea::placeholder {
+    color: var(--music-text-muted);
+}
+
+.plugin-music-generation .music-island-prompt-aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.plugin-music-generation .music-island-sparkle-btn {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 0;
+    background: transparent;
+    color: var(--music-text-secondary);
+    cursor: pointer;
+    transition:
+        background-color var(--music-motion-fast) var(--music-ease-standard),
+        color var(--music-motion-fast) var(--music-ease-standard);
+}
+
+.plugin-music-generation .music-island-sparkle-btn:hover:not(:disabled) {
+    background: var(--music-island-pill-bg);
+    color: var(--music-island-accent);
+}
+
+.plugin-music-generation .music-island-counter {
+    font-size: var(--fs-caption);
+    font-variant-numeric: tabular-nums;
+    color: var(--music-text-muted);
+    white-space: nowrap;
+}
+
+/* Embedded Lyrics Editor inside Island */
+
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-island {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    gap: 2px;
+}
+
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-island-intro {
+    display: none;
+}
+
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-card {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-card textarea {
+    height: 40px;
+    min-height: 40px;
+    max-height: 40px;
+    line-height: 1.42;
+    resize: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+/* The full lyrics toolbox remains in the existing expanded editor. The inline
+   island shows the draft and its expand action instead of a second tall form. */
+.plugin-music-generation .music-island-lyrics-wrap :is(.music-lyrics-topics, .music-lyrics-tools, .music-lyrics-ai, .music-lyrics-ai-actions) {
+    display: none;
+}
+
+.plugin-music-generation .music-island-notice.is-unconfigured strong {
+    font-size: var(--fs-caption);
+    font-weight: 400;
+}
+
+/* Keep both the style input and the first lyric lines visible before scrolling. */
+.plugin-music-generation .music-island-shell[data-island-mode="custom"] .music-island-content {
+    padding: 6px 22px 2px;
+    gap: 3px;
+}
+
+.plugin-music-generation .music-island-content .music-island-shelf-style {
+    gap: 8px;
+    min-height: 20px;
+}
+
+.plugin-music-generation .music-island-content .music-island-shelf-style input {
+    min-height: 20px;
+    height: 20px;
+    line-height: 20px;
+}
+
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-card {
+    gap: 0;
+}
+
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-card-head {
+    min-height: 20px;
+    gap: 6px;
+}
+
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-card-label {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-card-actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+}
+
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-magic {
+    width: 20px;
+    height: 20px;
+}
+
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-count {
+    align-self: center;
+    white-space: nowrap;
+    line-height: 1.2;
+}
+
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-card-actions .ant-btn {
+    height: 20px;
+    min-block-size: 20px;
+    padding-block: 0;
+    padding-inline: 6px;
+}
+
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-check,
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-ai-result {
+    font-size: var(--fs-label);
+    line-height: 1.25;
+}
+
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-guide-trigger {
+    display: none;
+}
+
+/* Tool Style Row & Stems Card */
+
+.plugin-music-generation .music-island-tool-style-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 6px;
+    border-bottom: 0;
+}
+
+.plugin-music-generation .music-island-tool-style-row label {
+    flex-shrink: 0;
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    color: var(--music-text-secondary);
+}
+
+.plugin-music-generation .music-island-tool-style-row input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 30px;
+    border: 0;
+    background: transparent;
+    color: var(--music-text-primary);
+    font-size: var(--fs-ui);
+    outline: none;
+}
+
+.plugin-music-generation .music-island-stems-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--music-island-pill-bg);
+    color: var(--music-text-secondary);
+}
+
+.plugin-music-generation .music-island-stems-card svg {
+    flex-shrink: 0;
+    color: var(--music-island-accent);
+}
+
+.plugin-music-generation .music-island-stems-card strong {
+    display: block;
+    color: var(--music-text-primary);
+    font-size: var(--fs-ui);
+    margin-bottom: 2px;
+}
+
+.plugin-music-generation .music-island-stems-card p {
+    margin: 0;
+    font-size: var(--fs-caption);
+}
+
+.plugin-music-generation .music-island-mode-help {
+    margin: 0;
+    font-size: var(--fs-caption);
+    color: var(--music-text-muted);
+}
+
+.plugin-music-generation .music-island-rights {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--fs-caption);
+    color: var(--music-text-secondary);
+    cursor: pointer;
+    user-select: none;
+}
+
+.plugin-music-generation .music-island-rights input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--music-island-accent);
+    cursor: pointer;
+}
+
+/* Notices & Alerts */
+
+.plugin-music-generation .music-island-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    min-height: 20px;
+    line-height: 1.35;
+    border-radius: 0;
+    border: 0;
+    background: transparent;
+    color: var(--music-text-muted);
+    font-size: var(--fs-caption);
+}
+
+.plugin-music-generation .music-island-notice.is-unconfigured {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: var(--music-text-muted);
+}
+
+.plugin-music-generation .music-island-notice svg {
+    flex-shrink: 0;
+    color: var(--music-color-warning);
+}
+
+.plugin-music-generation .music-island-notice strong {
+    display: block;
+    font-size: var(--fs-ui);
+    font-weight: 600;
+}
+
+.plugin-music-generation .music-island-notice p {
+    margin: 2px 0 0;
+    color: var(--music-text-secondary);
+    font-size: var(--fs-caption);
+}
+
+.plugin-music-generation .music-island-notice-action {
+    margin-inline-start: auto;
+    min-height: 32px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    border: 0;
+    background: var(--music-primary);
+    color: var(--music-primary-fg);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.plugin-music-generation .music-island-alert,
+.plugin-music-generation .music-island-alert-row {
+    margin: 0;
+    font-size: var(--fs-caption);
+    color: var(--music-color-error);
+}
+
+.plugin-music-generation .music-island-alert-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.plugin-music-generation .music-island-retry-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 0 12px;
+    border-radius: 9999px;
+    border: 0;
+    background: var(--music-island-pill-bg);
+    box-shadow: var(--music-island-pill-shadow);
+    color: var(--music-text-primary);
+    font-size: var(--fs-caption);
+    cursor: pointer;
+}
+
+.plugin-music-generation .music-island-status-ok {
+    margin: 0;
+    font-size: var(--fs-caption);
+    color: var(--music-island-accent);
+}
+
+/* ---------- Bottom Island Toolbar (Reference Image 2) ---------- */
+
+.plugin-music-generation .music-island-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 0 0 50px;
+    min-height: 50px;
+    min-width: 0;
+    box-sizing: border-box;
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+    padding: 4px 16px 8px;
+}
+
+.plugin-music-generation .music-island-toolbar-left,
+.plugin-music-generation .music-island-toolbar-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+.plugin-music-generation .music-island-toolbar-right {
+    flex-shrink: 0;
+}
+
+.plugin-music-generation .music-island-toolbar .music-island-pill-btn {
+    height: 31px;
+    min-height: 31px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--user-ink-muted, var(--music-text-secondary));
+    transition:
+        background-color var(--button-motion, 0.15s cubic-bezier(0.2, 0, 0, 1)),
+        color var(--button-motion, 0.15s cubic-bezier(0.2, 0, 0, 1)),
+        box-shadow var(--button-motion, 0.15s cubic-bezier(0.2, 0, 0, 1));
+}
+
+.plugin-music-generation .music-island-toolbar .music-island-pill-btn:hover:not(:disabled),
+.plugin-music-generation .music-island-toolbar .music-island-pill-btn:not(:disabled)[aria-expanded="true"] {
+    background: color-mix(in srgb, var(--user-ink, #1d1d21) 6%, transparent);
+    box-shadow: none;
+    color: var(--user-ink, var(--music-text-primary));
+}
+
+.plugin-music-generation .music-island-toolbar .music-island-pill-btn:not(:disabled)[data-active="true"] {
+    background: color-mix(in srgb, var(--workspace-accent, var(--music-island-accent)) 16%, transparent);
+    box-shadow: none;
+    color: var(--workspace-accent, var(--music-island-accent));
+}
+
+.plugin-music-generation .music-island-toolbar .music-island-pill-btn:focus-visible,
+.plugin-music-generation .music-mode-capsule:focus-visible {
+    outline: 2px solid var(--user-accent, var(--music-island-accent));
+    outline-offset: 2px;
+}
+
+.plugin-music-generation .music-island-plus-btn,
+.plugin-music-generation .music-island-sparkle-btn {
+    transition:
+        background-color var(--button-motion, 0.15s cubic-bezier(0.2, 0, 0, 1)),
+        color var(--button-motion, 0.15s cubic-bezier(0.2, 0, 0, 1)),
+        box-shadow var(--button-motion, 0.15s cubic-bezier(0.2, 0, 0, 1));
+}
+
+.plugin-music-generation .music-island-plus-btn {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    border: 0;
+    background: transparent;
+    color: var(--music-text-secondary);
+    cursor: pointer;
+}
+
+.plugin-music-generation .music-island-plus-btn:hover:not(:disabled) {
+    background: var(--music-island-pill-bg);
+    color: var(--music-text-primary);
+}
+
+.plugin-music-generation .music-island-divider {
+    width: 1px;
+    height: 18px;
+    background: rgba(128, 128, 140, 0.2);
+}
+
+.plugin-music-generation .music-island-popover-anchor {
+    position: relative;
+}
+
+.plugin-music-generation .music-island-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 13px;
+    border-radius: 9999px;
+    border: 0;
+    background: var(--music-island-pill-bg);
+    box-shadow: var(--music-island-pill-shadow);
+    color: var(--music-text-secondary);
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background var(--music-motion-fast) var(--music-ease-standard),
+        color var(--music-motion-fast) var(--music-ease-standard),
+        box-shadow var(--music-motion-fast) var(--music-ease-standard);
+}
+
+.plugin-music-generation .music-island-pill-btn:hover:not(:disabled) {
+    background: var(--music-island-pill-hover);
+    color: var(--music-text-primary);
+}
+
+.plugin-music-generation .music-island-pill-btn:not(:disabled)[aria-expanded="true"],
+.plugin-music-generation .music-island-pill-btn:not(:disabled)[data-active="true"] {
+    background: var(--music-island-accent-soft);
+    box-shadow: var(--music-island-active-shadow);
+    color: var(--music-text-primary);
+}
+
+.plugin-music-generation .music-island-pill-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.plugin-music-generation .music-island-model-slot {
+    min-width: 10rem;
+    max-width: 16rem;
+}
+
+.plugin-music-generation .music-island-model-picker {
+    min-height: 34px;
+}
+
+.plugin-music-generation .music-island-model-slot :is(button, [role="combobox"], .ant-select-selector) {
+    border-color: transparent !important;
+    border-radius: 9999px !important;
+    background: var(--music-island-pill-bg) !important;
+    box-shadow: var(--music-island-pill-shadow) !important;
+}
+
+.plugin-music-generation .music-island-quote-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-caption);
+    color: var(--music-text-secondary);
+    font-variant-numeric: tabular-nums;
+    padding-inline: 4px;
+}
+
+.plugin-music-generation .music-island-quote-pill strong {
+    color: var(--music-text-primary);
+}
+
+.plugin-music-generation .music-island-submit-btn {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 9999px;
+    border: 0;
+    background: var(--music-island-accent);
+    color: var(--music-island-accent-fg);
+    box-shadow: var(--music-island-active-shadow);
+    cursor: pointer;
+    transition:
+        opacity var(--music-motion-fast) var(--music-ease-standard),
+        box-shadow var(--music-motion-fast) var(--music-ease-standard),
+        transform var(--music-motion-fast) var(--music-ease-standard);
+}
+
+.plugin-music-generation .music-island-submit-btn:hover:not(:disabled) {
+    opacity: 0.92;
+    transform: translateY(-1px);
+}
+
+.plugin-music-generation .music-island-submit-btn:active:not(:disabled) {
+    transform: scale(0.95);
+}
+
+.plugin-music-generation .music-island-submit-btn:disabled {
+    background: var(--music-island-pill-bg);
+    color: var(--music-text-muted);
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* ---------- Floating Popovers (Skills & Options) ---------- */
+
+.plugin-music-generation .music-island-options-popover {
+    position: absolute;
+    z-index: 40;
+    inset-block-start: calc(100% + 10px);
+    inset-inline-start: 0;
+    border-radius: 20px;
+    border: 0;
+    background: var(--music-island-popover-bg);
+    backdrop-filter: blur(22px) saturate(130%);
+    -webkit-backdrop-filter: blur(22px) saturate(130%);
+    box-shadow: var(--music-island-popover-shadow);
+    padding: 16px;
+}
+
+.plugin-music-generation .music-skills-popover {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    max-height: min(680px, 72dvh);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.plugin-music-generation .music-skills-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(132px, 0.32fr);
+    gap: var(--space-3);
+}
+
+.plugin-music-generation .music-skills-search {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+    min-height: 40px;
+    min-width: 0;
+    border-radius: var(--radius-control, 12px);
+    background: var(--music-island-pill-bg);
+    color: var(--music-text-muted);
+}
+
+.plugin-music-generation .music-skills-search:focus-within {
+    outline: 2px solid var(--music-island-accent);
+    outline-offset: 2px;
+}
+
+.plugin-music-generation .music-skills-search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--music-text-primary);
+    font-size: var(--fs-ui);
+    padding-block: var(--space-2);
+}
+
+.plugin-music-generation .music-skills-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    margin: 0;
+    text-align: center;
+    color: var(--music-text-primary);
+    font-size: var(--fs-body);
+}
+
+.plugin-music-generation .music-skills-empty span {
+    color: var(--music-text-muted);
+    font-size: var(--fs-caption);
+}
+
+.plugin-music-generation .music-island-options-popover {
+    width: min(320px, calc(100vw - 32px));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.plugin-music-generation .music-island-options-popover label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    color: var(--music-text-secondary);
+}
+
+.plugin-music-generation .music-island-options-popover input,
+.plugin-music-generation .music-island-options-popover textarea {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 0;
+    background: var(--music-island-pill-bg);
+    color: var(--music-text-primary);
+    font-size: var(--fs-ui);
+}
+
+.plugin-music-generation .music-island-options-popover small,
+.plugin-music-generation .music-island-options-hint {
+    margin: 0;
+    font-size: var(--fs-caption);
+    color: var(--music-text-muted);
+    font-weight: 400;
+}
+
+.plugin-music-generation .music-skills-popover-head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.plugin-music-generation .music-skills-popover-head-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.plugin-music-generation .music-skills-popover-head h3 {
+    margin: 0;
+    font-size: var(--fs-body);
+    font-weight: 600;
+    color: var(--music-text-primary);
+}
+
+.plugin-music-generation .music-skills-popover-head p {
+    margin: 0;
+    font-size: var(--fs-caption);
+    color: var(--music-text-muted);
+}
+
+.plugin-music-generation .music-skills-popover-extras {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.plugin-music-generation .music-skills-extra-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 28px;
+    padding: 0 10px;
+    border-radius: 9999px;
+    border: 0;
+    background: var(--music-island-pill-bg);
+    color: var(--music-text-secondary);
+    font-size: var(--fs-caption);
+    cursor: pointer;
+}
+
+.plugin-music-generation .music-skills-extra-btn:hover:not(:disabled) {
+    background: var(--music-island-pill-hover);
+    color: var(--music-text-primary);
+}
+
+.plugin-music-generation .music-skills-cats {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.plugin-music-generation .music-skills-cat {
+    min-height: 30px;
+    padding: 0 12px;
+    border-radius: 9999px;
+    border: 0;
+    background: var(--music-island-pill-bg);
+    color: var(--music-text-secondary);
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        box-shadow var(--music-motion-fast) var(--music-ease-standard),
+        background var(--music-motion-fast) var(--music-ease-standard),
+        color var(--music-motion-fast) var(--music-ease-standard);
+}
+
+.plugin-music-generation .music-skills-cat:hover {
+    color: var(--music-text-primary);
+    background: var(--music-island-pill-hover);
+}
+
+.plugin-music-generation .music-skills-cat[aria-pressed="true"] {
+    background: var(--music-island-accent-soft);
+    box-shadow: var(--music-island-active-shadow);
+    color: var(--music-text-primary);
+    font-weight: 600;
+}
+
+.plugin-music-generation .music-skills-error {
+    margin: 0;
+    font-size: var(--fs-caption);
+    color: var(--music-color-error);
+}
+
+.plugin-music-generation .music-skills-list {
+    list-style: none;
+    margin: 0;
+    padding: 2px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: max-content;
+    align-content: start;
+    gap: var(--space-3);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+
+.plugin-music-generation .music-skill-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 34px;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    min-height: 136px;
+    padding: var(--space-3);
+    border-radius: var(--radius-card, 16px);
+    border: 1px solid color-mix(in srgb, var(--music-text-primary) 7%, transparent);
+    background: var(--music-island-pill-bg);
+    transition: background-color var(--music-motion-fast) var(--music-ease-standard);
+}
+
+.plugin-music-generation .music-skill-row:hover,
+.plugin-music-generation .music-skill-row[data-playing="true"] {
+    background: var(--music-island-pill-bg);
+}
+
+.plugin-music-generation .music-skill-thumb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    border: 0;
+    color: #ffffff;
+    cursor: pointer;
+    overflow: hidden;
+    background: linear-gradient(135deg, #2d8a8c 0%, #1d3557 100%);
+}
+
+.plugin-music-generation .music-skill-thumb[data-genre="score"] {
+    background: linear-gradient(135deg, #334155 0%, #0f172a 100%);
+}
+.plugin-music-generation .music-skill-thumb[data-genre="electro"] {
+    background: linear-gradient(135deg, #0891b2 0%, #1e1b4b 100%);
+}
+.plugin-music-generation .music-skill-thumb[data-genre="jazz"] {
+    background: linear-gradient(135deg, #b45309 0%, #451a03 100%);
+}
+.plugin-music-generation .music-skill-thumb[data-genre="pop"] {
+    background: linear-gradient(135deg, #be185d 0%, #4c1d95 100%);
+}
+.plugin-music-generation .music-skill-thumb[data-genre="chinese"] {
+    background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%);
+}
+.plugin-music-generation .music-skill-thumb[data-genre="hiphop"] {
+    background: linear-gradient(135deg, #6d28d9 0%, #18181b 100%);
+}
+.plugin-music-generation .music-skill-thumb[data-genre="rock"] {
+    background: linear-gradient(135deg, #b91c1c 0%, #1c1917 100%);
+}
+.plugin-music-generation .music-skill-thumb[data-genre="folk"] {
+    background: linear-gradient(135deg, #4d7c0f 0%, #14532d 100%);
+}
+
+.plugin-music-generation .music-skill-play-overlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transition: opacity var(--music-motion-fast) var(--music-ease-standard);
+}
+
+.plugin-music-generation .music-skill-thumb:is(:hover, :focus-visible, [aria-pressed="true"]) .music-skill-play-overlay {
+    opacity: 1;
+}
+
+.plugin-music-generation .music-skill-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    text-align: start;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+}
+
+.plugin-music-generation .music-skill-title-line {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.plugin-music-generation .music-skill-title-line strong {
+    font-size: var(--fs-ui);
+    font-weight: 600;
+    color: var(--music-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.plugin-music-generation .music-skill-meta {
+    font-size: var(--fs-caption);
+    color: var(--music-text-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.plugin-music-generation .music-skill-desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: var(--fs-caption);
+    line-height: var(--lh-body, 1.5);
+    color: var(--music-text-secondary);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.plugin-music-generation .music-skill-use {
+    align-self: start;
+    margin-block-start: var(--space-1);
+    font-size: var(--fs-caption);
+    color: var(--music-text-muted);
+}
+
+.plugin-music-generation .music-skill-body:disabled,
+.plugin-music-generation .music-skill-apply:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+@media (max-width: 640px) {
+    .plugin-music-generation .music-skills-popover {
+        max-height: 72dvh;
+        gap: var(--space-3);
+    }
+
+    .plugin-music-generation .music-skills-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .plugin-music-generation .music-skills-popover-head-top {
+        flex-wrap: wrap;
+    }
+
+    .plugin-music-generation .music-skills-popover-extras {
+        flex-wrap: wrap;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .plugin-music-generation .music-skills-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .plugin-music-generation .music-skills-cats {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        flex-shrink: 0;
+        padding-block: 2px;
+    }
+
+    .plugin-music-generation .music-skills-cat {
+        flex-shrink: 0;
+    }
+}
+
+.plugin-music-generation .music-skill-apply {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    border: 0;
+    background: var(--music-island-pill-bg);
+    color: var(--music-text-secondary);
+    cursor: pointer;
+}
+
+.plugin-music-generation .music-skill-apply:hover:not(:disabled) {
+    background: var(--music-island-accent);
+    color: var(--music-island-accent-fg);
+}
+
+/* ---------- Slide-Over My Works Drawer ---------- */
+
+.music-workbench-library-drawer .ant-drawer-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.music-workbench-library-drawer .music-drawer-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: var(--space-4);
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    align-items: stretch;
+}
+
+.music-workbench-library-drawer .music-stage,
+.music-workbench-library-drawer .music-library {
+    border-radius: 20px;
+    border: 0;
+    background: var(--music-island-outer-bg);
+    box-shadow: var(--music-island-card-shadow);
+    padding: var(--space-4);
+    height: 100%;
+    min-height: 0;
+}
+
+.music-workbench-library-drawer .music-stage {
+    overflow-y: auto;
+}
+
+.music-workbench-library-drawer .music-library:only-child {
+    grid-column: 1 / -1;
+}
+
+.music-workbench-library-drawer .music-stage .music-lyrics-viewport {
+    max-block-size: 16rem;
+    overflow-y: auto;
+}
+
+@media (max-width: 960px) {
+    .music-workbench-library-drawer .ant-drawer-body {
+        display: block;
+        overflow-y: auto;
+    }
+
+    .music-workbench-library-drawer .music-drawer-workspace {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        height: auto;
+    }
+
+    .music-workbench-library-drawer .music-library {
+        order: -1;
+        height: auto;
+        overflow: visible;
+    }
+
+    .music-workbench-library-drawer .music-work-list {
+        overflow-y: visible;
+    }
+
+    .music-workbench-library-drawer .music-stage {
+        height: auto;
+        overflow-y: visible;
+    }
+
+    .music-workbench-library-drawer .music-stage .music-lyrics-viewport {
+        max-block-size: 14rem;
+    }
+}
+
+.plugin-music-generation .music-studio-workspace {
+    position: relative;
+    z-index: 1;
+    width: min(1240px, 100%);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+    min-width: 0;
+}
+
+.plugin-music-generation .music-studio-workspace > .music-stage,
+.plugin-music-generation .music-studio-workspace > .music-library {
+    border-radius: 22px;
+    border: 0;
+    background: var(--music-island-outer-bg);
+    backdrop-filter: blur(16px) saturate(120%);
+    -webkit-backdrop-filter: blur(16px) saturate(120%);
+    box-shadow: var(--music-island-shadow);
+    padding: var(--space-5);
+    min-height: 24rem;
+    max-height: 46rem;
+}
+
+.plugin-music-generation .music-studio-workspace > .music-stage {
+    overflow-y: auto;
+}
+
+.plugin-music-generation .music-studio-workspace > .music-stage .music-lyrics-display {
+    min-height: 20rem;
+}
+
+.plugin-music-generation .music-studio-workspace > .music-stage .music-lyrics-viewport {
+    max-block-size: 24rem;
+    overflow-y: auto;
+}
+
+.plugin-music-generation .music-studio-workspace > .music-library {
+    overflow: hidden;
+}
+
+/* ---------- Empty-State Real Style Audition Showcase ---------- */
+
+.plugin-music-generation .music-style-showcase {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.plugin-music-generation .music-style-showcase-head h2 {
+    margin: 0;
+    font-size: var(--fs-heading);
+    font-weight: 600;
+    color: var(--music-text-primary);
+}
+
+.plugin-music-generation .music-style-showcase-head p {
+    margin: 4px 0 0;
+    font-size: var(--fs-caption);
+    color: var(--music-text-secondary);
+}
+
+.plugin-music-generation .music-style-showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+
+.plugin-music-generation .music-showcase-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 16px;
+    border: 0;
+    background: var(--music-island-inner-bg);
+    box-shadow: var(--music-island-card-shadow);
+    transition:
+        box-shadow var(--music-motion-fast) var(--music-ease-standard),
+        transform var(--music-motion-fast) var(--music-ease-standard);
+}
+
+.plugin-music-generation .music-showcase-card:hover,
+.plugin-music-generation .music-showcase-card[data-playing="true"] {
+    box-shadow: var(--music-island-active-shadow);
+    transform: translateY(-2px);
+}
+
+.plugin-music-generation .music-showcase-card-top {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+}
+
+.plugin-music-generation .music-showcase-card-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.plugin-music-generation .music-showcase-card-meta strong {
+    font-size: var(--fs-ui);
+    font-weight: 600;
+    color: var(--music-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.plugin-music-generation .music-showcase-card-meta span {
+    font-size: var(--fs-caption);
+    color: var(--music-text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.plugin-music-generation .music-showcase-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+}
+
+.plugin-music-generation .music-showcase-preview-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 0 10px;
+    border-radius: 9999px;
+    border: 0;
+    background: transparent;
+    color: var(--music-text-secondary);
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.plugin-music-generation .music-showcase-preview-btn:hover,
+.plugin-music-generation .music-showcase-preview-btn[aria-pressed="true"] {
+    background: var(--music-island-pill-bg);
+    color: var(--music-island-accent);
+}
+
+.plugin-music-generation .music-showcase-use-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 28px;
+    padding: 0 10px;
+    border-radius: 9999px;
+    border: 0;
+    background: var(--music-island-pill-bg);
+    color: var(--music-text-primary);
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.plugin-music-generation .music-showcase-use-btn:hover:not(:disabled) {
+    background: var(--music-island-accent);
+    color: var(--music-island-accent-fg);
+}
+
+.plugin-music-generation .music-showcase-card-desc {
+    margin: 0;
+    font-size: var(--fs-caption);
+    line-height: 1.5;
+    color: var(--music-text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ---------- Responsive (Tablet & Mobile 390px) ---------- */
+
+@container music-studio (width < 944px) {
+    .plugin-music-generation .music-studio-body {
+        padding: var(--space-4) var(--space-3) var(--space-8);
+        gap: var(--space-4);
+    }
+
+    .plugin-music-generation .music-mode-capsules {
+        justify-content: flex-start;
+    }
+
+    .plugin-music-generation .music-studio-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .plugin-music-generation .music-studio-workspace > .music-stage,
+    .plugin-music-generation .music-studio-workspace > .music-library {
+        display: none;
+        padding: var(--space-4);
+        max-height: none;
+    }
+
+    .plugin-music-generation .music-studio-workspace > .is-mobile-active {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .plugin-music-generation .music-style-showcase-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .plugin-music-generation .music-mobile-tabs {
+        display: flex;
+        width: min(1040px, 100%);
+        margin-inline: auto;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 640px) {
+    .plugin-music-generation {
+        --music-island-height: 216px;
+    }
+
+    .plugin-music-generation .music-island-content {
+        padding: 8px 14px 4px;
+    }
+
+    .plugin-music-generation .music-island-shell[data-island-mode="custom"] .music-island-content {
+        padding: 6px 14px 2px;
+    }
+
+    .plugin-music-generation .music-island-toolbar {
+        padding-inline: 10px;
+    }
+
+    .plugin-music-generation .music-island-toolbar {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .plugin-music-generation .music-island-model-slot {
+        min-width: 8.5rem;
+        max-width: 100%;
+    }
+
+    .plugin-music-generation .music-island-balance-sep {
+        display: none;
+    }
+
+    .plugin-music-generation .music-island-options-popover {
+        position: fixed;
+        inset-inline: 16px;
+        inset-block-start: auto;
+        inset-block-end: 16px;
+        width: auto;
+        max-height: 70dvh;
+        overflow-y: auto;
+    }
+}
+
+/* Let the localized quote wrap instead of squeezing either control at 320px. */
+@media (max-width: 360px) {
+    .plugin-music-generation .music-island-toolbar-left {
+        flex-shrink: 0;
+    }
+
+    .plugin-music-generation .music-island-toolbar-right {
+        flex-shrink: 1;
+    }
+
+    .plugin-music-generation .music-island-quote-pill,
+    .plugin-music-generation .music-island-quote-pill > span {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .plugin-music-generation .music-island-submit-btn {
+        flex-shrink: 0;
+    }
+}
+
+/* ---------- Borderless Floating Overrides for Embedded Lyrics & Workbench Library ---------- */
+
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-topics button,
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-tools button,
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-tools :is(.ant-select-selector, [role="combobox"]),
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-ai-actions button,
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-ai button {
+    border-color: transparent !important;
+    border-radius: 9999px !important;
+    background: var(--music-island-pill-bg) !important;
+    box-shadow: var(--music-island-pill-shadow) !important;
+}
+
+.plugin-music-generation .music-island-lyrics-wrap .music-lyrics-ai input {
+    border: 0;
+    border-radius: 9999px;
+    background: var(--music-island-pill-bg);
+    box-shadow: var(--music-island-pill-shadow);
+}
+
+.music-workbench-page .music-library-toolbar {
+    border-block-end: 0;
+}
+
+.music-workbench-page .music-search input {
+    border: 0;
+    border-radius: 9999px;
+    background: var(--music-island-inner-bg);
+    box-shadow: var(--music-island-inner-shadow);
+}
+
+.music-workbench-page :is(.music-header-actions button, .music-asset-link, .music-sort, .music-filters button, .music-load-more, .music-mobile-tabs button, .music-detail button, .music-work-card > button) {
+    border: 0;
+    border-radius: 9999px;
+    background: var(--music-island-pill-bg);
+    box-shadow: var(--music-island-pill-shadow);
+}
+
+.music-workbench-page :is(.music-filters button[aria-pressed="true"], .music-mobile-tabs button[aria-selected="true"], .music-sort[aria-pressed="true"]) {
+    background: var(--music-island-accent-soft);
+    box-shadow: var(--music-island-active-shadow);
+    color: var(--music-text-primary);
+}
+
+.music-workbench-page :is(.music-detail pre, .music-saved-clip) {
+    border: 0;
+}
+
+.music-workbench-page .music-stage .ant-btn:not(.ant-btn-primary):not(.ant-btn-text) {
+    border-color: transparent;
+    border-radius: 9999px;
+    background: var(--music-island-pill-bg);
+    box-shadow: var(--music-island-pill-shadow);
+}
+
+.plugin-music-generation .music-showcase-use-btn,
+.plugin-music-generation .music-showcase-preview-btn {
+    box-shadow: var(--music-island-pill-shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plugin-music-generation .music-island-shell,
+    .plugin-music-generation .music-island-plus-btn,
+    .plugin-music-generation .music-island-sparkle-btn,
+    .plugin-music-generation .music-island-works-trigger,
+    .plugin-music-generation .music-mode-capsule,
+    .plugin-music-generation .music-island-submit-btn,
+    .plugin-music-generation .music-island-pill-btn,
+    .plugin-music-generation .music-showcase-card,
+    .plugin-music-generation .music-skill-row,
+    .plugin-music-generation .music-skill-play-overlay {
+        transition-duration: 0.01ms !important;
+        transform: none !important;
+    }
+}
+
+/* The counter line doubles as the minimum-length hint so the fixed island height never
+   clips it; the pending state stays quiet but readable. */
+.plugin-music-generation .music-island-counter[data-state="pending"] {
+    color: var(--music-text-muted);
+    text-align: right;
+    max-width: 42ch;
+    white-space: normal;
+    line-height: 1.35;
+}

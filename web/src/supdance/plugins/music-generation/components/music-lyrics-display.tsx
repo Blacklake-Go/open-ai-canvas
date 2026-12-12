@@ -13,7 +13,25 @@ function lyricTime(seconds: number) {
     return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 }
 
-export function MusicLyricsDisplay({ lyrics, instrumental, userId, taskId, output, expanded, onExpand }: { lyrics: string; instrumental: boolean; userId: string; taskId: string; output: MusicOutput; expanded?: boolean; onExpand?: () => void }) {
+export function MusicLyricsDisplay({
+    lyrics,
+    instrumental,
+    userId,
+    taskId,
+    output,
+    expanded,
+    onExpand,
+    disableAlignment,
+}: {
+    lyrics: string;
+    instrumental: boolean;
+    userId: string;
+    taskId: string;
+    output: MusicOutput;
+    expanded?: boolean;
+    onExpand?: () => void;
+    disableAlignment?: boolean;
+}) {
     const { t } = useI18n();
     const expandLabel = t("music.track_expand_lyrics", undefined, "Expand lyrics");
     const headingId = useId();
@@ -31,7 +49,7 @@ export function MusicLyricsDisplay({ lyrics, instrumental, userId, taskId, outpu
     const seekRevision = useMusicStore((state) => (state.playingTaskId === output.id ? state.seekRevision : 0));
     const preview = useMusicStore((state) => (state.scrubPreview?.trackId === output.id ? state.scrubPreview.seconds : undefined));
     const duration = measured || Math.max(0, output.durationMs || 0) / 1000;
-    const alignment = useMusicLyricAlignment(userId, taskId, output, !instrumental);
+    const alignment = useMusicLyricAlignment(userId, taskId, output, !instrumental && !disableAlignment);
     const cues = instrumental ? undefined : alignment.cues;
     const timeline = useMemo(() => musicLyricTimeline(lyrics, duration, cues), [lyrics, duration, cues]);
     const draftLineCount = useMemo(() => countDraftLyricLines(lyrics), [lyrics]);
@@ -145,6 +163,7 @@ export function MusicLyricsDisplay({ lyrics, instrumental, userId, taskId, outpu
                             {t("music.track_lyrics_alignment_failed")}
                         </p>
                     )}
+                    {alignment.unavailableReason && <p className="creation-music-card-meta">{t(alignment.unavailableReason === "runtime_unavailable" ? "music.track_lyrics_runtime_unavailable" : "music.track_lyrics_admission_disabled")}</p>}
                 </div>
                 <div className="music-lyrics-actions">
                     {alignment.canAlign && !alignment.aligning && !expanded && (

@@ -15,6 +15,7 @@ export type MusicQueueActions = {
     trim: (item: MusicQueueItem) => void;
     asset: (item: MusicQueueItem) => Promise<void>;
     advanced?: (item: MusicQueueItem) => void;
+    createStyle?: (item: MusicQueueItem) => void;
     openPage?: () => void;
 };
 
@@ -74,11 +75,17 @@ export function MusicPlaybackQueue({
                 <ul className="music-queue-list">
                     {items.map((item) => {
                         const { task, output } = item;
+                        const isShowcase = task.model === "showcase";
                         const title = task.title || t("music.default_track_title");
                         const current = selectedId === output.id;
                         const playing = playingId === output.id;
                         const favorite = favorites.ids.has(output.id);
                         const coverKey = task.cover?.storageKey;
+                        const coverUrl = task.coverUrl;
+                        const hasArt = Boolean(coverKey || coverUrl);
+                        const subtitle = isShowcase
+                            ? [task.author || "", output.durationMs ? musicTime(output.durationMs / 1000) : ""].filter(Boolean).join(" · ")
+                            : [musicOutputLabel(output, t), output.durationMs ? musicTime(output.durationMs / 1000) : "", task.model.split("::").at(-1)].filter(Boolean).join(" · ");
                         const disc = <Disc3 size={20} className="music-disc" aria-hidden />;
                         const play = () => {
                             if (playing) useMusicStore.getState().pauseAudio();
@@ -91,15 +98,16 @@ export function MusicPlaybackQueue({
                                     className="music-cover"
                                     aria-label={`${t(playing ? "music.player_pause" : "music.player_play")} · ${title}`}
                                     onClick={play}
+                                    disabled={!output.audioUrl}
                                     data-playing={playing || undefined}
-                                    data-has-art={Boolean(coverKey) || undefined}
+                                    data-has-art={hasArt || undefined}
                                 >
-                                    {coverKey ? <CachedResourceImage storageKey={coverKey} variant="thumbnail" alt="" className="absolute inset-0 size-full object-cover" fallback={disc} /> : disc}
+                                    {hasArt ? <CachedResourceImage storageKey={coverKey} src={coverUrl} variant="thumbnail" alt="" className="absolute inset-0 size-full object-cover" fallback={disc} /> : disc}
                                     <span className="music-cover-control">{playing ? <Pause size={16} /> : <Play size={16} />}</span>
                                 </button>
                                 <button type="button" className="music-record-title" aria-current={current || undefined} onClick={play}>
                                     <strong>{title}</strong>
-                                    <span>{[musicOutputLabel(output, t), output.durationMs ? musicTime(output.durationMs / 1000) : "", task.model.split("::").at(-1)].filter(Boolean).join(" · ")}</span>
+                                    {subtitle ? <span>{subtitle}</span> : null}
                                 </button>
                                 <MusicTrackActions
                                     task={task}
@@ -126,6 +134,13 @@ export function MusicPlaybackQueue({
                                         (() => {
                                             close();
                                             actions.advanced?.(item);
+                                        })
+                                    }
+                                    onCreateStyle={
+                                        actions.createStyle &&
+                                        (() => {
+                                            close();
+                                            actions.createStyle?.(item);
                                         })
                                     }
                                 />

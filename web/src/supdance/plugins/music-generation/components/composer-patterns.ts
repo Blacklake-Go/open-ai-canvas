@@ -15,16 +15,22 @@ export const styleTemplates = [
 
 export type StyleTemplate = (typeof styleTemplates)[number];
 
+/** One catalog and matching rule for the island and the full style library. */
+export function filterStyleTemplates({ query = "", genre = "", use = "", locale, t }: { query?: string; genre?: string; use?: string; locale?: string; t: (key: string) => string }): StyleTemplate[] {
+    const terms = query.trim().toLocaleLowerCase(locale).split(/\s+/).filter(Boolean);
+    return styleTemplates.filter((preset) => {
+        const text = [t("music.pattern_" + preset.id), t("music.pattern_" + preset.id + "_style"), t("music.genre_" + preset.genre), t("music.use_" + preset.use), preset.bpm].join(" ").toLocaleLowerCase(locale);
+        return (!genre || genre === preset.genre) && (!use || use === preset.use) && terms.every((term) => text.includes(term));
+    });
+}
+
 export function appendStyle(current: string, style: string, limit: number): string | null {
     if (!style.trim() || current.includes(style)) return current;
     const next = current + (current.trim() && !current.endsWith("\n") ? "\n" : "") + style;
     return Array.from(next).length > limit ? null : next;
 }
 
-export function sharedMusicPromptLength(prompt: string, style: string, songLanguage: string) {
-    const language = songLanguage.trim();
-    return Array.from([prompt.trim(), style.trim(), language ? "Song language preference: " + language : ""].filter(Boolean).join("\n")).length;
-}
+export { musicSharedPromptLength as sharedMusicPromptLength } from "../services/music-input-validation";
 
 export const lyricSections = ["Intro", "Verse 1", "Pre-Chorus", "Chorus", "Verse 2", "Bridge", "Instrumental", "Outro"];
 export const songOutline = "[Verse 1]\n\n[Chorus]\n\n[Verse 2]\n\n[Bridge]\n\n[Chorus]\n\n[Outro]\n";

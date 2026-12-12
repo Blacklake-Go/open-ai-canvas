@@ -2,6 +2,7 @@ import { PLUGIN_API_VERSION_V2, type RegisteredPlugin } from "@/lib/plugins/plug
 import { registerSupDancePlugin, type SupDancePluginManifest } from "@/supdance/adapters/compatibility";
 import { SUPDANCE_MUSIC_PLUGIN_ID, SUPDANCE_MUSIC_PLUGIN_VERSION } from "./types";
 import { MUSIC_SITE_DESCRIPTION } from "../i18n/locales/music-site";
+import { useMusicStore } from "./stores/use-music-store";
 
 export const supdanceMusicManifest: SupDancePluginManifest = {
     apiVersion: PLUGIN_API_VERSION_V2,
@@ -52,6 +53,7 @@ export const supdanceMusicPlugin: RegisteredPlugin = {
         }
     },
     deactivate: () => {
+        useMusicStore.getState().resetUser();
         try {
             if (typeof window !== "undefined") {
                 window.dispatchEvent(

@@ -177,8 +177,8 @@
     place-items: center;
     border: 0;
     border-radius: 9999px;
-    background: var(--creation-text, #f2f3f4);
-    color: var(--creation-bg, #0f0f11);
+    background: var(--creation-text, var(--foreground, #18181b));
+    color: var(--creation-bg, var(--background, #ffffff));
     cursor: pointer;
     transition:
         transform var(--motion-state, 160ms) ease,

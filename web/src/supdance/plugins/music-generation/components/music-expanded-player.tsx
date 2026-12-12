@@ -11,10 +11,28 @@ import { WaveformPlayer, type MusicPlayerQueue } from "./waveform-player";
 import type { MusicFavorites } from "./music-playback-queue";
 import "../styles/music-workbench.css";
 
-export function MusicExpandedPlayer({ task, output, open, onClose, queue, favorites }: { task: MusicTask; output: MusicOutput; open: boolean; onClose: () => void; queue: MusicPlayerQueue; favorites: MusicFavorites }) {
+export function MusicExpandedPlayer({
+    task,
+    output,
+    open,
+    onClose,
+    queue,
+    favorites,
+    onRefreshAudio,
+}: {
+    task: MusicTask;
+    output: MusicOutput;
+    open: boolean;
+    onClose: () => void;
+    queue: MusicPlayerQueue;
+    favorites: MusicFavorites;
+    onRefreshAudio?: () => void | Promise<unknown>;
+}) {
     const { t } = useI18n();
+    const isShowcase = task.model === "showcase";
     const title = task.title || t("music.default_track_title");
-    const cover = useMusicCover(task.userId, task.taskId, open && Boolean(task.coverSupported), task.cover);
+    const subtitle = isShowcase ? task.author : task.model;
+    const cover = useMusicCover(task.userId, task.taskId, open && !isShowcase && Boolean(task.coverSupported), task.cover);
     const instrumental = task.instrumental || isInstrumentalStem(output);
     const fallback = <Disc3 size={48} aria-hidden />;
     return (
@@ -37,21 +55,27 @@ export function MusicExpandedPlayer({ task, output, open, onClose, queue, favori
                     <IconButton icon={ChevronDown} className="size-11" aria-label={t("common.close")} onClick={onClose} />
                 </header>
                 <div className="music-expanded-content">
-                    <div className="music-expanded-art">{cover.data?.storageKey ? <CachedResourceImage storageKey={cover.data.storageKey} alt="" className="size-full object-cover" fallback={fallback} /> : fallback}</div>
+                    <div className="music-expanded-art">
+                        {cover.data?.storageKey?.trim() || task.coverUrl?.trim() ? <CachedResourceImage storageKey={cover.data?.storageKey} src={task.coverUrl} alt="" className="size-full object-cover" fallback={fallback} /> : fallback}
+                    </div>
                     <header className="music-expanded-track">
                         <h1>{title}</h1>
-                        {task.model && <p>{task.model}</p>}
+                        {subtitle && <p>{subtitle}</p>}
                     </header>
-                    <MusicLyricsDisplay key={output.id} expanded userId={task.userId} taskId={task.taskId} lyrics={instrumental ? "" : task.lyrics?.trim() || ""} instrumental={instrumental} output={output} />
+                    <MusicLyricsDisplay key={output.id} expanded userId={task.userId} taskId={task.taskId} lyrics={instrumental ? "" : task.lyrics?.trim() || ""} instrumental={instrumental} output={output} disableAlignment={isShowcase} />
                 </div>
                 <WaveformPlayer
                     docked={false}
+                    work={task}
+                    onRefreshAudio={onRefreshAudio}
                     taskId={output.id}
                     audioUrl={output.audioUrl}
                     title={title}
                     coverKey={cover.data?.storageKey}
+                    coverUrl={task.coverUrl}
                     durationSeconds={(output.durationMs || 0) / 1000}
                     output={output}
+                    showPlaybackRate
                     queue={queue}
                     favorites={favorites}
                     onToggleLyrics={onClose}

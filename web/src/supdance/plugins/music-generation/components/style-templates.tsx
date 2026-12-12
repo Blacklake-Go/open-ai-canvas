@@ -8,9 +8,9 @@ import { Select } from "@/components/ui/base/select";
 import { useI18n } from "@/supdance/plugins/i18n";
 import { useMusicStore } from "../stores/use-music-store";
 import { musicTime } from "../services/music-tools";
-import { styleTemplates, type StyleTemplate } from "./composer-patterns";
+import { filterStyleTemplates, styleTemplates, type StyleTemplate } from "./composer-patterns";
 
-type DialogProps = { onClose: () => void; onApply: (style: string) => boolean; admin?: boolean };
+type DialogProps = { onClose: () => void; onApply: (style: string) => boolean; admin?: boolean; open?: boolean; afterClose?: () => void };
 const genres = [...new Set(styleTemplates.map((p) => p.genre))];
 const uses = [...new Set(styleTemplates.map((p) => p.use))];
 
@@ -87,11 +87,7 @@ export function StyleTemplates({ onClose, onApply, current, admin = false }: Dia
             fail();
         }
     }
-    const terms = query.trim().toLocaleLowerCase(locale).split(/\s+/).filter(Boolean);
-    const visible = styleTemplates.filter((p) => {
-        const text = [t("music.pattern_" + p.id), t("music.pattern_" + p.id + "_style"), t("music.genre_" + p.genre), t("music.use_" + p.use), p.bpm].join(" ").toLocaleLowerCase(locale);
-        return (!genre || genre === p.genre) && (!use || use === p.use) && terms.every((term) => text.includes(term));
-    });
+    const visible = filterStyleTemplates({ query, genre, use, locale, t });
     return (
         <Modal rootClassName={`plugin-music-generation${admin ? " music-admin" : ""}`} open centered width={848} title={t("music.pattern_library")} closable={{ "aria-label": t("common.close") }} onCancel={onClose} footer={null}>
             <section className="music-pattern-dialog" aria-label={t("music.pattern_library")}>
@@ -222,7 +218,7 @@ type BuilderFields = Partial<Record<(typeof builderFields)[number], string>>;
 const builderPresets = styleTemplates.filter(({ id }) => id === "lamp" || id === "wind" || id === "rain" || id === "signal");
 type BuilderPreset = (typeof builderPresets)[number]["id"] | "custom";
 
-export function PromptBuilder({ onClose, onApply, admin = false }: DialogProps) {
+export function PromptBuilder({ onClose, onApply, admin = false, open = true, afterClose }: DialogProps) {
     const Modal = admin ? AdminModal : AppModal;
     const { t } = useI18n();
     const [presetId, setPresetId] = useState<BuilderPreset>("custom");
@@ -233,7 +229,17 @@ export function PromptBuilder({ onClose, onApply, admin = false }: DialogProps) 
     const fields = { ...defaults, ...edits[presetId] };
     const text = builderFields.flatMap((field) => (fields[field]?.trim() ? [t("music.builder_" + field) + " · " + fields[field].trim()] : [])).join("\n");
     return (
-        <Modal rootClassName={`plugin-music-generation${admin ? " music-admin" : ""}`} open centered width={640} title={t("music.prompt_builder")} closable={{ "aria-label": t("common.close") }} onCancel={onClose} footer={null}>
+        <Modal
+            rootClassName={`plugin-music-generation${admin ? " music-admin" : ""}`}
+            open={open}
+            afterClose={afterClose}
+            centered
+            width={640}
+            title={t("music.prompt_builder")}
+            closable={{ "aria-label": t("common.close") }}
+            onCancel={onClose}
+            footer={null}
+        >
             <section className="music-pattern-dialog">
                 <p className="text-sm text-muted-foreground">{t("music.builder_hint")}</p>
                 <fieldset className="music-builder-presets">
@@ -300,7 +306,7 @@ export function PromptBuilder({ onClose, onApply, admin = false }: DialogProps) 
     );
 }
 
-export function SavedPrompts({ userId, current, onClose, onApply, admin = false }: DialogProps & { userId: string; current: string }) {
+export function SavedPrompts({ userId, current, onClose, onApply, admin = false, open = true, afterClose }: DialogProps & { userId: string; current: string }) {
     const Modal = admin ? AdminModal : AppModal;
     const { t } = useI18n();
     const [items, setItems] = useState<string[]>([]);
@@ -340,7 +346,17 @@ export function SavedPrompts({ userId, current, onClose, onApply, admin = false 
     }
     const value = current.trim();
     return (
-        <Modal rootClassName={`plugin-music-generation${admin ? " music-admin" : ""}`} open centered width={640} title={t("music.saved_styles")} closable={{ "aria-label": t("common.close") }} onCancel={onClose} footer={null}>
+        <Modal
+            rootClassName={`plugin-music-generation${admin ? " music-admin" : ""}`}
+            open={open}
+            afterClose={afterClose}
+            centered
+            width={640}
+            title={t("music.saved_styles")}
+            closable={{ "aria-label": t("common.close") }}
+            onCancel={onClose}
+            footer={null}
+        >
             <section className="music-pattern-dialog">
                 <p className="text-sm text-muted-foreground">{t("music.saved_device")}</p>
                 <Button htmlType="button" className="self-start" icon={items.includes(value) ? <Check size={16} /> : <BookmarkPlus size={16} />} disabled={!ready || busy || !value || items.includes(value)} onClick={() => void persist([value, ...items])}>

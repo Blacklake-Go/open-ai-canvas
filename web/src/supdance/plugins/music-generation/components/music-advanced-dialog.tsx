@@ -11,24 +11,23 @@ import { ApiError } from "@/services/api/request";
 import { useWalletBalance } from "@/hooks/use-wallet-balance";
 import { useI18n } from "@/supdance/plugins/i18n";
 import { useUserStore } from "@/stores/use-user-store";
-import { submitMusicTask, type SubmitMusicTaskPayload } from "../services/music-api";
+import { submitMusicTask } from "../services/music-api";
 import { siteMusicQuote } from "../services/music-site-api";
 import { advancedSubmission, musicOperations, musicToolInputError, musicToolSourceError, resourceSource, type MusicOperation, type MusicSource, type VoicePersona } from "../services/music-tools";
 import { useMusicStore } from "../stores/use-music-store";
+import { buildMusicToolRequest, readSavedVoicePersonas, writeSavedVoicePersonas } from "../services/music-island-modes";
+import { clearMusicToolDraft, readMusicToolDraft, writeMusicToolDraft } from "../services/music-tool-drafts";
+import { musicModelUnavailableKey } from "../services/music-model-availability";
 import { MusicTrimDialog } from "./music-trim-dialog";
 import "../styles/music-advanced.css";
 
-function readPersonas(key: string): VoicePersona[] {
-    try {
-        const profiles: unknown = JSON.parse(localStorage.getItem(key) || "[]");
-        return Array.isArray(profiles) ? profiles.filter((p) => typeof p?.name === "string" && typeof p?.source?.id === "string" && typeof p?.style === "string").slice(0, 30) : [];
-    } catch {
-        return [];
-    }
-}
-
 export function MusicAdvancedDialog({
     userId,
+    open = true,
+    enabled = true,
+    dedicated = false,
+    preloadSeq,
+    afterClose,
     initialSource,
     initialOp,
     initialLyrics,
@@ -36,11 +35,17 @@ export function MusicAdvancedDialog({
     onSubmitted,
 }: {
     userId: string;
+    /** Optional controlled lifecycle; legacy track callers remain open on mount. */
+    open?: boolean;
+    enabled?: boolean;
+    dedicated?: boolean;
+    preloadSeq?: number;
+    afterClose?: () => void;
     initialSource?: MusicSource;
     initialOp?: MusicOperation;
     initialLyrics?: string;
     onClose: () => void;
-    onSubmitted: () => void;
+    onSubmitted: (taskId?: string) => void;
 }) {
     const { t, locale } = useI18n();
     const caps = useMusicStore((s) => s.capabilities);
@@ -55,34 +60,54 @@ export function MusicAdvancedDialog({
     const [busy, setBusy] = useState<"" | "upload" | "submit">("");
     const [message, setMessage] = useState("");
     const [rights, setRights] = useState(false);
-    const key = "supdance:music:personas:" + userId;
-    const [profiles, setProfiles] = useState(() => readPersonas(key));
+    const [profiles, setProfiles] = useState(() => readSavedVoicePersonas(userId));
     const [profileName, setProfileName] = useState("");
     const client = useQueryClient();
     const lock = useRef(false);
     const fileInput = useRef<HTMLInputElement>(null);
     const live = useRef(true);
+    const lastPreload = useRef(preloadSeq);
+    const dialogRef = useRef<HTMLElement>(null);
     const creditsEnabled = useUserStore((s) => s.features.creditsEnabled);
     useEffect(() => {
         live.current = true;
-        useMusicStore.getState().pauseAudio();
         return () => {
             live.current = false;
         };
     }, []);
+    useEffect(() => {
+        if (open) useMusicStore.getState().pauseAudio();
+        else {
+            setToolsPanel(null);
+            setRights(false);
+        }
+    }, [open]);
+    // A deliberate track handoff replaces source/lyrics, not ordinary close/reopen.
+    // Wait for a pending write to settle before applying a newer handoff.
+    useEffect(() => {
+        if (preloadSeq === undefined || preloadSeq === lastPreload.current || busy) return;
+        lastPreload.current = preloadSeq;
+        if (initialSource) chooseSource(initialSource);
+        if (initialLyrics !== undefined) setLyrics(initialLyrics);
+        setRights(false);
+        setMessage("");
+    }, [preloadSeq, initialSource, initialLyrics, busy]);
     function current() {
         return live.current && useUserStore.getState().user?.id === userId;
     }
-    const candidates = caps.filter((c) => c.available && c.operations?.includes(op));
+    const matching = caps.filter((c) => c.operations?.includes(op));
+    const candidates = matching.filter((c) => c.available);
     const model = candidates.find((c) => c.id === modelId) || candidates[0];
-    const quote = useQuery({ queryKey: ["music-tool-quote", userId, model?.id, op], queryFn: ({ signal }) => siteMusicQuote(model!.id, 0, signal, op), enabled: Boolean(model), retry: false, staleTime: 0 });
-    const wallet = useWalletBalance(userId, creditsEnabled);
+    const quote = useQuery({ queryKey: ["music-tool-quote", userId, model?.id, op], queryFn: ({ signal }) => siteMusicQuote(model!.id, 0, signal, op), enabled: Boolean(open && enabled && userId && model), retry: false, staleTime: 0 });
+    const wallet = useWalletBalance(userId, creditsEnabled && open);
     const price = quote.data?.amountMicrocredits;
     const startMs = start.trim() === "" ? NaN : Math.round(Number(start) * 1000),
         endMs = end.trim() === "" ? NaN : Math.round(Number(end) * 1000);
     const inputError = musicToolInputError(op, source, prompt, lyrics, startMs, endMs);
     const enough = price !== undefined && (!creditsEnabled || (wallet.availableMicrocredits ?? -1) >= price);
+    const sourceRevision = useRef(0);
     function chooseSource(next: MusicSource) {
+        sourceRevision.current++;
         setSource(next);
         setStart("0");
         setEnd(String(Math.min(next.durationMs ?? 3000, 10000) / 1000));
@@ -96,21 +121,69 @@ export function MusicAdvancedDialog({
         setMessage("");
         setRights(false);
     }
+    // Cross-navigation restore: only text/range/model/source reference. Consent is never restored,
+    // and a source the account can no longer read is dropped instead of shown as usable.
+    const restoredOps = useRef(new Set<MusicOperation>());
+    const restoringSource = useRef<MusicSource | undefined>(undefined);
+    useEffect(() => {
+        if (!open || !userId || initialSource || initialLyrics !== undefined) return;
+        if (restoredOps.current.has(op)) return;
+        restoredOps.current.add(op);
+        const saved = readMusicToolDraft(userId, op);
+        if (!saved) return;
+        if (saved.prompt) setPrompt(saved.prompt);
+        if (saved.lyrics) setLyrics(saved.lyrics);
+        if (saved.start) setStart(saved.start);
+        if (saved.end) setEnd(saved.end);
+        if (saved.modelId) setModelId(saved.modelId);
+        if (!saved.source) return;
+        const expected = saved.source;
+        restoringSource.current = expected;
+        const revision = sourceRevision.current;
+        void getResource(expected.id)
+            .then((resource) => {
+                if (!current() || revision !== sourceRevision.current) return;
+                restoringSource.current = undefined;
+                // Re-validate ownership/kind/readiness through the same guard the picker uses.
+                setSource(resourceSource(resource, expected.title || resource.id, userId));
+                setRights(false);
+                setMessage(t("music.adv_draft_restored"));
+            })
+            .catch(() => {
+                if (current() && revision === sourceRevision.current) {
+                    restoringSource.current = undefined;
+                    setMessage(t("music.adv_draft_source_expired"));
+                }
+            });
+        // Runs once per operation on this mounted dialog; later edits stay in component state.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [open, userId, op]);
+    function saveDraft() {
+        if (!current() || !restoredOps.current.has(op)) return;
+        writeMusicToolDraft(userId, op, { source: source ?? restoringSource.current, lyrics, prompt, start, end, modelId });
+    }
+    useEffect(() => {
+        if (!open || !userId || !restoredOps.current.has(op)) return;
+        const timer = setTimeout(saveDraft, 600);
+        window.addEventListener("pagehide", saveDraft);
+        return () => {
+            clearTimeout(timer);
+            window.removeEventListener("pagehide", saveDraft);
+        };
+    }, [open, userId, op, source, lyrics, prompt, start, end, modelId]);
     function persistProfiles(next: VoicePersona[]) {
-        try {
-            localStorage.setItem(key, JSON.stringify(next));
+        if (!current()) return;
+        if (writeSavedVoicePersonas(userId, next)) {
             setProfiles(next);
             setMessage(t("music.adv_profile_saved"));
-        } catch {
-            setMessage(t("music.trim_save_error"));
-        }
+        } else setMessage(t("music.trim_save_error"));
     }
     async function pickResource(id: string, title: string) {
         const resource = await getResource(id);
         if (current()) chooseSource(resourceSource(resource, title, userId));
     }
     async function upload(file: File) {
-        if (lock.current || !current()) return;
+        if (!open || !enabled || !model || lock.current || !current()) return;
         if (!/\.(mp3|m4a)$/i.test(file.name) || file.size <= 0 || file.size > 10_000_000) {
             setMessage(t("music.adv_source_format"));
             return;
@@ -133,21 +206,21 @@ export function MusicAdvancedDialog({
         }
     }
     async function submit() {
-        if (lock.current || !current() || !source || !model || quote.isFetching || quote.isError || inputError || !rights || !enough || price === undefined) return;
+        if (!open || !enabled || lock.current || !current() || !source || !model || quote.isFetching || quote.isError || inputError || !rights || !enough || price === undefined) return;
         lock.current = true;
         setBusy("submit");
         setMessage("");
-        const request: Omit<SubmitMusicTaskPayload, "idempotencyNonce"> = {
-            model: model.id,
+        const request = buildMusicToolRequest({
+            modelId: model.id,
             operation: op,
-            mode: "custom",
-            title: [...source.title].slice(0, 155).join("") + " · " + t("music.adv_" + op),
-            sourceResourceId: source.id,
+            source,
+            operationLabel: t("music.adv_" + op),
             quotedMicrocredits: price,
-            prompt: op === "persona" || op === "remix" ? prompt.trim() : "",
-            ...(op !== "stems" ? { lyrics: lyrics.trim() } : {}),
-            ...(op === "region" ? { editStartMs: startMs, editEndMs: endMs } : {}),
-        };
+            prompt,
+            lyrics,
+            startMs,
+            endMs,
+        });
         try {
             const receipt = await advancedSubmission(userId, request);
             if (!current()) return;
@@ -155,9 +228,11 @@ export function MusicAdvancedDialog({
             if (!result.taskId) throw new Error(t("music.adv_reconcile"));
             receipt.clear();
             if (current()) {
+                // The work was accepted, so this draft no longer needs to survive a reload.
+                clearMusicToolDraft(userId, op);
                 void useMusicStore.getState().loadTasks();
                 void client.invalidateQueries({ queryKey: ["wallet-balance", userId] });
-                onSubmitted();
+                onSubmitted(result.taskId);
             }
         } catch (e) {
             if (current()) {
@@ -172,41 +247,56 @@ export function MusicAdvancedDialog({
             if (current()) setBusy("");
         }
     }
-    const disabled = Boolean(busy);
+    const disabled = Boolean(busy) || !enabled;
     const textInput = op === "persona" || op === "remix";
     return (
         <>
             <AppModal
-                open={!toolsPanel}
+                rootClassName="plugin-music-generation"
+                open={open}
+                afterClose={afterClose}
+                destroyOnHidden={false}
                 centered
                 width={640}
-                title={t("music.adv_tools")}
+                title={t(dedicated ? "music.adv_" + op : "music.adv_tools")}
                 onCancel={() => {
-                    if (!lock.current) onClose();
+                    if (lock.current) return;
+                    saveDraft();
+                    onClose();
                 }}
-                keyboard={!disabled}
-                closable={disabled ? false : { "aria-label": t("common.close") }}
+                keyboard={!busy}
+                closable={busy ? false : { "aria-label": t("common.close") }}
                 mask={{ closable: false }}
                 footer={null}
             >
-                <section className="music-advanced" translate="no" data-i18n-ignore="true">
+                <section ref={dialogRef} className="music-advanced" translate="no" data-i18n-ignore="true">
                     <fieldset disabled={disabled}>
-                        <div className="music-tool-pills" role="group" aria-label={t("music.adv_tools")}>
-                            {musicOperations.map((operation) => (
-                                <Button key={operation} htmlType="button" type="text" aria-pressed={operation === op} onClick={() => changeOp(operation)} disabled={disabled}>
-                                    {t("music.adv_" + operation)}
-                                </Button>
-                            ))}
-                        </div>
+                        {!dedicated && (
+                            <div className="music-tool-pills" role="group" aria-label={t("music.adv_tools")}>
+                                {musicOperations.map((operation) => (
+                                    <Button key={operation} htmlType="button" type="text" aria-pressed={operation === op} onClick={() => changeOp(operation)} disabled={disabled}>
+                                        {t("music.adv_" + operation)}
+                                    </Button>
+                                ))}
+                            </div>
+                        )}
                         <p className="music-tool-help" role="status">
                             {t("music.adv_" + op + "_help")}
                         </p>
-                        {model ? (
+                        {!enabled && <p role="status">{t("music.generation_disabled")}</p>}
+                        {matching.length > 0 && (
                             <label>
                                 {t("music.adv_model")}
-                                <Select value={model.id} ariaLabel={t("music.adv_model")} options={candidates.map((c) => ({ value: c.id, label: c.name }))} onChange={setModelId} disabled={disabled} />
+                                <Select
+                                    value={model?.id}
+                                    ariaLabel={t("music.adv_model")}
+                                    options={matching.map((c) => ({ value: c.id, label: c.name, disabled: !c.available, title: c.available ? c.name : t(musicModelUnavailableKey(c.unavailableReason)) }))}
+                                    onChange={setModelId}
+                                    disabled={disabled}
+                                />
                             </label>
-                        ) : (
+                        )}
+                        {!model && (
                             <p role="status" className="music-tool-note">
                                 {t("music.adv_unavailable")}
                             </p>
@@ -276,7 +366,7 @@ export function MusicAdvancedDialog({
                                     {t("music.adv_end")}
                                     <input type="number" min="3" max={(source?.durationMs || 0) / 1000 || undefined} step="0.001" value={end} onChange={(e) => setEnd(e.target.value)} />
                                 </label>
-                                <Button disabled={!model || Boolean(musicToolSourceError(op, source))} onClick={() => setToolsPanel("range")}>
+                                <Button data-music-tool-range disabled={disabled || !model || Boolean(musicToolSourceError(op, source))} onClick={() => setToolsPanel("range")}>
                                     {t("music.adv_clip_preview")}
                                 </Button>
                             </div>
@@ -289,7 +379,7 @@ export function MusicAdvancedDialog({
                                 </label>
                                 <div className="music-tool-actions">
                                     <Button
-                                        disabled={!source || !profileName.trim() || !rights}
+                                        disabled={disabled || !source || Boolean(musicToolSourceError("persona", source)) || !profileName.trim() || !rights}
                                         onClick={() => {
                                             if (source) {
                                                 const name = profileName.trim();
@@ -317,8 +407,14 @@ export function MusicAdvancedDialog({
                             {t("music.adv_rights")}
                         </label>
                     </fieldset>
+                    {dedicated && <p className="music-tool-note">{t("music.island_tool_draft_hint")}</p>}
                     {source && inputError && !["music.adv_lyrics", "music.adv_prompt"].includes(inputError) && <p role="status">{t(inputError)}</p>}
                     {message && <p role="status">{message}</p>}
+                    {creditsEnabled && wallet.isError && (
+                        <div role="alert">
+                            {t("music.wallet_unavailable")} <Button onClick={() => void wallet.refresh()}>{t("common.retry")}</Button>
+                        </div>
+                    )}
                     {quote.isError && (
                         <div role="alert">
                             {quote.error.message} <Button onClick={() => void quote.refetch()}>{t("common.retry")}</Button>
@@ -337,33 +433,33 @@ export function MusicAdvancedDialog({
                     )}
                 </section>
             </AppModal>
-            {toolsPanel === "source" && (
-                <AssetLibraryPickerModal
-                    open
-                    remoteLibrary
-                    remoteKind="audio"
-                    acceptRemoteItems
-                    multiple={false}
-                    items={[]}
-                    categoryLabels={{}}
-                    title={t("music.adv_assets")}
-                    remoteItemDisabledReason={(asset) => (asset.kind === "audio" && resourceIdFromStorageKey(asset.data.storageKey) ? undefined : t("music.adv_no_source"))}
-                    onClose={() => setToolsPanel(null)}
-                    onConfirm={async (ids, items) => {
-                        try {
-                            const asset = items?.find((item) => item.id === ids[0])?.asset;
-                            if (asset?.kind !== "audio") throw new Error(t("music.adv_no_source"));
-                            await pickResource(resourceIdFromStorageKey(asset.data.storageKey), asset.title);
-                        } catch (e) {
-                            if (current()) setMessage(e instanceof Error ? t(e.message, undefined, e.message) : t("music.adv_no_source"));
-                        } finally {
-                            if (current()) setToolsPanel(null);
-                        }
-                    }}
-                />
-            )}
-            {toolsPanel === "range" && source && (
+            <AssetLibraryPickerModal
+                open={open && toolsPanel === "source"}
+                remoteLibrary
+                remoteKind="audio"
+                acceptRemoteItems
+                multiple={false}
+                items={[]}
+                categoryLabels={{}}
+                title={t("music.adv_assets")}
+                remoteItemDisabledReason={(asset) => (asset.kind === "audio" && resourceIdFromStorageKey(asset.data.storageKey) ? undefined : t("music.adv_no_source"))}
+                onClose={() => setToolsPanel(null)}
+                onConfirm={async (ids, items) => {
+                    try {
+                        const asset = items?.find((item) => item.id === ids[0])?.asset;
+                        if (asset?.kind !== "audio") throw new Error(t("music.adv_no_source"));
+                        await pickResource(resourceIdFromStorageKey(asset.data.storageKey), asset.title);
+                    } catch (e) {
+                        if (current()) setMessage(e instanceof Error ? t(e.message, undefined, e.message) : t("music.adv_no_source"));
+                    } finally {
+                        if (current()) setToolsPanel(null);
+                    }
+                }}
+            />
+            {source && (
                 <MusicTrimDialog
+                    open={open && toolsPanel === "range"}
+                    returnFocusTo={dialogRef.current?.querySelector<HTMLButtonElement>("[data-music-tool-range]")}
                     initialRangeMs={[startMs, endMs]}
                     title={source.title}
                     url=""

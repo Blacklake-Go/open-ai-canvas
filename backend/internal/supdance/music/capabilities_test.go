@@ -2,6 +2,7 @@ package music_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -9,6 +10,26 @@ import (
 
 	"yingce/backend/internal/supdance/music"
 )
+
+func TestCapabilityMinimumInputJSON(t *testing.T) {
+	for _, minimum := range []int{0, 5} {
+		encoded, err := json.Marshal(music.ModelCapabilities{MinInputChars: minimum})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var fields map[string]json.RawMessage
+		if err := json.Unmarshal(encoded, &fields); err != nil {
+			t.Fatal(err)
+		}
+		value, present := fields["minInputChars"]
+		if minimum == 0 && present {
+			t.Fatal("zero minimum must remain optional")
+		}
+		if minimum == 5 && (!present || string(value) != "5") {
+			t.Fatalf("expected client-visible minimum 5, got %s", encoded)
+		}
+	}
+}
 
 func TestCapabilityManagerStaticFallback(t *testing.T) {
 	mgr := music.NewCapabilityManager(15 * time.Minute)

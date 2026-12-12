@@ -19,10 +19,11 @@ type Props = {
     onDetails: (output?: MusicOutput) => void;
     onTrim: (output: MusicOutput) => void;
     onAdvanced?: (output: MusicOutput) => void;
+    onCreateStyle?: (output: MusicOutput) => void;
     onAsset: (output: MusicOutput) => Promise<void>;
 };
 
-export function TrackList({ task, favorites, selectedOutputId, onSelect, onFavorite, onDetails, onTrim, onAsset, onAdvanced }: Props) {
+export function TrackList({ task, favorites, selectedOutputId, onSelect, onFavorite, onDetails, onTrim, onAsset, onAdvanced, onCreateStyle }: Props) {
     const { t } = useI18n();
     const currentlyPlaying = useMusicStore((s) => (s.isPlaying ? s.playingTaskId : null));
     const toggle = useMusicStore((s) => s.togglePlayback);
@@ -62,7 +63,7 @@ export function TrackList({ task, favorites, selectedOutputId, onSelect, onFavor
                             onClick={() => {
                                 if (output.audioUrl) {
                                     onSelect(output);
-                                    toggle(output.id, output.audioUrl);
+                                    toggle(output.id, output.audioUrl, task);
                                 }
                             }}
                         >
@@ -86,6 +87,7 @@ export function TrackList({ task, favorites, selectedOutputId, onSelect, onFavor
                             onTrim={() => onTrim(output)}
                             onAsset={() => onAsset(output)}
                             onAdvanced={onAdvanced && (() => onAdvanced(output))}
+                            onCreateStyle={onCreateStyle && (() => onCreateStyle(output))}
                         />
                     </article>
                 );

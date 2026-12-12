@@ -619,6 +619,15 @@
     gap: 6px;
 }
 
+.plugin-music-generation .music-lyrics-tools .app-unified-select {
+    flex: 1 1 130px;
+    min-width: 0;
+}
+
+.plugin-music-generation .music-lyrics-tools .ant-btn {
+    flex: 0 0 auto;
+}
+
 .music-composer .music-lyrics-tools .app-unified-select {
     flex: 1 1 8rem;
     max-inline-size: 100%;

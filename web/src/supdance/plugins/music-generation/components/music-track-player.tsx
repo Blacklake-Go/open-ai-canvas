@@ -1,12 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { Info, Scissors, SlidersHorizontal } from "lucide-react";
 import { Button } from "antd";
 import { useI18n } from "@/supdance/plugins/i18n";
 import type { MusicOutput, MusicTask } from "../services/music-api";
 import { canLocateMusicAsset } from "../services/music-assets";
 import { isInstrumentalStem, musicOutputLabel } from "../services/music-tools";
-import { useMusicStore } from "../stores/use-music-store";
 import { CreationMusicCard } from "./creation-music-card";
 import { MusicCoverControls, useMusicCover } from "./music-cover-controls";
 import { MusicLyricsDisplay } from "./music-lyrics-display";
@@ -17,7 +16,6 @@ export function MusicTrackPlayer({
     output,
     onRefresh,
     refreshing,
-    studio = false,
     onExpand,
     trackActions,
     onOpenGeneralTools,
@@ -32,28 +30,20 @@ export function MusicTrackPlayer({
     onOpenGeneralTools?: () => void;
 }) {
     const { t, locale } = useI18n();
-    const outputId = output.id;
-    const cover = useMusicCover(task.userId, task.taskId, Boolean(task.coverSupported), task.cover);
+    const isShowcase = task.model === "showcase";
+    const cover = useMusicCover(task.userId, task.taskId, !isShowcase && Boolean(task.coverSupported), task.cover);
     const queryClient = useQueryClient();
     const title = task.title || t("music.default_track_title");
     const instrumental = task.instrumental || isInstrumentalStem(output);
     const lyrics = instrumental ? "" : task.lyrics?.trim() || "";
     const created = useMemo(() => {
+        if (isShowcase) return "";
         const date = new Date(task.createdAt);
         return Number.isFinite(date.valueOf()) ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date) : "";
-    }, [locale, task.createdAt]);
+    }, [isShowcase, locale, task.createdAt]);
     const item = { task, output };
-    const advanced = canLocateMusicAsset(output) && trackActions.advanced ? () => trackActions.advanced?.(item) : onOpenGeneralTools;
-
-    useEffect(() => {
-        const playback = useMusicStore.getState();
-        if (!studio && playback.playingTaskId !== outputId && playback.playingTaskId) playback.pauseAudio();
-        return () => {
-            const playback = useMusicStore.getState();
-            if (playback.playingTaskId !== outputId) return;
-            if (!studio) playback.pauseAudio();
-        };
-    }, [outputId, studio]);
+    const advanced = !isShowcase && canLocateMusicAsset(output) && trackActions.advanced ? () => trackActions.advanced?.(item) : onOpenGeneralTools;
+    const metadata = isShowcase ? [task.author || "", output.format?.toUpperCase() || ""] : [(task.outputs?.length || 0) > 1 ? musicOutputLabel(output, t) : "", created, output.format?.toUpperCase() || ""];
 
     return (
         <>
@@ -61,12 +51,15 @@ export function MusicTrackPlayer({
                 messageId={task.taskId}
                 title={title}
                 pageTitle
-                hidePlaybackControls
+                hideSecondaryControls
                 coverStorageKey={cover.data?.storageKey}
+                coverUrl={task.coverUrl}
                 instrumental={instrumental}
-                metadata={[(task.outputs?.length || 0) > 1 ? musicOutputLabel(output, t) : "", created, output.format?.toUpperCase() || ""]}
-                tracks={[{ key: output.id, identity: { taskId: task.taskId, outputIndex: output.outputIndex }, url: output.audioUrl || "", storageKey: output.storageKey, durationMs: output.durationMs }]}
-                onRefreshResult={onRefresh}
+                metadata={metadata}
+                tracks={[
+                    { key: output.id, trackId: output.id, work: task, identity: isShowcase ? undefined : { taskId: task.taskId, outputIndex: output.outputIndex }, url: output.audioUrl || "", storageKey: output.storageKey, durationMs: output.durationMs },
+                ]}
+                onRefreshResult={isShowcase ? undefined : onRefresh}
                 refreshingResult={refreshing}
             >
                 <div className="plugin-music-track-toolbar plugin-music-track-actions" role="group" aria-label={t("music.track_actions")}>
@@ -76,7 +69,7 @@ export function MusicTrackPlayer({
                             {t("music.adv_tools")}
                         </Button>
                     )}
-                    <Button type="text" icon={<Scissors size={16} aria-hidden />} disabled={!output.audioUrl && !output.storageKey} aria-haspopup="dialog" onClick={() => trackActions.trim(item)}>
+                    <Button type="text" icon={<Scissors size={16} aria-hidden />} disabled={isShowcase || (!output.audioUrl && !output.storageKey)} aria-haspopup="dialog" onClick={() => trackActions.trim(item)}>
                         {t("music.trim_track")}
                     </Button>
                     <Button type="text" icon={<Info size={16} aria-hidden />} aria-haspopup="dialog" onClick={() => trackActions.details(item)}>
@@ -86,13 +79,15 @@ export function MusicTrackPlayer({
                 {!output.audioUrl && (
                     <div className="creation-music-track-error" role="alert">
                         <span>{t("music.playback_failed")}</span>
-                        <Button htmlType="button" disabled={refreshing} onClick={onRefresh}>
-                            {t("common.reload")}
-                        </Button>
+                        {!isShowcase && (
+                            <Button htmlType="button" disabled={refreshing} onClick={onRefresh}>
+                                {t("common.reload")}
+                            </Button>
+                        )}
                     </div>
                 )}
             </CreationMusicCard>
-            <MusicLyricsDisplay key={output.id} lyrics={lyrics} instrumental={instrumental} userId={task.userId} taskId={task.taskId} output={output} onExpand={onExpand} />
+            <MusicLyricsDisplay key={output.id} lyrics={lyrics} instrumental={instrumental} userId={task.userId} taskId={task.taskId} output={output} onExpand={onExpand} disableAlignment={isShowcase} />
         </>
     );
 }

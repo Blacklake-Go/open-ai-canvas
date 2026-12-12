@@ -447,6 +447,9 @@ canonical wallet/media, legacy accounting compatibility and rollout/rollback.
 The host seams are registered under `supdance-one-identity-community`.
 ## 音乐插件 UI 与后台主题隔离
 
+- 2026-12-12 生成岛使用现有音乐插件路由。宿主接入点登记为 `supdance-music-island-workflow`。账号失效在 `web/src/lib/user-session.ts` 先清前账号的临时工具草稿，再重置音乐状态。视频创作页消费一次音乐传来的文本，不自动提交。`CachedResourceImage` 等待有效封面才创建图片元素。
+- 登录用户沿用音乐能力、报价、任务和资源接口。能力响应附带可选的 `minInputChars`，直接取后端已有约束。未提供展台和收藏服务的旧后端分别使用已有灵感源及账号隔离的本地收藏。详见 `docs/supdance/music-studio/VERIFICATION.md`。
+
 - 音乐后台复用 AdminPageFrame、AdminSegmented、SettingsSectionCard、AdminStatTile、AdminDrawer 和 AdminModal；共享音乐表单通过显式 admin 属性选择宿主后台控件。
 - `music-admin.css` 在音乐后台及其浮层根内映射后台令牌。前台继续使用站点语义令牌，触控目标、焦点态、窄屏布局及减少动效集中在音乐插件样式内；不改变报价、权限、钱包或任务协议。
 - 生产 Web 发布 `8a791236`（`supdance/v2026.11.12.2`）；复用既有 Compose，并通过只读 release 挂载和 Web 入口脚本发布。真实 Chrome 的桌面及手机明暗主题矩阵、三个辅助弹窗通过，未提交收费生成。剩余人工范围见待测试清单。

@@ -1,0 +1,235 @@
+.plugin-music-generation .music-creation-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
+    flex-wrap: nowrap;
+    flex: 1 1 auto;
+}
+/* Translated labels may expand; reserve the quote/submit dock without wrapping the island. */
+.plugin-music-generation .music-creation-controls > span,
+.plugin-music-generation .music-creation-modal-trigger {
+    min-width: 0;
+}
+.plugin-music-generation .music-creation-controls .music-island-pill-btn {
+    max-width: 100%;
+    min-width: 0;
+}
+.plugin-music-generation .music-creation-control-label,
+.plugin-music-generation .music-creation-inline [data-slot="checkbox"] > span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.plugin-music-generation .music-creation-inline [data-slot="checkbox"] {
+    min-width: 0;
+}
+.plugin-music-generation .music-creation-model-trigger {
+    display: block;
+    min-width: 0;
+}
+.plugin-music-generation .music-creation-model-option,
+.plugin-music-generation .music-creation-condition h3,
+.plugin-music-generation.music-creation-modal .ant-modal-title {
+    overflow-wrap: anywhere;
+}
+.plugin-music-generation .music-creation-model-option svg {
+    flex-shrink: 0;
+}
+@media (max-width: 640px) {
+    .plugin-music-generation .music-island-toolbar [data-music-control="conditions"] .music-creation-control-label {
+        display: none;
+    }
+}
+@media (max-width: 480px) {
+    .plugin-music-generation .music-island-toolbar [data-music-skills-trigger] > span {
+        display: none;
+    }
+}
+.plugin-music-generation .music-creation-modal-trigger {
+    display: inline-flex;
+}
+.plugin-music-generation .music-creation-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    white-space: nowrap;
+}
+.plugin-music-generation .music-creation-inline .ant-checkbox-wrapper {
+    font-size: var(--fs-caption);
+}
+.plugin-music-generation .music-creation-overlay-body {
+    position: relative;
+    min-width: 0;
+    color: var(--music-text-primary);
+}
+.plugin-music-generation.music-creation-popover .ant-popover-container {
+    max-width: min(680px, calc(100vw - 32px));
+    background: var(--music-bg-overlay, var(--popover));
+    border-radius: var(--radius-xl);
+}
+.plugin-music-generation .music-creation-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: min(320px, calc(100vw - 64px));
+}
+.plugin-music-generation .music-creation-fields label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    font-size: var(--fs-ui);
+}
+.plugin-music-generation .music-creation-fields input,
+.plugin-music-generation .music-creation-fields textarea {
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--music-border-control, var(--border));
+    border-radius: var(--radius-md);
+    background: var(--music-input-bg, var(--music-bg-overlay, var(--popover)));
+    color: var(--music-text-primary);
+}
+.plugin-music-generation .music-creation-fields small,
+.plugin-music-generation .music-creation-model-option small {
+    color: var(--music-text-muted);
+    font-size: var(--fs-caption);
+}
+.plugin-music-generation .music-creation-model-option {
+    display: flex;
+    flex-direction: column;
+    white-space: normal;
+}
+.plugin-music-generation .music-creation-model-select {
+    width: 100%;
+    min-width: 0;
+}
+.plugin-music-generation .music-creation-model-trigger {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.plugin-music-generation .music-creation-actions {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+}
+.plugin-music-generation .music-creation-conditions {
+    display: grid;
+    gap: var(--space-4);
+    width: min(400px, calc(100vw - 64px));
+    max-height: min(65dvh, 620px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.plugin-music-generation .music-creation-condition {
+    min-width: 0;
+}
+.plugin-music-generation .music-creation-condition h3 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--fs-ui);
+    font-weight: 600;
+}
+.plugin-music-generation .music-creation-condition fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+.plugin-music-generation .music-creation-condition .music-creation-fields {
+    width: 100%;
+}
+.plugin-music-generation .music-creation-readonly {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    color: var(--music-text-muted);
+    font-size: var(--fs-caption);
+}
+.plugin-music-generation .music-creation-fields button:focus-visible,
+.plugin-music-generation .music-creation-fields input:focus-visible,
+.plugin-music-generation .music-creation-fields textarea:focus-visible {
+    outline: 2px solid var(--music-island-accent, var(--ring));
+    outline-offset: 2px;
+}
+.plugin-music-generation.music-creation-modal .music-creation-fields,
+.plugin-music-generation.music-creation-modal .music-creation-conditions {
+    width: 100%;
+}
+.plugin-music-generation .music-creation-model-catalog {
+    display: grid;
+    gap: var(--space-3);
+}
+.plugin-music-generation .music-creation-model-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    max-height: 55dvh;
+    overflow-y: auto;
+}
+.plugin-music-generation .music-creation-model-option {
+    padding: var(--space-4);
+    text-align: start;
+    min-height: 72px;
+    border: 1px solid var(--music-border-control);
+    border-radius: var(--radius-lg);
+    background: var(--music-bg-surface-raised);
+    color: var(--music-text-primary);
+    cursor: pointer;
+    gap: var(--space-2);
+    transition: background-color var(--music-motion-fast) var(--music-ease-standard);
+}
+.plugin-music-generation .music-creation-model-option > span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+.plugin-music-generation .music-creation-model-option:hover:not(:disabled),
+.plugin-music-generation .music-creation-model-option[aria-pressed="true"] {
+    background: var(--music-bg-hover);
+    border-color: var(--music-island-accent);
+}
+.plugin-music-generation .music-creation-model-option:disabled {
+    opacity: 1;
+    color: var(--music-text-muted);
+    cursor: not-allowed;
+}
+@media (min-width: 641px) {
+    .plugin-music-generation.music-creation-modal .music-creation-conditions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+    .plugin-music-generation.music-creation-modal .music-creation-condition:first-child {
+        grid-column: 1 / -1;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .plugin-music-generation.music-creation-modal .ant-modal,
+    .plugin-music-generation.music-creation-modal .ant-modal-mask,
+    .plugin-music-generation.music-creation-popover,
+    .plugin-music-generation .music-creation-model-option {
+        /* Keep animationend so rc-motion can unmount the portal and restore focus. */
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition: none !important;
+    }
+}
+@media (max-width: 640px) {
+    .plugin-music-generation .music-creation-model-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .plugin-music-generation .music-creation-conditions {
+        width: 100%;
+        max-height: 65dvh;
+    }
+    .plugin-music-generation .music-creation-fields {
+        width: 100%;
+    }
+    .plugin-music-generation .music-creation-fields input,
+    .plugin-music-generation .music-creation-fields .ant-select-selector,
+    .plugin-music-generation .music-creation-actions button {
+        min-height: 44px;
+    }
+}
